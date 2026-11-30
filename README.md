@@ -13,6 +13,13 @@
 3. 크롬 메뉴 ⋮ → **홈 화면에 추가**를 누르면 앱처럼 전체 화면으로 열립니다(아이콘·이름은 ‘우리 가족’).
 4. 네 탭을 눌러 씁니다: **홈 · 가족 일정 · 예주 · 메모**.
 
+## 배포
+
+- 저장소: https://github.com/pbsjjj0318-stack/family (Public)
+- GitHub Pages: `main` 브랜치 `/ (root)` → https://pbsjjj0318-stack.github.io/family/
+- 배포본 버전: `app.css?v=1`, `app.js?v=1` (모듈 `store.js?v=1`, `seed.js?v=1`), 서비스워커 캐시 `dj-family-v1`
+- 코드를 고친 뒤에는 `app.js?v=`·`app.css?v=` 숫자를 올리고 `sw.js`의 `CACHE` 이름도 함께 올려야 폰에서 새 화면이 보입니다.
+
 ## 화면과 기능
 
 ### 홈
@@ -114,8 +121,19 @@ tools/make_icons.py 아이콘 다시 만들기: python3 tools/make_icons.py
 
 ## 다음 단계 (아직 안 함)
 
-1. `firebase-config.js` 값 채우기 — 절차는 `SETUP-FIREBASE.md`.
-2. 세 분 구글 계정 주소를 `firebase-config.js`의 `allowedEmails`와 `firestore.rules` 두 곳에 같은 값으로 넣기.
+1. `firebase-config.js` 에 파이어베이스 값 채우기 — 절차는 `SETUP-FIREBASE.md`.
+   (허용 계정 3개는 이미 넣어 두었습니다: `pbsjjj0318@gmail.com`, `jungjinju0626@gmail.com`, `lily10186587@gmail.com`. 저장소가 공개라 이 주소는 누구나 볼 수 있으니, 감추고 싶으면 `firebase-config.js`의 `allowedEmails` 를 비우고 `firestore.rules` 에만 두면 됩니다.)
+2. Firebase 콘솔에서 프로젝트 생성 → Firestore → Google 로그인 → 승인된 도메인 → 규칙 게시.
 3. 로그인 후 3명이 같은 내용을 보는지 확인(한 사람이 체크 → 다른 사람 화면에 바로 반영).
+
+## 자동 검사
+
+```sh
+python3 tools/test_app.py                                                   # 로컬
+python3 tools/test_app.py --url https://pbsjjj0318-stack.github.io/family/   # 배포본
+python3 tools/test_firebase_mode.py                                         # 설정을 채웠을 때 로그인 화면
+```
+
+`tools/test_app.py` 는 390px 화면으로 네 탭의 추가·체크·수정·삭제·새로고침 유지·콘솔 오류를 확인하고, `downloads/family_*_390.png` 스크린샷을 남깁니다.
 
 > 유료 구독·카드 등록이 필요한 기능은 쓰지 않습니다. Firebase는 무료(Spark) 범위에서만 동작합니다.

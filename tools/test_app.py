@@ -174,7 +174,7 @@ def main():
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(300)
         check(page.locator('#viewYeju .daycard', has_text="7교시").count() == 1, "예주: 시간표 편집 반영")
-        // 스크린샷은 원래 시간표로 보이도록 되돌린다
+        # 스크린샷은 원래 시간표로 보이도록 되돌린다
         page.click('[data-act="edit-school"][data-day="mon"]')
         page.wait_for_selector('#modal:not([hidden])')
         page.fill('#modal textarea[name="subjects"]', "국어, 수학, 사회, 음악, 체육, 바이올린")

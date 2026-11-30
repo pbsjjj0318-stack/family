@@ -4,8 +4,8 @@
 
 - 주소: https://pbsjjj0318-stack.github.io/family/
 - 첫 버전: 2026-12-01 (미리보기 모드 · 이 기기에만 저장)
-- 지금 버전: 2026-12-01 가족 앨범 탭 추가 (앱 `?v=2` · 캐시 `dj-family-v2`)
-- 앱 버전 표기: `app.css?v=2`, `app.js?v=2` … / 서비스워커 캐시: `dj-family-v2`
+- 지금 버전: 2026-12-01 가족 앨범 탭 추가 (앱 `app.js?v=2` · `app.css?v=3` · 캐시 `dj-family-v3`)
+- 앱 버전 표기: `app.css?v=3`, `app.js?v=2` … / 서비스워커 캐시: `dj-family-v3`
 
 ## 지금 바로 쓰는 법
 
@@ -18,7 +18,7 @@
 
 - 저장소: https://github.com/pbsjjj0318-stack/family (Public)
 - GitHub Pages: `main` 브랜치 `/ (root)` → https://pbsjjj0318-stack.github.io/family/
-- 배포본 버전: `app.css?v=2`, `app.js?v=2` (모듈 `store.js?v=1`, `seed.js?v=1`, `photos.js?v=1`, `drive.js?v=1`), 서비스워커 캐시 `dj-family-v2`
+- 배포본 버전: `app.css?v=3`, `app.js?v=2` (모듈 `store.js?v=1`, `seed.js?v=1`, `photos.js?v=1`, `drive.js?v=1`), 서비스워커 캐시 `dj-family-v3`
 - 코드를 고친 뒤에는 `app.js?v=`·`app.css?v=` 숫자를 올리고 `sw.js`의 `CACHE` 이름도 함께 올려야 폰에서 새 화면이 보입니다.
 
 ## 화면과 기능
@@ -71,7 +71,7 @@ firestore.rules     보안 규칙 예시(이메일 3개 화이트리스트)
 SETUP-FIREBASE.md   글 데이터를 파이어베이스로 옮길 때 콘솔에서 할 일
 SETUP-DRIVE.md      사진을 가족 드라이브로 옮길 때 콘솔에서 할 일
 manifest.json       PWA 설치 정보
-sw.js               오프라인 캐시 (캐시명 dj-family-v2)
+sw.js               오프라인 캐시 (캐시명 dj-family-v3)
 icons/              아이콘 192/512/maskable/apple-touch
 tools/make_icons.py 아이콘 다시 만들기: python3 tools/make_icons.py
 ```

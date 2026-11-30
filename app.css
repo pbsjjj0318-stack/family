@@ -363,6 +363,7 @@ input[type=file]{width:100%;font-size:14.5px;color:var(--muted);background:#f8fa
 
 /* 홈 아래 두 카드 */
 .dash-bottom{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+.dash-bottom > :only-child{grid-column:1/-1}  /* 앨범이 꺼져 예주 오늘만 있으면 폭 전체 */
 .recentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
 
 /* ===== 할 일 화면 ===== */

@@ -555,6 +555,37 @@ def run_album_checks(browser, url, photo_paths, today, yesterday):
     mock.bad_token = False
 
 
+def seed_demo(page, today, d2, d4):
+    """태블릿 스크린샷용 예시 내용(그 브라우저 저장소에만 들어감)."""
+    state = {
+        "v": 1,
+        "todos": [
+            {"id": "demo1", "text": "은행 들르기", "date": today, "owner": "park", "done": False},
+            {"id": "demo2", "text": "아반떼 엔진오일 사기", "date": d2, "owner": "park", "done": False},
+            {"id": "demo3", "text": "주말 장보기", "date": today, "owner": "mom", "done": False},
+            {"id": "demo4", "text": "김치 담그기", "date": d4, "owner": "mom", "done": False},
+            {"id": "demo5", "text": "받아쓰기 연습", "date": today, "owner": "yeju", "done": False},
+            {"id": "demo6", "text": "독서록 쓰기", "date": d2, "owner": "yeju", "done": False},
+        ],
+        "events": [
+            {"id": "de1", "title": "현장학습", "date": d4, "type": "family", "memo": "", "yearly": False},
+            {"id": "de2", "title": "예주 생일", "date": "2026-12-15", "type": "birthday", "memo": "", "yearly": True},
+            {"id": "de3", "title": "결혼기념일", "date": "2026-12-24", "type": "anniversary", "memo": "", "yearly": True},
+        ],
+        "letters": [
+            {"id": "dl1", "title": "12월 현장학습 안내", "date": today, "owner": "yeju", "photoId": "",
+             "createdAt": "2026-12-01T01:00:00.000Z",
+             "items": [{"id": "li1", "text": "현장학습 동의서", "done": False},
+                       {"id": "li2", "text": "도시락", "done": True},
+                       {"id": "li3", "text": "물", "done": False}]},
+        ],
+    }
+    page.evaluate("(st) => window.localStorage.setItem('dj-family-v1', JSON.stringify(st))", state)
+    page.reload(wait_until="load")
+    page.wait_for_selector("#viewHome .dash")
+    page.wait_for_timeout(900)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="")
@@ -1124,6 +1155,11 @@ def main():
         check(tpage.locator("#viewWeather .wxgrid").count() == 1, "태블릿: 날씨 화면")
         tpage.click('#sidebar [data-tab="home"]')
         tpage.wait_for_timeout(400)
+
+        seed_demo(tpage, today,
+                  (now_local + datetime.timedelta(days=2)).strftime("%Y-%m-%d"),
+                  (now_local + datetime.timedelta(days=4)).strftime("%Y-%m-%d"))
+        check(tpage.locator("#viewHome .mcard.park .mrow").count() >= 1, "태블릿: 예시 내용으로 카드 표시")
 
         if args.shots == "1":
             tpage.screenshot(path=os.path.join(OUT, "family_v2_tablet_1024.png"))

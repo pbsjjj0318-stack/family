@@ -1,0 +1,30 @@
+/* 우리 가족 앱 — Firestore 보안 규칙 예시
+ * Firebase 콘솔 > Firestore Database > 규칙 에 붙여 넣고 '게시'를 누릅니다.
+ * 아래 세 줄의 이메일을 실제 가족 구글 계정 세 개로 바꿔 주세요.
+ * (firebase-config.js 의 allowedEmails 도 같은 주소로 맞춰 주세요.) */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function familyMember() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+             'pbsjjj0318@gmail.com',   // 병수
+             'WIFE_EMAIL@gmail.com',   // 아내
+             'YEJU_EMAIL@gmail.com'    // 예주
+           ];
+    }
+
+    // 가족 상태 문서 하나만 씁니다: families/main
+    match /families/{familyId} {
+      allow read, write: if familyMember() && familyId == 'main';
+    }
+
+    // 그 밖의 경로는 모두 막습니다.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

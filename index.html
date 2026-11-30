@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리 가족</title>
+<meta name="description" content="가족 일정, 예주 일정, 장보기와 전달 사항을 함께 보는 가족 앱">
+<meta name="theme-color" content="#1d4ed8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="우리 가족">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="toprow">
+    <h1 class="brand"><span class="logo" aria-hidden="true">🏠</span><span>우리 가족</span></h1>
+    <span class="today" id="topToday"></span>
+  </div>
+  <p class="sub" id="topSub"></p>
+</header>
+
+<div id="previewBar" class="previewbar" hidden></div>
+
+<div id="gate" class="gate" hidden>
+  <div class="gatecard">
+    <div class="gatetitle" id="gateTitle">우리 가족</div>
+    <p class="gatetext" id="gateText"></p>
+    <button type="button" class="btn primary block" id="gateBtn">구글 계정으로 들어가기</button>
+    <button type="button" class="btn ghost block" id="gateOut" hidden>다른 계정으로 들어가기</button>
+  </div>
+</div>
+
+<main id="app">
+  <section id="viewHome" class="view"></section>
+  <section id="viewEvents" class="view" hidden></section>
+  <section id="viewYeju" class="view" hidden></section>
+  <section id="viewMemo" class="view" hidden></section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="주요 화면">
+  <button type="button" data-tab="home" class="active"><span class="ti">🏠</span><span class="tl">홈</span></button>
+  <button type="button" data-tab="events"><span class="ti">📅</span><span class="tl">가족 일정</span></button>
+  <button type="button" data-tab="yeju"><span class="ti">🎒</span><span class="tl">예주</span></button>
+  <button type="button" data-tab="memo"><span class="ti">📝</span><span class="tl">메모</span></button>
+</nav>
+
+<div id="modal" class="modal" hidden>
+  <div class="modalback" data-act="modal-close"></div>
+  <div class="modalsheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modalhead">
+      <h2 id="modalTitle">제목</h2>
+      <button type="button" class="xbtn" data-act="modal-close" aria-label="닫기">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script type="module" src="app.js?v=1"></script>
+</body>
+</html>

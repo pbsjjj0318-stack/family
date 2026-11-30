@@ -629,6 +629,35 @@ def main():
         check(page.locator("#viewHome .calcard").count() == 1, "홈: 달력 카드")
         check(page.locator("#viewHome .evcard").count() == 1, "홈: 일정 카드")
         check(page.locator("#viewHome .wxcard").count() == 1, "홈: 날씨 카드")
+
+        # ===== 2-1) 글씨체(Jua) =====
+        fam = page.evaluate("getComputedStyle(document.body).fontFamily")
+        check(fam.split(",")[0].strip().strip('"\'') == "Jua",
+              "글씨체: body가 Jua를 먼저 씀 (%s)" % fam.split(",")[0].strip())
+        check(page.evaluate("getComputedStyle(document.body).fontSynthesisWeight") == "none",
+              "글씨체: 굵기 흉내(합성 굵기)를 끔 — 작은 글씨가 뭉개지지 않게")
+        try:
+            page.wait_for_function("document.fonts.check('16px Jua')", timeout=15000)
+        except Exception:
+            pass
+        jua_loaded = page.evaluate("""() => { let n = 0;
+          document.fonts.forEach((f) => { if (f.family.replace(/['\"]/g, '') === 'Jua' && f.status === 'loaded') n += 1; });
+          return n; }""")
+        check(jua_loaded > 0, "글씨체: Jua 웹폰트가 실제로 로드됨 (%d조각)" % jua_loaded)
+
+        # ===== 2-2) 예주 오늘 (준비물·숙제 + 일정) =====
+        ycard = page.locator("#viewHome .yejucard")
+        check(ycard.count() == 1 and "준비물" in ycard.inner_text() and "숙제" in ycard.inner_text(),
+              "홈: 예주 오늘 카드(준비물·숙제)")
+        yhas = page.evaluate("""() => { const c = document.querySelector('#viewHome .yejucard');
+          return { tl: c.querySelectorAll('.ytl .ytli').length, note: c.innerText.includes('오늘 일정') }; }""")
+        check(yhas["tl"] >= 2 or yhas["note"], "홈: 예주 오늘 일정(타임스케줄 또는 안내 한 줄)")
+
+        wxy = page.locator("#viewHome .wxcard").bounding_box()["y"]
+        caly = page.locator("#viewHome .calcard").bounding_box()["y"]
+        evy = page.locator("#viewHome .evcard").bounding_box()["y"]
+        check(wxy < caly and wxy < evy,
+              "홈(폰): 날씨 카드가 달력·일정보다 위 (날씨 y=%.0f < 달력 y=%.0f, 일정 y=%.0f)" % (wxy, caly, evy))
         check(page.locator("#viewHome .mcard").count() == 3, "홈: 구성원 카드 3개")
         names = [n.strip() for n in page.locator("#viewHome .mcard .mname").all_inner_texts()]
         check(names == ["박병수", "아내", "박예주"], "홈: 구성원 이름 3명(박병수·아내·박예주)")
@@ -866,7 +895,7 @@ def main():
         check(page.locator("#viewHome .calcell.has").count() >= 1, "달력: 일정 있는 날에 점")
         check(page.locator("#viewHome .evline", has_text="예주 생일").count() == 1, "홈: 다가오는 일정 목록")
         check(page.locator("#viewHome .evtag", has_text="D-").count() >= 1, "홈: 일정 D-day 배지")
-        check(page.locator("#viewHome .yejubox .yrow").count() == 3, "홈: 예주 오늘 3줄 요약")
+        check(page.locator("#viewHome .yejubox .yrow").count() == 2, "홈: 예주 오늘 요약(준비물·숙제 두 줄)")
 
         # ===== 9) 예주 (더보기 → 예주) =====
         open_tab(page, "yeju")
@@ -977,7 +1006,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v4" in set_text, "설정: 앱 버전 표시")
+        check("app.js v5" in set_text and "app.css v8" in set_text, "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
         if album_on:
@@ -1081,6 +1110,48 @@ def main():
 
         check(len(errors) == 0, "폰: 콘솔 오류 0건" + ("" if not errors else " → " + json.dumps(errors[:5], ensure_ascii=False)))
         ctx.close()
+
+        # ============ 예주 오늘 타임스케줄 (시각을 화요일 16:40으로 고정) ============
+        yctx = new_phone_ctx(browser)
+        yctx.add_init_script("""
+          (() => {
+            const FIXED = new Date('2026-12-01T16:40:00+09:00').getTime();
+            const Real = Date;
+            class FakeDate extends Real {
+              constructor(...a) { if (!a.length) super(FIXED); else super(...a); }
+              static now() { return FIXED; }
+            }
+            window.Date = FakeDate;
+          })();
+        """)
+        ypage = yctx.new_page()
+        yerrors = []
+        ypage.on("console", lambda m: yerrors.append(m.text) if m.type == "error" else None)
+        ypage.on("pageerror", lambda e: yerrors.append("pageerror: " + str(e)))
+        ypage.goto(url, wait_until="load")
+        ypage.wait_for_selector("#viewHome .yejucard .ytl", timeout=15000)
+        ypage.wait_for_timeout(300)
+        yrows = ypage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .yejucard .ytl .ytli')).map((li) => ({
+            state: li.className.replace('ytli', '').trim(),
+            time: li.querySelector('.ytime').textContent.trim(),
+            main: li.querySelector('.ymain').innerText.trim()
+          }))""")
+        check(len(yrows) == 4, "예주 타임스케줄: 화요일 항목 4개 (%d개)" % len(yrows))
+        check([r["time"] for r in yrows] == ["14:40", "15:00", "16:30~17:30", "17:40~"],
+              "예주 타임스케줄: 시간순 배지(%s)" % " / ".join(r["time"] for r in yrows))
+        check([r["main"] for r in yrows][:2] == ["차량", "플라톤 독서토론 305동"],
+              "예주 타임스케줄: 내용(차량·플라톤 독서토론 305동)")
+        check([r["state"] for r in yrows] == ["done", "done", "now", "next"],
+              "예주 타임스케줄: 16:40 기준 완료·완료·진행 중·예정 (%s)" % " ".join(r["state"] for r in yrows))
+        check("진행 중" in yrows[2]["main"], "예주 타임스케줄: 진행 중 배지")
+        check(ypage.locator("#viewHome .yejucard .ytli.done .ydot").first.inner_text().strip() == "✓",
+              "예주 타임스케줄: 지난 항목은 체크 표시")
+        open_tab(ypage, "yeju")
+        ypage.wait_for_timeout(300)
+        check(ypage.locator("#viewYeju .ytl .ytli").count() == 4, "예주 탭: 오늘 타임스케줄도 같은 순서로")
+        check(len(yerrors) == 0, "예주 타임스케줄: 콘솔 오류 0건" +
+              ("" if not yerrors else " → " + json.dumps(yerrors[:3], ensure_ascii=False)))
+        yctx.close()
 
         # ============ 태블릿 (1024×768) ============
         tctx = browser.new_context(

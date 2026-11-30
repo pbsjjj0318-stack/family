@@ -441,18 +441,25 @@ function memberCardHtml(key) {
   </article>`;
 }
 
+function yejuTodayBodyHtml() {
+  const t = todayYmd();
+  const y = yejuToday(t);
+  const tl = yejuTimelineHtml(t, yejuNowMinutes());
+  return `
+    <div class="yejubox">
+      <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
+      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>
+    </div>
+    ${tl || `<div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>`}`;
+}
+
 function yejuTodayCardHtml() {
-  const y = yejuToday(todayYmd());
   return `<section class="card dashcard yejucard">
     <div class="dhead">
       <h2 class="dtitle">🎒 예주 오늘</h2>
       <button type="button" class="link" data-act="go-yeju">열기 ›</button>
     </div>
-    <div class="yejubox">
-      <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
-      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>
-      <div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>
-    </div>
+    ${yejuTodayBodyHtml()}
   </section>`;
 }
 
@@ -729,7 +736,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v4 · app.css v7 · 캐시 dj-family-v7</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v5 · app.css v8 · 캐시 dj-family-v8</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -757,6 +764,106 @@ function yejuToday(t) {
     ? '차량 ' + esc(aca.vehicle) + ' · ' + esc(aca.plan)
     : (key === 'sun' ? '오늘은 일요일이라 학교·학원 없어요' : '학원 일정이 없어요');
   return { supply, homework, academy };
+}
+
+/* ===================== 예주 오늘 타임스케줄 ===================== */
+
+const YTL_TIME = /(\d{1,2}):(\d{2})(?:\s*~\s*(\d{1,2}):(\d{2})|\s*~)?/g;
+
+/* 학원 시간표는 '1:50'처럼 오후를 12시간제로 적어 두었다 → 24시간제 분으로 */
+function ytlMin(h, m) {
+  let H = Number(h);
+  if (H < 7) H += 12;
+  return H * 60 + Number(m);
+}
+
+function ytlClock(min) {
+  const h = Math.floor(min / 60) % 24;
+  const m = min % 60;
+  return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+}
+
+function yejuNowMinutes() {
+  const n = new Date();
+  return n.getHours() * 60 + n.getMinutes();
+}
+
+/* 오늘 학원 계획 문자열을 [시간, 내용] 차례로 나눈다.
+   예) '플라톤 독서토론 305동 3:00 → 리딩리더 영어 4:30~5:30 → 수학 5:40~' */
+function yejuTimeline(t) {
+  const d = parseYmd(t);
+  const aca = (S.yeju.academy || []).find((a) => a.day === DAY_KEYS[d.getDay()]);
+  if (!aca) return [];
+
+  const items = [];
+  const veh = String(aca.vehicle || '').match(/(\d{1,2}):(\d{2})/);
+  if (veh) items.push({ start: ytlMin(veh[1], veh[2]), end: null, open: false, label: '차량' });
+
+  String(aca.plan || '').split(/[→·]/).forEach((raw) => {
+    const part = raw.replace(/\s+/g, ' ').trim();
+    if (!part) return;
+    const times = [...part.matchAll(YTL_TIME)];
+    if (!times.length) {
+      /* 시간 없는 말(장소 등)은 바로 앞 항목에 붙인다 */
+      if (items.length) items[items.length - 1].label += ' ' + part;
+      return;
+    }
+    const label = part.replace(YTL_TIME, ' ').replace(/[\s,]+/g, ' ').trim();
+    times.forEach((m) => {
+      items.push({
+        start: ytlMin(m[1], m[2]),
+        end: m[3] ? ytlMin(m[3], m[4]) : null,
+        open: !m[3] && /~/.test(m[0]),
+        label: label
+      });
+    });
+  });
+
+  items.sort((a, b) => a.start - b.start || (a.end || 0) - (b.end || 0));
+  const seen = {};
+  return items.filter((it) => {
+    const k = it.start + '|' + it.label;
+    if (seen[k]) return false;
+    seen[k] = 1;
+    return true;
+  });
+}
+
+/* 지금 시각으로 완료(지남)·진행 중·예정을 나눈다.
+   끝 시각이 없는 항목은 시작 + 50분, 다음 항목이 더 이르면 그 시작 전까지로 본다. */
+function yejuTimelineState(list, nowMin) {
+  list.forEach((it, i) => {
+    let end = it.end;
+    if (end == null) {
+      end = it.start + 50;
+      const next = list[i + 1];
+      if (next && next.start > it.start && next.start < end) end = next.start;
+    }
+    it.effEnd = end;
+    it.state = nowMin >= end ? 'done' : (nowMin >= it.start ? 'now' : 'later');
+  });
+  const first = list.findIndex((it) => it.state === 'later');
+  if (first >= 0) list[first].state = 'next';
+  return list;
+}
+
+function yejuTimelineHtml(t, nowMin) {
+  const list = yejuTimelineState(yejuTimeline(t), nowMin);
+  if (!list.length) return '';
+  const left = list.filter((it) => it.state !== 'done').length;
+  const rows = list.map((it) => {
+    const time = it.end != null ? ytlClock(it.start) + '~' + ytlClock(it.end)
+      : (it.open ? ytlClock(it.start) + '~' : ytlClock(it.start));
+    return `<li class="ytli ${it.state}">
+      <span class="ydot" aria-hidden="true">${it.state === 'done' ? '✓' : ''}</span>
+      <span class="ytime">${time}</span>
+      <span class="ymain">${esc(it.label)}${it.state === 'now' ? '<span class="ybadge">진행 중</span>' : ''}</span>
+    </li>`;
+  }).join('');
+  return `<div class="ytlwrap">
+    <div class="ytltop"><span class="k">오늘 일정</span><span class="n">${list.length - left}개 지남 · ${left}개 남음</span></div>
+    <ol class="ytl" aria-label="예주 오늘 일정 순서">${rows}</ol>
+  </div>`;
 }
 
 function renderEvents() {
@@ -811,7 +918,11 @@ function renderYeju() {
     ['daily', '매일'],
     ['supply', '준비물']
   ];
-  let html = '<div class="subnav">' + tabs.map(([k, label]) =>
+  let html = `<section class="card yejucard ytodaycard">
+      <div class="dhead"><h2 class="dtitle">🎒 예주 오늘</h2><span class="ytodaydate">${fmtMonthDay(new Date())}</span></div>
+      ${yejuTodayBodyHtml()}
+    </section>`;
+  html += '<div class="subnav">' + tabs.map(([k, label]) =>
     `<button type="button" data-act="yeju-tab" data-key="${k}" class="${ui.yejuTab === k ? 'on' : ''}">${label}</button>`).join('') + '</div>';
   if (ui.yejuTab === 'school') html += yejuSchoolHtml();
   if (ui.yejuTab === 'academy') html += yejuAcademyHtml();

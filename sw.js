@@ -1,6 +1,6 @@
 /* 우리 가족 — 오프라인에서도 열리도록 최소 파일만 캐시합니다. (네트워크 우선) */
-var CACHE = 'dj-family-v7';
-var ASSETS = ['./', 'index.html', 'app.css?v=7', 'app.js?v=4', 'store.js?v=1', 'seed.js?v=1',
+var CACHE = 'dj-family-v8';
+var ASSETS = ['./', 'index.html', 'app.css?v=8', 'app.js?v=5', 'store.js?v=1', 'seed.js?v=1',
   'photos.js?v=2', 'drive.js?v=1', 'drive-config.js?v=1',
   'script-photos.js?v=2', 'album-config.js?v=1',
   'firebase-config.js', 'manifest.json',

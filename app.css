@@ -38,7 +38,9 @@ body{
   background:linear-gradient(165deg,var(--sky1) 0%,var(--sky2) 42%,var(--sky3) 100%);
   background-attachment:fixed;
   color:var(--txt);
-  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-family:'Jua',-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  /* Jua 는 굵기가 400 하나뿐이라, 굵은 글씨를 흉내 내면 작은 글씨가 뭉개진다 → 굵기 합성은 끈다 */
+  font-synthesis-weight:none;
   font-size:17px;
   line-height:1.5;
   padding-bottom:var(--foot);
@@ -177,6 +179,28 @@ input[type=file]{width:100%;font-size:14.5px;color:var(--muted);background:#f8fa
 .yrow .v{flex:1;font-size:16px;font-weight:700;word-break:break-word}
 .yrow .v em{font-style:normal;color:var(--blue)}
 
+/* 예주 오늘 — 시간순 타임스케줄 */
+.ytlwrap{margin-top:8px;padding-top:8px;border-top:1px solid #f1f4fa}
+.ytltop{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
+.ytltop .k{font-size:14px;font-weight:800;color:var(--muted)}
+.ytltop .n{font-size:12.5px;font-weight:700;color:var(--soft)}
+.ytl{list-style:none;margin:0;padding:0;position:relative}
+.ytl::before{content:"";position:absolute;left:9px;top:12px;bottom:14px;width:2px;background:#dbe4f2;border-radius:2px}
+.ytli{position:relative;display:flex;align-items:flex-start;gap:9px;padding:5px 0}
+.ydot{flex:0 0 20px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid #d6dfee;color:#fff;font-size:11px;line-height:1;margin-top:1px;position:relative;z-index:1}
+.ytime{flex:0 0 auto;font-size:12.5px;font-weight:800;color:var(--muted);background:#f1f4f9;border-radius:8px;padding:2px 7px;margin-top:1px;white-space:nowrap}
+.ymain{flex:1;min-width:0;font-size:15px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;word-break:break-word}
+.ybadge{font-size:11.5px;font-weight:800;color:#fff;background:var(--yeju);border-radius:999px;padding:1px 8px}
+.ytli.done .ydot{background:#cfdaea;border-color:#cfdaea}
+.ytli.done .ytime{background:#f6f8fc;color:#a6b0c2}
+.ytli.done .ymain{color:#9aa5b8}
+.ytli.now .ydot{background:var(--yeju);border-color:var(--yeju);box-shadow:0 0 0 3px var(--yeju-bg)}
+.ytli.now .ytime{background:var(--yeju);color:#fff}
+.ytli.now .ymain{color:var(--yeju)}
+.ytli.next .ydot{border-color:var(--yeju);border-width:3px}
+.ytodaycard{margin-bottom:12px}
+.ytodaydate{font-size:13px;font-weight:800;color:var(--soft)}
+
 /* 예주 하위 탭 */
 .subnav{display:flex;gap:6px;padding:2px 0 4px;margin:0 0 8px}
 .subnav button{
@@ -240,6 +264,8 @@ input[type=file]{width:100%;font-size:14.5px;color:var(--muted);background:#f8fa
 /* ===== 홈 대시보드 ===== */
 .dash{display:flex;flex-direction:column;gap:2px}
 .dash-top{display:grid;grid-template-columns:1fr;gap:12px}
+/* 폰: 날씨 카드를 맨 위로 (태블릿은 아래 grid-template-areas 가 자리를 정합니다) */
+.dash-top > .wxcard{order:-1}
 .dashcard{margin:0;display:flex;flex-direction:column;min-width:0}
 .dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
 .dtitle{margin:0;font-size:17.5px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:6px}

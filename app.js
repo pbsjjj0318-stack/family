@@ -80,6 +80,7 @@ const ui = {
   dailyDate: null,
   supplyDate: null,
   author: 'park',
+  member: 'park',       /* 구성원 카드에서 고른 사람 (기본: 박병수) */
   dayStamp: null,
   photoIndex: -1,
   uploadFiles: null,
@@ -280,7 +281,7 @@ function renderHome() {
         </section>
         <section class="card dashcard wxcard wxcard-mini" data-wxcard data-wxcompact="1">${weatherBodyHtml({ compact: true })}</section>
       </div>
-      <div class="members">${MEMBER_KEYS.map(memberCardHtml).join('')}</div>
+      <div class="members">${memberCardHtml(memberKey())}</div>
       <div class="dash-bottom">
         ${recentAlbumHtml()}
         ${yejuTodayCardHtml()}
@@ -719,9 +720,27 @@ function ownerLetters(owner) {
     .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
 }
 
+function memberKey() {
+  if (MEMBER_KEYS.indexOf(ui.member) < 0) ui.member = 'park';
+  return ui.member;
+}
+
+/* 구성원 탭 — 이름 · 역할 · 남은 할 일 수. 고른 사람 색으로 바뀝니다. */
+function memberTabHtml(key) {
+  const m = MEMBERS[key];
+  const left = ownerTodos(key).filter((x) => !x.done).length;
+  const on = key === memberKey();
+  return `<button type="button" class="mtab ${key}${on ? ' on' : ''}" role="tab" data-act="pick-member" data-owner="${key}" aria-selected="${on ? 'true' : 'false'}">
+      <span class="mav" aria-hidden="true">${m.emoji}</span>
+      <b>${esc(m.name)}</b>
+      <small>${esc(m.role)} · 남은 ${left}건</small>
+    </button>`;
+}
+
 function memberCardHtml(key) {
   const m = MEMBERS[key];
   const list = ownerTodos(key);
+  const left = list.filter((x) => !x.done).length;
   const expanded = !!ui.expanded[key];
   const shown = expanded ? list : list.slice(0, 2);
   const rows = shown.length ? shown.map(todoLineHtml).join('') : '<p class="mempty">남은 할 일 없음</p>';
@@ -739,29 +758,27 @@ function memberCardHtml(key) {
     : '<p class="mempty">확인할 가정통신문 없음</p>';
 
   return `<article class="mcard ${key}" data-owner="${key}">
-    <div class="mhead">
-      <div class="mavatar" aria-hidden="true">${m.emoji}</div>
-      <div class="mwho">
-        <h3 class="mname">${esc(m.name)}<span class="mdot" aria-hidden="true"></span></h3>
-        <div class="mrole">${esc(m.role)}</div>
+    <div class="mtabs" role="tablist" aria-label="가족 구성원">
+      ${MEMBER_KEYS.map(memberTabHtml).join('')}
+    </div>
+    <div class="mbody">
+      <div class="msect">
+        <button type="button" class="msechead" data-act="toggle-mcard" data-owner="${key}" aria-expanded="${expanded ? 'true' : 'false'}">
+          <span class="mseclabel">✅ 할 일</span>
+          <span class="mseccount">${list.length ? left + '건 남음 · ' + moreText : '0건'}</span>
+        </button>
+        ${rows}
       </div>
+      <div class="mdivider"></div>
+      <div class="msect">
+        <button type="button" class="msechead" data-act="go-tab" data-tab="letters">
+          <span class="mseclabel">📄 가정통신문</span>
+          <span class="mseccount">${letters.length}건 ›</span>
+        </button>
+        ${letterRows}
+      </div>
+      <div class="mfoot"><button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button></div>
     </div>
-    <div class="msect">
-      <button type="button" class="msechead" data-act="toggle-mcard" data-owner="${key}" aria-expanded="${expanded ? 'true' : 'false'}">
-        <span class="mseclabel">✅ 할 일</span>
-        <span class="mseccount">${list.length}건 · ${moreText}</span>
-      </button>
-      ${rows}
-    </div>
-    <div class="mdivider"></div>
-    <div class="msect">
-      <button type="button" class="msechead" data-act="go-tab" data-tab="letters">
-        <span class="mseclabel">📄 가정통신문</span>
-        <span class="mseccount">${letters.length}건 ›</span>
-      </button>
-      ${letterRows}
-    </div>
-    <div class="mfoot"><button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button></div>
   </article>`;
 }
 
@@ -961,7 +978,7 @@ function renderTodos() {
         <span class="dcount">${left}건 남음</span>
       </div>
       ${rows}
-      <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ ${esc(m.role)} 할 일 추가</button>
+      <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button>
     </section>`;
   }).join('');
 
@@ -1065,7 +1082,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v6 · app.css v10 · 캐시 dj-family-v10</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v7 · app.css v11 · 캐시 dj-family-v11</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -2093,6 +2110,10 @@ document.addEventListener('click', async (e) => {
       render();
       break;
     }
+    case 'pick-member':
+      ui.member = el.dataset.owner || 'park';
+      render();
+      break;
     case 'open-todo-add':
       openTodoModal(el.dataset.owner);
       break;

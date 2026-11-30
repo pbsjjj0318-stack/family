@@ -443,8 +443,8 @@ body.dayopen{overflow:hidden}
 .wxcard-mini .wxgrid,.wxcard-mini .wxsun{display:none}
 .wxcard-mini .wxsrc{margin-top:6px;font-size:11px}
 
-/* ===== 구성원 카드 ===== */
-.members{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+/* ===== 구성원 카드 (한 장에 사람 탭 3개) ===== */
+.members{display:grid;grid-template-columns:1fr;margin-top:12px}
 .mcard{
   background:#fff;border:2px solid var(--line);border-radius:20px;overflow:hidden;
   display:flex;flex-direction:column;box-shadow:var(--shadow);
@@ -452,25 +452,34 @@ body.dayopen{overflow:hidden}
 .mcard.park{border-color:var(--park)}
 .mcard.mom{border-color:var(--mom)}
 .mcard.yeju{border-color:var(--yeju);background:#fbfffa}
-.mhead{display:flex;align-items:center;gap:11px;padding:13px 15px;background:linear-gradient(120deg,#eef4ff,#f9fcff)}
-.mcard.park .mhead{background:linear-gradient(120deg,#eef5ff,#f9fcff)}
-.mcard.mom .mhead{background:linear-gradient(120deg,#ffeef7,#fff9fc)}
-.mcard.yeju .mhead{background:linear-gradient(120deg,#ecfbe9,#fafff8)}
-.mavatar{
-  flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#fff;
-  display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;
-  border:2px solid #dbe7ff;box-shadow:0 2px 6px rgba(16,40,80,.08);
-}
-.mcard.park .mavatar{border-color:#c3d8ff}
-.mcard.mom .mavatar{border-color:#ffcbe4}
-.mcard.yeju .mavatar{border-color:#bfe9b8}
-.mwho{min-width:0}
-.mname{margin:0;font-size:18px;font-weight:800;letter-spacing:-.3px;display:flex;align-items:center;gap:7px}
-.mdot{width:9px;height:9px;border-radius:50%;background:var(--park);flex:0 0 auto}
-.mcard.mom .mdot{background:var(--mom)}
-.mcard.yeju .mdot{background:var(--yeju)}
-.mrole{font-size:13px;font-weight:800;color:var(--muted)}
 
+/* 위쪽 사람 탭 — 고른 사람 탭과 카드 테두리가 그 사람 색으로 바뀝니다 */
+.mtabs{display:flex;align-items:stretch;gap:6px;padding:10px 10px 0;background:linear-gradient(120deg,#eef4ff,#f9fcff)}
+.mcard.park .mtabs{background:linear-gradient(120deg,#eef5ff,#f9fcff)}
+.mcard.mom .mtabs{background:linear-gradient(120deg,#ffeef7,#fff9fc)}
+.mcard.yeju .mtabs{background:linear-gradient(120deg,#ecfbe9,#fafff8)}
+.mtab{
+  flex:1 1 0;min-width:0;max-width:190px;
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+  background:#fff;border:1px solid var(--line);border-bottom:3px solid transparent;
+  border-radius:14px 14px 0 0;padding:8px 6px 7px;color:var(--muted);
+}
+.mtab .mav{
+  width:28px;height:28px;border-radius:50%;margin-bottom:2px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;
+  background:#fff;border:2px solid var(--line);
+}
+.mtab.park .mav{border-color:#c3d8ff}
+.mtab.mom .mav{border-color:#ffcbe4}
+.mtab.yeju .mav{border-color:#bfe9b8}
+.mtab b{max-width:100%;font-size:14.5px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtab small{max-width:100%;font-size:11.5px;font-weight:700;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mcard.park .mtab.on{border-color:#c3d8ff;border-bottom-color:var(--park);background:#fff;color:var(--park);box-shadow:0 -2px 6px rgba(16,40,80,.07)}
+.mcard.mom .mtab.on{border-color:#ffcbe4;border-bottom-color:var(--mom);background:#fff;color:var(--mom);box-shadow:0 -2px 6px rgba(16,40,80,.07)}
+.mcard.yeju .mtab.on{border-color:#bfe9b8;border-bottom-color:var(--yeju);background:#fff;color:var(--yeju);box-shadow:0 -2px 6px rgba(16,40,80,.07)}
+.mtab.on small{color:currentColor;opacity:.85}
+
+.mbody{padding-top:2px}
 .msect{padding:10px 15px 4px}
 .msechead{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;padding:2px 0;text-align:left}
 .mseclabel{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;color:#33425c}
@@ -683,11 +692,9 @@ body.dayopen{overflow:hidden}
   .dash-top > .wxcard .wxgrid{grid-template-columns:repeat(2,1fr)}
   .dash-top > .wxcard .wxnow{align-items:flex-start}
   .dash-top > .wxcard .wxdeg{font-size:34px}
-  .members{grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
   .dash-bottom{grid-template-columns:1.25fr 1fr;gap:14px}
   .moregrid{grid-template-columns:repeat(2,1fr)}
-  .calcell{min-height:38px;font-size:15px}
-  .calcell .caldot{width:4px;height:4px}
+  .cald,.calpad{height:42px}
   .calhead .caltitle{font-size:18.5px}
   .wxdeg{font-size:42px}
 }

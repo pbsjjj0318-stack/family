@@ -738,26 +738,52 @@ def main():
         evy = page.locator("#viewHome .evcard").bounding_box()["y"]
         check(wxy < caly and wxy < evy,
               "홈(폰): 날씨 카드가 달력·일정보다 위 (날씨 y=%.0f < 달력 y=%.0f, 일정 y=%.0f)" % (wxy, caly, evy))
-        check(page.locator("#viewHome .mcard").count() == 3, "홈: 구성원 카드 3개")
-        names = [n.strip() for n in page.locator("#viewHome .mcard .mname").all_inner_texts()]
-        check(names == ["박병수", "아내", "박예주"], "홈: 구성원 이름 3명(박병수·아내·박예주)")
-        check(page.locator("#viewHome .mcard .mdot").count() == 3, "구성원 카드: 이름 옆 색 점")
+        # ===== 2-3) 구성원 카드: 한 장에 사람 탭 3개 =====
+        check(page.locator("#viewHome .mcard").count() == 1, "홈: 구성원 카드는 한 장")
+        tabs = page.locator("#viewHome .mtab")
+        tab_texts = [" ".join(t.split()) for t in tabs.all_inner_texts()]
+        check(tabs.count() == 3 and [t.split(" ")[0] for t in tab_texts] == ["🐻", "🐰", "🐥"],
+              "구성원 탭: 3개 (%s)" % " / ".join(tab_texts))
+        check(all(n in t for n, t in zip(["박병수", "아내", "박예주"], tab_texts)), "구성원 탭: 이름 표시")
+        check(all(n in t for n, t in zip(["아빠", "엄마", "예주"], tab_texts)), "구성원 탭: 역할 표시")
+        check(all("남은" in t and "건" in t for t in tab_texts), "구성원 탭: 남은 할 일 수 표시")
 
-        borders = page.evaluate("""() => {
-          const out = {};
-          ['park','mom','yeju'].forEach((k) => {
-            const el = document.querySelector('.mcard.' + k);
-            const cs = getComputedStyle(el);
-            out[k] = { color: cs.borderTopColor, width: cs.borderTopWidth, bg: cs.backgroundColor };
-          });
-          return out;
-        }""")
-        check(borders["park"]["color"] == "rgb(37, 99, 235)" and borders["park"]["width"] == "2px",
-              "아빠 카드 테두리 파랑 2px (%s %s)" % (borders["park"]["color"], borders["park"]["width"]))
-        check(borders["mom"]["color"] == "rgb(224, 85, 155)", "엄마 카드 테두리 분홍 (%s)" % borders["mom"]["color"])
-        check(borders["yeju"]["color"] == "rgb(63, 166, 63)", "예주 카드 테두리 초록 (%s)" % borders["yeju"]["color"])
-        check(borders["yeju"]["bg"] == "rgb(251, 255, 250)", "예주 카드는 아주 옅은 초록 배경")
-        check(borders["park"]["bg"] == "rgb(255, 255, 255)", "다른 카드 배경은 흰색")
+        def card_style():
+            return page.evaluate("""() => {
+              const el = document.querySelector('#viewHome .mcard');
+              const cs = getComputedStyle(el);
+              return { color: cs.borderTopColor, width: cs.borderTopWidth, bg: cs.backgroundColor };
+            }""")
+
+        card = page.locator("#viewHome .mcard")
+        check(card.get_attribute("class") == "mcard park", "구성원 카드: 처음엔 박병수(아빠) 탭")
+        check(page.locator("#viewHome .mtab.park").get_attribute("aria-selected") == "true",
+              "구성원 탭: 박병수 탭이 선택됨")
+        st = card_style()
+        check(st["color"] == "rgb(37, 99, 235)" and st["width"] == "2px",
+              "아빠 카드 테두리 파랑 2px (%s %s)" % (st["color"], st["width"]))
+        check(st["bg"] == "rgb(255, 255, 255)", "아빠 카드 배경은 흰색")
+
+        page.click("#viewHome .mtab.mom")
+        page.wait_for_timeout(300)
+        st = card_style()
+        check(card.get_attribute("class") == "mcard mom" and st["color"] == "rgb(224, 85, 155)",
+              "엄마 탭: 카드 테두리 분홍 (%s)" % st["color"])
+        check(page.locator("#viewHome .mtab.mom").get_attribute("aria-selected") == "true",
+              "엄마 탭: 누르면 바로 선택됨")
+
+        page.click("#viewHome .mtab.yeju")
+        page.wait_for_timeout(300)
+        st = card_style()
+        line = page.evaluate("() => getComputedStyle(document.querySelector('#viewHome .mtab.yeju')).borderBottomColor")
+        check(card.get_attribute("class") == "mcard yeju" and st["color"] == "rgb(63, 166, 63)",
+              "예주 탭: 카드 테두리 초록 (%s)" % st["color"])
+        check(st["bg"] == "rgb(251, 255, 250)", "예주 카드는 아주 옅은 초록 배경")
+        check(line == "rgb(63, 166, 63)", "예주 탭 강조선도 예주 색 (%s)" % line)
+
+        page.click("#viewHome .mtab.park")
+        page.wait_for_timeout(300)
+        check(card.get_attribute("class") == "mcard park", "박병수 탭으로 돌아옴")
 
         # ===== 3) 배차 달력 (배차조회 앱 달력을 그대로) =====
         page.wait_for_selector("#calCard .cald.am", timeout=20000)   # 배차표 JSON 을 받아 칸을 칠함
@@ -1011,6 +1037,24 @@ def main():
         check("미리보기" in page.locator("#viewHome .mcard.park .mseccount").first.inner_text(),
               "구성원 카드: 다시 접기")
 
+        # 탭을 바꾼 뒤 할 일을 더해도 그 사람 탭이 그대로
+        page.click("#viewHome .mtab.mom")
+        page.wait_for_timeout(250)
+        mom_was = page.locator("#viewHome .mtab.mom small").inner_text()
+        page.click('#viewHome [data-act="open-todo-add"][data-owner="mom"]')
+        page.wait_for_selector("#modal:not([hidden])")
+        page.fill('#modal input[name="text"]', "엄마 약속 잡기")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(300)
+        mom_now = page.locator("#viewHome .mtab.mom small").inner_text()
+        check(page.locator("#viewHome .mcard").get_attribute("class") == "mcard mom",
+              "구성원 카드: 할 일을 더해도 고른 탭(엄마) 유지")
+        check("엄마 약속 잡기" in page.locator("#viewHome .mcard").inner_text(),
+              "구성원 카드: 그 사람 할 일이 바로 보임")
+        check(mom_was != mom_now, "구성원 탭: 할 일을 더하면 남은 건수도 바뀜 (%s → %s)" % (mom_was, mom_now))
+        page.click("#viewHome .mtab.park")
+        page.wait_for_timeout(250)
+
         # ===== 7) 가정통신문 =====
         open_tab(page, "letters")
         check(page.locator("#viewLetters .empty", has_text="아직 가정통신문이 없어요").count() == 1,
@@ -1060,6 +1104,8 @@ def main():
         check(page.locator("#viewLetters .litem", has_text="실내화").count() == 1, "가정통신문: 항목 나중에 추가")
 
         open_tab(page, "home")
+        page.click("#viewHome .mtab.yeju")
+        page.wait_for_timeout(300)
         yeju_card = page.locator("#viewHome .mcard.yeju")
         check("1건" in yeju_card.inner_text(), "구성원 카드: 가정통신문 1건 표시")
         check(yeju_card.locator(".mrow", has_text="현장학습 동의서").count() == 1,
@@ -1237,7 +1283,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v6" in set_text and "app.css v10" in set_text and "dj-family-v10" in set_text,
+        check("app.js v7" in set_text and "app.css v11" in set_text and "dj-family-v11" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
@@ -1313,7 +1359,7 @@ def main():
         check(bpage.locator("#calCard .cald").count() == last_day, "배차 실패: 날짜 칸 수 유지")
         check("배차표를 불러오지 못했어요" in bpage.locator("#calCard").inner_text(),
               "배차 실패: 달력 안에 한 줄로 알려 줌")
-        check(bpage.locator("#viewHome .evcard").count() == 1 and bpage.locator("#viewHome .mcard").count() == 3,
+        check(bpage.locator("#viewHome .evcard").count() == 1 and bpage.locator("#viewHome .mtab").count() == 3,
               "배차 실패: 가족앱 다른 기능은 그대로")
         bpage.click('#calCard .cald[data-date="%s"]' % ("%s-%02d" % (prefix, min(5, last_day))))
         bpage.wait_for_selector("#dayPopup:not([hidden])", timeout=5000)
@@ -1348,7 +1394,7 @@ def main():
             page.wait_for_timeout(600)
             page.screenshot(path=os.path.join(OUT, "family_v2_phone_390.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_phone_390.png"))
-            page.screenshot(path=os.path.join(OUT, "family_cal_phone_390.png"))
+            page.screenshot(path=os.path.join(OUT, "family_cal_phone_390.png"), full_page=True)
             print("스크린샷:", os.path.join(OUT, "family_cal_phone_390.png"))
             pop_day = ([ds for ds in sorted(exp) if exp[ds] == "am"] or sorted(exp))[0]
             page.click('#calCard .cald[data-date="%s"]' % pop_day)
@@ -1458,11 +1504,11 @@ def main():
               "태블릿: 달력과 일정 목록이 나란히")
         check(boxes["ev"]["x"] < boxes["wx"]["x"] or boxes["wx"]["y"] > boxes["ev"]["y"],
               "태블릿: 날씨 카드가 일정 목록과 겹치지 않음")
-        check(abs(boxes["members"][0]["y"] - boxes["members"][1]["y"]) < 6
-              and abs(boxes["members"][1]["y"] - boxes["members"][2]["y"]) < 6,
-              "태블릿: 구성원 카드 3개가 같은 줄에")
-        check(boxes["members"][0]["x"] < boxes["members"][1]["x"] < boxes["members"][2]["x"],
-              "태블릿: 구성원 카드가 왼쪽부터 나란히")
+        check(len(boxes["members"]) == 1, "태블릿: 구성원 카드는 한 장")
+        tab_x = tpage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .mtab'))
+            .map((b) => b.getBoundingClientRect().x)""")
+        check(len(tab_x) == 3 and tab_x[0] < tab_x[1] < tab_x[2],
+              "태블릿: 사람 탭 3개가 왼쪽부터 나란히 (%s)" % [round(x) for x in tab_x])
         check(boxes["sidebar"]["h"] >= 700, "태블릿: 왼쪽 메뉴가 화면 높이를 채움")
 
         tpage.click('#sidebar [data-tab="letters"]')

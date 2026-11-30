@@ -18,9 +18,16 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 import test_app as T  # noqa: E402
 
 tmp = tempfile.mkdtemp()
-for name in ["index.html", "app.css", "app.js", "store.js", "seed.js", "manifest.json", "sw.js"]:
-    shutil.copy(os.path.join(HERE, name), os.path.join(tmp, name))
-shutil.copytree(os.path.join(HERE, "icons"), os.path.join(tmp, "icons"))
+# 앱이 불러오는 파일을 모두 복사합니다(목록을 손으로 적으면 새 파일을 빠뜨려 404 가 납니다).
+for name in sorted(os.listdir(HERE)):
+    src = os.path.join(HERE, name)
+    if os.path.isdir(src):
+        if name == "icons":
+            shutil.copytree(src, os.path.join(tmp, name))
+        continue
+    if name in (".gitignore", ".nojekyll"):
+        continue
+    shutil.copy(src, os.path.join(tmp, name))
 with open(os.path.join(tmp, "firebase-config.js"), "w", encoding="utf-8") as f:
     f.write("""window.FAMILY_CONFIG = {
   firebase: { apiKey: "fake-key", authDomain: "fake.firebaseapp.com", projectId: "fake-project",

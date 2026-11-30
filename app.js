@@ -2,6 +2,9 @@ import { FamilyStore } from './store.js?v=1';
 import { seedState } from './seed.js?v=1';
 import { PhotoStore } from './photos.js?v=1';
 import { DrivePhotoStore, readDriveConfig } from './drive.js?v=1';
+import {
+  ScriptPhotoStore, readScriptConfig, saveScriptConfig, clearScriptConfig, newToken, albumUrlError
+} from './script-photos.js?v=1';
 
 /* ===================== 기본 값 ===================== */
 
@@ -14,10 +17,19 @@ const WHO = { park: '병수', mom: '엄마', yeju: '예주' };
 
 const store = new FamilyStore(window.FAMILY_CONFIG || {});
 
-/* 사진은 drive-config.js 값이 채워지면 구글 드라이브, 비어 있으면 이 기기(IndexedDB)에 저장합니다.
-   두 저장소는 같은 인터페이스(init/list/get/save/remove)를 씁니다. */
-const driveCfg = readDriveConfig();
-const album = driveCfg.configured ? new DrivePhotoStore(driveCfg) : new PhotoStore();
+/* 사진 저장소는 셋 중 하나입니다.
+   1) 폰에 넣은(또는 album-config.js 의) 앱스 스크립트 주소·암호가 있으면 → 가족 앨범(앱스 스크립트)
+   2) drive-config.js 에 OAuth 클라이언트 ID·폴더 ID 가 있으면 → 구글 드라이브 직접
+   3) 둘 다 없으면 → 이 기기(IndexedDB)
+   셋은 같은 인터페이스(init/list/get/save/remove)를 씁니다. */
+function pickAlbumStore() {
+  const scriptCfg = readScriptConfig();
+  if (scriptCfg.configured) return new ScriptPhotoStore(scriptCfg);
+  const driveCfg = readDriveConfig();
+  if (driveCfg.configured) return new DrivePhotoStore(driveCfg);
+  return new PhotoStore();
+}
+let album = pickAlbumStore();
 let PHOTOS = [];
 let albumLoaded = false;
 let albumError = '';
@@ -180,6 +192,7 @@ function render() {
   if (ui.tab === 'yeju') renderYeju();
   if (ui.tab === 'album') renderAlbum();
   if (ui.tab === 'memo') renderMemo();
+  if (ui.tab === 'album' || ui.tab === 'home') loadAlbumThumbs().catch(() => {});
   updateDayStamp();
 }
 
@@ -561,10 +574,66 @@ async function loadBlob(p) {
 }
 
 function photoTileHtml(p) {
+  const alt = esc(p.caption || '가족 사진');
   const cap = p.caption ? `<span class="thumbcap">${esc(p.caption)}</span>` : '';
-  return `<button type="button" class="thumb" data-act="open-photo" data-id="${esc(p.id)}" aria-label="${esc(p.caption || '가족 사진')}">
-    <img src="${esc(thumbSrc(p))}" alt="${esc(p.caption || '가족 사진')}" loading="lazy">${cap}
+  const src = thumbSrc(p);
+  const inner = src
+    ? `<img src="${esc(src)}" alt="${alt}" loading="lazy">`
+    : '<span class="phloading">불러오는 중</span>';
+  const pending = src ? '' : ` data-photo="${esc(p.id)}"`;
+  return `<button type="button" class="thumb" data-act="open-photo" data-id="${esc(p.id)}"${pending} aria-label="${alt}">${inner}${cap}
   </button>`;
+}
+
+/* 앱스 크립트 모드에서는 그리드 사진을 화면에 필요할 때 한 장씩 받아 옵니다.
+   한 번 받은 사진은 사진 목록(PHOTOS)에 남겨 두어 다시 그려도 바로 나옵니다. */
+let thumbBusy = false;
+async function loadAlbumThumbs() {
+  if (thumbBusy || typeof album.imageUrls !== 'function') return;
+  thumbBusy = true;
+  try {
+    let guard = 0;
+    while (guard < 30) {
+      guard += 1;
+      const pending = Array.from(document.querySelectorAll('[data-photo]')).filter((n) => n.isConnected);
+      if (!pending.length) return;
+      const ids = [];
+      pending.forEach((n) => {
+        const id = n.getAttribute('data-photo');
+        if (id && ids.indexOf(id) < 0) ids.push(id);
+      });
+      const chunk = ids.slice(0, 3);
+      if (!chunk.length) return;
+      const urls = await album.imageUrls(chunk);
+      if (!urls.some(Boolean)) {
+        /* 받지 못하면 무한히 다시 시도하지 않고 표시만 남깁니다. */
+        chunk.forEach((id) => {
+          document.querySelectorAll('[data-photo]').forEach((n) => {
+            if (n.getAttribute('data-photo') === id) n.removeAttribute('data-photo');
+          });
+        });
+        return;
+      }
+      chunk.forEach((id, i) => {
+        const uri = urls[i];
+        if (!uri) return;
+        const p = PHOTOS.find((x) => x.id === id);
+        if (p) p.thumbUrl = uri;
+        document.querySelectorAll('[data-photo]').forEach((n) => {
+          if (n.getAttribute('data-photo') !== id) return;
+          n.removeAttribute('data-photo');
+          const img = document.createElement('img');
+          img.src = uri;
+          img.alt = n.getAttribute('aria-label') || '가족 사진';
+          img.loading = 'lazy';
+          const ph = n.querySelector('.phloading');
+          if (ph) ph.replaceWith(img); else n.insertBefore(img, n.firstChild);
+        });
+      });
+    }
+  } finally {
+    thumbBusy = false;
+  }
 }
 
 function recentAlbumHtml() {
@@ -592,12 +661,22 @@ function albumGroups() {
 }
 
 function storageNote() {
+  if (album.mode === 'script') return '가족 앨범에 저장됩니다';
   return album.mode === 'drive' ? '가족 드라이브에 저장됩니다' : '지금은 사진이 이 기기에만 저장됩니다';
 }
 
 function renderAlbum() {
   const needConnect = album.mode === 'drive' && !album.connected;
   let html = `<p class="albumnote">${esc(storageNote())}</p>`;
+
+  if (album.mode === 'script' && albumError) {
+    html += `<div class="card connectcard">
+      <div class="connecttitle">가족 앨범에 연결하지 못했어요</div>
+      <p class="connecttext">${esc(albumError)}</p>
+      <button type="button" class="btn ghost block" data-act="album-setup">연결 설정 고치기</button>
+    </div>`;
+  }
+
   html += `<div class="sectionhead" style="margin-top:8px">
     <h2>가족 앨범<span class="count">${PHOTOS.length}</span></h2>
     ${needConnect ? '' : '<button type="button" class="btn primary sm" data-act="album-add">+ 사진 추가</button>'}
@@ -622,6 +701,9 @@ function renderAlbum() {
     }
   }
   html += '<p class="footnote">사진을 누르면 크게 볼 수 있어요. 크게 보기에서 설명·날짜를 고치거나 지울 수 있습니다.</p>';
+  html += `<p class="footnote"><button type="button" class="more" data-act="album-setup">${
+    album.mode === 'script' ? '가족 앨범 연결 설정' : '가족 앨범(구글 드라이브) 연결'
+  }</button></p>`;
   document.getElementById('viewAlbum').innerHTML = html;
 }
 
@@ -771,6 +853,57 @@ function openPhotoEditModal(p) {
       </div>
       <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
     </form>`);
+}
+
+/* ---- 가족 앨범(앱스 스크립트) 연결 설정 ---- */
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (err) {
+    /* 복사가 막힌 브라우저에서는 칸을 길게 눌러 복사합니다. */
+  }
+  return false;
+}
+
+function openAlbumSetupModal() {
+  const cfg = readScriptConfig();
+  const isScript = album.mode === 'script';
+  openModal('가족 앨범 연결', `
+    <form data-form="save-album-setup" autocomplete="off">
+      <p class="hint" style="margin:0 2px 12px">사진을 가족 드라이브 폴더에 함께 모입니다. 구글 앱스 스크립트로 만든 웹 앱 주소와 가족 암호를 넣어 주세요. 순서는 SETUP-APPS-SCRIPT.md 에 있습니다.</p>
+      <div class="field">
+        <div class="label">웹 앱 주소</div>
+        <input type="text" name="url" value="${esc(cfg.url)}" placeholder="https://script.google.com/macros/s/.../exec" inputmode="url" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">가족 암호</div>
+        <input type="text" name="token" value="${esc(cfg.token)}" placeholder="24자 암호" enterkeyhint="done">
+        <p class="hint" id="albumTokenHint">앱스 스크립트 Code.gs 의 SETTINGS.TOKEN 과 같은 값이어야 합니다.<br><button type="button" class="more" data-act="album-new-token">새 암호 만들기</button></p>
+      </div>
+      <div class="modalactions">
+        <button type="submit" class="btn primary">저장</button>
+        ${isScript ? '<button type="button" class="btn ghost" data-act="album-disconnect">연결 해제</button>' : ''}
+      </div>
+    </form>`);
+}
+
+/* 저장소를 새 설정으로 바꾸고 사진 목록을 다시 읽습니다. */
+async function switchAlbumStore() {
+  album = pickAlbumStore();
+  PHOTOS = [];
+  albumError = '';
+  albumLoaded = false;
+  try {
+    await album.init();
+  } catch (err) {
+    albumError = err && err.message ? err.message : String(err);
+  }
+  await refreshPhotos();
+  render();
 }
 
 async function refreshPhotos() {
@@ -1038,6 +1171,38 @@ document.addEventListener('click', async (e) => {
     }
 
     /* 앨범 */
+    case 'album-setup':
+      openAlbumSetupModal();
+      break;
+    case 'album-new-token': {
+      const t = newToken();
+      const input = document.querySelector('#modal input[name="token"]');
+      if (input) {
+        input.value = t;
+        try { input.focus(); input.select(); } catch (err) { /* 무시 */ }
+      }
+      /* 암호는 지금부터 이 폰에 기억해 둡니다. 주소는 배포 뒤에 넣으므로 여기서는 비워 둡니다. */
+      const urlInput = document.querySelector('#modal input[name="url"]');
+      saveScriptConfig({ url: urlInput ? urlInput.value : '', token: t });
+      const hint = document.getElementById('albumTokenHint');
+      const copied = await copyText(t);
+      if (hint) {
+        hint.innerHTML = (copied
+          ? '새 암호를 만들었고 복사도 했습니다. 이 앱은 이 암호를 기억해 둡니다.<br>'
+          : '새 암호를 만들었습니다. 위 칸을 길게 눌러 복사하세요. 이 앱은 이 암호를 기억해 둡니다.<br>') +
+          '앱스 스크립트 Code.gs 의 <b>SETTINGS.TOKEN</b> 따옴표 안에 붙여넣고 저장한 뒤 새 배포를 하세요.';
+      }
+      break;
+    }
+    case 'album-disconnect': {
+      const ok = window.confirm('이 폰에서 가족 앨범 연결을 해제할까요?\n드라이브에 이미 올린 사진은 지워지지 않습니다. 이 폰에서는 다시 기기에만 저장됩니다.');
+      if (!ok) break;
+      clearScriptConfig();
+      await switchAlbumStore();
+      closeModal();
+      window.alert('가족 앨범 연결을 해제했어요. 사진은 이 기기에만 저장됩니다.');
+      break;
+    }
     case 'album-add': {
       const input = document.getElementById('photoInput');
       if (input) input.click();
@@ -1214,6 +1379,26 @@ document.addEventListener('submit', async (e) => {
       S.memos.notes.push({ id: uid('note'), text, author: ui.author, at: new Date().toISOString() });
       form.reset();
       commit();
+      break;
+    }
+
+    case 'save-album-setup': {
+      const url = String(data.get('url') || '').trim();
+      const token = String(data.get('token') || '').trim();
+      const bad = albumUrlError(url);
+      if (bad) { window.alert(bad); return; }
+      if (!token) {
+        window.alert('가족 암호를 넣어 주세요. 앱스 스크립트 Code.gs 의 SETTINGS.TOKEN 과 같은 값이어야 합니다.');
+        return;
+      }
+      saveScriptConfig({ url, token });
+      await switchAlbumStore();
+      closeModal();
+      if (albumError) {
+        window.alert('설정을 저장했지만 연결을 확인하지 못했어요.\n' + albumError);
+      } else {
+        window.alert('가족 앨범에 연결했어요. 사진 ' + PHOTOS.length + '장을 보고 있습니다.');
+      }
       break;
     }
 

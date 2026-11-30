@@ -11,8 +11,10 @@ IndexedDB 에 긴 변 1080px · JPEG 로 줄어든 값이 들어갔는지까지 
 가짜 설정을 넣었을 때 안내 문구·연결 화면이 뜨고 콘솔 오류가 없는지만 확인합니다.
 """
 import argparse
+import base64
 import datetime
 import http.server
+import io
 import json
 import os
 import socketserver
@@ -21,6 +23,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 
 from PIL import Image, ImageDraw
 
@@ -64,6 +67,127 @@ def serve(directory, port=0):
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
     return httpd
+
+
+class MockAlbum:
+    """앱스 스크립트 웹 앱 가짜 서버.
+    - GET  : callback 이 오면 JSONP(스크립트), 아니면 JSON 으로 응답
+    - POST : save/update/delete 처리. allow_cors=False 면 응답 헤더를 주지 않아
+             브라우저가 본문을 읽지 못함 → 앱이 목록을 다시 읽어 확인하는 경로를 지나감.
+    """
+
+    def __init__(self, url, token="test-token-abc"):
+        self.url = url
+        self.token = token
+        self.photos = []
+        self.log = []
+        self.allow_cors = False
+        self.seq = 0
+        self.bad_token = False
+
+    def add(self, caption, date, created, data_b64, pid="", w=1080, h=720, client_id=""):
+        self.seq += 1
+        pid = pid or ("mockfile%d" % self.seq)
+        self.photos.append({
+            "id": pid,
+            "name": "%s_1200_%s.jpg" % (date, caption or "photo"),
+            "caption": caption,
+            "date": date,
+            "uploadedBy": "",
+            "w": w,
+            "h": h,
+            "bytes": len(data_b64),
+            "createdAt": created,
+            "clientId": client_id,
+            "_data": data_b64,
+        })
+        return pid
+
+    @staticmethod
+    def _photo_json(p):
+        return {k: v for k, v in p.items() if k != "_data"}
+
+    def _reply(self, route, obj, callback=""):
+        if callback:
+            body = "%s(%s);" % (callback, json.dumps(obj, ensure_ascii=False))
+            ctype = "application/javascript; charset=utf-8"
+        else:
+            body = json.dumps(obj, ensure_ascii=False)
+            ctype = "application/json; charset=utf-8"
+        route.fulfill(status=200, headers={"Content-Type": ctype, "Access-Control-Allow-Origin": "*"}, body=body)
+
+    def handle(self, route):
+        req = route.request
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(req.url).query))
+        entry = {
+            "method": req.method,
+            "action": q.get("action", ""),
+            "contentType": (req.headers or {}).get("content-type", ""),
+            "body": req.post_data or "",
+        }
+        self.log.append(entry)
+
+        if req.method == "POST":
+            try:
+                body = json.loads(req.post_data or "{}")
+            except Exception:  # noqa: BLE001
+                body = {}
+            if body.get("token") != self.token or self.bad_token:
+                out = {"ok": False, "error": "가족 암호가 맞지 않습니다."}
+            else:
+                act = body.get("action")
+                if act == "save":
+                    new_id = self.add(
+                        body.get("caption", ""), body.get("date", ""), "2026-12-01T03:00:00.000Z",
+                        body.get("dataBase64", ""), w=body.get("w") or 0, h=body.get("h") or 0,
+                        client_id=body.get("clientId", ""))
+                    out = {"ok": True, "photo": self._photo_json(
+                        next(p for p in self.photos if p["id"] == new_id))}
+                elif act == "update":
+                    hit = next((p for p in self.photos if p["id"] == body.get("id")), None)
+                    if not hit:
+                        out = {"ok": False, "error": "사진을 찾지 못했습니다."}
+                    else:
+                        if body.get("caption") is not None:
+                            hit["caption"] = body.get("caption")
+                        if body.get("date") is not None:
+                            hit["date"] = body.get("date")
+                        out = {"ok": True, "photo": self._photo_json(hit)}
+                elif act == "delete":
+                    self.photos = [p for p in self.photos if p["id"] != body.get("id")]
+                    out = {"ok": True, "id": body.get("id")}
+                else:
+                    out = {"ok": False, "error": "모르는 요청입니다: %s" % act}
+            headers = {"Content-Type": "application/json; charset=utf-8"}
+            if self.allow_cors:
+                headers["Access-Control-Allow-Origin"] = "*"
+            route.fulfill(status=200, headers=headers, body=json.dumps(out, ensure_ascii=False))
+            return
+
+        cb = q.get("callback", "")
+        if q.get("token") != self.token or self.bad_token:
+            self._reply(route, {"ok": False, "error": "가족 암호가 맞지 않습니다."}, cb)
+            return
+        act = q.get("action", "list")
+        if act == "ping":
+            self._reply(route, {"ok": True, "version": "1", "folder": "우리 가족 앨범"}, cb)
+        elif act == "list":
+            self._reply(route, {"ok": True, "photos": [self._photo_json(p) for p in self.photos]}, cb)
+        elif act == "image":
+            hit = next((p for p in self.photos if p["id"] == q.get("id")), None)
+            if hit:
+                self._reply(route, {"ok": True, "id": hit["id"], "mimeType": "image/jpeg", "data": hit["_data"]}, cb)
+            else:
+                self._reply(route, {"ok": False, "error": "사진을 찾지 못했습니다."}, cb)
+        elif act == "images":
+            imgs = []
+            for pid in [x for x in (q.get("ids") or "").split(",") if x]:
+                hit = next((p for p in self.photos if p["id"] == pid), None)
+                if hit:
+                    imgs.append({"ok": True, "id": pid, "mimeType": "image/jpeg", "data": hit["_data"]})
+            self._reply(route, {"ok": True, "images": imgs}, cb)
+        else:
+            self._reply(route, {"ok": False, "error": "모르는 요청입니다: " + act}, cb)
 
 
 def main():
@@ -494,6 +618,172 @@ def main():
         dpage.wait_for_timeout(300)
         check(len(derrors) == 0, "드라이브 모드: 콘솔 오류 0건" + ("" if not derrors else " → " + json.dumps(derrors[:3], ensure_ascii=False)))
         dctx.close()
+
+        # ===== 13-2) 앱스 스크립트(가족 앨범) 모드 — 가짜 서버로 확인 =====
+        # 실제 배포는 사용자 계정이 있어야 해서 여기서 할 수 없습니다. 대신 script.google.com
+        # 요청을 가로채 Code.gs 와 같은 모양의 응답을 돌려주고, 앱 쪽 동작을 봅니다.
+        buf = io.BytesIO()
+        Image.new("RGB", (64, 48), (90, 140, 210)).save(buf, "JPEG", quality=80)
+        small_b64 = base64.b64encode(buf.getvalue()).decode()
+        script_url = "https://script.google.com/macros/s/AKfycbTESTDEPLOY/exec"
+        mock = MockAlbum(script_url)
+        mock.add("바다", today, "2026-12-01T02:00:00.000Z", small_b64)
+        mock.add("주말 나들이", yesterday, "2026-11-30T05:00:00.000Z", small_b64)
+
+        def script_ctx():
+            c = browser.new_context(
+                viewport={"width": 390, "height": 844},
+                device_scale_factor=2,
+                is_mobile=True,
+                has_touch=True,
+                locale="ko-KR",
+                timezone_id="Asia/Seoul",
+                service_workers="block",
+            )
+            cfg_js = "window.ALBUM_CONFIG={SCRIPT_URL:'%s',TOKEN:'test-token-abc'};" % script_url
+            c.route("**/album-config.js*", lambda route: route.fulfill(
+                status=200, content_type="application/javascript", body=cfg_js))
+            c.route(lambda u: str(u).startswith(script_url), mock.handle)
+            return c
+
+        sctx = script_ctx()
+        spage = sctx.new_page()
+        serrors = []
+        spage.on("console", lambda m: serrors.append(m.text) if m.type == "error" else None)
+        spage.on("pageerror", lambda e: serrors.append("pageerror: " + str(e)))
+        spage.on("dialog", lambda d: d.accept())
+        spage.goto(url, wait_until="load")
+        spage.wait_for_selector("#viewHome .sectionhead", timeout=15000)
+        spage.click('#tabbar button[data-tab="album"]')
+        spage.wait_for_selector("#viewAlbum .sectionhead")
+        spage.wait_for_function("() => document.querySelectorAll('#viewAlbum .thumb').length === 2", timeout=30000)
+        check(spage.locator("#viewAlbum .albumnote").inner_text().strip() == "가족 앨범에 저장됩니다",
+              "앱스 스크립트 모드: ‘가족 앨범에 저장됩니다’ 안내")
+        check(spage.locator("#viewAlbum .thumb").count() == 2, "앱스 스크립트 모드: 사진 2장 목록(JSONP)")
+        spage.wait_for_function("() => document.querySelectorAll('#viewAlbum .thumb img').length === 2", timeout=30000)
+        srcs = spage.evaluate("() => Array.from(document.querySelectorAll('#viewAlbum .thumb img')).map((i) => i.src.slice(0, 16))")
+        check(all(s.startswith("data:image/jpe") for s in srcs), "앱스 스크립트 모드: 사진을 data URI 로 받아 그리드에 표시")
+        check(any(e["action"] == "images" for e in mock.log), "앱스 스크립트 모드: 그리드 사진은 action=images 로 묶어 요청")
+        check(spage.locator('[data-act="album-add"]').count() == 1, "앱스 스크립트 모드: 연결되면 사진 추가 버튼")
+
+        # 크게 보기 · 설명 고치기(POST)
+        spage.locator("#viewAlbum .thumb").first.click()
+        spage.wait_for_selector("#viewer .vphoto", timeout=20000)
+        check(spage.locator("#viewerCount").inner_text().strip() == "1 / 2", "앱스 스크립트 모드: 크게 보기 1 / 2")
+        spage.click('[data-act="edit-photo"]')
+        spage.wait_for_selector("#modal:not([hidden])")
+        spage.fill('#modal input[name="caption"]', "바다에서")
+        spage.click('#modal button[type="submit"]')
+        spage.wait_for_function("() => document.getElementById('viewerCap').textContent.trim() === '바다에서'", timeout=30000)
+        check(spage.locator("#viewerCap").inner_text().strip() == "바다에서", "앱스 스크립트 모드: 설명 고치기 반영")
+        spage.click('[data-act="close-photo"]')
+        spage.wait_for_timeout(300)
+
+        # 올리기 — 응답 본문을 읽지 못하는 경우(다른 출처)에도 목록을 다시 읽어 확인
+        before_upload = len(mock.photos)
+        spage.set_input_files("#photoInput", [photo_paths[0]])
+        spage.wait_for_selector("#modal:not([hidden])")
+        spage.fill('#modal input[name="caption"]', "앱스크립트 올리기")
+        spage.click('#modal button[type="submit"]')
+        spage.wait_for_function(
+            "(n) => document.querySelectorAll('#viewAlbum .thumb').length === n", arg=before_upload + 1, timeout=60000)
+        check(spage.locator("#viewAlbum .thumb").count() == before_upload + 1,
+              "앱스크립트 모드: 사진 올리기(응답을 못 읽어도 목록으로 확인)")
+        saves = []
+        for e in mock.log:
+            if e["method"] != "POST":
+                continue
+            try:
+                b = json.loads(e["body"] or "{}")
+            except Exception:  # noqa: BLE001
+                continue
+            if b.get("action") == "save":
+                saves.append((e, b))
+        check(len(saves) == 1, "앱스 스크립트 모드: 저장 요청 1건")
+        if saves:
+            entry, saved = saves[0]
+            check("text/plain" in (entry["contentType"] or ""),
+                  "앱스 스크립트 모드: POST 본문은 text/plain(사전 확인 요청 없음)")
+            check(saved.get("token") == "test-token-abc", "앱스 스크립트 모드: 저장 요청에 토큰 포함")
+            check(saved.get("mimeType") == "image/jpeg" and len(saved.get("dataBase64") or "") > 1000,
+                  "앱스 스크립트 모드: 축소한 JPEG 를 base64 로 보냄")
+            check(saved.get("date") == today and saved.get("w") == 1080, "앱스 스크립트 모드: 날짜·크기 함께 보냄")
+
+        # 지우기
+        n_before_del = len(mock.photos)
+        spage.locator("#viewAlbum .thumb").first.click()
+        spage.wait_for_selector("#viewer .vphoto", timeout=20000)
+        spage.click('[data-act="del-photo"]')
+        spage.wait_for_function(
+            "(n) => document.querySelectorAll('#viewAlbum .thumb').length === n", arg=n_before_del - 1, timeout=40000)
+        check(len(mock.photos) == n_before_del - 1, "앱스 스크립트 모드: 사진 지우기(휴지통)")
+        spage.click('[data-act="close-photo"]')
+        spage.wait_for_timeout(200)
+
+        # 연결 설정 화면(폰에서 주소·암호를 넣는 곳)
+        spage.click('[data-act="album-setup"]')
+        spage.wait_for_selector("#modal:not([hidden])")
+        check(spage.input_value('#modal input[name="url"]') == script_url, "연결 설정: 저장된 주소가 채워짐")
+        check(spage.input_value('#modal input[name="token"]') == "test-token-abc", "연결 설정: 저장된 암호가 채워짐")
+        spage.click('#modal [data-act="album-new-token"]')
+        spage.wait_for_timeout(200)
+        newtok = spage.input_value('#modal input[name="token"]')
+        check(len(newtok) == 24 and newtok != "test-token-abc", "연결 설정: ‘새 암호 만들기’ 24자 생성")
+        check("Code.gs" in spage.locator("#albumTokenHint").inner_text(), "연결 설정: 새 암호를 어디에 넣는지 안내")
+        spage.keyboard.press("Escape")
+        spage.wait_for_timeout(200)
+
+        # 다른 출처 POST 차단 안내는 이 구조에서 정상(본문을 읽지 못함)이라 빼고 봅니다.
+        noisy = ("CORS", "Failed to fetch", "net::ERR", "Load failed")
+        real_errors = [e for e in serrors if not any(n in e for n in noisy)]
+        check(len(real_errors) == 0, "앱스 스크립트 모드: 콘솔 오류 0건(다른 출처 POST 차단 안내 제외)"
+              + ("" if not real_errors else " → " + json.dumps(real_errors[:3], ensure_ascii=False)))
+        sctx.close()
+
+        # 응답 본문을 읽을 수 있는 경우(허용 헤더가 있을 때)는 목록 확인 없이 바로 반영
+        mock.allow_cors = True
+        mock.log.clear()
+        sctx2 = script_ctx()
+        s2 = sctx2.new_page()
+        s2.on("dialog", lambda d: d.accept())
+        s2.goto(url, wait_until="load")
+        s2.wait_for_selector("#viewHome .sectionhead", timeout=15000)
+        s2.click('#tabbar button[data-tab="album"]')
+        s2.wait_for_function("(n) => document.querySelectorAll('#viewAlbum .thumb').length === n",
+                             arg=len(mock.photos), timeout=30000)
+        n2 = len(mock.photos)
+        s2.set_input_files("#photoInput", [photo_paths[0]])
+        s2.wait_for_selector("#modal:not([hidden])")
+        s2.fill('#modal input[name="caption"]', "CORS 확인")
+        s2.click('#modal button[type="submit"]')
+        s2.wait_for_function("(n) => document.querySelectorAll('#viewAlbum .thumb').length === n", arg=n2 + 1, timeout=60000)
+        check(s2.locator("#viewAlbum .thumb").count() == n2 + 1, "앱스 스크립트 모드: 응답을 읽는 경우에도 올리기 반영")
+        list_calls = [e for e in mock.log if e["method"] == "GET" and e["action"] == "list"]
+        check(len(list_calls) <= 2, "앱스 스크립트 모드: 응답을 읽으면 목록 확인 요청을 줄임")
+        sctx2.close()
+
+        # ===== 13-3) 암호가 틀렸을 때 =====
+        mock.allow_cors = False
+        mock.bad_token = True
+        sctx3 = browser.new_context(
+            viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True,
+            has_touch=True, locale="ko-KR", timezone_id="Asia/Seoul", service_workers="block")
+        cfg_bad = "window.ALBUM_CONFIG={SCRIPT_URL:'%s',TOKEN:'wrong-token'};" % script_url
+        sctx3.route("**/album-config.js*", lambda route: route.fulfill(
+            status=200, content_type="application/javascript", body=cfg_bad))
+        sctx3.route(lambda u: str(u).startswith(script_url), mock.handle)
+        s3 = sctx3.new_page()
+        s3.on("dialog", lambda d: d.accept())
+        s3.goto(url, wait_until="load")
+        s3.wait_for_selector("#viewHome .sectionhead", timeout=15000)
+        s3.click('#tabbar button[data-tab="album"]')
+        s3.wait_for_selector("#viewAlbum .connectcard", timeout=20000)
+        check(s3.locator("#viewAlbum .connectcard", has_text="연결하지 못했어요").count() == 1,
+              "암호가 틀리면 앨범에 연결 오류 카드")
+        check("암호" in s3.locator("#viewAlbum .connecttext").inner_text(), "암호가 틀렸다고 이유를 알려 줌")
+        check(s3.locator('[data-act="album-setup"]').count() >= 1, "오류 카드에서 설정 고치기로 이동")
+        sctx3.close()
+        mock.bad_token = False
 
         # 14) 스크린샷 (390px)
         if args.shots == "1":

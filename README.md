@@ -4,8 +4,8 @@
 
 - 주소: https://pbsjjj0318-stack.github.io/family/
 - 첫 버전: 2026-12-01 (미리보기 모드 · 이 기기에만 저장)
-- 지금 버전: 2026-12-01 가족 앨범 탭 추가 (앱 `app.js?v=2` · `app.css?v=3` · 캐시 `dj-family-v3`)
-- 앱 버전 표기: `app.css?v=3`, `app.js?v=2` … / 서비스워커 캐시: `dj-family-v3`
+- 지금 버전: 2026-12-01 가족 앨범 탭 + 앱스 스크립트(가족 앨범) 연결 준비 (앱 `app.js?v=3` · `app.css?v=4` · 캐시 `dj-family-v4`)
+- 앱 버전 표기: `app.css?v=4`, `app.js?v=3` … / 서비스워커 캐시: `dj-family-v4`
 
 ## 지금 바로 쓰는 법
 
@@ -18,7 +18,7 @@
 
 - 저장소: https://github.com/pbsjjj0318-stack/family (Public)
 - GitHub Pages: `main` 브랜치 `/ (root)` → https://pbsjjj0318-stack.github.io/family/
-- 배포본 버전: `app.css?v=3`, `app.js?v=2` (모듈 `store.js?v=1`, `seed.js?v=1`, `photos.js?v=1`, `drive.js?v=1`), 서비스워커 캐시 `dj-family-v3`
+- 배포본 버전: `app.css?v=4`, `app.js?v=3` (모듈 `store.js?v=1`, `seed.js?v=1`, `photos.js?v=1`, `drive.js?v=1`, `script-photos.js?v=1`), 서비스워커 캐시 `dj-family-v4`
 - 코드를 고친 뒤에는 `app.js?v=`·`app.css?v=` 숫자를 올리고 `sw.js`의 `CACHE` 이름도 함께 올려야 폰에서 새 화면이 보입니다.
 
 ## 화면과 기능
@@ -48,7 +48,8 @@
 - **전달 사항**: 누가 쓰는지(병수·엄마·예주) 고르고 짧은 글 남기기. 작성자와 시간이 함께 뜨고, ✕로 삭제.
 
 ### 앨범
-- 위쪽에 작은 회색 글씨로 저장 위치를 알려 줍니다: **“지금은 사진이 이 기기에만 저장됩니다”**(드라이브 설정을 채우면 “가족 드라이브에 저장됩니다”).
+- 위쪽에 작은 회색 글씨로 저장 위치를 알려 줍니다: **“지금은 사진이 이 기기에만 저장됩니다”** → 가족 앨범을 연결하면 **“가족 앨범에 저장됩니다”**, 콘솔 방식으로 바꾸면 “가족 드라이브에 저장됩니다”.
+- 앨범 탭 맨 아래 **‘가족 앨범(구글 드라이브) 연결’** 을 누르면 웹 앱 주소와 가족 암호를 넣는 칸이 나옵니다. ‘새 암호 만들기’로 24자 암호를 만들어 앱스 스크립트에 넣고, 배포한 주소를 붙여넣으면 끝입니다(순서는 `SETUP-APPS-SCRIPT.md`).
 - **사진 추가**: ‘+ 사진 추가’를 누르면 폰의 카메라·갤러리에서 여러 장을 고를 수 있습니다. 고른 뒤 한 줄 설명(캡션)과 날짜(기본값 오늘)를 넣고 올립니다.
   - 올릴 때 브라우저에서 **긴 변 1080px · JPEG 품질 0.8** 로 줄여 저장합니다. 예: 2400×1600 사진 2.1MB → 1080×720 100KB 안팎.
 - **보기**: 날짜별로 묶은 3열 그리드(최신 날짜 먼저). 썸네일 아래에 캡션이 한 줄로 붙습니다.
@@ -63,13 +64,17 @@ app.css             스타일 (모바일 390px 우선, 본문 17.5px · 제목 2
 app.js              화면 그리기와 동작 (탭, 목록, 모달, 앨범, 이벤트 처리)
 store.js            글 저장 한 겹 — 미리보기(localStorage) / 파이어베이스(Firestore) 같은 인터페이스
 photos.js           사진 저장 한 겹 — 이 기기(IndexedDB) / list·get·save·remove
-drive.js            사진 저장 한 겹 — 구글 드라이브 판(같은 인터페이스, GIS 토큰 + Drive REST v3)
-drive-config.js     드라이브 설정값 자리(지금은 비어 있음 → 앨범은 기기 저장)
+drive.js            사진 저장 한 겹 — 구글 드라이브 직접(같은 인터페이스, GIS 토큰 + Drive REST v3)
+script-photos.js    사진 저장 한 겹 — 앱스 스크립트 웹 앱(JSONP 읽기 + POST 쓰기, 확인 후 보고)
+drive-config.js     드라이브 설정값 자리(지금은 비어 있음)
+album-config.js     앱스 스크립트 주소·암호 자리(기본은 폰에서 넣기, 여기는 비워 둠)
+apps-script/Code.gs 가족 앨범 웹 앱 코드(구글 앱스 스크립트에 붙여넣는 파일)
 seed.js             첫 실행 기본값(예주 시간표·학원·준비물, 병수 생일)
 firebase-config.js  파이어베이스 설정값 자리(지금은 비어 있음 → 미리보기 모드)
 firestore.rules     보안 규칙 예시(이메일 3개 화이트리스트)
 SETUP-FIREBASE.md   글 데이터를 파이어베이스로 옮길 때 콘솔에서 할 일
-SETUP-DRIVE.md      사진을 가족 드라이브로 옮길 때 콘솔에서 할 일
+SETUP-DRIVE.md      사진을 가족 드라이브로 옮길 때 콘솔(OAuth)에서 할 일
+SETUP-APPS-SCRIPT.md 사진을 앱스 스크립트로 붙이는 폰 5단계(권장)
 manifest.json       PWA 설치 정보
 sw.js               오프라인 캐시 (캐시명 dj-family-v3)
 icons/              아이콘 192/512/maskable/apple-touch
@@ -117,15 +122,17 @@ tools/make_icons.py 아이콘 다시 만들기: python3 tools/make_icons.py
 
 ## 사진 저장 구조
 
-사진은 글 데이터(JSON)와 따로 둡니다. 화면은 `photos.js`(이 기기)와 `drive.js`(가족 드라이브) 중 하나만 쓰고, 둘은 같은 인터페이스를 가집니다.
+사진은 글 데이터(JSON)와 따로 둡니다. 화면은 `photos.js`(이 기기)·`drive.js`(드라이브 직접)·`script-photos.js`(앱스 스크립트) 중 **하나만** 쓰고, 셋은 같은 인터페이스를 가집니다.
+고르는 순서: 앱스 스크립트 주소·암호가 있으면 스크립트 모드 → 없고 `drive-config.js` 가 차 있으면 드라이브 모드 → 둘 다 없으면 기기 모드.
 
-| 함수 | 이 기기 모드(IndexedDB) | 드라이브 모드 |
-|---|---|---|
-| `init()` | DB `dj-family-photos` 열기 | 준비만(로그인은 연결 버튼을 누를 때) |
-| `list()` | 저장된 사진 전부, 날짜·올린 순서 내림차순 | 폴더 안 이미지 목록(`files?q=`), `createdTime desc` |
-| `get(id)` | IndexedDB 레코드 | `files/{id}?alt=media` 로 원본 JPEG 받기 |
-| `save(photo)` | 캔버스에서 줄인 JPEG Blob 저장 | 있으면 설명·날짜 PATCH, 없으면 multipart 업로드 |
-| `remove(id)` | 레코드 삭제 | 파일을 지우지 않고 휴지통(`trashed:true`)으로 |
+| 함수 | 이 기기 모드(IndexedDB) | 드라이브 모드 | 앱스 스크립트 모드 |
+|---|---|---|---|
+| `init()` | DB `dj-family-photos` 열기 | 준비만(로그인은 연결 버튼을 누를 때) | 준비만 |
+| `list()` | 저장된 사진 전부, 날짜·올린 순서 내림차순 | 폴더 안 이미지 목록(`files?q=`) | `action=list` (JSONP) |
+| `get(id)` | IndexedDB 레코드 | `files/{id}?alt=media` | `action=image` → base64 → Blob |
+| `imageUrls(ids)` | 없음(Blob 그대로) | 없음(`thumbnailLink`) | `action=images` 로 3장씩 묶어 data URI |
+| `save(photo)` | 캔버스에서 줄인 JPEG Blob 저장 | 있으면 설명·날짜 PATCH, 없으면 multipart 업로드 | `action=save` / `action=update` (보낸 뒤 목록으로 확인) |
+| `remove(id)` | 레코드 삭제 | 휴지통(`trashed:true`)으로 | `action=delete` → 휴지통, 목록으로 확인 |
 
 기기 저장 레코드(IndexedDB `photos`):
 
@@ -138,8 +145,10 @@ tools/make_icons.py 아이콘 다시 만들기: python3 tools/make_icons.py
 드라이브에 올릴 때는 파일 이름 `2026-12-01_1830_예주생일.jpg` 와 함께 `appProperties` 에 `caption` · `date` · `uploadedBy`(올린 사람 이메일)를 넣습니다. 그래서 목록을 읽을 때 파일마다 설명·날짜가 함께 돌아옵니다.
 
 - **왜 Firebase Storage 를 안 쓰는가**: 새 Firebase 프로젝트에서는 Storage 를 쓰려면 Blaze(카드 등록)로 올려야 합니다. 무료·카드 없음 원칙에 어긋나서 사진은 구글 드라이브(기존 15GB 무료 용량)에 두고, 글 데이터는 Spark 무료 범위의 Firestore 에 둡니다.
-- **지금의 한계**: `drive-config.js` 값이 비어 있는 지금은 사진이 그 폰의 브라우저(IndexedDB)에만 남습니다. 폰을 바꾸거나 브라우저 저장을 지우면 사진이 사라지고, 다른 가족 폰에서는 보이지 않습니다.
-- **함께 보기로 바꿀 때**: `SETUP-DRIVE.md` 순서대로 값을 채우면 앨범이 자동으로 드라이브 모드로 바뀌고 안내 문구도 “가족 드라이브에 저장됩니다”가 됩니다.
+- **지금의 한계**: 설정이 비어 있는 지금은 사진이 그 폰의 브라우저(IndexedDB)에만 남습니다. 폰을 바꾸거나 브라우저 저장을 지우면 사진이 사라지고, 다른 가족 폰에서는 보이지 않습니다.
+- **함께 보기로 바꿀 때(권장)**: 앨범 탭 → ‘가족 앨범(구글 드라이브) 연결’ → 앱스 스크립트 배포 주소·가족 암호 넣기. 서버 코드는 `apps-script/Code.gs`, 폰에서 하는 순서는 `SETUP-APPS-SCRIPT.md`(5단계). 안내 문구가 “가족 앨범에 저장됩니다”로 바뀝니다.
+- **콘솔(OAuth) 방식**: `SETUP-DRIVE.md` 대로 클라이언트 ID 를 넣으면 `drive-config.js` 값을 읽어 그쪽을 씁니다. 다만 2026-12-01 폰에서 `resourcemanager.projects.get` 권한 오류로 막혀 보류 중입니다.
+- **앱스 스크립트 모드의 사실**: 읽기는 JSONP, 쓰기는 `text/plain` POST 로 보내고 **보낸 뒤 목록을 다시 읽어 실제 저장 여부를 확인**합니다(다른 출처라 응답 본문을 못 읽는 경우가 있어서). 사진은 1080px JPEG 그대로 올라가고, 지우면 드라이브 휴지통으로 갑니다.
 
 ## 첫 실행 기본값(시드)의 출처
 
@@ -165,8 +174,10 @@ tools/make_icons.py 아이콘 다시 만들기: python3 tools/make_icons.py
    (허용 계정 3개는 이미 넣어 두었습니다: `pbsjjj0318@gmail.com`, `jungjinju0626@gmail.com`, `lily10186587@gmail.com`. 저장소가 공개라 이 주소는 누구나 볼 수 있으니, 감추고 싶으면 `firebase-config.js`의 `allowedEmails` 를 비우고 `firestore.rules` 에만 두면 됩니다.)
 2. Firebase 콘솔에서 프로젝트 생성 → Firestore → Google 로그인 → 승인된 도메인 → 규칙 게시.
 3. 로그인 후 3명이 같은 내용을 보는지 확인(한 사람이 체크 → 다른 사람 화면에 바로 반영).
-4. **사진 공유(드라이브)**: `drive-config.js` 채우기 — 절차는 `SETUP-DRIVE.md`. 정해 둔 구조는 **글은 Firebase, 사진만 구글 드라이브**(2026-12-01 01:57 확인).
-   - 실제 드라이브 업로드는 아직 클라이언트 ID 가 없어 시험하지 못했습니다. 가짜 값을 넣었을 때 앨범이 드라이브 모드로 바뀌고 연결 안내가 뜨며 콘솔 오류가 없는 것까지만 확인했습니다.
+4. **사진 공유(드라이브)**: 정해 둔 구조는 **글은 Firebase, 사진만 구글 드라이브**(2026-12-01 01:57 확인).
+   - 권장 길: **앱스 스크립트** — `apps-script/Code.gs` + `SETUP-APPS-SCRIPT.md`(폰 5단계, 콘솔 없음). 사용자가 폰에서 배포한 뒤 앨범 탭에 주소·암호를 넣으면 켜집니다.
+   - 콘솔 길(OAuth)은 권한 오류로 보류. 실제 드라이브 업로드는 아직 시험하지 못했습니다.
+   - 앱 쪽은 가짜 서버(JSONP·POST 응답 흉내)로 목록·올리기·설명 고치기·지우기·암호 오류까지 확인했습니다(`tools/test_apps_script.py`, `tools/test_app.py` 의 앱스 스크립트 모드 항목).
 
 ## 자동 검사
 
@@ -174,8 +185,11 @@ tools/make_icons.py 아이콘 다시 만들기: python3 tools/make_icons.py
 python3 tools/test_app.py                                                   # 로컬
 python3 tools/test_app.py --url https://pbsjjj0318-stack.github.io/family/   # 배포본
 python3 tools/test_firebase_mode.py                                         # 설정을 채웠을 때 로그인 화면
+python3 tools/test_apps_script.py                                           # Code.gs 를 가짜 구글 서비스로 실행
 ```
 
-`tools/test_app.py` 는 390px 화면으로 다섯 탭의 추가·체크·수정·삭제·새로고침 유지·콘솔 오류를 확인합니다. 앨범은 테스트용 사진을 만들어 실제로 올리고, IndexedDB 에 긴 변 1080px · JPEG 로 줄어든 값이 들어갔는지, 그리드·크게 보기·좌우 넘기기·설명 고치기·삭제·새로고침 유지·홈 최근 앨범 카드까지 봅니다. 또 `drive-config.js` 를 가짜 값으로 바꿔 끼워 드라이브 모드 전환·연결 안내·콘솔 오류를 확인합니다(실제 드라이브 업로드는 클라이언트 ID 가 없어 시험하지 못함). 지금은 **77개 항목**을 확인하고 `downloads/family_*_390.png` 스크린샷을 남깁니다.
+`tools/test_app.py` 는 390px 화면으로 다섯 탭의 추가·체크·수정·삭제·새로고침 유지·콘솔 오류를 확인합니다. 앨범은 테스트용 사진을 만들어 실제로 올리고, IndexedDB 에 긴 변 1080px · JPEG 로 줄어든 값이 들어갔는지, 그리드·크게 보기·좌우 넘기기·설명 고치기·삭제·새로고침 유지·홈 최근 앨범 카드까지 봅니다. 또 `drive-config.js` 를 가짜 값으로 바꿔 끼워 드라이브 모드 전환·연결 안내를, script.google.com 요청을 가로채 가짜 앱스 스크립트 서버로 **스크립트 모드**(목록·썸네일·올리기·설명 고치기·지우기·연결 설정·암호 오류)를 확인합니다. 지금은 **101개 항목**을 확인하고 `downloads/family_*_390.png` 스크린샷을 남깁니다.
+
+`tools/test_apps_script.py` 는 `apps-script/Code.gs` 를 브라우저 안에서 DriveApp·ContentService·Utilities 를 가짜로 바꿔 끼워 실행해, 토큰 확인·목록·사진 주기·저장·설명 고치기·지우기(휴지통)·폴더 오류·망가진 본문까지 **31개 항목**을 봅니다.
 
 > 유료 구독·카드 등록이 필요한 기능은 쓰지 않습니다. Firebase는 무료(Spark) 범위에서만 동작합니다.

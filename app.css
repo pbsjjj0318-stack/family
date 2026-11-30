@@ -425,7 +425,10 @@ body.dayopen{overflow:hidden}
 .wxnow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
 .wxplace{display:block;font-size:12.5px;font-weight:800;color:var(--muted)}
 .wxdeg{display:block;font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-1.5px}
-.wxminmax{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:2px}
+.wxminmax{display:block;font-size:18px;font-weight:800;color:#2b3a52;margin-top:4px;letter-spacing:-.3px;line-height:1.3}
+.wxminmax b{font-size:20px;font-weight:900;letter-spacing:-.5px}
+.wxminmax .wxlo{color:#1d4ed8}
+.wxminmax .wxhi{color:#cf3a17}
 .wxsky{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:800;color:#33425c}
 .wxsky .wxico{font-size:34px;line-height:1}
 .wxgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}

@@ -944,6 +944,27 @@ def main():
         htext = hw.inner_text()
         check("양산 물금" in htext and "구름 조금" in htext, "홈 날씨: 동네·하늘 상태")
         check("최저 5° · 최고 14°" in htext, "홈 날씨: 최저·최고 한 줄")
+        mm = page.evaluate("""() => {
+          const el = document.querySelector('#viewHome .wxcard .wxminmax');
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { size: parseFloat(cs.fontSize), color: cs.color,
+                   lo: el.querySelectorAll('.wxlo').length, hi: el.querySelectorAll('.wxhi').length,
+                   loColor: el.querySelector('.wxlo') ? getComputedStyle(el.querySelector('.wxlo')).color : '',
+                   hiColor: el.querySelector('.wxhi') ? getComputedStyle(el.querySelector('.wxhi')).color : '' };
+        }""")
+        check(mm and mm["size"] >= 18, "홈 날씨: 최저·최고 글씨 %s px(예전 13px)" % (mm and mm["size"]))
+        check(mm and mm["lo"] == 1 and mm["hi"] == 1 and mm["loColor"] != mm["hiColor"],
+              "홈 날씨: 최저·최고 숫자를 색으로 구분")
+        check(mm and mm["color"] != "rgb(95, 107, 127)", "홈 날씨: 최저·최고 진한 글씨색")
+        nofit = page.evaluate("""() => {
+          const card = document.querySelector('#viewHome .wxcard');
+          const mm = card.querySelector('.wxminmax');
+          const cb = card.getBoundingClientRect(), mb = mm.getBoundingClientRect();
+          return { overRight: mb.right - cb.right, cardScroll: card.scrollWidth - card.clientWidth };
+        }""")
+        check(nofit["overRight"] <= 0 and nofit["cardScroll"] <= 0,
+              "홈 날씨: 390px에서 최저·최고 줄이 카드 밖으로 넘지 않음")
         check(page.locator("#viewHome .wxtile").count() == 0 and page.locator("#viewHome .wxsun").count() == 0,
               "홈 날씨: 체감·습도·강수확률·바람·자외선·일출일몰 타일은 숨김")
         check("91%" not in htext and "07:11" not in htext and "17:19" not in htext,
@@ -964,6 +985,9 @@ def main():
         check(tiles == ["체감", "습도", "강수확률", "바람", "자외선"],
               "날씨 화면: 세부 타일은 그대로 둠(%s)" % ", ".join(tiles))
         wtext = page.locator("#viewWeather .wxcard").inner_text()
+        wsize = page.evaluate("() => parseFloat(getComputedStyle(document.querySelector('#viewWeather .wxcard .wxminmax')).fontSize)")
+        check(wsize >= 18, "날씨 화면: 최저·최고 글씨 %s px" % wsize)
+        check("최저 5° · 최고 14°" in wtext, "날씨 화면: 최저·최고 한 줄 그대로")
         check("91%" in wtext and "3.7" in wtext and "3.4" in wtext, "날씨 화면: 타일 값 표시")
         check("07:11" in wtext and "17:19" in wtext, "날씨 화면: 일출·일몰")
         check("Open-Meteo" in wtext, "날씨 화면: 출처 Open-Meteo 표시")
@@ -1283,7 +1307,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v7" in set_text and "app.css v11" in set_text and "dj-family-v11" in set_text,
+        check("app.js v8" in set_text and "app.css v12" in set_text and "dj-family-v12" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====

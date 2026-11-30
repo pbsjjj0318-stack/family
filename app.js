@@ -894,6 +894,8 @@ function weatherBodyHtml(opts) {
   const cur = d.current || {};
   const daily = d.daily || {};
   const pick = (arr, i) => (Array.isArray(arr) ? arr[i] : null);
+  const minmax = (lo, hi) =>
+    '최저 <b class="wxlo">' + wxNum(lo) + '°</b> · 최고 <b class="wxhi">' + wxNum(hi) + '°</b>';
   let deg;
   let sub;
   let code;
@@ -901,7 +903,7 @@ function weatherBodyHtml(opts) {
   let stamp;
   if (day === 0) {
     deg = wxNum(cur.temperature_2m) + '°';
-    sub = '최저 ' + wxNum(pick(daily.temperature_2m_min, 0)) + '° · 최고 ' + wxNum(pick(daily.temperature_2m_max, 0)) + '°';
+    sub = minmax(pick(daily.temperature_2m_min, 0), pick(daily.temperature_2m_max, 0));
     code = cur.weather_code;
     const uv = wxUv(cur.uv_index);
     tiles = [
@@ -914,7 +916,7 @@ function weatherBodyHtml(opts) {
     stamp = '기상 ' + wxTime(cur.time) + ' 기준';
   } else {
     deg = wxNum(pick(daily.temperature_2m_max, 1)) + '°';
-    sub = '최저 ' + wxNum(pick(daily.temperature_2m_min, 1)) + '° · 최고 ' + wxNum(pick(daily.temperature_2m_max, 1)) + '°';
+    sub = minmax(pick(daily.temperature_2m_min, 1), pick(daily.temperature_2m_max, 1));
     code = pick(daily.weather_code, 1);
     const uv = wxUv(pick(daily.uv_index_max, 1));
     tiles = [
@@ -1082,7 +1084,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v7 · app.css v11 · 캐시 dj-family-v11</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v8 · app.css v12 · 캐시 dj-family-v12</span></div>
     </section>
     ${albumHtml}
     <section class="card">

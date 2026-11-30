@@ -4,8 +4,8 @@
 
 - 주소: https://pbsjjj0318-stack.github.io/family/
 - 첫 버전: 2026-12-01 (미리보기 모드 · 이 기기에만 저장)
-- 지금 버전: 2026-12-01 가족 앨범 탭 + 앱스 스크립트(가족 앨범) 연결 준비 (앱 `app.js?v=3` · `app.css?v=4` · 캐시 `dj-family-v4`)
-- 앱 버전 표기: `app.css?v=4`, `app.js?v=3` … / 서비스워커 캐시: `dj-family-v4`
+- 지금 버전: 2026-12-01 가족 앨범 탭 + 앱스 스크립트(가족 앨범) 연결 준비 (앱 `app.js?v=3` · `app.css?v=5` · 캐시 `dj-family-v5`)
+- 앱 버전 표기: `app.css?v=5`, `app.js?v=3` … / 서비스워커 캐시: `dj-family-v5`
 
 ## 지금 바로 쓰는 법
 
@@ -18,7 +18,7 @@
 
 - 저장소: https://github.com/pbsjjj0318-stack/family (Public)
 - GitHub Pages: `main` 브랜치 `/ (root)` → https://pbsjjj0318-stack.github.io/family/
-- 배포본 버전: `app.css?v=4`, `app.js?v=3` (모듈 `store.js?v=1`, `seed.js?v=1`, `photos.js?v=1`, `drive.js?v=1`, `script-photos.js?v=1`), 서비스워커 캐시 `dj-family-v4`
+- 배포본 버전: `app.css?v=5`, `app.js?v=3` (모듈 `store.js?v=1`, `seed.js?v=1`, `photos.js?v=1`, `drive.js?v=1`, `script-photos.js?v=1`), 서비스워커 캐시 `dj-family-v5`
 - 코드를 고친 뒤에는 `app.js?v=`·`app.css?v=` 숫자를 올리고 `sw.js`의 `CACHE` 이름도 함께 올려야 폰에서 새 화면이 보입니다.
 
 ## 화면과 기능

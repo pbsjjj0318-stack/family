@@ -72,6 +72,7 @@ input,select,textarea{font-family:inherit}
   padding:22px 16px;text-align:center;color:var(--muted);font-weight:700;font-size:16px;
 }
 .footnote{margin:14px 2px 0;color:var(--soft);font-size:13.5px;line-height:1.65}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--blue);font-size:14.5px;font-weight:800;text-align:left}
 
 /* 체크 줄 */
 .checkrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #f1f4fa}

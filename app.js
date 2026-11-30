@@ -701,7 +701,7 @@ function renderAlbum() {
     }
   }
   html += '<p class="footnote">사진을 누르면 크게 볼 수 있어요. 크게 보기에서 설명·날짜를 고치거나 지울 수 있습니다.</p>';
-  html += `<p class="footnote"><button type="button" class="more" data-act="album-setup">${
+  html += `<p class="footnote"><button type="button" class="linkbtn" data-act="album-setup">${
     album.mode === 'script' ? '가족 앨범 연결 설정' : '가족 앨범(구글 드라이브) 연결'
   }</button></p>`;
   document.getElementById('viewAlbum').innerHTML = html;
@@ -882,7 +882,7 @@ function openAlbumSetupModal() {
       <div class="field">
         <div class="label">가족 암호</div>
         <input type="text" name="token" value="${esc(cfg.token)}" placeholder="24자 암호" enterkeyhint="done">
-        <p class="hint" id="albumTokenHint">앱스 스크립트 Code.gs 의 SETTINGS.TOKEN 과 같은 값이어야 합니다.<br><button type="button" class="more" data-act="album-new-token">새 암호 만들기</button></p>
+        <p class="hint" id="albumTokenHint">앱스 스크립트 Code.gs 의 SETTINGS.TOKEN 과 같은 값이어야 합니다.<br><button type="button" class="linkbtn" data-act="album-new-token">새 암호 만들기</button></p>
       </div>
       <div class="modalactions">
         <button type="submit" class="btn primary">저장</button>

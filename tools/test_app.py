@@ -729,6 +729,8 @@ def main():
         spage.wait_for_timeout(200)
         newtok = spage.input_value('#modal input[name="token"]')
         check(len(newtok) == 24 and newtok != "test-token-abc", "연결 설정: ‘새 암호 만들기’ 24자 생성")
+        stored_cfg = spage.evaluate("() => window.localStorage.getItem('dj-family-album') || ''")
+        check(newtok in stored_cfg, "연결 설정: 새 암호는 이 폰에 저장됨(새로고침해도 남음)")
         check("Code.gs" in spage.locator("#albumTokenHint").inner_text(), "연결 설정: 새 암호를 어디에 넣는지 안내")
         spage.keyboard.press("Escape")
         spage.wait_for_timeout(200)

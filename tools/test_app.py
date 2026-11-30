@@ -99,6 +99,84 @@ def route_weather(ctx):
         body=json.dumps(WX_STUB)))
 
 
+# ---- 배차조회 앱(baeccha) 배차 자료 ----
+# 홈 달력은 배차조회 앱이 배포하는 공개 JSON 을 그대로 읽습니다.
+# 검사는 실제 저장소의 배차표 파일을 그대로 응답해, 날짜마다 칸 색을 진짜 배차표와 맞춰 봅니다.
+BAECCHA_DIR = os.path.join(WS, "projects", "daejin-baeccha", "data")
+BAECCHA_PERSON = "박병수"
+WEEK_KO = ["월", "화", "수", "목", "금", "토", "일"]
+BA_BOUNDARY = {"189-1": 3, "115-1": 2, "129-1": 2, "189": 3, "187": 3}
+
+
+def route_baeccha(ctx, fail=False):
+    def handler(route):
+        if fail:
+            route.abort()
+            return
+        name = route.request.url.split("/baeccha/data/")[-1].split("?")[0]
+        path = os.path.join(BAECCHA_DIR, name)
+        if not os.path.isfile(path):
+            route.fulfill(status=404, body="not found")
+            return
+        with open(path, "rb") as f:
+            body = f.read()
+        route.fulfill(status=200, headers={"Content-Type": "application/json; charset=utf-8",
+                                           "Access-Control-Allow-Origin": "*"}, body=body)
+    ctx.route("**/baeccha/data/**", handler)
+
+
+def ba_day(ds):
+    path = os.path.join(BAECCHA_DIR, ds + ".json")
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def ba_expected(ds):
+    """그 날 박병수 님 칸 색: am · pm · off · noname · notable(표 없음)."""
+    d = ba_day(ds)
+    if d is None:
+        return "notable"
+    shifts = set()
+    for r in d.get("routes") or []:
+        for v in r.get("vehicles") or []:
+            if (v.get("am_driver") or "").replace(" ", "") == BAECCHA_PERSON:
+                shifts.add("am")
+            if (v.get("pm_driver") or "").replace(" ", "") == BAECCHA_PERSON:
+                shifts.add("pm")
+    if shifts:
+        return "pm" if "pm" in shifts else "am"
+    for route, s in (d.get("furlough") or {}).items():
+        if route != "예비" and BAECCHA_PERSON in str(s):
+            return "off"
+    return "noname"
+
+
+def ba_label(ds):
+    d = datetime.date(*(int(x) for x in ds.split("-")))
+    return "%d월 %d일 (%s)" % (d.month, d.day, WEEK_KO[d.weekday()])
+
+
+def ba_items(ds):
+    """그 날 박병수 님 배차 줄들(팝업 확인용) — 앱과 같은 규칙으로 회차를 가립니다."""
+    d = ba_day(ds)
+    out = []
+    if not d:
+        return out
+    for r in d.get("routes") or []:
+        for v in r.get("vehicles") or []:
+            for shift, key in (("am", "am_driver"), ("pm", "pm_driver")):
+                if (v.get(key) or "").replace(" ", "") != BAECCHA_PERSON:
+                    continue
+                b = BA_BOUNDARY.get(r["route"], 0)
+                trips = [t for t in (v.get("trips") or []) if (t["no"] <= b if shift == "am" else t["no"] > b)]
+                out.append({"route": r["route"], "no": v.get("no"), "vehicle": v.get("vehicle"),
+                            "shift": shift, "trips": [t.get("depart") for t in trips]})
+    return out
+
+
+
 class MockAlbum:
     """앱스 스크립트 웹 앱 가짜 서버(앨범 스위치를 켰을 때만 씀).
     - GET  : callback 이 오면 JSONP(스크립트), 아니면 JSON 으로 응답
@@ -220,7 +298,7 @@ class MockAlbum:
             self._reply(route, {"ok": False, "error": "모르는 요청입니다: " + act}, cb)
 
 
-def new_phone_ctx(browser, weather=True):
+def new_phone_ctx(browser, weather=True, baeccha=True):
     ctx = browser.new_context(
         viewport={"width": 390, "height": 844},
         device_scale_factor=2,
@@ -232,6 +310,8 @@ def new_phone_ctx(browser, weather=True):
     )
     if weather:
         route_weather(ctx)
+    if baeccha:
+        route_baeccha(ctx)
     return ctx
 
 
@@ -679,48 +759,190 @@ def main():
         check(borders["yeju"]["bg"] == "rgb(251, 255, 250)", "예주 카드는 아주 옅은 초록 배경")
         check(borders["park"]["bg"] == "rgb(255, 255, 255)", "다른 카드 배경은 흰색")
 
-        # ===== 3) 달력 =====
-        check(page.locator(".calhead .caltitle").inner_text().strip() == this_month_title,
+        # ===== 3) 배차 달력 (배차조회 앱 달력을 그대로) =====
+        page.wait_for_selector("#calCard .cald.am", timeout=20000)   # 배차표 JSON 을 받아 칸을 칠함
+        check(page.locator("#calCard .calhead .caltitle").inner_text().strip() == this_month_title,
               "달력: 이번 달 제목(%s)" % this_month_title)
-        check(page.locator(".calcell.today").count() == 1, "달력: 오늘 칸 하나 강조")
-        check(page.locator(".calcell.today .calnum").inner_text().strip() == str(now_local.day),
-              "달력: 오늘 날짜에 파란 원")
-        today_bg = page.evaluate("() => getComputedStyle(document.querySelector('.calcell.today')).backgroundColor")
-        check(today_bg == "rgb(37, 99, 235)", "달력: 오늘 강조 색이 앱 파랑 (%s)" % today_bg)
-        check(page.locator(".calweek span").all_inner_texts() == ["월", "화", "수", "목", "금", "토", "일"],
-              "달력: 요일이 월요일부터")
+        check(page.locator("#calCard .calweek span").all_inner_texts() == ["일", "월", "화", "수", "목", "금", "토"],
+              "달력: 요일이 일요일부터(배차앱과 같음)")
+        week_colors = page.evaluate("""() => {
+          const s = Array.from(document.querySelectorAll('#calCard .calweek span'));
+          return [getComputedStyle(s[0]).color, getComputedStyle(s[6]).color];
+        }""")
+        check(week_colors[0] == "rgb(208, 90, 90)" and week_colors[1] == "rgb(74, 124, 208)",
+              "달력: 일요일 빨강·토요일 파랑 (%s / %s)" % (week_colors[0], week_colors[1]))
 
-        page.click('[data-act="cal-prev"]')
-        page.wait_for_timeout(200)
-        prev_title = page.locator(".calhead .caltitle").inner_text().strip()
+        next_first = datetime.date(now_local.year + (1 if now_local.month == 12 else 0),
+                                   1 if now_local.month == 12 else now_local.month + 1, 1)
+        last_day = (next_first - datetime.timedelta(days=1)).day
+        prefix = now_local.strftime("%Y-%m")
+        exp = {}
+        for day_no in range(1, last_day + 1):
+            ds = "%s-%02d" % (prefix, day_no)
+            exp[ds] = ba_expected(ds)
+        cal_cells = page.evaluate("""() => Array.from(document.querySelectorAll('#calCard .cald')).map((b) => ({
+            date: b.dataset.date, cls: b.className, bg: getComputedStyle(b).backgroundColor }))""")
+        check(len(cal_cells) == last_day, "달력: 이번 달 날짜 %d칸" % last_day)
+        want_cls = {"am": "am", "pm": "pm", "off": "off", "noname": "noname", "notable": None}
+        wrong = []
+        for c in cal_cells:
+            k = want_cls[exp.get(c["date"], "notable")]
+            parts = c["cls"].split()
+            if k is None:
+                if any(x in parts for x in ("am", "pm", "off", "noname")):
+                    wrong.append((c["date"], c["cls"]))
+            elif k not in parts:
+                wrong.append((c["date"], c["cls"]))
+        if wrong:
+            check(False, "달력: 날짜별 색이 배차표와 어긋남 → %s" % str(wrong[:4]))
+        else:
+            check(True, "달력: 날짜마다 오전·오후·휴무 색이 실제 배차표와 일치 (%d칸)" % len(cal_cells))
+        want_bg = {"am": "rgb(220, 252, 231)", "pm": "rgb(219, 234, 254)", "off": "rgb(254, 226, 226)"}
+        seen_bg = {}
+        for c in cal_cells:
+            k = want_cls[exp.get(c["date"], "notable")]
+            if k and k not in seen_bg:
+                seen_bg[k] = c["bg"]
+        check(all(seen_bg.get(k) == v for k, v in want_bg.items() if k in seen_bg),
+              "달력: 오전 연두(#dcfce7)·오후 파랑(#dbeafe)·휴무 빨강(#fee2e2) (%s)" % seen_bg)
+        white = [c["bg"] for c in cal_cells if exp.get(c["date"]) == "notable"]
+        if white:
+            check(white[0] == "rgb(255, 255, 255)", "달력: 표 없는 날은 흰 바탕 (%s)" % white[0])
+
+        today_cell = page.locator("#calCard .cald.today")
+        check(today_cell.count() == 1 and today_cell.get_attribute("data-date") == today,
+              "달력: 오늘 칸 하나에만 표시")
+        today_mark = page.evaluate("""() => {
+          const el = document.querySelector('#calCard .cald.today');
+          return { label: getComputedStyle(el, '::before').content,
+                   bgimg: getComputedStyle(el).backgroundImage };
+        }""")
+        check("오늘" in (today_mark["label"] or ""), "달력: 오늘 칸에 작은 '오늘' 라벨 (%s)" % today_mark["label"])
+        check("gradient" in (today_mark["bgimg"] or ""), "달력: 오늘 칸은 은은한 강조")
+        sel = page.locator("#calCard .cald.on")
+        check(sel.count() == 1 and sel.get_attribute("data-date") == today, "달력: 처음엔 오늘 날짜가 선택됨")
+        sel_shadow = page.evaluate("() => getComputedStyle(document.querySelector('#calCard .cald.on')).boxShadow")
+        check("2.5px" in sel_shadow and "rgb(29, 78, 216)" in sel_shadow and sel_shadow.count("inset") == 1,
+              "달력: 고른 날짜는 파란 테두리 하나로만 (%s)" % sel_shadow)
+        check(want_cls[exp.get(today)] is None or want_cls[exp.get(today)] in (sel.get_attribute("class") or ""),
+              "달력: 고른 날짜도 교대 색은 그대로")
+
+        legend = page.locator("#calCard .callegend")
+        legend_txt = [t.strip() for t in legend.inner_text().split("\n") if t.strip()]
+        check(legend.count() == 1 and legend_txt == ["오전", "오후", "휴무"],
+              "달력: 범례 ● 오전 ● 오후 ● 휴무 (%s)" % "·".join(legend_txt))
+        check(legend.locator(".sw").count() == 3, "달력: 범례 색 점 3개")
+
+        page.click('#calCard [data-act="cal-prev"]')
+        page.wait_for_timeout(250)
+        prev_title = page.locator("#calCard .calhead .caltitle").inner_text().strip()
         check(prev_title != this_month_title, "달력: 이전 달로 이동 (%s)" % prev_title)
-        page.click('[data-act="cal-next"]')
-        page.wait_for_timeout(200)
-        check(page.locator(".calhead .caltitle").inner_text().strip() == this_month_title, "달력: 다음 달로 되돌아옴")
-        page.click('[data-act="cal-next"]')
-        page.wait_for_timeout(200)
-        check(page.locator(".calhead .caltitle").inner_text().strip() != this_month_title, "달력: 다음 달로 이동")
-        page.click('[data-act="cal-today"]')
-        page.wait_for_timeout(200)
-        check(page.locator(".calhead .caltitle").inner_text().strip() == this_month_title, "달력: ‘오늘’로 이번 달 복귀")
+        page.click('#calCard [data-act="cal-next"]')
+        page.wait_for_timeout(250)
+        check(page.locator("#calCard .calhead .caltitle").inner_text().strip() == this_month_title,
+              "달력: 다음 달로 되돌아옴")
+        page.click('#calCard [data-act="cal-next"]')
+        page.wait_for_timeout(250)
+        check(page.locator("#calCard .calhead .caltitle").inner_text().strip() != this_month_title,
+              "달력: 다음 달로 이동")
+        page.click('#calCard [data-act="cal-today"]')
+        page.wait_for_timeout(400)
+        check(page.locator("#calCard .calhead .caltitle").inner_text().strip() == this_month_title,
+              "달력: ‘오늘’로 이번 달 복귀")
 
-        # ===== 4) 날씨 (가짜 응답) =====
-        page.wait_for_selector("#viewHome .wxcard .wxgrid", timeout=15000)
-        check(page.locator("#viewHome .wxdeg").inner_text().strip() == "13°", "날씨: 현재 기온 표시")
-        tiles = page.locator("#viewHome .wxcard .wxtile .k").all_inner_texts()
-        check(tiles == ["체감", "습도", "강수확률", "바람", "자외선"], "날씨: 체감·습도·강수확률·바람·자외선 타일")
-        wtext = page.locator("#viewHome .wxcard").inner_text()
-        check("91%" in wtext and "0%" in wtext and "3.7" in wtext and "3.4" in wtext, "날씨: 타일 값 표시")
-        check("07:11" in wtext and "17:19" in wtext, "날씨: 일출·일몰")
-        check("Open-Meteo" in wtext, "날씨: 출처 Open-Meteo 표시")
-        check("미세먼지" not in wtext, "날씨: 미세먼지 항목은 넣지 않음(가짜 값 금지)")
+        # ===== 3-1) 날짜를 누르면 배차 팝업 =====
+        am_dates = [ds for ds in sorted(exp) if exp[ds] == "am"]
+        pop_date = am_dates[0] if am_dates else sorted(exp)[min(10, len(exp) - 1)]
+        page.click('#calCard .cald[data-date="%s"]' % pop_date)
+        page.wait_for_selector("#dayPopup:not([hidden])", timeout=8000)
+        page.wait_for_timeout(300)
+        check(page.locator("#dayPopupSub").inner_text().strip() == ba_label(pop_date) + " · 박병수 님",
+              "팝업: 날짜와 기사님 이름 (%s)" % page.locator("#dayPopupSub").inner_text().strip())
+        sel_cls = (page.locator('#calCard .cald[data-date="%s"]' % pop_date).get_attribute("class") or "").split()
+        check("on" in sel_cls, "팝업: 누른 날짜가 선택 표시로 남음")
+        pop_body = page.locator("#dayPopupBody")
+        popo = ba_items(pop_date)
+        if popo:
+            it0 = popo[0]
+            shape = "%s번 · 순번 %s · 차량 %s번" % (it0["route"], it0["no"], it0["vehicle"])
+            check(shape in pop_body.inner_text(), "팝업: 노선·순번·차량 (%s)" % shape)
+            check(all(t in pop_body.inner_text() for t in it0["trips"]),
+                  "팝업: 회차별 시간 %s" % "·".join(it0["trips"]))
+            check(pop_body.locator(".dpill-am" if it0["shift"] == "am" else ".dpill-pm").count() >= 1,
+                  "팝업: 오전/오후 배지")
+            check(pop_body.locator(".dcard.am, .dcard.pm, .dcard.today.am, .dcard.today.pm").count() == 1,
+                  "팝업: 그 날 교대 색 카드(오전 연두·오후 파랑)")
+        page.click("#dayPopupClose")
+        page.wait_for_timeout(250)
+        check(page.locator("#dayPopup").is_hidden(), "팝업: × 버튼으로 닫힘")
+
+        page.click('#calCard .cald[data-date="%s"]' % pop_date)
+        page.wait_for_selector("#dayPopup:not([hidden])")
+        page.wait_for_timeout(200)
+        page.mouse.click(12, 12)
+        page.wait_for_timeout(250)
+        check(page.locator("#dayPopup").is_hidden(), "팝업: 바깥을 누르면 닫힘")
+
+        page.click('#calCard .cald[data-date="%s"]' % pop_date)
+        page.wait_for_selector("#dayPopup:not([hidden])")
+        page.wait_for_timeout(200)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(250)
+        check(page.locator("#dayPopup").is_hidden(), "팝업: Escape 로 닫힘")
+
+        off_dates = [ds for ds in sorted(exp) if exp[ds] == "off"]
+        if off_dates:
+            page.click('#calCard .cald[data-date="%s"]' % off_dates[0])
+            page.wait_for_selector("#dayPopup:not([hidden])")
+            page.wait_for_timeout(250)
+            obody = page.locator("#dayPopupBody").inner_text()
+            check("휴무" in obody and "이 날은 배차가 없습니다" in obody,
+                  "팝업: 휴무/이름 없는 날은 휴무 안내 (%s)" % off_dates[0])
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
+        notable_dates = [ds for ds in sorted(exp) if exp[ds] == "notable"]
+        if notable_dates:
+            page.click('#calCard .cald[data-date="%s"]' % notable_dates[0])
+            page.wait_for_selector("#dayPopup:not([hidden])")
+            page.wait_for_timeout(250)
+            nbody = page.locator("#dayPopupBody").inner_text()
+            check("배차표" in nbody and ("준비 중" in nbody or "없습니다" in nbody),
+                  "팝업: 표 없는 날은 안내 (%s)" % notable_dates[0])
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
+
+        # ===== 4) 날씨 (가짜 응답) — 홈 카드는 간결하게 =====
+        page.wait_for_selector("#viewHome .wxcard .wxnow", timeout=15000)
+        check(page.locator("#viewHome .wxdeg").inner_text().strip() == "13°", "홈 날씨: 기온 표시")
+        hw = page.locator("#viewHome .wxcard")
+        htext = hw.inner_text()
+        check("양산 물금" in htext and "구름 조금" in htext, "홈 날씨: 동네·하늘 상태")
+        check("최저 5° · 최고 14°" in htext, "홈 날씨: 최저·최고 한 줄")
+        check(page.locator("#viewHome .wxtile").count() == 0 and page.locator("#viewHome .wxsun").count() == 0,
+              "홈 날씨: 체감·습도·강수확률·바람·자외선·일출일몰 타일은 숨김")
+        check("91%" not in htext and "07:11" not in htext and "17:19" not in htext,
+              "홈 날씨: 세부 수치는 보이지 않음")
+        check("Open-Meteo" not in htext, "홈 날씨: 출처는 짧은 시각 한 줄만")
+        check("미세먼지" not in htext, "홈 날씨: 미세먼지 항목은 넣지 않음(가짜 값 금지)")
         page.click('#viewHome .wxtabs button[data-day="1"]')
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(250)
         tmr = page.locator("#viewHome .wxcard").inner_text()
-        check("70%" in tmr and "내일 예보" in tmr, "날씨: 내일 탭으로 바꾸기")
-        check("비" in tmr, "날씨: 내일 하늘 상태(비)")
+        check("최저 4° · 최고 13°" in tmr and "비" in tmr, "홈 날씨: 내일 탭(최저·최고·비)")
+        check("내일 예보" in tmr, "홈 날씨: 내일 기준 한 줄")
         page.click('#viewHome .wxtabs button[data-day="0"]')
-        page.wait_for_timeout(200)
+        page.wait_for_timeout(250)
+
+        open_tab(page, "weather")
+        page.wait_for_selector("#viewWeather .wxgrid", timeout=15000)
+        tiles = page.locator("#viewWeather .wxtile .k").all_inner_texts()
+        check(tiles == ["체감", "습도", "강수확률", "바람", "자외선"],
+              "날씨 화면: 세부 타일은 그대로 둠(%s)" % ", ".join(tiles))
+        wtext = page.locator("#viewWeather .wxcard").inner_text()
+        check("91%" in wtext and "3.7" in wtext and "3.4" in wtext, "날씨 화면: 타일 값 표시")
+        check("07:11" in wtext and "17:19" in wtext, "날씨 화면: 일출·일몰")
+        check("Open-Meteo" in wtext, "날씨 화면: 출처 Open-Meteo 표시")
+        open_tab(page, "home")
+        page.wait_for_timeout(300)
 
         # ===== 5) 할 일 (담당자별) =====
         open_tab(page, "todos")
@@ -892,9 +1114,18 @@ def main():
         page.wait_for_timeout(300)
 
         open_tab(page, "home")
-        check(page.locator("#viewHome .calcell.has").count() >= 1, "달력: 일정 있는 날에 점")
+        check(page.locator("#viewHome .calcell, #viewHome .caldot").count() == 0,
+              "달력: 가족 일정 점은 칸에 찍지 않음(배차 색만)")
         check(page.locator("#viewHome .evline", has_text="예주 생일").count() == 1, "홈: 다가오는 일정 목록")
         check(page.locator("#viewHome .evtag", has_text="D-").count() >= 1, "홈: 일정 D-day 배지")
+        if page.locator('#calCard .cald[data-date="2026-12-15"]').count():
+            page.click('#calCard .cald[data-date="2026-12-15"]')
+            page.wait_for_selector("#dayPopup:not([hidden])")
+            page.wait_for_timeout(250)
+            check("예주 생일" not in page.locator("#dayPopupBody").inner_text(),
+                  "팝업: 가족 일정은 섞지 않음(배차만)")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
         check(page.locator("#viewHome .yejubox .yrow").count() == 2, "홈: 예주 오늘 요약(준비물·숙제 두 줄)")
 
         # ===== 9) 예주 (더보기 → 예주) =====
@@ -1006,7 +1237,8 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v5" in set_text and "app.css v8" in set_text, "설정: 앱 버전 표시")
+        check("app.js v6" in set_text and "app.css v9" in set_text and "dj-family-v9" in set_text,
+              "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
         if album_on:
@@ -1069,6 +1301,28 @@ def main():
         else:
             print("      앨범 스위치가 꺼져 있어 앨범 화면 검사는 건너뜀 (run_album_checks 는 그대로 남아 있음)")
 
+        # ===== 15-1) 배차 자료를 못 받을 때 =====
+        bctx = new_phone_ctx(browser, weather=True, baeccha=False)
+        route_baeccha(bctx, fail=True)
+        bpage = bctx.new_page()
+        bpage.goto(url, wait_until="load")
+        bpage.wait_for_selector("#calCard .cald", timeout=15000)
+        bpage.wait_for_timeout(1500)
+        check(bpage.locator("#calCard .calhead .caltitle").inner_text().strip() == this_month_title,
+              "배차 실패: 달력 껍데기는 그대로 (이번 달 제목)")
+        check(bpage.locator("#calCard .cald").count() == last_day, "배차 실패: 날짜 칸 수 유지")
+        check("배차표를 불러오지 못했어요" in bpage.locator("#calCard").inner_text(),
+              "배차 실패: 달력 안에 한 줄로 알려 줌")
+        check(bpage.locator("#viewHome .evcard").count() == 1 and bpage.locator("#viewHome .mcard").count() == 3,
+              "배차 실패: 가족앱 다른 기능은 그대로")
+        bpage.click('#calCard .cald[data-date="%s"]' % ("%s-%02d" % (prefix, min(5, last_day))))
+        bpage.wait_for_selector("#dayPopup:not([hidden])", timeout=5000)
+        check("배차표" in bpage.locator("#dayPopupBody").inner_text(), "배차 실패: 날짜를 눌러도 팝업은 열림")
+        bpage.keyboard.press("Escape")
+        bpage.wait_for_timeout(200)
+        check(bpage.locator("#dayPopup").is_hidden(), "배차 실패: 팝업 닫기도 정상")
+        bctx.close()
+
         # ===== 16) 날씨를 못 불러올 때 =====
         fctx = new_phone_ctx(browser, weather=False)
         fctx.route("**/api.open-meteo.com/**", lambda route: route.abort())
@@ -1094,6 +1348,16 @@ def main():
             page.wait_for_timeout(600)
             page.screenshot(path=os.path.join(OUT, "family_v2_phone_390.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_phone_390.png"))
+            page.screenshot(path=os.path.join(OUT, "family_cal_phone_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_cal_phone_390.png"))
+            pop_day = ([ds for ds in sorted(exp) if exp[ds] == "am"] or sorted(exp))[0]
+            page.click('#calCard .cald[data-date="%s"]' % pop_day)
+            page.wait_for_selector("#dayPopup:not([hidden])")
+            page.wait_for_timeout(400)
+            page.screenshot(path=os.path.join(OUT, "family_cal_popup_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_cal_popup_390.png"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
             open_tab(page, "letters")
             page.wait_for_timeout(600)
             page.screenshot(path=os.path.join(OUT, "family_v2_letter_390.png"))
@@ -1164,6 +1428,7 @@ def main():
             service_workers="block",
         )
         route_weather(tctx)
+        route_baeccha(tctx)
         tpage = tctx.new_page()
         terrors = []
         tpage.on("console", lambda m: terrors.append(m.text) if m.type == "error" else None)
@@ -1235,6 +1500,8 @@ def main():
         if args.shots == "1":
             tpage.screenshot(path=os.path.join(OUT, "family_v2_tablet_1024.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_tablet_1024.png"))
+            tpage.screenshot(path=os.path.join(OUT, "family_cal_tablet_1024.png"))
+            print("스크린샷:", os.path.join(OUT, "family_cal_tablet_1024.png"))
             tpage.click('#sidebar [data-tab="letters"]')
             tpage.wait_for_timeout(400)
             tpage.screenshot(path=os.path.join(OUT, "family_v2_tablet_letters.png"))

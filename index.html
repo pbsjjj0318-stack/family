@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=8">
+<link rel="stylesheet" href="app.css?v=9">
 </head>
 <body>
 
@@ -110,6 +110,21 @@
   <button type="button" class="vnav next" data-act="photo-next" aria-label="다음 사진">›</button>
 </div>
 
+<div id="dayPopup" class="daymodalwrap" hidden>
+  <div class="daymodalback" data-act="daypopup-close"></div>
+  <div class="daymodal" role="dialog" aria-modal="true" aria-labelledby="dayPopupTitle">
+    <div class="daymodalhead">
+      <div class="daymodaltitle">
+        <strong id="dayPopupTitle">내 배차</strong>
+        <span class="daymodalsub" id="dayPopupSub">날짜</span>
+      </div>
+      <button type="button" class="daymodalclose" id="dayPopupClose" data-act="daypopup-close" aria-label="닫기">×</button>
+    </div>
+    <div class="daymodalbody" id="dayPopupBody"></div>
+    <p class="daymodalfoot">대진여객 배차조회 앱의 배차표를 그대로 보여 줍니다.</p>
+  </div>
+</div>
+
 <div id="modal" class="modal" hidden>
   <div class="modalback" data-act="modal-close"></div>
   <div class="modalsheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -124,6 +139,6 @@
 <script src="firebase-config.js"></script>
 <script src="drive-config.js?v=1"></script>
 <script src="album-config.js?v=1"></script>
-<script type="module" src="app.js?v=5"></script>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

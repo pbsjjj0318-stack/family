@@ -85,6 +85,7 @@ const ui = {
   uploadFiles: null,
   uploading: false,
   calMonth: '',          /* 달력에 보이는 달 'YYYY-MM' (기본: 이번 달) */
+  calDate: '',           /* 달력에서 고른 날 'YYYY-MM-DD' (기본: 오늘) */
   expanded: {},          /* 구성원 카드 펼치기 상태 */
   letterFiles: null
 };
@@ -268,7 +269,7 @@ function renderHome() {
   document.getElementById('viewHome').innerHTML = `
     <div class="dash">
       <div class="dash-top">
-        <section class="card dashcard calcard">${calendarHtml()}</section>
+        <section class="card dashcard calcard" id="calCard">${calendarHtml()}</section>
         <section class="card dashcard evcard">
           <div class="dhead">
             <h2 class="dtitle">📅 일정</h2>
@@ -277,7 +278,7 @@ function renderHome() {
           <div class="evlist">${upcomingLinesHtml(12)}</div>
           <button type="button" class="link" data-act="go-tab" data-tab="events">전체 일정 보기 ›</button>
         </section>
-        <section class="card dashcard wxcard" data-wxcard>${weatherBodyHtml()}</section>
+        <section class="card dashcard wxcard wxcard-mini" data-wxcard data-wxcompact="1">${weatherBodyHtml({ compact: true })}</section>
       </div>
       <div class="members">${MEMBER_KEYS.map(memberCardHtml).join('')}</div>
       <div class="dash-bottom">
@@ -289,9 +290,8 @@ function renderHome() {
         : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
     </div>`;
   loadWeather();
+  baLoadMonth(calMonthKey());
 }
-
-/* ---- 달력 ---- */
 
 function monthKey(d) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
@@ -302,13 +302,195 @@ function calMonthKey() {
   return ui.calMonth;
 }
 
-/* 그 날짜에 일정이 있는지(생일·기념일은 해마다 같은 날) */
-function eventsOnDate(d) {
-  return S.events.filter((ev) => {
-    const b = parseYmd(ev.date);
-    if (b.getMonth() !== d.getMonth() || b.getDate() !== d.getDate()) return false;
-    return ev.yearly ? true : b.getFullYear() === d.getFullYear();
+function calDate() {
+  if (!ui.calDate) ui.calDate = todayYmd();
+  return ui.calDate;
+}
+
+/* ===== 배차 달력 =====
+   대진여객 배차조회 앱(https://pbsjjj0318-stack.github.io/baeccha/)의 달력을 그대로 가져왔습니다.
+   · 기준 기사님은 박병수 님 한 분으로 고정입니다.
+   · 색: 오전 연두(#dcfce7) · 오후 파랑(#dbeafe) · 휴무·표에 이름 없음 빨강(#fee2e2) · 표 없는 날 흰 바탕
+   · 가족 일정은 달력 칸에 섞지 않습니다 — 오른쪽 일정 카드와 일정 탭 목록에만 둡니다.
+   · 배차 자료는 배차조회 앱이 배포하는 공개 JSON을 그대로 읽습니다.
+       목록  https://pbsjjj0318-stack.github.io/baeccha/data/index.json
+       일별  https://pbsjjj0318-stack.github.io/baeccha/data/YYYY-MM-DD.json */
+
+const BAECCHA_BASE = 'https://pbsjjj0318-stack.github.io/baeccha/data/';
+const BAECCHA_PERSON = '박병수';
+/* 표의 굵은 세로선 = 교대 경계 (값은 '오전 마지막 회차' 번호) */
+const BA_BOUNDARY = { '189-1': 3, '115-1': 2, '129-1': 2, '189': 3, '187': 3 };
+const BA = {
+  index: [],            /* [{ date, routes }] 배차표가 있는 날 */
+  data: {},             /* 'YYYY-MM-DD' -> 배차 JSON | null */
+  pending: {},          /* 날짜 -> 받는 중인 약속 */
+  loading: {},          /* 날짜 -> true (받는 중) */
+  indexState: 'idle',   /* idle | loading | ready | error */
+  indexPromise: null,
+  triedAt: 0
+};
+let baPopupDate = null;
+let baPopupKey = null;
+let baOpenItem = null;
+
+function baHas(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+function baNorm(s) {
+  return String(s == null ? '' : s).replace(/[\s?？]/g, '');
+}
+function baLabel(ds) {
+  const p = String(ds).split('-').map(Number);
+  return p[1] + '월 ' + p[2] + '일 (' + WEEK[new Date(p[0], p[1] - 1, p[2]).getDay()] + ')';
+}
+
+/* 이름 하나가 휴무 명단 '오전 / 오후' 어느 쪽에 있는지 */
+function baHasName(str, p) {
+  if (!str) return false;
+  return String(str).split(/[\s,·、]+/).some((t) => t && baNorm(t) === p);
+}
+function baFurloughHits(d) {
+  const p = baNorm(BAECCHA_PERSON);
+  const f = (d && d.furlough) || {};
+  const hits = [];
+  Object.keys(f).forEach((route) => {
+    if (route === '예비') return;
+    const str = String(f[route] || '');
+    if (!str) return;
+    const parts = str.split('/');
+    if (parts.length === 1) {
+      if (baHasName(parts[0], p)) hits.push({ route, shift: 'all' });
+    } else {
+      if (baHasName(parts[0], p)) hits.push({ route, shift: 'am' });
+      if (baHasName(parts.slice(1).join('/'), p)) hits.push({ route, shift: 'pm' });
+    }
   });
+  return hits;
+}
+function baBoundaryOf(route, v) {
+  const b = BA_BOUNDARY[route];
+  if (!b) return 0;
+  if ((route === '189' || route === '187') && v && v.trips && v.trips.length) {
+    return Math.max(1, v.trips.length - 3);
+  }
+  return b;
+}
+function baTripList(v, shift, route) {
+  const b = baBoundaryOf(route, v);
+  const trips = v.trips || [];
+  if (!b) return trips.slice();
+  return trips.filter((t) => (shift === 'am' ? t.no <= b : t.no > b));
+}
+
+/* 그 날 박병수 님의 배차 상태 — 배차조회 앱 resolveDay 와 같은 규칙 */
+function baResolveDay(ds) {
+  if (BA.loading[ds]) return { kind: 'loading' };
+  if (!baHas(BA.data, ds)) return { kind: 'nodata' };
+  const d = BA.data[ds];
+  if (!d) return { kind: 'nodata' };
+  const p = baNorm(BAECCHA_PERSON);
+  const items = [];
+  (d.routes || []).forEach((r) => {
+    const hasB = !!BA_BOUNDARY[r.route];
+    (r.vehicles || []).forEach((v) => {
+      if (v.am_driver && baNorm(v.am_driver) === p) {
+        items.push({
+          route: r.route, vehicle: v.vehicle, company: v.company, shift: 'am', vno: v.no,
+          trips: baTripList(v, 'am', r.route), hasBoundary: hasB
+        });
+      }
+      if (v.pm_driver && baNorm(v.pm_driver) === p) {
+        items.push({
+          route: r.route, vehicle: v.vehicle, company: v.company, shift: 'pm', vno: v.no,
+          trips: baTripList(v, 'pm', r.route), hasBoundary: hasB
+        });
+      }
+    });
+  });
+  if (items.length) return { kind: 'ok', items };
+  if (baFurloughHits(d).length) return { kind: 'off' };
+  if (baHasName(((d && d.furlough) || {})['예비'], p)) return { kind: 'reserve' };
+  return { kind: 'none' };
+}
+
+/* 달력 칸 색: 'am' | 'pm' | 'off' | '' — 오전·오후에 같이 있으면 오후 색 */
+function baShift(ds) {
+  const r = baResolveDay(ds);
+  if (r.kind === 'off') return 'off';
+  if (r.kind !== 'ok') return '';
+  let am = false;
+  let pm = false;
+  r.items.forEach((it) => {
+    if (it.shift === 'pm') pm = true;
+    else if (it.shift === 'am') am = true;
+  });
+  if (pm) return 'pm';
+  if (am) return 'am';
+  return '';
+}
+
+function baIsUncertain(ds, route, no, shift) {
+  const d = BA.data[ds];
+  if (!d) return false;
+  return (d.uncertain || []).some((x) => x && x.route === route && x.no === no && (!x.shift || x.shift === shift));
+}
+
+/* 배차표가 있는 날 목록 — 한 번만 받아 두고, 실패하면 1분 뒤에 다시 시도합니다. */
+function baLoadIndex() {
+  if (BA.indexState === 'ready') return Promise.resolve(BA.index);
+  if (BA.indexState === 'loading') return BA.indexPromise;
+  if (BA.indexState === 'error' && Date.now() - BA.triedAt < 60000) return Promise.resolve(BA.index);
+  BA.indexState = 'loading';
+  BA.triedAt = Date.now();
+  BA.indexPromise = fetch(BAECCHA_BASE + 'index.json', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+    .then((j) => {
+      BA.index = ((j && j.dates) || [])
+        .map((x) => (typeof x === 'string' ? { date: x } : { date: x.date, routes: x.routes || [] }))
+        .filter((x) => x.date)
+        .sort((a, b) => (a.date < b.date ? -1 : 1));
+      BA.indexState = 'ready';
+      return BA.index;
+    })
+    .catch(() => { BA.indexState = 'error'; return BA.index; });
+  return BA.indexPromise;
+}
+
+function baLoadDate(ds) {
+  if (baHas(BA.data, ds)) return Promise.resolve(BA.data[ds]);
+  if (BA.pending[ds]) return BA.pending[ds];
+  BA.loading[ds] = true;
+  BA.pending[ds] = fetch(BAECCHA_BASE + ds + '.json', { cache: 'no-store' })
+    .then((r) => { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+    .catch(() => null)
+    .then((j) => {
+      BA.data[ds] = j;
+      delete BA.loading[ds];
+      delete BA.pending[ds];
+      return j;
+    });
+  return BA.pending[ds];
+}
+
+/* 달력에 보이는 달의 배차표만 받아 칸을 칠합니다. 받지 못해도 앱의 다른 기능은 그대로입니다. */
+function baLoadMonth(ym) {
+  return baLoadIndex()
+    .then(() => {
+      const need = BA.index
+        .map((x) => x.date)
+        .filter((d) => d.slice(0, 7) === ym && !baHas(BA.data, d) && !BA.pending[d]);
+      if (!need.length) return null;
+      return Promise.all(need.map(baLoadDate));
+    })
+    .then(() => { baRepaintCalendar(); })
+    .catch(() => { baRepaintCalendar(); });
+}
+
+function baRepaintCalendar() {
+  if (ui.tab !== 'home') return;
+  const box = document.getElementById('calCard');
+  if (box) box.innerHTML = calendarHtml();
+  if (baPopupDate) baRenderDayPopup();
 }
 
 function calendarHtml() {
@@ -316,34 +498,176 @@ function calendarHtml() {
   const parts = key.split('-').map(Number);
   const y = parts[0];
   const m = parts[1];
-  const first = new Date(y, m - 1, 1);
-  const pad = (first.getDay() + 6) % 7;      /* 월요일부터 시작 */
-  const start = new Date(y, m - 1, 1 - pad);
+  const firstW = new Date(y, m - 1, 1).getDay();   /* 0 = 일요일 */
+  const lastD = new Date(y, m, 0).getDate();
   const today = todayYmd();
-  const days = [];
-  for (let i = 0; i < 42; i += 1) {
-    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    days.push({ d, out: d.getMonth() !== m - 1, has: eventsOnDate(d).length > 0, isToday: ymd(d) === today });
+  const sel = calDate();
+  const have = {};
+  BA.index.forEach((x) => { if (x.date.slice(0, 7) === key) have[x.date] = true; });
+
+  const cells = [];
+  for (let i = 0; i < firstW; i += 1) cells.push('<div class="calpad"></div>');
+  for (let d = 1; d <= lastD; d += 1) {
+    const ds = key + '-' + String(d).padStart(2, '0');
+    const sh = baShift(ds);
+    let cls = 'cald';
+    if (sh) cls += ' ' + sh;
+    else if (have[ds] && !BA.loading[ds] && baHas(BA.data, ds) && BA.data[ds]) cls += ' noname';
+    if (ds === sel) cls += ' on';
+    if (ds === today) cls += ' today';
+    const shName = { am: ' 오전', pm: ' 오후', off: ' 휴무' }[sh] || '';
+    cells.push(`<button type="button" class="${cls}" data-act="cal-day" data-date="${ds}" aria-label="${baLabel(ds)}${shName}">`
+      + `<span class="dn">${d}</span></button>`);
   }
-  /* 아래쪽에 이번 달이 없는 줄만 있으면 빼서 카드를 짧게 합니다. */
-  while (days.length > 35 && days.slice(-7).every((x) => x.out)) days.length -= 7;
-  let cells = '';
-  days.forEach((x) => {
-    cells += `<div class="calcell${x.out ? ' out' : ''}${x.isToday ? ' today' : ''}${x.has ? ' has' : ''}"${x.isToday ? ' aria-current="date"' : ''}>`
-      + `<span class="calnum">${x.d.getDate()}</span>`
-      + (x.has ? '<span class="caldot"></span>' : '')
-      + '</div>';
-  });
+
   const isThisMonth = key === monthKey(new Date());
   return `
     <div class="calhead">
-      <button type="button" class="calnav" data-act="cal-prev" aria-label="이전 달">‹</button>
+      <button type="button" class="calnav" data-act="cal-prev" aria-label="이전 달">◀</button>
       <div class="caltitle">${y}년 ${m}월</div>
-      <button type="button" class="calnav" data-act="cal-next" aria-label="다음 달">›</button>
+      <button type="button" class="calnav" data-act="cal-next" aria-label="다음 달">▶</button>
       ${isThisMonth ? '' : '<button type="button" class="caltoday" data-act="cal-today">오늘</button>'}
     </div>
-    <div class="calweek">${['월', '화', '수', '목', '금', '토', '일'].map((w) => `<span>${w}</span>`).join('')}</div>
-    <div class="calgrid">${cells}</div>`;
+    <div class="calweek">${['일', '월', '화', '수', '목', '금', '토'].map((w) => `<span>${w}</span>`).join('')}</div>
+    <div class="calgrid">${cells.join('')}</div>
+    <div class="callegend">
+      <span class="lg"><i class="sw am"></i>오전</span>
+      <span class="lg"><i class="sw pm"></i>오후</span>
+      <span class="lg"><i class="sw off"></i>휴무</span>
+    </div>
+    ${BA.indexState === 'error' ? '<div class="calfoot err">배차표를 불러오지 못했어요. 잠시 뒤 ↻로 다시 불러와 주세요.</div>' : ''}`;
+}
+
+/* ---- 날짜를 누르면 열리는 내 배차 팝업 (배차조회 앱 openDayPopup 그대로) ---- */
+
+function baTripHtml(t, big) {
+  const time = t.depart ? t.depart : (t.raw || '—');
+  if (big) return '<span class="dcell"><em>' + t.no + '회</em><strong>' + esc(time) + '</strong></span>';
+  return '<span class="dtr"><b>' + t.no + '회</b>' + esc(time) + '</span>';
+}
+
+/* 배차조회 앱 cardHtml 그대로 — 가족앱 카드와 겹치지 않게 d 로 시작하는 이름을 씁니다. */
+function baCardHtml(ds, opts) {
+  const o = opts || {};
+  const info = baResolveDay(ds);
+  const isToday = ds === o.todayDate;
+  let shiftCls = '';
+  if ((isToday || o.shiftTint) && info.kind === 'ok' && info.items.length) {
+    const sh0 = info.items[0].shift;
+    const same = info.items.every((x) => x.shift === sh0);
+    if (same && sh0 === 'am') shiftCls = ' am';
+    else if (o.shiftTint && !isToday && same && sh0 === 'pm') shiftCls = ' pm';
+  }
+  const cls = 'dcard' + (isToday ? ' today' : '') + shiftCls;
+  const dateBit = '<span class="ddate">' + baLabel(ds) + '</span>';
+
+  if (info.kind === 'loading') {
+    return '<div class="' + cls + ' dempty"><div class="dtop">' + dateBit +
+      '<span class="dpill">불러오는 중</span></div></div>';
+  }
+  if (info.kind === 'nodata') {
+    const future = ds > todayYmd();
+    return '<div class="' + cls + ' dempty"><div class="dtop">' + dateBit +
+      '<span class="dpill">' + (future ? '배차표 준비 중' : '배차표 없음') + '</span></div>' +
+      '<div class="dnote">' + (future ? '이 날 표가 아직 카페에 올라오지 않았습니다.' : '이 날짜 배차표가 아직 없습니다.') + '</div></div>';
+  }
+  if (info.kind === 'off' || info.kind === 'none') {
+    return '<div class="' + cls + ' dempty doffcard"><div class="dtop">' + dateBit +
+      '<span class="dpill dpill-off">휴무</span></div>' +
+      '<div class="dnote">이 날은 배차가 없습니다.</div></div>';
+  }
+  if (info.kind === 'reserve') {
+    return '<div class="' + cls + ' dempty"><div class="dtop">' + dateBit +
+      '<span class="dpill">예비</span></div>' +
+      '<div class="dnote">예비 명단에 있습니다. 배차는 당일 정해질 수 있습니다.</div></div>';
+  }
+
+  const pills = info.items.map((it) => (
+    (it.vno ? '<span class="dpill dpill-seq">순번 ' + it.vno + '</span>' : '') +
+    '<span class="dpill dpill-shift ' + (it.shift === 'am' ? 'dpill-am' : 'dpill-pm') + '">' +
+    (it.shift === 'am' ? '오전' : '오후') + '</span>'
+  )).join('');
+  const body = info.items.map((it) => {
+    const meta = it.route + '번 · ' + (it.vno ? ('순번 ' + it.vno + ' · ') : '') +
+      (it.vehicle ? ('차량 ' + it.vehicle + '번') : (it.company || '차량 정보 없음'));
+    const trips = it.trips.length
+      ? it.trips.map((t) => baTripHtml(t, false)).join('')
+      : '<span class="dhint">이 교대 회차 없음</span>';
+    const bigTrips = it.trips.length
+      ? '<div class="dbig">' + it.trips.map((t) => baTripHtml(t, true)).join('') + '</div>'
+      : '';
+    const key = it.route + '|' + it.vno + '|' + it.shift;
+    let extra = '';
+    if (!it.hasBoundary) {
+      extra = '<div class="dnote">이 노선은 표에 교대 구분선이 없어 전체 회차를 표시합니다.</div>';
+    }
+    if (baIsUncertain(ds, it.route, it.vno, it.shift)) {
+      extra += '<div class="dnote">이 줄은 이름 판독이 불확실합니다(다른 이름일 수 있음).</div>';
+    }
+    return '<div class="ditem' + (it.trips.length ? ' tap' : '') + (baOpenItem === key ? ' open' : '') + '"' +
+      (it.trips.length ? ' role="button" tabindex="0" data-act="ba-item" data-key="' + esc(key) + '"' : '') + '>' +
+      '<div class="dmeta">' + esc(meta) + '</div>' +
+      '<div class="dtrips">' + trips + '</div>' + bigTrips + extra + '</div>';
+  }).join('');
+
+  return '<div class="' + cls + '"><div class="dtop">' + dateBit +
+    (isToday ? '<span class="dpill dpill-today">오늘</span>' : '') +
+    '<span class="dspacer"></span>' + pills + '</div>' + body + '</div>';
+}
+
+function baPopupRenderKey(ds) {
+  return ds + '|' + (BA.loading[ds] ? 'L' : (baHas(BA.data, ds) ? 'D' : 'N')) + '|' + (baOpenItem || '');
+}
+
+function baRenderDayPopup() {
+  const wrap = document.getElementById('dayPopup');
+  if (!wrap) return;
+  const ds = baPopupDate;
+  if (!ds) {
+    wrap.hidden = true;
+    document.body.classList.remove('dayopen');
+    baPopupKey = null;
+    return;
+  }
+  document.getElementById('dayPopupSub').textContent = baLabel(ds) + ' · ' + BAECCHA_PERSON + ' 님';
+  const key = baPopupRenderKey(ds);
+  if (key !== baPopupKey) {
+    baPopupKey = key;
+    document.getElementById('dayPopupBody').innerHTML = baCardHtml(ds, { todayDate: todayYmd(), shiftTint: true });
+  }
+  wrap.hidden = false;
+  document.body.classList.add('dayopen');
+}
+
+function baOpenDayPopup(ds) {
+  if (!ds) return;
+  baPopupDate = ds;
+  baPopupKey = null;
+  baOpenItem = null;
+  baRenderDayPopup();
+  /* 그 날 배차표를 아직 안 받았으면 받아서 그립니다(목록에 있는 날만 요청). */
+  baLoadIndex().then(() => {
+    if (baPopupDate !== ds) return;
+    const inIndex = BA.index.some((x) => x.date === ds);
+    if (inIndex && !baHas(BA.data, ds) && !BA.loading[ds]) {
+      BA.loading[ds] = true;
+      baRenderDayPopup();
+      baLoadDate(ds).then(() => {
+        baRepaintCalendar();
+        if (baPopupDate === ds) { baPopupKey = null; baRenderDayPopup(); }
+      });
+    } else if (inIndex) {
+      baRenderDayPopup();
+    }
+  });
+  const btn = document.getElementById('dayPopupClose');
+  if (btn) { try { btn.focus({ preventScroll: true }); } catch (err) { /* 무시 */ } }
+}
+
+function baCloseDayPopup() {
+  if (!baPopupDate) return;
+  baPopupDate = null;
+  baRenderDayPopup();
 }
 
 /* ---- 다가오는 일정 (대시보드 오른쪽 목록) ---- */
@@ -527,10 +851,15 @@ async function loadWeather(force) {
 }
 
 function paintWeather() {
-  document.querySelectorAll('[data-wxcard]').forEach((el) => { el.innerHTML = weatherBodyHtml(); });
+  document.querySelectorAll('[data-wxcard]').forEach((el) => {
+    el.innerHTML = weatherBodyHtml({ compact: el.dataset.wxcompact === '1' });
+  });
 }
 
-function weatherBodyHtml() {
+/* compact: 홈 카드용 — 오늘/내일 탭·큰 기온·최저/최고·하늘만 보이고
+   체감·습도·바람·자외선·일출일몰 타일은 숨깁니다(날씨 화면에서는 그대로 보임). */
+function weatherBodyHtml(opts) {
+  const compact = !!(opts && opts.compact);
   const day = wxState.day || 0;
   const tabs = `<div class="wxtabs">
     <button type="button" data-act="wx-day" data-day="0" class="${day === 0 ? 'on' : ''}">오늘</button>
@@ -568,7 +897,7 @@ function weatherBodyHtml() {
     stamp = '기상 ' + wxTime(cur.time) + ' 기준';
   } else {
     deg = wxNum(pick(daily.temperature_2m_max, 1)) + '°';
-    sub = '최저 ' + wxNum(pick(daily.temperature_2m_min, 1)) + '°';
+    sub = '최저 ' + wxNum(pick(daily.temperature_2m_min, 1)) + '° · 최고 ' + wxNum(pick(daily.temperature_2m_max, 1)) + '°';
     code = pick(daily.weather_code, 1);
     const uv = wxUv(pick(daily.uv_index_max, 1));
     tiles = [
@@ -592,14 +921,14 @@ function weatherBodyHtml() {
       </div>
       <div class="wxsky"><span class="wxico" aria-hidden="true">${sky[1]}</span><span>${sky[0]}</span></div>
     </div>
-    <div class="wxgrid">
+    ${compact ? '' : `<div class="wxgrid">
       ${tiles.map(([k, v, u]) => `<div class="wxtile"><span class="k">${k}</span><span class="v">${v}${u ? '<small>' + u + '</small>' : ''}</span></div>`).join('')}
     </div>
     <div class="wxsun">
       <span>일출 <b>${rise || '–'}</b></span>
       <span>일몰 <b>${set || '–'}</b></span>
-    </div>
-    <div class="wxsrc">${stamp} · Open-Meteo</div>`;
+    </div>`}
+    <div class="wxsrc">${compact ? stamp : stamp + ' · Open-Meteo'}</div>`;
 }
 
 function renderWeather() {
@@ -736,7 +1065,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v5 · app.css v8 · 캐시 dj-family-v8</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v6 · app.css v9 · 캐시 dj-family-v9</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1521,6 +1850,7 @@ async function refreshPhotos() {
 
 function goTab(tab) {
   if (TABS.indexOf(tab) < 0) tab = 'home';
+  baCloseDayPopup();
   ui.tab = tab;
   if (location.hash.replace('#', '') !== tab) {
     try { history.replaceState(null, '', '#' + tab); } catch (err) { /* 무시 */ }
@@ -1735,8 +2065,24 @@ document.addEventListener('click', async (e) => {
     }
     case 'cal-today':
       ui.calMonth = monthKey(new Date());
+      ui.calDate = todayYmd();
       render();
       break;
+    case 'cal-day':
+      ui.calDate = el.dataset.date || '';
+      baRepaintCalendar();
+      baOpenDayPopup(ui.calDate);
+      break;
+    case 'daypopup-close':
+      baCloseDayPopup();
+      break;
+    case 'ba-item': {
+      const k = el.dataset.key;
+      baOpenItem = baOpenItem === k ? null : k;
+      baPopupKey = null;
+      baRenderDayPopup();
+      break;
+    }
     case 'wx-day':
       wxState.day = Number(el.dataset.day) === 1 ? 1 : 0;
       paintWeather();
@@ -2310,6 +2656,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!document.getElementById('viewer').hidden) closeViewer();
     else if (!document.getElementById('modal').hidden) closeModal();
+    else if (!document.getElementById('dayPopup').hidden) baCloseDayPopup();
   }
 });
 

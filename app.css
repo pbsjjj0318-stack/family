@@ -276,25 +276,125 @@ input[type=file]{width:100%;font-size:14.5px;color:var(--muted);background:#f8fa
 .calhead{display:flex;align-items:center;gap:6px;margin-bottom:8px}
 .calhead .calnav{
   flex:0 0 auto;width:34px;height:34px;border-radius:11px;border:1px solid var(--line);
-  background:#fff;color:var(--muted);font-size:17px;font-weight:800;line-height:1;
+  background:#fff;color:var(--muted);font-size:13px;font-weight:800;line-height:1;
 }
 .calhead .caltitle{flex:1;text-align:center;font-size:17.5px;font-weight:800;letter-spacing:-.3px}
 .calhead .caltoday{border:1px solid var(--blue-line);background:var(--blue-bg);color:var(--blue);border-radius:10px;font-size:12.5px;font-weight:800;padding:5px 9px}
-.calweek,.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.calweek,.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .calweek{margin-bottom:4px}
-.calweek span{text-align:center;font-size:12.5px;font-weight:800;color:var(--muted);padding:3px 0}
-.calweek span:nth-child(6){color:var(--blue)}
-.calweek span:nth-child(7){color:#d33}
-.calcell{
-  position:relative;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  border-radius:11px;font-size:14.5px;font-weight:700;color:#26344a;
+.calweek span{text-align:center;font-size:12.5px;font-weight:800;color:var(--soft);padding:3px 0}
+/* 일요일 빨강 · 토요일 파랑 (배차조회 앱과 같은 일~토 순서) */
+.calweek span:first-child{color:#d05a5a}
+.calweek span:last-child{color:#4a7cd0}
+.calpad{height:38px}
+/* 배차조회 앱 날짜 칩 — 오전 연누 · 오후 파랑 · 휴무(이름 없음) 빨강 · 표 없는 날 흰 바탕 */
+.cald{
+  position:relative;border:0;background:#fff;border-radius:10px;height:38px;padding:0;
+  color:#43506a;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;
 }
-.calcell.out{color:#b7c2d3;font-weight:600}
-.calcell .calnum{line-height:1.2}
-.calcell.today{background:var(--blue);color:#fff;font-weight:800;box-shadow:0 3px 8px rgba(37,99,235,.3)}
-.calcell.has .caldot{width:5px;height:5px;border-radius:50%;background:var(--rose);margin-top:3px}
-.calcell.today.has .caldot{background:#fff}
-.calcell.today .caldot{margin-top:2px}
+.cald .dn{position:relative;z-index:1;line-height:1.15}
+.cald.am{background:#dcfce7;color:#1c2b45;font-weight:900;box-shadow:inset 0 0 0 1px #86efac}
+.cald.pm{background:#dbeafe;color:#1c2b45;font-weight:900;box-shadow:inset 0 0 0 1px #93c5fd}
+.cald.off,.cald.noname{background:#fee2e2;color:#1c2b45;font-weight:900;box-shadow:inset 0 0 0 1px #fca5a5}
+/* 오늘 — 선택테두리와 헷갈리지 않게 아주 옅은 파란 바탕 + 작은 '오늘' 글자 */
+.cald.today{background-image:linear-gradient(rgba(29,78,216,.10),rgba(29,78,216,.10))}
+.cald.today::before{
+  content:'오늘';position:absolute;left:0;right:0;top:1px;text-align:center;
+  font-size:8px;line-height:9px;font-weight:900;color:#1d4ed8;letter-spacing:-.2px;opacity:.95;
+}
+/* 고른 날짜 — 교대 색은 그대로 둔 채 파란 테두리 하나로만 */
+.cald.on,
+.cald.today.on,.cald.am.on,.cald.pm.on,.cald.off.on,.cald.noname.on{
+  box-shadow:inset 0 0 0 2.5px #1d4ed8;
+}
+.cald:focus{outline:none}
+.cald:focus-visible:not(.on){outline:2px solid rgba(29,78,216,.6);outline-offset:1px;border-radius:10px}
+.callegend{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:9px;color:#5b6577;font-size:11.5px;font-weight:800}
+.callegend .lg{display:inline-flex;align-items:center;gap:4px}
+.callegend .sw{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,35,60,.14)}
+.callegend .sw.am{background:#86efac}
+.callegend .sw.pm{background:#93c5fd}
+.callegend .sw.off{background:#fca5a5}
+.calfoot{margin-top:7px;color:var(--soft);font-size:11.5px;font-weight:700;text-align:center}
+.calfoot.err{color:#b91c1c}
+
+/* ===== 날짜를 누를 때 열리는 내 배차 팝업 (배차조회 앱 팝업을 그대로) ===== */
+body.dayopen{overflow:hidden}
+.daymodalwrap{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;padding:16px}
+.daymodalback{position:absolute;inset:0;background:rgba(15,23,42,.45)}
+.daymodal{
+  position:relative;width:100%;max-width:420px;max-height:86vh;display:flex;flex-direction:column;
+  background:#fff;border-radius:20px;padding:14px 14px calc(12px + env(safe-area-inset-bottom));
+  box-shadow:0 18px 44px rgba(12,20,35,.32);animation:daymodalpop .16s ease-out;
+}
+@keyframes daymodalpop{from{opacity:.45;transform:translateY(7px) scale(.985)}to{opacity:1;transform:none}}
+.daymodalhead{display:flex;align-items:flex-start;gap:10px;padding:2px 2px 10px}
+.daymodaltitle{flex:1 1 auto;min-width:0}
+.daymodaltitle strong{display:block;font-size:14px;font-weight:900;color:var(--blue);letter-spacing:-.2px}
+.daymodaltitle .daymodalsub{display:block;margin-top:1px;font-size:19px;font-weight:900;color:#0b1220;letter-spacing:-.4px}
+.daymodalclose{
+  flex:0 0 auto;width:38px;height:38px;border:0;border-radius:50%;background:#eef1f6;color:#3b4757;
+  font-size:23px;line-height:1;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.daymodalclose:active{background:#e1e6ef}
+.daymodalbody{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 2px 2px}
+.daymodalfoot{margin:10px 2px 0;color:var(--soft);font-size:12.5px;font-weight:700;text-align:center}
+
+/* 팝업 안 배차 카드 — 가족앱 카드와 겹치지 않게 d 로 시작하는 이름 */
+.dcard{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 16px 14px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.dcard.today{
+  background:linear-gradient(180deg,#eaf3ff 0%,#dbe9ff 100%);border-color:#9fbdf2;
+  border-left:7px solid var(--blue);padding:17px 16px 16px 12px;
+  box-shadow:0 4px 16px rgba(29,78,216,.20),0 0 0 2px rgba(29,78,216,.08);
+}
+.dcard.today .ddate{font-size:22px;color:#0b2f7a}
+.dcard.today .dmeta{color:#1a3f7d;font-size:15.5px}
+.dpill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:800;background:#eaeef5;color:#5b6577;white-space:nowrap}
+.dpill-today{background:var(--blue);color:#fff}
+.dcard.today .dpill-today{font-size:13.5px;padding:4px 12px;box-shadow:0 1px 4px rgba(29,78,216,.35)}
+.dpill-seq{background:#e8eefb;color:#1d4ed8;border:1px solid #cfdcf5}
+.dpill-am{background:#dbeafe;color:#1d4ed8}
+.dpill-pm{background:#ffedd5;color:#c2410c}
+.dcard.today .dpill-am{background:#1d4ed8;color:#fff}
+.dcard.today .dpill-pm{background:#ea580c;color:#fff}
+.dpill-off{background:#dc2626;color:#fff;font-size:14.5px;padding:4px 13px;font-weight:900;box-shadow:0 2px 6px rgba(220,38,38,.28);letter-spacing:.3px}
+.dcard.dempty{background:#f7f9fc;border-style:dashed;box-shadow:none}
+.dcard.doffcard{background:#fff5f5;border:1.5px solid #fecaca;border-left:5px solid #dc2626}
+.dcard.doffcard .dnote{color:#991b1b;font-weight:700}
+.dtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dspacer{flex:1 1 auto}
+.ddate{font-size:19px;font-weight:800;letter-spacing:-.3px}
+.dmeta{margin-top:7px;color:#46536a;font-size:15px;font-weight:800}
+.dnote{margin-top:7px;color:#7b8699;font-size:14px;font-weight:600}
+.dhint{color:var(--soft);font-weight:700;font-size:14px}
+.dtrips{
+  margin-top:9px;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:5px 6px;padding-bottom:2px;scrollbar-width:none;
+  font-size:21.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.2px;
+}
+.dcard.today .dtrips{font-size:23px;color:#0f1f38;font-weight:900;flex-wrap:nowrap;overflow-x:auto;gap:5px 6px;padding-bottom:2px;scrollbar-width:none}
+.dtrips::-webkit-scrollbar{display:none}
+.dtrips .dtr{flex:0 0 auto}
+.dcard.today .dtrips .dtr b{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:900}
+.dtr b{font-weight:900;color:#1d4ed8;background:#dfe8fd;border:1px solid #c2d3f8;border-radius:7px;padding:1px 4px;font-size:.56em;margin-right:4px;letter-spacing:-.2px;white-space:nowrap}
+.ditem+.ditem{margin-top:12px;padding-top:12px;border-top:1px dashed #d8e2f5}
+.dcard.am{background:#f3fbe8;border-color:#d3eab6;border-left:5px solid #86c33a;padding-left:12px}
+.dcard.pm{background:linear-gradient(180deg,#eaf3ff 0%,#dbe9ff 100%);border-color:#9fbdf2;border-left:5px solid var(--blue);padding-left:12px}
+.dcard.today.am{background:linear-gradient(180deg,#f3fce8 0%,#e4f6cf 100%);border-color:#b9e08c;border-left:7px solid #7cb62f;box-shadow:0 4px 16px rgba(101,163,13,.20),0 0 0 2px rgba(101,163,13,.08)}
+.ditem.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dbig{display:none;margin-top:9px;grid-template-columns:1fr 1fr;gap:8px}
+.ditem.open .dtrips{display:none}
+.ditem.open .dbig{display:grid}
+.dcell{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;border-radius:10px;
+  background:#f6f9ff;border:1px solid #dbe6f8;padding:6px 9px;
+}
+.dcell em{font-style:normal;font-size:13.5px;font-weight:900;color:#1d4ed8;background:#dfe8fd;border:1px solid #c2d3f8;border-radius:7px;padding:1px 6px}
+.dcell strong{font-size:25px;font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+/* 팝업 제목에 날짜가 이미 있어 카드 안의 날짜는 숨기고 배지 줄만 남깁니다 */
+.daymodalbody .ddate{display:none}
+.daymodalbody .dspacer{display:none}
+.daymodalbody .dnote{word-break:keep-all}
+.daymodalbody .dtrips,.daymodalbody .dcard.today .dtrips{flex-wrap:wrap;overflow-x:visible;font-size:19px}
 
 /* 일정 목록 (대시보드) */
 .evlist{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:290px;padding-right:2px}
@@ -337,6 +437,10 @@ input[type=file]{width:100%;font-size:14.5px;color:var(--muted);background:#f8fa
 .wxsun span{flex:1;background:#fffaf0;border:1px solid #fbeccd;border-radius:12px;padding:7px 9px;font-size:12.5px;font-weight:700;color:#8a6320}
 .wxsun b{font-size:14.5px;color:#17233a;margin-left:3px}
 .wxsrc{margin-top:8px;font-size:11.5px;font-weight:700;color:var(--soft);text-align:right}
+/* 홈 날씨 카드는 간결하게 — 큰 기온·최저/최고·하늘만 보이고, 세부 타일·일출일몰은 날씨 화면에서 */
+.wxcard-mini .wxnow{margin-bottom:0}
+.wxcard-mini .wxgrid,.wxcard-mini .wxsun{display:none}
+.wxcard-mini .wxsrc{margin-top:6px;font-size:11px}
 
 /* ===== 구성원 카드 ===== */
 .members{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}

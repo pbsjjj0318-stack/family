@@ -315,6 +315,33 @@ def new_phone_ctx(browser, weather=True, baeccha=True):
     return ctx
 
 
+def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
+    """시각을 fixed_iso 로 고정한 화면 — 진행률·남은 시간을 정해진 값으로 확인할 때."""
+    ctx = browser.new_context(
+        viewport={"width": width, "height": height},
+        device_scale_factor=2,
+        is_mobile=mobile,
+        has_touch=mobile,
+        locale="ko-KR",
+        timezone_id="Asia/Seoul",
+        service_workers="block",
+    )
+    ctx.add_init_script("""
+      (() => {
+        window.__fixed = new Date('%s').getTime();
+        const Real = Date;
+        class FakeDate extends Real {
+          constructor(...a) { if (!a.length) super(window.__fixed); else super(...a); }
+          static now() { return window.__fixed; }
+        }
+        window.Date = FakeDate;
+      })();
+    """ % fixed_iso)
+    route_weather(ctx)
+    route_baeccha(ctx)
+    return ctx
+
+
 def open_tab(page, tab):
     """폰: 하단 탭 중 있으면 그 탭, 나머지(가정통신문·날씨·예주·메모·설정)는 더보기에서."""
     if tab in ("home", "events", "album", "todos"):
@@ -1341,7 +1368,7 @@ def main():
             page.wait_for_timeout(350)
             acad_tl = page.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .yejucard .ytl .ytli')).map((li) => ({
                 time: li.querySelector('.ytime').textContent.trim(),
-                main: li.querySelector('.ymain').innerText.trim()
+                main: li.querySelector('.ymain').firstChild.textContent.trim()
               }))""")
             check([r["time"] for r in acad_tl] == ["14:45", "15:10", "16:20~17:10", "17:30~"],
                   "학원 편집: 홈 ‘예주 오늘’ 시간표에 시간순 반영 (%s)" % " / ".join(r["time"] for r in acad_tl))
@@ -1463,7 +1490,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v10" in set_text and "app.css v13" in set_text and "dj-family-v14" in set_text,
+        check("app.js v11" in set_text and "app.css v15" in set_text and "dj-family-v15" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
@@ -1643,18 +1670,7 @@ def main():
         ctx.close()
 
         # ============ 예주 오늘 타임스케줄 (시각을 화요일 16:40으로 고정) ============
-        yctx = new_phone_ctx(browser)
-        yctx.add_init_script("""
-          (() => {
-            const FIXED = new Date('2026-12-01T16:40:00+09:00').getTime();
-            const Real = Date;
-            class FakeDate extends Real {
-              constructor(...a) { if (!a.length) super(FIXED); else super(...a); }
-              static now() { return FIXED; }
-            }
-            window.Date = FakeDate;
-          })();
-        """)
+        yctx = clock_ctx(browser, "2026-12-01T16:40:00+09:00")
         ypage = yctx.new_page()
         yerrors = []
         ypage.on("console", lambda m: yerrors.append(m.text) if m.type == "error" else None)
@@ -1677,9 +1693,179 @@ def main():
         check("진행 중" in yrows[2]["main"], "예주 타임스케줄: 진행 중 배지")
         check(ypage.locator("#viewHome .yejucard .ytli.done .ydot").first.inner_text().strip() == "✓",
               "예주 타임스케줄: 지난 항목은 체크 표시")
+
+        # ---- 진행률 바 · 현재 시각 · 진행 중 미니 막대 · 다음 카운트다운 (16:40) ----
+        yprog = ypage.evaluate("""() => {
+            const w = document.querySelector('#viewHome .yejucard [data-ytl]');
+            const track = w && w.querySelector('.yptrack');
+            const fill = w && w.querySelector('.ypfill');
+            const mark = w && w.querySelector('.ypmark');
+            const tb = track ? track.getBoundingClientRect() : null;
+            const now = w && w.querySelector('.ypnow');
+            const state = w && w.querySelector('.ypstate');
+            return {
+              has: !!track,
+              now: now ? now.textContent.trim() : '',
+              state: state ? state.textContent.trim() : '',
+              pct: track ? Number(track.getAttribute('aria-valuenow')) : -1,
+              aria: track ? [track.getAttribute('aria-valuemin'), track.getAttribute('aria-valuemax')] : [],
+              fillW: fill ? fill.getBoundingClientRect().width : 0,
+              trackX: tb ? tb.x : 0,
+              trackW: tb ? tb.width : 0,
+              markX: mark ? mark.getBoundingClientRect().x : 0,
+              times: w ? Array.from(w.querySelectorAll('.yptimes span')).map((s) => s.textContent.trim()) : [],
+              mins: w ? Array.from(w.querySelectorAll('.ymini')).map((m) => {
+                    const f = m.querySelector('.yminifill');
+                    return {w: m.getBoundingClientRect().width, f: f ? f.getBoundingClientRect().width : 0};
+                  }) : [],
+              metas: w ? Array.from(w.querySelectorAll('.ymeta')).map((m) => m.textContent.trim()) : [],
+              badges: w ? Array.from(w.querySelectorAll('.ybadge')).map((b) => b.textContent.trim()) : []
+            };
+          }""")
+        check(yprog["has"], "예주 진행률: 진행 바 표시")
+        check(yprog["now"] == "지금 16:40", "예주 진행률: 현재 시각 표시 (%s)" % yprog["now"])
+        check(yprog["pct"] == 52, "예주 진행률: 16:40은 14:40~18:30 중 52%% (%d%%) " % yprog["pct"])
+        check(yprog["aria"] == ["0", "100"], "예주 진행률: aria-valuemin·max")
+        check(yprog["state"] == "진행률 52% · 2/4 완료", "예주 진행률: 상태 문구 (%s)" % yprog["state"])
+        fw = yprog["fillW"] / yprog["trackW"] if yprog["trackW"] else 0
+        check(abs(fw - 0.52) < 0.03, "예주 진행률: 채움 막대가 52%%만큼 (%d%%)" % round(fw * 100))
+        mx = (yprog["markX"] - yprog["trackX"]) / yprog["trackW"] if yprog["trackW"] else 0
+        check(abs(mx - 0.52) < 0.03, "예주 진행률: 현재 시각 마커가 52%% 자리 (%d%%)" % round(mx * 100))
+        check(yprog["times"] == ["14:40", "18:30"], "예주 진행률: 트랙 양끝 시작·종료 시각 (%s)" % " ~ ".join(yprog["times"]))
+        check(len(yprog["mins"]) == 1 and yprog["mins"][0]["w"] > 0
+              and 0 < yprog["mins"][0]["f"] / yprog["mins"][0]["w"] < 1,
+              "예주 진행률: 진행 중 항목에 미니 막대")
+        mw = yprog["mins"][0]["f"] / yprog["mins"][0]["w"] if yprog["mins"] else 0
+        check(abs(mw - 0.17) < 0.05, "예주 진행률: 미니 막대가 그 일정 안의 17%% (%d%%)" % round(mw * 100))
+        check(yprog["metas"] == ["50분 남음", "1시간 뒤"], "예주 진행률: 남은 분·다음까지 (%s)" % " / ".join(yprog["metas"]))
+        check(yprog["badges"] == ["진행 중", "다음"], "예주 진행률: 진행 중·다음 배지 (%s)" % "·".join(yprog["badges"]))
+
+        if args.shots == "1":
+            shot = os.path.join(OUT, "family_yeju_timeline_390.png")
+            ypage.locator("#viewHome .yejucard").screenshot(path=shot)
+            print("스크린샷:", shot)
+
         open_tab(ypage, "yeju")
         ypage.wait_for_timeout(300)
         check(ypage.locator("#viewYeju .ytl .ytli").count() == 4, "예주 탭: 오늘 타임스케줄도 같은 순서로")
+        check(ypage.locator("#viewYeju .yprog .yptrack").count() == 1, "예주 탭: 진행 바도 함께")
+
+        # ---- 자동 갱신: 시간이 지나면 진행 바·현재 시각이 따라 옴직임 (1분 타이머·화면 복귀 갱신) ----
+        ypage.evaluate("""() => {
+            window.__fixed = new Date('2026-12-01T17:50:00+09:00').getTime();
+            document.dispatchEvent(new Event('visibilitychange'));
+          }""")
+        ypage.wait_for_timeout(300)
+        auto = ypage.evaluate("""() => {
+            const w = document.querySelector('#viewYeju [data-ytl]');
+            return {
+              now: w.querySelector('.ypnow').textContent.trim(),
+              state: w.querySelector('.ypstate').textContent.trim(),
+              pct: Number(w.querySelector('.yptrack').getAttribute('aria-valuenow')),
+              nowRow: (w.querySelector('.ytli.now .ymain') || {}).textContent,
+              nowMeta: (w.querySelector('.ytli.now .ymeta') || {}).textContent,
+              done: w.querySelectorAll('.ytli.done').length
+            };
+          }""")
+        check(auto["now"] == "지금 17:50", "예주 자동 갱신: 현재 시각이 17:50으로 바뀜 (%s)" % auto["now"])
+        check(auto["pct"] == 83, "예주 자동 갱신: 진행률 52%% → 83%% (%d%%)" % auto["pct"])
+        check(auto["state"] == "진행률 83% · 3/4 완료", "예주 자동 갱신: 상태 문구 (%s)" % auto["state"])
+        check(auto["done"] == 3 and "수학" in (auto["nowRow"] or ""),
+              "예주 자동 갱신: 진행 중 항목이 다음 일정으로 (%s)" % (auto["nowRow"] or "").strip())
+        check((auto["nowMeta"] or "").strip() == "40분 남음", "예주 자동 갱신: 남은 분도 함께 (%s)" % (auto["nowMeta"] or "").strip())
+
+        # ---- 일정 전부 지난 뒤(19:10) = 100%% · 오늘 일정 완료 ----
+        fctx = clock_ctx(browser, "2026-12-01T19:10:00+09:00")
+        fpage = fctx.new_page()
+        ferrors = []
+        fpage.on("console", lambda m: ferrors.append(m.text) if m.type == "error" else None)
+        fpage.on("pageerror", lambda e: ferrors.append("pageerror: " + str(e)))
+        fpage.goto(url, wait_until="load")
+        fpage.wait_for_selector("#viewHome .yejucard .ytl", timeout=15000)
+        fpage.wait_for_timeout(300)
+        full = fpage.evaluate("""() => {
+            const w = document.querySelector('#viewHome .yejucard [data-ytl]');
+            const track = w.querySelector('.yptrack');
+            const fill = w.querySelector('.ypfill');
+            const mark = w.querySelector('.ypmark');
+            const tb = track.getBoundingClientRect();
+            return {
+              now: w.querySelector('.ypnow').textContent.trim(),
+              state: w.querySelector('.ypstate').textContent.trim(),
+              pct: Number(track.getAttribute('aria-valuenow')),
+              fillW: fill.getBoundingClientRect().width,
+              trackW: tb.width,
+              markX: (mark.getBoundingClientRect().x - tb.x) / tb.width,
+              done: w.querySelectorAll('.ytli.done').length,
+              rows: w.querySelectorAll('.ytli').length,
+              mins: w.querySelectorAll('.ymini').length,
+              metas: Array.from(w.querySelectorAll('.ymeta')).length
+            };
+          }""")
+        check(full["pct"] == 100, "예주 진행률: 모두 지나면 100%% (%d%%)" % full["pct"])
+        check("오늘 일정 완료" in full["state"], "예주 진행률: 완료 상태 문구 (%s)" % full["state"])
+        check(full["now"] == "지금 19:10", "예주 진행률: 끝난 뒤에도 현재 시각 표시 (%s)" % full["now"])
+        check(full["done"] == 4 and full["rows"] == 4, "예주 진행률: 4개 모두 완료 표시")
+        check(full["fillW"] / full["trackW"] >= 0.99, "예주 진행률: 채움 막대가 끝까지")
+        check(full["markX"] >= 0.97, "예주 진행률: 마커가 트랙 끝에")
+        check(full["mins"] == 0 and full["metas"] == 0, "예주 진행률: 끝난 뒤엔 남은 시간 표시 없음")
+        check(len(ferrors) == 0, "예주 진행률(완료): 콘솔 오류 0건" +
+              ("" if not ferrors else " → " + json.dumps(ferrors[:3], ensure_ascii=False)))
+        fctx.close()
+
+        # ---- 일정 시작 전(08:00) = 0%% · 첫 일정까지 남은 시간 ----
+        bctx = clock_ctx(browser, "2026-12-01T08:00:00+09:00")
+        bpage = bctx.new_page()
+        berrors = []
+        bpage.on("console", lambda m: berrors.append(m.text) if m.type == "error" else None)
+        bpage.on("pageerror", lambda e: berrors.append("pageerror: " + str(e)))
+        bpage.goto(url, wait_until="load")
+        bpage.wait_for_selector("#viewHome .yejucard .ytl", timeout=15000)
+        bpage.wait_for_timeout(300)
+        before = bpage.evaluate("""() => {
+            const w = document.querySelector('#viewHome .yejucard [data-ytl]');
+            const track = w.querySelector('.yptrack');
+            const fill = w.querySelector('.ypfill');
+            const mark = w.querySelector('.ypmark');
+            const tb = track.getBoundingClientRect();
+            return {
+              now: w.querySelector('.ypnow').textContent.trim(),
+              state: w.querySelector('.ypstate').textContent.trim(),
+              pct: Number(track.getAttribute('aria-valuenow')),
+              fillW: fill.getBoundingClientRect().width,
+              markX: (mark.getBoundingClientRect().x - tb.x) / tb.width,
+              next: Array.from(w.querySelectorAll('.ytli')).map((li) => li.className.replace('ytli', '').trim()),
+              nextMeta: (w.querySelector('.ytli.next .ymeta') || {}).textContent
+            };
+          }""")
+        check(before["pct"] == 0, "예주 진행률: 첫 일정 전엔 0%% (%d%%)" % before["pct"])
+        check(before["state"] == "첫 일정까지 6시간 40분", "예주 진행률: 첫 일정까지 남은 시간 (%s)" % before["state"])
+        check(before["fillW"] < 2 and before["markX"] <= 0.02, "예주 진행률: 채움 0 · 마커 왼쪽 끝")
+        check(before["next"][0] == "next", "예주 진행률: 첫 일정이 ‘다음’ (%s)" % before["next"][0])
+        check("6시간 40분 뒤" in (before["nextMeta"] or ""), "예주 진행률: 첫 일정 카운트다운 (%s)" % before["nextMeta"])
+        check(len(berrors) == 0, "예주 진행률(시작 전): 콘솔 오류 0건" +
+              ("" if not berrors else " → " + json.dumps(berrors[:3], ensure_ascii=False)))
+        bctx.close()
+
+        # ---- 태블릿(1024)에서 같은 카드 ----
+        tctx_tl = clock_ctx(browser, "2026-12-01T16:40:00+09:00", width=1024, height=768, mobile=False)
+        tpage_tl = tctx_tl.new_page()
+        tlerrors = []
+        tpage_tl.on("console", lambda m: tlerrors.append(m.text) if m.type == "error" else None)
+        tpage_tl.on("pageerror", lambda e: tlerrors.append("pageerror: " + str(e)))
+        tpage_tl.goto(url, wait_until="load")
+        tpage_tl.wait_for_selector("#viewHome .yejucard .yptrack", timeout=15000)
+        tpage_tl.wait_for_timeout(400)
+        check(tpage_tl.locator("#viewHome .yejucard .yprog .yptrack").is_visible(),
+              "태블릿: 예주 카드의 진행 바 표시")
+        if args.shots == "1":
+            shot = os.path.join(OUT, "family_yeju_timeline_1024.png")
+            tpage_tl.locator("#viewHome .yejucard").screenshot(path=shot)
+            print("스크린샷:", shot)
+        check(len(tlerrors) == 0, "태블릿(예주 진행률): 콘솔 오류 0건" +
+              ("" if not tlerrors else " → " + json.dumps(tlerrors[:3], ensure_ascii=False)))
+        tctx_tl.close()
+
         check(len(yerrors) == 0, "예주 타임스케줄: 콘솔 오류 0건" +
               ("" if not yerrors else " → " + json.dumps(yerrors[:3], ensure_ascii=False)))
         yctx.close()

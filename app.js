@@ -1117,7 +1117,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v10 · app.css v13 · 캐시 dj-family-v14</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v11 · app.css v15 · 캐시 dj-family-v15</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1231,23 +1231,91 @@ function yejuTimelineState(list, nowMin) {
   return list;
 }
 
+/* 남은 시간을 '1시간 20분'처럼 적는다 (60분이 안 되면 '15분', 딱 맞으면 '1시간'). */
+function ytlDur(min) {
+  const m = Math.max(0, Math.round(min));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (h && r) return h + '시간 ' + r + '분';
+  if (h) return h + '시간';
+  return r + '분';
+}
+
 function yejuTimelineHtml(t, nowMin) {
   const list = yejuTimelineState(yejuTimeline(t), nowMin);
   if (!list.length) return '';
-  const left = list.filter((it) => it.state !== 'done').length;
+  const total = list.length;
+  const done = list.filter((it) => it.state === 'done').length;
+  const left = total - done;
+
+  /* 진행률은 항목 개수가 아니라 시간으로 잰다 — 첫 일정 시작 ~ 마지막 일정 끝 사이에서 지금이 어디쯤인지. */
+  const winStart = list[0].start;
+  const winEnd = list.reduce((mx, it) => Math.max(mx, it.effEnd), winStart + 30);
+  const span = winEnd - winStart;
+  let pct = span > 0 ? Math.round(((nowMin - winStart) / span) * 100) : 100;
+  pct = Math.max(0, Math.min(100, pct));
+  const markLeft = Math.min(99.4, Math.max(0.6, pct));
+
+  let stateText;
+  if (nowMin < winStart) stateText = '첫 일정까지 ' + ytlDur(winStart - nowMin);
+  else if (nowMin >= winEnd) stateText = '오늘 일정 완료';
+  else stateText = '진행률 ' + pct + '% · ' + done + '/' + total + ' 완료';
+
   const rows = list.map((it) => {
     const time = it.end != null ? ytlClock(it.start) + '~' + ytlClock(it.end)
       : (it.open ? ytlClock(it.start) + '~' : ytlClock(it.start));
+    let badge = '';
+    let mini = '';
+    let meta = '';
+    if (it.state === 'now') {
+      badge = '<span class="ybadge">진행 중</span>';
+      const dur = Math.max(1, it.effEnd - it.start);
+      const inPct = Math.max(0, Math.min(100, Math.round(((nowMin - it.start) / dur) * 100)));
+      mini = `<span class="ymini" aria-hidden="true"><span class="yminifill" style="width:${inPct}%"></span></span>`;
+      meta = `<span class="ymeta">${Math.max(1, it.effEnd - nowMin)}분 남음</span>`;
+    } else if (it.state === 'next') {
+      badge = '<span class="ybadge next">다음</span>';
+      meta = `<span class="ymeta next">${ytlDur(it.start - nowMin)} 뒤</span>`;
+    }
     return `<li class="ytli ${it.state}">
       <span class="ydot" aria-hidden="true">${it.state === 'done' ? '✓' : ''}</span>
-      <span class="ytime">${time}</span>
-      <span class="ymain">${esc(it.label)}${it.state === 'now' ? '<span class="ybadge">진행 중</span>' : ''}</span>
+      <span class="ybody">
+        <span class="yline">
+          <span class="ytime">${time}</span>
+          <span class="ymain">${esc(it.label)}${badge}</span>
+        </span>
+        ${mini}${meta}
+      </span>
     </li>`;
   }).join('');
-  return `<div class="ytlwrap">
-    <div class="ytltop"><span class="k">오늘 일정</span><span class="n">${list.length - left}개 지남 · ${left}개 남음</span></div>
+
+  return `<div class="ytlwrap" data-ytl="1">
+    <div class="ytltop"><span class="k">오늘 일정</span><span class="n">${done}개 지남 · ${left}개 남음</span></div>
+    <div class="yprog">
+      <div class="yphead">
+        <span class="ypnow">지금 ${ytlClock(nowMin)}</span>
+        <span class="ypstate">${stateText}</span>
+      </div>
+      <div class="yptrack" role="progressbar" aria-label="예주 오늘 일정 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
+        <span class="ypfill" style="width:${pct}%"></span>
+        <span class="ypmark" style="left:${markLeft}%"></span>
+      </div>
+      <div class="yptimes"><span>${ytlClock(winStart)}</span><span>${ytlClock(winEnd)}</span></div>
+    </div>
     <ol class="ytl" aria-label="예주 오늘 일정 순서">${rows}</ol>
   </div>`;
+}
+
+/* 앱을 켜 둔 채 시간이 지나도 진행 막대·현재 시각이 따라 움직이도록 타임라인만 다시 그린다.
+   모달(입력 중)이 열려 있거나 화면이 가려져 있으면 건드리지 않는다. */
+function refreshYejuTimelines() {
+  if (!S) return;
+  const modal = document.getElementById('modal');
+  if (modal && !modal.hidden) return;
+  if (document.visibilityState === 'hidden') return;
+  const html = yejuTimelineHtml(todayYmd(), yejuNowMinutes());
+  if (!html) return;
+  document.querySelectorAll('[data-ytl]').forEach((el) => { el.outerHTML = html; });
 }
 
 function renderEvents() {
@@ -2951,6 +3019,12 @@ async function boot() {
       render();
     }
   }, 30000);
+
+  // 1분마다 예주 오늘 타임라인의 진행 막대·현재 시각을 새로 그립니다(모달이 열려 있으면 건너뜀).
+  setInterval(refreshYejuTimelines, 60000);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') refreshYejuTimelines();
+  });
 
   window.addEventListener('pagehide', () => store.flush());
   document.addEventListener('visibilitychange', () => {

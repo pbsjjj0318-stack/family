@@ -1,10 +1,10 @@
 import { FamilyStore } from './store.js?v=1';
 import { seedState } from './seed.js?v=1';
-import { PhotoStore } from './photos.js?v=1';
+import { PhotoStore } from './photos.js?v=2';
 import { DrivePhotoStore, readDriveConfig } from './drive.js?v=1';
 import {
   ScriptPhotoStore, readScriptConfig, saveScriptConfig, clearScriptConfig, newToken, albumUrlError
-} from './script-photos.js?v=1';
+} from './script-photos.js?v=2';
 
 /* ===================== 기본 값 ===================== */
 
@@ -14,6 +14,43 @@ const DAY_LABEL = { mon: '월요일', tue: '화요일', wed: '수요일', thu: '
 const TYPE_LABEL = { birthday: '생일', anniversary: '기념일', family: '가족 행사' };
 const SCHOOL_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 const WHO = { park: '병수', mom: '엄마', yeju: '예주' };
+
+/* 가족 구성원 — 카드 색은 사람마다 다릅니다(테두리·이름 점·체크박스). */
+const MEMBERS = {
+  park: { key: 'park', name: '박병수', role: '아빠', emoji: '🐻' },
+  mom: { key: 'mom', name: '아내', role: '엄마', emoji: '🐰' },
+  yeju: { key: 'yeju', name: '박예주', role: '예주', emoji: '🐥' }
+};
+const MEMBER_KEYS = ['park', 'mom', 'yeju'];
+
+/* ===== 기능 스위치 =====
+   앨범은 2026-12-01 사용자 요청으로 화면에서 빼 두었습니다.
+   코드(photos.js·script-photos.js·apps-script)·문서·드라이브 폴더는 그대로 남아 있고,
+   아래 album 을 true 로 바꾸면 왼쪽 메뉴·하단 탭·홈 최근 앨범 카드·설정의 연결 화면이 한 번에 돌아옵니다. */
+const FEATURES = { album: false };
+if (typeof window !== 'undefined') window.FAMILY_FEATURES = FEATURES;
+
+/* 화면 목록 */
+const TABS = ['home', 'events', 'todos', 'letters', 'weather', 'yeju', 'album', 'memo', 'settings', 'more'];
+const VIEW_IDS = {
+  home: 'viewHome', events: 'viewEvents', todos: 'viewTodos', letters: 'viewLetters',
+  weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum', memo: 'viewMemo',
+  settings: 'viewSettings', more: 'viewMore'
+};
+const TAB_SUB = {
+  home: '오늘 가족 보드',
+  events: '생일 · 기념일 · 가족 행사',
+  todos: '누가 무엇을 할까',
+  letters: '예주 학교 가정통신문',
+  weather: '양산 물금 날씨',
+  yeju: '예주 학교 · 학원 · 숙제 · 준비물',
+  album: '가족 사진 모아 보기',
+  memo: '장보기 목록과 전달 사항',
+  settings: '앱 설정과 연결',
+  more: '다른 화면으로 가기'
+};
+/* 폰 하단 탭은 5개 — 나머지는 ‘더보기’ 안에 있습니다. */
+const MORE_GROUP = ['letters', 'weather', 'yeju', 'memo', 'settings'];
 
 const store = new FamilyStore(window.FAMILY_CONFIG || {});
 
@@ -46,7 +83,10 @@ const ui = {
   dayStamp: null,
   photoIndex: -1,
   uploadFiles: null,
-  uploading: false
+  uploading: false,
+  calMonth: '',          /* 달력에 보이는 달 'YYYY-MM' (기본: 이번 달) */
+  expanded: {},          /* 구성원 카드 펼치기 상태 */
+  letterFiles: null
 };
 
 /* ===================== 작은 도구 ===================== */
@@ -107,12 +147,26 @@ function ddayBadge(days) {
 
 function withDefaults(raw) {
   const d = seedState();
-  if (!raw || typeof raw !== 'object') return d;
-  const st = Object.assign({}, d, raw);
-  st.yeju = Object.assign({}, d.yeju, raw.yeju || {});
-  st.memos = Object.assign({}, d.memos, raw.memos || {});
+  if (!raw || typeof raw !== 'object') raw = null;
+  const st = Object.assign({}, d, raw || {});
+  st.yeju = Object.assign({}, d.yeju, (raw && raw.yeju) || {});
+  st.memos = Object.assign({}, d.memos, (raw && raw.memos) || {});
   if (!Array.isArray(st.todos)) st.todos = [];
   if (!Array.isArray(st.events)) st.events = [];
+
+  /* 할 일에 담당자를 붙입니다. 예전에 저장한 항목(담당자 없음)은 아빠로 옮깁니다. */
+  st.todos = st.todos.map((x) => Object.assign({ owner: 'park', date: '', done: false }, x || {}));
+  st.todos.forEach((x) => { if (!MEMBERS[x.owner]) x.owner = 'park'; });
+
+  /* 가정통신문 보관함 (새 기능) */
+  if (!Array.isArray(st.letters)) st.letters = [];
+  st.letters = st.letters.map((l) => {
+    const item = Object.assign({ id: uid('lt'), title: '', date: '', owner: 'yeju', photoId: '', createdAt: '' }, l || {});
+    if (!MEMBERS[item.owner]) item.owner = 'yeju';
+    if (!Array.isArray(item.items)) item.items = [];
+    item.items = item.items.map((it) => Object.assign({ id: uid('li'), text: '', done: false }, it || {}));
+    return item;
+  });
   ['school', 'periods', 'academy', 'homework', 'daily', 'dailyDone', 'supplyBase', 'supplyDone', 'supplyExtra'].forEach((k) => {
     if (st.yeju[k] == null) st.yeju[k] = d.yeju[k];
   });
@@ -170,29 +224,37 @@ function allEventRows() {
 
 function render() {
   if (!S) return;
+  if (ui.tab === 'album' && !FEATURES.album) ui.tab = 'home';
   revokePhotoUrls();
   const now = new Date();
   document.getElementById('topToday').textContent = fmtMonthDayWeek(now);
-  const subs = {
-    home: '오늘 할 일과 다가오는 일정',
-    events: '생일 · 기념일 · 가족 행사',
-    yeju: '예주 학교 · 학원 · 숙제 · 준비물',
-    album: '가족 사진 모아 보기',
-    memo: '장보기 목록과 전달 사항'
-  };
-  document.getElementById('topSub').textContent = subs[ui.tab] || '';
-  document.querySelectorAll('#tabbar button').forEach((b) => {
+  document.getElementById('topSub').textContent = TAB_SUB[ui.tab] || '';
+  /* 폰 하단 탭은 5칸(앨범을 끄면 4칸)이라 ‘더보기’ 안의 화면은 더보기를 켜 둡니다. */
+  document.querySelectorAll('#sidebar [data-tab]').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === ui.tab);
   });
-  ['home', 'events', 'yeju', 'album', 'memo'].forEach((k) => {
-    document.getElementById('view' + k.charAt(0).toUpperCase() + k.slice(1)).hidden = ui.tab !== k;
+  const tabActive = MORE_GROUP.indexOf(ui.tab) >= 0 ? 'more' : ui.tab;
+  document.querySelectorAll('#tabbar [data-tab]').forEach((b) => {
+    b.classList.toggle('active', b.dataset.tab === tabActive);
   });
-  if (ui.tab === 'home') renderHome();
-  if (ui.tab === 'events') renderEvents();
-  if (ui.tab === 'yeju') renderYeju();
-  if (ui.tab === 'album') renderAlbum();
-  if (ui.tab === 'memo') renderMemo();
-  if (ui.tab === 'album' || ui.tab === 'home') loadAlbumThumbs().catch(() => {});
+  for (const k of TABS) {
+    const el = document.getElementById(VIEW_IDS[k]);
+    if (el) el.hidden = ui.tab !== k;
+  }
+  const painters = {
+    home: renderHome,
+    events: renderEvents,
+    todos: renderTodos,
+    letters: renderLetters,
+    weather: renderWeather,
+    yeju: renderYeju,
+    album: renderAlbum,
+    memo: renderMemo,
+    settings: renderSettings,
+    more: renderMore
+  };
+  if (painters[ui.tab]) painters[ui.tab]();
+  if (['home', 'album', 'letters'].indexOf(ui.tab) >= 0) loadAlbumThumbs().catch(() => {});
   updateDayStamp();
 }
 
@@ -200,61 +262,483 @@ function updateDayStamp() {
   ui.dayStamp = todayYmd();
 }
 
+/* ===================== 홈 대시보드 ===================== */
+
 function renderHome() {
-  const t = todayYmd();
-  const todos = S.todos.filter((x) => x.date === t);
-  const done = todos.filter((x) => x.done).length;
-  const soon = upcomingEvents(60).slice(0, 4);
-
-  const todoRows = todos.length
-    ? todos.map((x) => `
-      <div class="checkrow${x.done ? ' done' : ''}">
-        <button type="button" class="chk${x.done ? ' on' : ''}" data-act="toggle-todo" data-id="${esc(x.id)}" aria-pressed="${x.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
-        <span class="txt">${esc(x.text)}</span>
-        <button type="button" class="xbtn" data-act="del-todo" data-id="${esc(x.id)}" aria-label="삭제">✕</button>
-      </div>`).join('')
-    : '<div class="empty">오늘 할 일이 아직 없어요.<br>아래에 하나 적어 보세요.</div>';
-
-  const evRows = soon.length
-    ? soon.map((r) => `
-      <div class="evrow" data-act="open-event-edit" data-id="${esc(r.ev.id)}" role="button" tabindex="0">
-        <div class="evwhen"><div class="d">${fmtMonthDay(r.date)}</div><div class="w">${WEEK[r.date.getDay()]}요일</div></div>
-        <div class="evmiddle">
-          <div class="evtitle">${esc(r.ev.title)}</div>
-          <div class="evmeta"><span class="badge ${r.ev.type}">${TYPE_LABEL[r.ev.type] || '일정'}</span>${ddayBadge(r.days)}</div>
-          ${r.ev.memo ? '<p class="evmemo">' + esc(r.ev.memo) + '</p>' : ''}
-        </div>
-        <div class="evright"><span class="xbtn" aria-hidden="true">✎</span></div>
-      </div>`).join('')
-    : '<div class="empty">앞으로 60일 안에 잡힌 가족 일정이 없어요.<br>생일이나 기념일을 넣어 두면 여기에 뜹니다.</div>';
-
-  const y = yejuToday(t);
-  const yejuRows = `
-    <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
-    <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>
-    <div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>`;
-
   document.getElementById('viewHome').innerHTML = `
-    <div class="sectionhead"><h2>오늘 해야 할 일<span class="count">${done}/${todos.length}</span></h2></div>
-    <div class="card pad0">${todoRows}</div>
-    <form data-form="add-todo" autocomplete="off">
-      <div class="addrow">
-        <input type="text" name="text" placeholder="할 일 적기 (예: 은행 들르기)" enterkeyhint="done">
-        <button type="submit" class="btn primary">추가</button>
+    <div class="dash">
+      <div class="dash-top">
+        <section class="card dashcard calcard">${calendarHtml()}</section>
+        <section class="card dashcard evcard">
+          <div class="dhead">
+            <h2 class="dtitle">📅 일정</h2>
+            <button type="button" class="btn primary sm" data-act="open-event-add">+ 일정 추가</button>
+          </div>
+          <div class="evlist">${upcomingLinesHtml(12)}</div>
+          <button type="button" class="link" data-act="go-tab" data-tab="events">전체 일정 보기 ›</button>
+        </section>
+        <section class="card dashcard wxcard" data-wxcard>${weatherBodyHtml()}</section>
       </div>
-    </form>
-
-    <div class="sectionhead"><h2>다가오는 가족 일정</h2><button type="button" class="more" data-act="go-tab" data-tab="events">전체 보기 ›</button></div>
-    <div class="card pad0">${evRows}</div>
-
-    <div class="sectionhead"><h2>예주 오늘</h2><button type="button" class="more" data-act="go-yeju">열기 ›</button></div>
-    <div class="card"><div class="yejubox">${yejuRows}</div></div>
-    ${recentAlbumHtml()}
-    <p class="footnote">${store.mode === 'preview'
-      ? '지금은 <b>미리보기 모드</b>라 이 폰에만 저장됩니다. 가족 셋이 함께 보려면 파이어베이스 연결이 필요해요(README · SETUP-FIREBASE.md).'
-      : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
-  `;
+      <div class="members">${MEMBER_KEYS.map(memberCardHtml).join('')}</div>
+      <div class="dash-bottom">
+        ${recentAlbumHtml()}
+        ${yejuTodayCardHtml()}
+      </div>
+      <p class="footnote">${store.mode === 'preview'
+        ? '지금은 <b>미리보기 모드</b>라 이 폰에만 저장됩니다. 가족 셋이 함께 보려면 파이어베이스 연결이 필요해요(README · SETUP-FIREBASE.md).'
+        : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
+    </div>`;
+  loadWeather();
 }
+
+/* ---- 달력 ---- */
+
+function monthKey(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+function calMonthKey() {
+  if (!ui.calMonth) ui.calMonth = monthKey(new Date());
+  return ui.calMonth;
+}
+
+/* 그 날짜에 일정이 있는지(생일·기념일은 해마다 같은 날) */
+function eventsOnDate(d) {
+  return S.events.filter((ev) => {
+    const b = parseYmd(ev.date);
+    if (b.getMonth() !== d.getMonth() || b.getDate() !== d.getDate()) return false;
+    return ev.yearly ? true : b.getFullYear() === d.getFullYear();
+  });
+}
+
+function calendarHtml() {
+  const key = calMonthKey();
+  const parts = key.split('-').map(Number);
+  const y = parts[0];
+  const m = parts[1];
+  const first = new Date(y, m - 1, 1);
+  const pad = (first.getDay() + 6) % 7;      /* 월요일부터 시작 */
+  const start = new Date(y, m - 1, 1 - pad);
+  const today = todayYmd();
+  const days = [];
+  for (let i = 0; i < 42; i += 1) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    days.push({ d, out: d.getMonth() !== m - 1, has: eventsOnDate(d).length > 0, isToday: ymd(d) === today });
+  }
+  /* 아래쪽에 이번 달이 없는 줄만 있으면 빼서 카드를 짧게 합니다. */
+  while (days.length > 35 && days.slice(-7).every((x) => x.out)) days.length -= 7;
+  let cells = '';
+  days.forEach((x) => {
+    cells += `<div class="calcell${x.out ? ' out' : ''}${x.isToday ? ' today' : ''}${x.has ? ' has' : ''}"${x.isToday ? ' aria-current="date"' : ''}>`
+      + `<span class="calnum">${x.d.getDate()}</span>`
+      + (x.has ? '<span class="caldot"></span>' : '')
+      + '</div>';
+  });
+  const isThisMonth = key === monthKey(new Date());
+  return `
+    <div class="calhead">
+      <button type="button" class="calnav" data-act="cal-prev" aria-label="이전 달">‹</button>
+      <div class="caltitle">${y}년 ${m}월</div>
+      <button type="button" class="calnav" data-act="cal-next" aria-label="다음 달">›</button>
+      ${isThisMonth ? '' : '<button type="button" class="caltoday" data-act="cal-today">오늘</button>'}
+    </div>
+    <div class="calweek">${['월', '화', '수', '목', '금', '토', '일'].map((w) => `<span>${w}</span>`).join('')}</div>
+    <div class="calgrid">${cells}</div>`;
+}
+
+/* ---- 다가오는 일정 (대시보드 오른쪽 목록) ---- */
+
+function upcomingLinesHtml(limit) {
+  const rows = upcomingEvents(365).slice(0, limit || 12);
+  if (!rows.length) {
+    return '<p class="evempty">앞으로 잡힌 일정이 없어요.<br>생일이나 기념일을 넣어 보세요.</p>';
+  }
+  return rows.map((r) => {
+    const cls = r.days === 0 ? ' today' : (r.days <= 2 ? ' soon' : '');
+    const icon = r.ev.type === 'birthday' ? '🎂' : (r.ev.type === 'anniversary' ? '💍' : '🎈');
+    return `<button type="button" class="evline" data-act="open-event-edit" data-id="${esc(r.ev.id)}">
+      <span class="evtag${cls}">${ddayText(r.days)}</span>
+      <span class="evlinetitle">${esc(r.ev.title)}</span>
+      <span class="evicon" aria-hidden="true">${icon}</span>
+    </button>`;
+  }).join('');
+}
+
+/* ---- 구성원 카드 ---- */
+
+function ownerTodos(owner) {
+  const t = todayYmd();
+  return S.todos
+    .filter((x) => (x.owner || 'park') === owner)
+    .filter((x) => !x.done || String(x.date || '') >= t)
+    .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(a.date || '').localeCompare(String(b.date || '')));
+}
+
+function dueText(date) {
+  if (!date) return '';
+  const d = parseYmd(date);
+  return (d.getMonth() + 1) + '/' + d.getDate() + '까지';
+}
+
+function todoLineHtml(x) {
+  return `<div class="mrow${x.done ? ' done' : ''}">
+    <button type="button" class="chk${x.done ? ' on' : ''}" data-act="toggle-todo" data-id="${esc(x.id)}" aria-pressed="${x.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+    <span class="txt">${esc(x.text)}</span>
+    ${x.date ? '<span class="due">' + esc(dueText(x.date)) + '</span>' : ''}
+  </div>`;
+}
+
+function ownerLetters(owner) {
+  return (S.letters || [])
+    .filter((l) => (l.owner || 'yeju') === owner)
+    .slice()
+    .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+}
+
+function memberCardHtml(key) {
+  const m = MEMBERS[key];
+  const list = ownerTodos(key);
+  const expanded = !!ui.expanded[key];
+  const shown = expanded ? list : list.slice(0, 2);
+  const rows = shown.length ? shown.map(todoLineHtml).join('') : '<p class="mempty">남은 할 일 없음</p>';
+  const moreText = expanded ? '접기 ▴' : Math.min(2, list.length) + '건 미리보기 ▾';
+
+  const letters = ownerLetters(key);
+  const pairs = [];
+  letters.forEach((l) => (l.items || []).forEach((it) => pairs.push({ l, it })));
+  const lshown = expanded ? pairs : pairs.slice(0, 2);
+  const letterRows = lshown.length
+    ? lshown.map(({ l, it }) => `<div class="mrow${it.done ? ' done' : ''}">
+        <button type="button" class="chk chk-sm${it.done ? ' on' : ''}" data-act="toggle-letter-item" data-id="${esc(l.id)}" data-item="${esc(it.id)}" aria-pressed="${it.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+        <span class="txt">${esc(it.text)}</span>
+      </div>`).join('')
+    : '<p class="mempty">확인할 가정통신문 없음</p>';
+
+  return `<article class="mcard ${key}" data-owner="${key}">
+    <div class="mhead">
+      <div class="mavatar" aria-hidden="true">${m.emoji}</div>
+      <div class="mwho">
+        <h3 class="mname">${esc(m.name)}<span class="mdot" aria-hidden="true"></span></h3>
+        <div class="mrole">${esc(m.role)}</div>
+      </div>
+    </div>
+    <div class="msect">
+      <button type="button" class="msechead" data-act="toggle-mcard" data-owner="${key}" aria-expanded="${expanded ? 'true' : 'false'}">
+        <span class="mseclabel">✅ 할 일</span>
+        <span class="mseccount">${list.length}건 · ${moreText}</span>
+      </button>
+      ${rows}
+    </div>
+    <div class="mdivider"></div>
+    <div class="msect">
+      <button type="button" class="msechead" data-act="go-tab" data-tab="letters">
+        <span class="mseclabel">📄 가정통신문</span>
+        <span class="mseccount">${letters.length}건 ›</span>
+      </button>
+      ${letterRows}
+    </div>
+    <div class="mfoot"><button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button></div>
+  </article>`;
+}
+
+function yejuTodayCardHtml() {
+  const y = yejuToday(todayYmd());
+  return `<section class="card dashcard yejucard">
+    <div class="dhead">
+      <h2 class="dtitle">🎒 예주 오늘</h2>
+      <button type="button" class="link" data-act="go-yeju">열기 ›</button>
+    </div>
+    <div class="yejubox">
+      <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
+      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>
+      <div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>
+    </div>
+  </section>`;
+}
+
+/* ===================== 날씨 (Open-Meteo, 키 없음) ===================== */
+
+const WX_PLACE = '양산 물금';
+const WX_URL = 'https://api.open-meteo.com/v1/forecast?latitude=35.313&longitude=129.0048'
+  + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,weather_code,wind_speed_10m,uv_index'
+  + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,uv_index_max,sunrise,sunset'
+  + '&timezone=Asia%2FSeoul&forecast_days=2&wind_speed_unit=ms';
+
+const WX_SKY = {
+  0: ['맑음', '☀️'], 1: ['대체로 맑음', '🌤️'], 2: ['구름 조금', '⛅'], 3: ['흐림', '☁️'],
+  45: ['안개', '🌫️'], 48: ['안개', '🌫️'],
+  51: ['이슬비', '🌦️'], 53: ['이슬비', '🌦️'], 55: ['이슬비', '🌦️'], 56: ['어는 이슬비', '🌧️'], 57: ['어는 이슬비', '🌧️'],
+  61: ['비', '🌧️'], 63: ['비', '🌧️'], 65: ['강한 비', '🌧️'], 66: ['어는 비', '🌧️'], 67: ['어는 비', '🌧️'],
+  71: ['눈', '🌨️'], 73: ['눈', '🌨️'], 75: ['많은 눈', '🌨️'], 77: ['싸락눈', '🌨️'],
+  80: ['소나기', '🌦️'], 81: ['소나기', '🌦️'], 82: ['강한 소나기', '⛈️'], 85: ['눈 소나기', '🌨️'], 86: ['많은 눈', '🌨️'],
+  95: ['천둥번개', '⛈️'], 96: ['천둥번개', '⛈️'], 99: ['천둥번개', '⛈️']
+};
+
+let wxState = { status: 'idle', data: null, day: 0 };
+let wxBusy = false;
+
+function wxNum(v, dec) {
+  if (v == null || v === '' || isNaN(Number(v))) return '–';
+  return dec ? Number(v).toFixed(dec) : String(Math.round(Number(v)));
+}
+
+function wxUv(v) {
+  const n = Number(v);
+  if (v == null || isNaN(n)) return ['–', ''];
+  let label = '낮음';
+  if (n >= 8) label = '매우 높음';
+  else if (n >= 6) label = '높음';
+  else if (n >= 3) label = '보통';
+  return [wxNum(n, 1), label];
+}
+
+function wxTime(s) {
+  const t = String(s || '');
+  return t.length >= 16 ? t.slice(11, 16) : '';
+}
+
+async function loadWeather(force) {
+  if (wxBusy) return;
+  if (!force && wxState.status === 'ok') return;
+  const keepDay = wxState.day || 0;
+  wxBusy = true;
+  wxState = { status: 'loading', data: wxState.data, day: keepDay };
+  paintWeather();
+  try {
+    const res = await fetch(WX_URL, { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || !data.current) throw new Error('자료가 비어 있습니다.');
+    wxState = { status: 'ok', data, day: keepDay };
+  } catch (err) {
+    console.warn('[family] 날씨를 불러오지 못했습니다.', err);
+    wxState = { status: 'error', data: null, day: keepDay };
+  } finally {
+    wxBusy = false;
+  }
+  paintWeather();
+}
+
+function paintWeather() {
+  document.querySelectorAll('[data-wxcard]').forEach((el) => { el.innerHTML = weatherBodyHtml(); });
+}
+
+function weatherBodyHtml() {
+  const day = wxState.day || 0;
+  const tabs = `<div class="wxtabs">
+    <button type="button" data-act="wx-day" data-day="0" class="${day === 0 ? 'on' : ''}">오늘</button>
+    <button type="button" data-act="wx-day" data-day="1" class="${day === 1 ? 'on' : ''}">내일</button>
+  </div>`;
+
+  if (wxState.status === 'error') {
+    return tabs + '<p class="wxnote" role="status">날씨를 못 불러왔어요</p>';
+  }
+  if (wxState.status !== 'ok' || !wxState.data) {
+    return tabs + '<p class="wxnote">날씨를 불러오는 중…</p>';
+  }
+
+  const d = wxState.data;
+  const cur = d.current || {};
+  const daily = d.daily || {};
+  const pick = (arr, i) => (Array.isArray(arr) ? arr[i] : null);
+  let deg;
+  let sub;
+  let code;
+  let tiles;
+  let stamp;
+  if (day === 0) {
+    deg = wxNum(cur.temperature_2m) + '°';
+    sub = '최저 ' + wxNum(pick(daily.temperature_2m_min, 0)) + '° · 최고 ' + wxNum(pick(daily.temperature_2m_max, 0)) + '°';
+    code = cur.weather_code;
+    const uv = wxUv(cur.uv_index);
+    tiles = [
+      ['체감', wxNum(cur.apparent_temperature) + '°', ''] ,
+      ['습도', wxNum(cur.relative_humidity_2m) + '%', ''],
+      ['강수확률', wxNum(cur.precipitation_probability) + '%', ''],
+      ['바람', wxNum(cur.wind_speed_10m, 1), 'm/s'],
+      ['자외선', uv[0], uv[1]]
+    ];
+    stamp = '기상 ' + wxTime(cur.time) + ' 기준';
+  } else {
+    deg = wxNum(pick(daily.temperature_2m_max, 1)) + '°';
+    sub = '최저 ' + wxNum(pick(daily.temperature_2m_min, 1)) + '°';
+    code = pick(daily.weather_code, 1);
+    const uv = wxUv(pick(daily.uv_index_max, 1));
+    tiles = [
+      ['최고', wxNum(pick(daily.temperature_2m_max, 1)) + '°', ''],
+      ['최저', wxNum(pick(daily.temperature_2m_min, 1)) + '°', ''],
+      ['강수확률', wxNum(pick(daily.precipitation_probability_max, 1)) + '%', ''],
+      ['자외선', uv[0], uv[1]]
+    ];
+    stamp = '내일 예보';
+  }
+  const sky = WX_SKY[code] || ['–', '🌡️'];
+  const rise = wxTime(pick(daily.sunrise, day));
+  const set = wxTime(pick(daily.sunset, day));
+
+  return tabs + `
+    <div class="wxnow">
+      <div class="wxtemp">
+        <span class="wxplace">${WX_PLACE}</span>
+        <span class="wxdeg">${deg}</span>
+        <span class="wxminmax">${sub}</span>
+      </div>
+      <div class="wxsky"><span class="wxico" aria-hidden="true">${sky[1]}</span><span>${sky[0]}</span></div>
+    </div>
+    <div class="wxgrid">
+      ${tiles.map(([k, v, u]) => `<div class="wxtile"><span class="k">${k}</span><span class="v">${v}${u ? '<small>' + u + '</small>' : ''}</span></div>`).join('')}
+    </div>
+    <div class="wxsun">
+      <span>일출 <b>${rise || '–'}</b></span>
+      <span>일몰 <b>${set || '–'}</b></span>
+    </div>
+    <div class="wxsrc">${stamp} · Open-Meteo</div>`;
+}
+
+function renderWeather() {
+  document.getElementById('viewWeather').innerHTML = `
+    <div class="sectionhead"><h2>날씨</h2><span class="count">${WX_PLACE}</span></div>
+    <section class="card wxcard" data-wxcard>${weatherBodyHtml()}</section>
+    <p class="footnote">Open-Meteo 무료 자료를 브라우저에서 바로 받아 옵니다(키 발급 없음). 위치는 양산시 물금읍으로 고정해 두었어요. 미세먼지는 무료로 키 없이 받을 수 있는 자료가 없어 넣지 않았습니다.</p>`;
+  loadWeather();
+}
+
+/* ===================== 할 일 ===================== */
+
+function renderTodos() {
+  const t = todayYmd();
+  const cards = MEMBER_KEYS.map((key) => {
+    const m = MEMBERS[key];
+    const list = ownerTodos(key);
+    const left = list.filter((x) => !x.done).length;
+    const rows = list.length
+      ? list.map((x) => `
+        <div class="checkrow${x.done ? ' done' : ''}">
+          <button type="button" class="chk${x.done ? ' on' : ''}" data-act="toggle-todo" data-id="${esc(x.id)}" aria-pressed="${x.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+          <span class="txt">${esc(x.text)}<span class="when">${x.date ? (x.date === t ? '오늘까지' : fmtMonthDay(parseYmd(x.date)) + '까지') : '날짜 없음'}</span></span>
+          <button type="button" class="xbtn" data-act="del-todo" data-id="${esc(x.id)}" aria-label="삭제">✕</button>
+        </div>`).join('')
+      : '<p class="emptytxt">아직 할 일이 없어요.</p>';
+    return `<section class="card ownercard ${key}">
+      <div class="dhead">
+        <h2 class="dtitle">${m.emoji} ${esc(m.name)} <span class="rolebadge">${esc(m.role)}</span></h2>
+        <span class="dcount">${left}건 남음</span>
+      </div>
+      ${rows}
+      <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ ${esc(m.role)} 할 일 추가</button>
+    </section>`;
+  }).join('');
+
+  document.getElementById('viewTodos').innerHTML = `
+    <div class="sectionhead">
+      <h2>할 일</h2>
+      <button type="button" class="btn primary sm" data-act="open-todo-add" data-owner="park">+ 할 일</button>
+    </div>
+    ${cards}
+    <p class="footnote">할 일마다 담당자가 있습니다. 구성원 카드에서 바로 체크해도 여기에 함께 반영됩니다.</p>`;
+}
+
+/* ===================== 가정통신문 ===================== */
+
+function isLetterPhoto(p) {
+  if (!p) return false;
+  if (p.kind === 'letter') return true;
+  return String(p.name || p.caption || '').indexOf('가정통신문_') === 0;
+}
+
+function letterPhotoHtml(letter) {
+  if (!letter.photoId) return '';
+  const p = PHOTOS.find((x) => x.id === letter.photoId);
+  if (!p) return '<p class="mempty">사진을 불러오는 중…</p>';
+  const src = thumbSrc(p);
+  const inner = src
+    ? `<img src="${esc(src)}" alt="${esc(letter.title || '가정통신문')}">`
+    : '<span class="phloading">사진 불러오는 중</span>';
+  return `<button type="button" class="letterthumb" data-act="open-photo" data-id="${esc(p.id)}"${src ? '' : ` data-photo="${esc(p.id)}"`} aria-label="가정통신문 사진 크게 보기">${inner}</button>`;
+}
+
+function letterCardHtml(l) {
+  const items = l.items || [];
+  const done = items.filter((x) => x.done).length;
+  const rows = items.length
+    ? items.map((it) => `<li class="litem${it.done ? ' done' : ''}">
+        <button type="button" class="chk chk-sm${it.done ? ' on' : ''}" data-act="toggle-letter-item" data-id="${esc(l.id)}" data-item="${esc(it.id)}" aria-pressed="${it.done ? 'true' : 'false'}" aria-label="준비물 체크">✓</button>
+        <span class="ltxt">${esc(it.text)}</span>
+      </li>`).join('')
+    : '';
+  return `<article class="card lcard" data-letter="${esc(l.id)}">
+    <div class="lhead">
+      <span class="ldate">${l.date ? esc(fmtMonthDay(parseYmd(l.date))) : '날짜 없음'}</span>
+      <h3 class="ltitle">${esc(l.title || '가정통신문')}</h3>
+      <button type="button" class="xbtn" data-act="del-letter" data-id="${esc(l.id)}" aria-label="삭제">✕</button>
+    </div>
+    ${letterPhotoHtml(l)}
+    ${items.length ? '<ul class="litems">' + rows + '</ul>' : '<p class="mempty">챙길 것을 적어 두지 않은 가정통신문이에요.</p>'}
+    ${items.length ? `<span class="lstack">${items.length - done ? items.length + '개 중 ' + (items.length - done) + '개 남음' : '다 챙겼어요'}</span>` : ''}
+    <div class="lfoot">
+      <form class="linline" data-form="add-letter-item" data-id="${esc(l.id)}" autocomplete="off">
+        <input type="text" name="text" placeholder="+ 챙길 것 추가" enterkeyhint="done">
+        <button type="submit" class="btn sm ghost">추가</button>
+      </form>
+    </div>
+  </article>`;
+}
+
+function renderLetters() {
+  const list = (S.letters || []).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  document.getElementById('viewLetters').innerHTML = `
+    <div class="sectionhead">
+      <h2>가정통신문<span class="count">${list.length}</span></h2>
+      <button type="button" class="btn primary sm" data-act="open-letter-add">+ 가정통신문</button>
+    </div>
+    ${list.length ? list.map(letterCardHtml).join('')
+      : '<div class="empty">아직 가정통신문이 없어요.<br>종이 가정통신문을 사진으로 찍어 올리거나 제목으로 남겨 보세요.</div>'}
+    <p class="footnote">사진은 가정통신문에 함께 붙어 이 앱의 사진 저장소에 보관됩니다.</p>`;
+}
+
+/* ===================== 더보기 · 설정 ===================== */
+
+function renderMore() {
+  const items = [
+    ['letters', '📄', '가정통신문', '예주 학교 가정통신문과 챙길 것'],
+    ['weather', '☁️', '날씨', '양산 물금 오늘·내일 날씨'],
+    ['yeju', '🎒', '예주', '학교 시간표 · 학원 · 숙제 · 준비물'],
+    ['memo', '📝', '메모', '장보기 목록과 전달 사항'],
+    ['settings', '⚙️', '설정', '저장 방식과 앱 정보']
+  ];
+  document.getElementById('viewMore').innerHTML = `
+    <div class="sectionhead"><h2>더보기</h2></div>
+    <div class="moregrid">${items.map(([tab, icon, name, desc]) => `
+      <button type="button" class="moreitem" data-act="go-tab" data-tab="${tab}">
+        <span class="mi" aria-hidden="true">${icon}</span>
+        <span class="mt"><b>${name}</b><span>${desc}</span></span>
+        <span class="arr" aria-hidden="true">›</span>
+      </button>`).join('')}</div>`;
+}
+
+function renderSettings() {
+  const saveWhere = store.mode === 'preview' ? '미리보기 모드 · 이 기기에만 저장' : '파이어베이스 · 가족 셋이 함께 봄';
+  const albumHtml = FEATURES.album
+    ? `<section class="card">
+      <div class="setrow"><span class="k">사진 저장</span><span class="v">${album.mode === 'script' ? '가족 앨범(앱스 스크립트)' : (album.mode === 'drive' ? '가족 드라이브' : '이 기기(IndexedDB)')}</span></div>
+      <div class="setrow"><span class="k">가족 앨범</span><span class="v">앱스 스크립트 주소와 가족 암호를 넣으면 사진이 가족 드라이브에 모입니다.</span></div>
+      <button type="button" class="btn soft block" data-act="album-setup">가족 앨범 연결 설정</button>
+    </section>`
+    : '';
+  document.getElementById('viewSettings').innerHTML = `
+    <div class="sectionhead"><h2>설정</h2></div>
+    <section class="card">
+      <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v4 · app.css v6 · 캐시 dj-family-v6</span></div>
+    </section>
+    ${albumHtml}
+    <section class="card">
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·일정·날씨·구성원 카드를 한눈에 보고, 가정통신문·예주·메모는 더보기에서 열어요.</span></div>
+      <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
+    </section>
+    <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
+}
+
 
 function yejuToday(t) {
   const d = parseYmd(t);
@@ -576,12 +1060,13 @@ async function loadBlob(p) {
 function photoTileHtml(p) {
   const alt = esc(p.caption || '가족 사진');
   const cap = p.caption ? `<span class="thumbcap">${esc(p.caption)}</span>` : '';
+  const kind = (typeof isLetterPhoto === 'function' && isLetterPhoto(p)) ? '<span class="thumbkind">가정통신문</span>' : '';
   const src = thumbSrc(p);
   const inner = src
     ? `<img src="${esc(src)}" alt="${alt}" loading="lazy">`
     : '<span class="phloading">불러오는 중</span>';
   const pending = src ? '' : ` data-photo="${esc(p.id)}"`;
-  return `<button type="button" class="thumb" data-act="open-photo" data-id="${esc(p.id)}"${pending} aria-label="${alt}">${inner}${cap}
+  return `<button type="button" class="thumb" data-act="open-photo" data-id="${esc(p.id)}"${pending} aria-label="${alt}">${inner}${kind}${cap}
   </button>`;
 }
 
@@ -637,13 +1122,16 @@ async function loadAlbumThumbs() {
 }
 
 function recentAlbumHtml() {
+  if (!FEATURES.album) return '';
   if (!PHOTOS.length) return '';
   const picks = PHOTOS.slice(0, 3);
-  return `
-    <div class="sectionhead"><h2>최근 앨범</h2><button type="button" class="more" data-act="go-album">전체 보기 ›</button></div>
-    <div class="card">
-      <div class="recentgrid">${picks.map((p) => photoTileHtml(p)).join('')}</div>
-    </div>`;
+  return `<section class="card dashcard recentcard">
+    <div class="dhead">
+      <h2 class="dtitle">📷 최근 앨범</h2>
+      <button type="button" class="link" data-act="go-album">전체 보기 ›</button>
+    </div>
+    <div class="recentgrid">${picks.map((p) => photoTileHtml(p)).join('')}</div>
+  </section>`;
 }
 
 function albumGroups() {
@@ -921,7 +1409,7 @@ async function refreshPhotos() {
 /* ===================== 동작 ===================== */
 
 function goTab(tab) {
-  if (!['home', 'events', 'yeju', 'album', 'memo'].includes(tab)) tab = 'home';
+  if (TABS.indexOf(tab) < 0) tab = 'home';
   ui.tab = tab;
   if (location.hash.replace('#', '') !== tab) {
     try { history.replaceState(null, '', '#' + tab); } catch (err) { /* 무시 */ }
@@ -939,10 +1427,19 @@ function shiftDate(field, delta) {
 }
 
 function toggleTodo(id) {
-  const x = S.todos.find((v) => v.id === id && v.date === todayYmd());
+  const x = S.todos.find((v) => v.id === id);
   if (!x) return;
   x.done = !x.done;
   x.doneAt = x.done ? new Date().toISOString() : null;
+  commit();
+}
+
+function toggleLetterItem(letterId, itemId) {
+  const l = (S.letters || []).find((v) => v.id === letterId);
+  if (!l) return;
+  const it = (l.items || []).find((v) => v.id === itemId);
+  if (!it) return;
+  it.done = !it.done;
   commit();
 }
 
@@ -1014,6 +1511,63 @@ function openBaseSupplyModal(day) {
     </form>`);
 }
 
+/* ---- 할 일 추가 (담당자 고르기) ---- */
+
+function openTodoModal(owner) {
+  const who = MEMBERS[owner] ? owner : 'park';
+  const buttons = MEMBER_KEYS.map((k) => {
+    const m = MEMBERS[k];
+    return `<button type="button" data-act="pick-owner" data-owner="${k}" class="${who === k ? 'on' : ''}">${m.emoji} ${esc(m.role)}</button>`;
+  }).join('');
+  openModal('할 일 추가', `
+    <form data-form="add-todo" autocomplete="off">
+      <div class="field">
+        <div class="label">누가 하나요?</div>
+        <div class="typerow ownertype">${buttons}<input type="hidden" name="owner" value="${who}"></div>
+      </div>
+      <div class="field">
+        <div class="label">할 일</div>
+        <input type="text" name="text" placeholder="예: 은행 들르기" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">언제까지</div>
+        <input type="date" name="date" value="${todayYmd()}">
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">추가</button></div>
+    </form>`);
+  const input = document.querySelector('#modal input[name="text"]');
+  if (input) setTimeout(() => input.focus(), 60);
+}
+
+/* ---- 가정통신문 추가 ---- */
+
+function openLetterModal() {
+  openModal('가정통신문 추가', `
+    <form data-form="add-letter" autocomplete="off">
+      <div class="field">
+        <div class="label">제목</div>
+        <input type="text" name="title" placeholder="예: 12월 현장학습 안내" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">날짜</div>
+        <input type="date" name="date" value="${todayYmd()}">
+      </div>
+      <div class="field">
+        <div class="label">챙길 것 (준비물·제출)</div>
+        <textarea name="items" placeholder="현장학습 동의서&#10;도시락&#10;물"></textarea>
+        <p class="hint">한 줄에 하나씩 적으면 체크 목록이 됩니다. 나중에 한 줄씩 더 붙일 수 있어요.</p>
+      </div>
+      <div class="field">
+        <div class="label">사진 (선택)</div>
+        <input type="file" name="photo" accept="image/*">
+        <p class="hint">종이 가정통신문을 찍어 두면 나중에 다시 볼 수 있어요. 사진은 앨범과 같은 곳에 저장됩니다.</p>
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
+    </form>`);
+  const input = document.querySelector('#modal input[name="title"]');
+  if (input) setTimeout(() => input.focus(), 60);
+}
+
 /* ===================== 모달 ===================== */
 
 function openModal(title, bodyHtml) {
@@ -1040,6 +1594,12 @@ document.addEventListener('click', async (e) => {
     case 'modal-close':
       closeModal();
       break;
+    case 'refresh': {
+      await refreshPhotos();
+      loadWeather(true);
+      render();
+      break;
+    }
     case 'go-tab':
       goTab(el.dataset.tab);
       break;
@@ -1050,6 +1610,57 @@ document.addEventListener('click', async (e) => {
     case 'go-album':
       goTab('album');
       break;
+    case 'cal-prev': {
+      const p = calMonthKey().split('-').map(Number);
+      ui.calMonth = monthKey(new Date(p[0], p[1] - 2, 1));
+      render();
+      break;
+    }
+    case 'cal-next': {
+      const p = calMonthKey().split('-').map(Number);
+      ui.calMonth = monthKey(new Date(p[0], p[1], 1));
+      render();
+      break;
+    }
+    case 'cal-today':
+      ui.calMonth = monthKey(new Date());
+      render();
+      break;
+    case 'wx-day':
+      wxState.day = Number(el.dataset.day) === 1 ? 1 : 0;
+      paintWeather();
+      break;
+    case 'toggle-mcard': {
+      const owner = el.dataset.owner;
+      ui.expanded[owner] = !ui.expanded[owner];
+      render();
+      break;
+    }
+    case 'open-todo-add':
+      openTodoModal(el.dataset.owner);
+      break;
+    case 'open-letter-add':
+      openLetterModal();
+      break;
+    case 'toggle-letter-item':
+      toggleLetterItem(id, el.dataset.item);
+      break;
+    case 'del-letter': {
+      const l = (S.letters || []).find((x) => x.id === id);
+      if (!l) break;
+      if (!window.confirm('‘' + (l.title || '가정통신문') + '’을(를) 보관함에서 지울까요?')) break;
+      S.letters = S.letters.filter((x) => x.id !== id);
+      commit();
+      break;
+    }
+    case 'pick-owner': {
+      const form = el.closest('form');
+      if (!form) break;
+      const hidden = form.querySelector('[name="owner"]');
+      if (hidden) hidden.value = el.dataset.owner;
+      form.querySelectorAll('.ownertype [data-owner]').forEach((b) => b.classList.toggle('on', b === el));
+      break;
+    }
     case 'yeju-tab':
       ui.yejuTab = el.dataset.key;
       render();
@@ -1293,12 +1904,79 @@ document.addEventListener('submit', async (e) => {
   const text = String(data.get('text') || '').trim();
 
   switch (kind) {
-    case 'add-todo':
+    case 'add-todo': {
+      if (!text) { window.alert('할 일을 적어 주세요.'); return; }
+      const owner = String(data.get('owner') || 'park');
+      const date = String(data.get('date') || '').trim() || todayYmd();
+      S.todos.push({
+        id: uid('todo'), text, date,
+        owner: MEMBERS[owner] ? owner : 'park',
+        done: false, doneAt: null
+      });
+      closeModal();
+      commit();
+      break;
+    }
+
+    case 'add-letter': {
+      const title = String(data.get('title') || '').trim();
+      if (!title) { window.alert('가정통신문 제목을 적어 주세요.'); return; }
+      const date = String(data.get('date') || '').trim() || todayYmd();
+      const rawItems = String(data.get('items') || '');
+      const items = rawItems.split(/[\n,·、]+/).map((s) => s.trim()).filter(Boolean)
+        .map((s) => ({ id: uid('li'), text: s, done: false }));
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
+      let photoId = '';
+      let photoFailed = '';
+      const input = form.querySelector('input[name="photo"]');
+      const file = input && input.files && input.files[0] ? input.files[0] : null;
+      if (file) {
+        try {
+          const small = await shrinkImage(file);
+          photoId = await album.save({
+            date,
+            caption: '가정통신문_' + title,
+            kind: 'letter',
+            namePrefix: '가정통신문_',
+            createdAt: new Date().toISOString(),
+            uploadedBy: album.email || '',
+            blob: small.blob,
+            w: small.w,
+            h: small.h,
+            bytes: small.blob.size
+          });
+          await refreshPhotos();
+        } catch (err) {
+          console.warn('[family] 가정통신문 사진을 저장하지 못했습니다.', err);
+          photoFailed = err && err.message ? err.message : '사진을 저장하지 못했습니다.';
+        }
+      }
+      S.letters.push({
+        id: uid('letter'),
+        title,
+        date,
+        owner: 'yeju',
+        photoId,
+        items,
+        createdAt: new Date().toISOString()
+      });
+      closeModal();
+      commit();
+      if (photoFailed) window.alert('사진은 저장하지 못했어요. ' + photoFailed);
+      break;
+    }
+
+    case 'add-letter-item': {
+      const l = (S.letters || []).find((x) => x.id === form.dataset.id);
+      if (!l) { closeModal(); return; }
       if (!text) return;
-      S.todos.push({ id: uid('todo'), text, date: todayYmd(), done: false, doneAt: null });
+      l.items = l.items || [];
+      l.items.push({ id: uid('li'), text, done: false });
       form.reset();
       commit();
       break;
+    }
 
     case 'save-event': {
       const title = String(data.get('title') || '').trim();
@@ -1478,9 +2156,18 @@ document.getElementById('tabbar').addEventListener('click', (e) => {
   if (b) goTab(b.dataset.tab);
 });
 
+/* 넓은 화면의 왼쪽 세로 메뉴 */
+const sidebarEl = document.getElementById('sidebar');
+if (sidebarEl) {
+  sidebarEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (b && !b.hidden) goTab(b.dataset.tab);
+  });
+}
+
 window.addEventListener('hashchange', () => {
   const tab = location.hash.replace('#', '');
-  if (['home', 'events', 'yeju', 'album', 'memo'].includes(tab) && tab !== ui.tab) goTab(tab);
+  if (TABS.indexOf(tab) >= 0 && tab !== ui.tab) goTab(tab);
 });
 
 /* 사진 고르기 · 크게 보기 좌우 넘기기 */
@@ -1576,8 +2263,11 @@ async function loadAndRender() {
 }
 
 async function boot() {
+  /* 기능 스위치가 꺼진 화면은 메뉴·탭에서 숨깁니다(코드는 그대로). */
+  document.querySelectorAll('[data-feature="album"]').forEach((el) => { el.hidden = !FEATURES.album; });
   const hash = location.hash.replace('#', '');
-  if (['home', 'events', 'yeju', 'album', 'memo'].includes(hash)) ui.tab = hash;
+  if (TABS.indexOf(hash) >= 0) ui.tab = hash;
+  if (ui.tab === 'album' && !FEATURES.album) ui.tab = 'home';
 
   const info = await store.init();
   const bar = document.getElementById('previewBar');

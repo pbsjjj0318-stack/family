@@ -7,7 +7,7 @@
      get(id)           사진 한 장
      save(photo)       사진 저장(같은 id 면 덮어쓰기), 저장한 id 를 돌려줍니다
      remove(id)        사진 지우기
-   사진 레코드: { id, date:'YYYY-MM-DD', caption, createdAt(ISO), uploadedBy, blob(JPEG), w, h, bytes } */
+ *   사진 레코드: { id, date:'YYYY-MM-DD', caption, kind, createdAt(ISO), uploadedBy, blob(JPEG), w, h, bytes } */
 
 const DB_NAME = 'dj-family-photos';
 const DB_VERSION = 1;
@@ -95,6 +95,7 @@ export class PhotoStore {
       id: photo.id,
       date: photo.date || '',
       caption: photo.caption || '',
+      kind: photo.kind || '',
       createdAt: photo.createdAt || new Date().toISOString(),
       uploadedBy: photo.uploadedBy || '',
       blob: photo.blob,

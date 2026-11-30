@@ -109,11 +109,12 @@ function byDateDesc(a, b) {
 }
 
 function safeFileName(photo) {
+  const prefix = String(photo.namePrefix || '');   /* 가정통신문 사진이면 ‘가정통신문_’ */
   const date = photo.date || new Date().toISOString().slice(0, 10);
   const t = new Date(photo.createdAt || Date.now());
   const hhmm = String(t.getHours()).padStart(2, '0') + String(t.getMinutes()).padStart(2, '0');
   const cap = String(photo.caption || '').replace(/[\\/:*?"<>|\r\n\t]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 30);
-  return date + '_' + hhmm + (cap ? '_' + cap : '') + '.jpg';
+  return prefix + date + '_' + hhmm + (cap ? '_' + cap : '') + '.jpg';
 }
 
 function blobToBase64(blob) {

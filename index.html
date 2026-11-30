@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리 가족</title>
-<meta name="description" content="가족 일정, 예주 일정, 가족 앨범, 장보기와 전달 사항을 함께 보는 가족 앱">
-<meta name="theme-color" content="#1d4ed8">
+<meta name="description" content="가족 달력, 할 일, 가정통신문, 날씨, 앨범을 한 화면에서 보는 가족 앱">
+<meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,44 +13,81 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=5">
+<link rel="stylesheet" href="app.css?v=6">
 </head>
 <body>
 
-<header class="topbar">
-  <div class="toprow">
-    <h1 class="brand"><span class="logo" aria-hidden="true">🏠</span><span>우리 가족</span></h1>
-    <span class="today" id="topToday"></span>
-  </div>
-  <p class="sub" id="topSub"></p>
-</header>
+<div class="shell">
 
-<div id="previewBar" class="previewbar" hidden></div>
+  <aside class="sidebar" id="sidebar" aria-label="주요 메뉴">
+    <div class="sbbrand">
+      <span class="sblogo" aria-hidden="true">🏠</span>
+      <div>
+        <div class="sbname">우리 가족</div>
+        <div class="sbsub">가족 보드</div>
+      </div>
+    </div>
+    <nav class="sbnav">
+      <button type="button" data-tab="home"><span class="sbi" aria-hidden="true">🏠</span><span class="sbl">홈</span></button>
+      <button type="button" data-tab="events"><span class="sbi" aria-hidden="true">📅</span><span class="sbl">일정</span></button>
+      <button type="button" data-tab="album" data-feature="album"><span class="sbi" aria-hidden="true">📷</span><span class="sbl">앨범</span></button>
+      <button type="button" data-tab="todos"><span class="sbi" aria-hidden="true">✅</span><span class="sbl">할 일</span></button>
+      <button type="button" data-tab="letters"><span class="sbi" aria-hidden="true">📄</span><span class="sbl">가정통신문</span></button>
+      <button type="button" data-tab="weather"><span class="sbi" aria-hidden="true">☁️</span><span class="sbl">날씨</span></button>
+      <button type="button" data-tab="yeju"><span class="sbi" aria-hidden="true">🎒</span><span class="sbl">예주</span></button>
+      <button type="button" data-tab="memo"><span class="sbi" aria-hidden="true">📝</span><span class="sbl">메모</span></button>
+    </nav>
+    <button type="button" class="sbbottom" data-tab="settings"><span class="sbi" aria-hidden="true">⚙️</span><span class="sbl">설정</span></button>
+  </aside>
 
-<div id="gate" class="gate" hidden>
-  <div class="gatecard">
-    <div class="gatetitle" id="gateTitle">우리 가족</div>
-    <p class="gatetext" id="gateText"></p>
-    <button type="button" class="btn primary block" id="gateBtn">구글 계정으로 들어가기</button>
-    <button type="button" class="btn ghost block" id="gateOut" hidden>다른 계정으로 들어가기</button>
+  <div class="mainwrap">
+
+    <header class="topbar">
+      <div class="toprow">
+        <h1 class="brand"><span class="logo" aria-hidden="true">🏠</span><span>우리 가족</span></h1>
+        <div class="topright">
+          <span class="today" id="topToday"></span>
+          <button type="button" class="iconbtn" data-act="refresh" aria-label="새로고침">↻</button>
+        </div>
+      </div>
+      <p class="sub" id="topSub"></p>
+    </header>
+
+    <div id="previewBar" class="previewbar" hidden></div>
+
+    <div id="gate" class="gate" hidden>
+      <div class="gatecard">
+        <div class="gatetitle" id="gateTitle">우리 가족</div>
+        <p class="gatetext" id="gateText"></p>
+        <button type="button" class="btn primary block" id="gateBtn">구글 계정으로 들어가기</button>
+        <button type="button" class="btn ghost block" id="gateOut" hidden>다른 계정으로 들어가기</button>
+      </div>
+    </div>
+
+    <main id="app">
+      <section id="viewHome" class="view"></section>
+      <section id="viewEvents" class="view" hidden></section>
+      <section id="viewTodos" class="view" hidden></section>
+      <section id="viewLetters" class="view" hidden></section>
+      <section id="viewWeather" class="view" hidden></section>
+      <section id="viewYeju" class="view" hidden></section>
+      <section id="viewAlbum" class="view" hidden></section>
+      <section id="viewMemo" class="view" hidden></section>
+      <section id="viewSettings" class="view" hidden></section>
+      <section id="viewMore" class="view" hidden></section>
+    </main>
+
+    <nav class="tabbar" id="tabbar" aria-label="주요 화면">
+      <button type="button" data-tab="home" class="active"><span class="ti" aria-hidden="true">🏠</span><span class="tl">홈</span></button>
+      <button type="button" data-tab="events"><span class="ti" aria-hidden="true">📅</span><span class="tl">일정</span></button>
+      <button type="button" data-tab="album" data-feature="album"><span class="ti" aria-hidden="true">📷</span><span class="tl">앨범</span></button>
+      <button type="button" data-tab="todos"><span class="ti" aria-hidden="true">✅</span><span class="tl">할 일</span></button>
+      <button type="button" data-tab="more"><span class="ti" aria-hidden="true">⋯</span><span class="tl">더보기</span></button>
+    </nav>
+
   </div>
+
 </div>
-
-<main id="app">
-  <section id="viewHome" class="view"></section>
-  <section id="viewEvents" class="view" hidden></section>
-  <section id="viewYeju" class="view" hidden></section>
-  <section id="viewAlbum" class="view" hidden></section>
-  <section id="viewMemo" class="view" hidden></section>
-</main>
-
-<nav class="tabbar" id="tabbar" aria-label="주요 화면">
-  <button type="button" data-tab="home" class="active"><span class="ti">🏠</span><span class="tl">홈</span></button>
-  <button type="button" data-tab="events"><span class="ti">📅</span><span class="tl">가족 일정</span></button>
-  <button type="button" data-tab="yeju"><span class="ti">🎒</span><span class="tl">예주</span></button>
-  <button type="button" data-tab="album"><span class="ti">📷</span><span class="tl">앨범</span></button>
-  <button type="button" data-tab="memo"><span class="ti">📝</span><span class="tl">메모</span></button>
-</nav>
 
 <input type="file" id="photoInput" accept="image/*" multiple hidden>
 
@@ -84,6 +121,6 @@
 <script src="firebase-config.js"></script>
 <script src="drive-config.js?v=1"></script>
 <script src="album-config.js?v=1"></script>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

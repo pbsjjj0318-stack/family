@@ -9,7 +9,7 @@ export function seedState() {
     v: 1,
     updatedAt: null,
 
-    /* 홈 - 오늘 해야 할 일 */
+    /* 홈 - 오늘 해야 할 일 (owner: park|mom|yeju) */
     todos: [],
 
     /* 가족 일정 - 생일 / 기념일 / 가족 행사 */
@@ -77,6 +77,9 @@ export function seedState() {
       shopping: [],
       /* 전달 사항 */
       notes: []
-    }
+    },
+
+    /* 가정통신문 보관함 — 예주 학교 가정통신문(사진·준비물 체크) */
+    letters: []
   };
 }

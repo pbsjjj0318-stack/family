@@ -298,6 +298,11 @@ def main():
         data = payload(call_get({"token": "test-token-123", "action": "zzz"}))
         check(data.get("ok") is False and "모르는" in (data.get("error") or ""), "모르는 action 은 거부")
 
+        # 17) callback 이름에 이상한 글자가 오면 걸러냄
+        out = call_get({"token": "test-token-123", "action": "list", "callback": "cb()<script>"})
+        check(out["text"].startswith("cbscript(") or out["text"].startswith("cb("),
+              "callback 이름은 안전한 글자만 남김이 (" + out["text"][:20] + "…)")
+
         browser.close()
 
     failed = [r for r in results if not r[0]]

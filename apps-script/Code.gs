@@ -54,11 +54,18 @@ function readConfig_() {
 /* ===== 응답 만들기 =====
    callback 이 붙어 오면 JSONP(스크립트 태그로 읽는 방식)로 감싸 돌려줍니다.
    가족 앱은 github.io 에서 열리므로, 이렇게 해야 브라우저가 응답을 읽을 수 있습니다. */
+/* JSONP 콜백 이름은 글자·숫자·_ $. 만 남깁니다(주소에 이상한 값이 들어와도 그대로 되돌려 쓰지 않도록). */
+function safeCallback_(cb) {
+  var s = String(cb || '').replace(/[^A-Za-z0-9_$.]/g, '').slice(0, 60);
+  return s;
+}
+
 function output_(obj, callback) {
   var text = JSON.stringify(obj);
-  if (callback) {
+  var cb = safeCallback_(callback);
+  if (cb) {
     return ContentService
-      .createTextOutput(String(callback) + '(' + text + ');')
+      .createTextOutput(cb + '(' + text + ');')
       .setMimeType(ContentService.MimeType.JAVASCRIPT);
   }
   return ContentService

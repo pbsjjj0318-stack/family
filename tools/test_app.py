@@ -659,6 +659,16 @@ def seed_demo(page, today, d2, d4):
                        {"id": "li2", "text": "도시락", "done": True},
                        {"id": "li3", "text": "물", "done": False}]},
         ],
+        "notices": [
+            {"id": "dn1", "owner": "park", "text": "기사님께 3일 휴무 신청서 내기", "done": False,
+             "createdAt": "2026-12-01T00:30:00.000Z"},
+            {"id": "dn2", "owner": "park", "text": "주유소에서 세차권 쓰기", "done": False,
+             "createdAt": "2026-12-01T00:10:00.000Z"},
+            {"id": "dn3", "owner": "mom", "text": "주말에 김치 담그기", "done": False,
+             "createdAt": "2026-12-01T00:20:00.000Z"},
+            {"id": "dn4", "owner": "yeju", "text": "현장학습 동의서 제출", "done": True,
+             "createdAt": "2026-12-01T00:25:00.000Z"},
+        ],
     }
     page.evaluate("(st) => window.localStorage.setItem('dj-family-v1', JSON.stringify(st))", state)
     page.reload(wait_until="load")
@@ -784,6 +794,22 @@ def main():
         page.click("#viewHome .mtab.park")
         page.wait_for_timeout(300)
         check(card.get_attribute("class") == "mcard park", "박병수 탭으로 돌아옴")
+
+        # 구성원 카드 안: 📄 가정통신문 → 💬 전달사항 (세 사람 모두)
+        seen = {}
+        for key in ("park", "mom", "yeju"):
+            page.click("#viewHome .mtab.%s" % key)
+            page.wait_for_timeout(250)
+            txt = page.locator("#viewHome .mcard").inner_text()
+            seen[key] = {"notice": "💬 전달사항" in txt, "letter": "가정통신문" in txt,
+                         "empty": "남긴 전달사항 없음" in txt}
+        check(all(v["notice"] for v in seen.values()), "구성원 카드: 세 사람 모두 💬 전달사항")
+        check(not any(v["letter"] for v in seen.values()), "구성원 카드: 📄 가정통신문 섹션은 뺌")
+        check(all(v["empty"] for v in seen.values()), "구성원 카드: 전달사항 빈 상태 안내")
+        check(page.locator('#viewHome .mcard [data-act="open-notice-add"]').count() == 1,
+              "구성원 카드: + 전달사항 추가 버튼")
+        page.click("#viewHome .mtab.park")
+        page.wait_for_timeout(250)
 
         # ===== 3) 배차 달력 (배차조회 앱 달력을 그대로) =====
         page.wait_for_selector("#calCard .cald.am", timeout=20000)   # 배차표 JSON 을 받아 칸을 칠함
@@ -1079,8 +1105,13 @@ def main():
         page.click("#viewHome .mtab.park")
         page.wait_for_timeout(250)
 
-        # ===== 7) 가정통신문 =====
-        open_tab(page, "letters")
+        # ===== 7) 가정통신문 (더보기 탭은 그대로) =====
+        page.click('#tabbar button[data-tab="more"]')
+        page.wait_for_selector("#viewMore .moreitem")
+        check(page.locator('#viewMore .moreitem[data-tab="letters"]', has_text="가정통신문").count() == 1,
+              "더보기: 가정통신문 탭 그대로 유지")
+        page.click('#viewMore .moreitem[data-tab="letters"]')
+        page.wait_for_timeout(250)
         check(page.locator("#viewLetters .empty", has_text="아직 가정통신문이 없어요").count() == 1,
               "가정통신문: 빈 상태 안내")
         page.click('[data-act="open-letter-add"]')
@@ -1127,22 +1158,78 @@ def main():
         page.wait_for_timeout(300)
         check(page.locator("#viewLetters .litem", has_text="실내화").count() == 1, "가정통신문: 항목 나중에 추가")
 
+        # ===== 7-1) 💬 전달사항 (사람별 — 홈 구성원 카드) =====
         open_tab(page, "home")
+        page.click("#viewHome .mtab.park")
+        page.wait_for_timeout(250)
+        page.click('#viewHome [data-act="open-notice-add"][data-owner="park"]')
+        page.wait_for_selector("#modal:not([hidden])")
+        check(page.locator('#modal input[name="owner"]').input_value() == "park",
+              "전달사항: 기본 대상은 지금 보는 사람(아빠)")
+        page.fill('#modal input[name="text"]', "퇴근길에 우유 사 오기")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(300)
+        park_card = page.locator("#viewHome .mcard")
+        check(page.locator("#viewHome .mcard.park .mrow.notice", has_text="퇴근길에 우유 사 오기").count() == 1,
+              "전달사항: 아빠 카드에 바로 표시")
+        check(park_card.get_attribute("class") == "mcard park", "전달사항: 추가해도 보던 사람 탭 유지")
+        check("남은 1건" in park_card.inner_text(), "전달사항: 건수 표시(남은 1건)")
+
+        page.click("#viewHome .mtab.mom")
+        page.wait_for_timeout(300)
+        mom_text = page.locator("#viewHome .mcard").inner_text()
+        check("퇴근길에 우유 사 오기" not in mom_text, "전달사항: 엄마 탭에는 아빠 것 안 보임")
+        check("남긴 전달사항 없음" in mom_text, "전달사항: 사람별로 따로 (엄마는 빈 상태)")
+
+        page.click('#viewHome [data-act="open-notice-add"]')
+        page.wait_for_selector("#modal:not([hidden])")
+        check(page.locator('#modal input[name="owner"]').input_value() == "mom",
+              "전달사항: 엄마 탭에서 기본 대상은 엄마")
+        page.fill('#modal input[name="text"]', "주말 장보기 목록 확인")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(300)
+        check(page.locator("#viewHome .mcard.mom .mrow.notice", has_text="주말 장보기 목록 확인").count() == 1,
+              "전달사항: 엄마 카드에 표시")
+        mom_now = page.locator("#viewHome .mcard").inner_text()
+        check("퇴근길에 우유 사 오기" not in mom_now, "전달사항: 엄마 카드에 아빠 것이 섞이지 않음")
+
         page.click("#viewHome .mtab.yeju")
         page.wait_for_timeout(300)
+        for msg in ("받아쓰기 노트 챙기기", "현장학습 동의서 제출", "물통 빨리 씻기"):
+            page.click('#viewHome [data-act="open-notice-add"]')
+            page.wait_for_selector("#modal:not([hidden])")
+            page.fill('#modal input[name="text"]', msg)
+            page.click('#modal button[type="submit"]')
+            page.wait_for_timeout(250)
         yeju_card = page.locator("#viewHome .mcard.yeju")
-        check("1건" in yeju_card.inner_text(), "구성원 카드: 가정통신문 1건 표시")
-        check(yeju_card.locator(".mrow", has_text="현장학습 동의서").count() == 1,
-              "구성원 카드: 가정통신문 챙길 것 표시")
-        yeju_card.locator(".mrow", has_text="현장학습 동의서").locator(".chk").click()
+        check(yeju_card.locator(".mrow.notice").count() == 2, "전달사항: 3건 중 2건만 미리 보기(%d줄)"
+              % yeju_card.locator(".mrow.notice").count())
+        check(yeju_card.locator('[data-act="notice-more"]').count() == 1, "전달사항: 더 보기 버튼")
+        yeju_card.locator('[data-act="notice-more"]').click()
         page.wait_for_timeout(250)
-        item_color = page.evaluate("""() => {
-          const el = document.querySelector('.mcard.yeju .mrow.done .chk');
+        check(page.locator("#viewHome .mcard.yeju .mrow.notice").count() == 3, "전달사항: 더 보기로 3건 모두")
+
+        page.locator("#viewHome .mcard.yeju .mrow.notice", has_text="현장학습 동의서 제출").locator(".chk").click()
+        page.wait_for_timeout(250)
+        done_color = page.evaluate("""() => {
+          const el = document.querySelector('.mcard.yeju .mrow.notice.done .chk');
           return el ? getComputedStyle(el).backgroundColor : '';
         }""")
-        check(page.locator("#viewHome .mcard.yeju .mrow.done", has_text="현장학습 동의서").count() == 1,
-              "구성원 카드: 가정통신문 챙길 것 체크")
-        check(item_color == "rgb(63, 166, 63)", "구성원 카드: 예주 체크박스가 예주 색(초록) (%s)" % item_color)
+        check(page.locator("#viewHome .mcard.yeju .mrow.notice.done", has_text="현장학습 동의서 제출").count() == 1,
+              "전달사항: 체크하면 확인 완료 표시")
+        check(done_color == "rgb(63, 166, 63)", "전달사항: 예주 체크박스가 예주 색(초록) (%s)" % done_color)
+        check("남은 2건" in page.locator("#viewHome .mcard.yeju").inner_text(), "전달사항: 확인하면 남은 건수 줄어듦")
+
+        page.locator("#viewHome .mcard.yeju .mrow.notice", has_text="물통 빨리 씻기").locator(".xbtn").click()
+        page.wait_for_timeout(300)
+        check(page.locator("#viewHome .mcard.yeju .mrow.notice", has_text="물통 빨리 씻기").count() == 0,
+              "전달사항: 삭제")
+
+        page.click("#viewHome .mtab.park")
+        page.wait_for_timeout(300)
+        park_text = page.locator("#viewHome .mcard").inner_text()
+        check("퇴근길에 우유 사 오기" in park_text, "전달사항: 다른 사람 카드를 건드려도 아빠 것은 그대로")
+        check("현장학습 동의서 제출" not in park_text, "전달사항: 사람별로 완전히 분리")
 
         # ===== 8) 가족 일정 =====
         open_tab(page, "events")
@@ -1307,7 +1394,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v8" in set_text and "app.css v12" in set_text and "dj-family-v12" in set_text,
+        check("app.js v9" in set_text and "app.css v13" in set_text and "dj-family-v13" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
@@ -1337,6 +1424,8 @@ def main():
         check(page.locator("#viewMemo .checkrow", has_text="우유").count() == 1, "새로고침 후 장보기 유지")
         open_tab(page, "home")
         check(page.locator("#viewHome .mcard.park .mrow", has_text="자동차 정비").count() == 1, "새로고침 후 할 일 유지")
+        check(page.locator("#viewHome .mcard.park .mrow.notice", has_text="퇴근길에 우유 사 오기").count() == 1,
+              "새로고침 후 전달사항 유지")
         open_tab(page, "letters")
         check(page.locator("#viewLetters .lcard").count() == 1, "새로고침 후 가정통신문 유지")
 
@@ -1416,6 +1505,10 @@ def main():
         if args.shots == "1":
             page.click('#tabbar button[data-tab="home"]')
             page.wait_for_timeout(600)
+            page.click("#viewHome .mtab.park")
+            page.wait_for_timeout(400)
+            page.locator("#viewHome .mcard").screenshot(path=os.path.join(OUT, "family_member_notices_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_member_notices_390.png"))
             page.screenshot(path=os.path.join(OUT, "family_v2_phone_390.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_phone_390.png"))
             page.screenshot(path=os.path.join(OUT, "family_cal_phone_390.png"), full_page=True)
@@ -1566,6 +1659,7 @@ def main():
                   (now_local + datetime.timedelta(days=2)).strftime("%Y-%m-%d"),
                   (now_local + datetime.timedelta(days=4)).strftime("%Y-%m-%d"))
         check(tpage.locator("#viewHome .mcard.park .mrow").count() >= 1, "태블릿: 예시 내용으로 카드 표시")
+        check(tpage.locator("#viewHome .mcard.park .mrow.notice").count() >= 1, "태블릿: 전달사항 표시")
 
         if args.shots == "1":
             tpage.screenshot(path=os.path.join(OUT, "family_v2_tablet_1024.png"))

@@ -80,6 +80,9 @@ export function seedState() {
     },
 
     /* 가정통신문 보관함 — 예주 학교 가정통신문(사진·준비물 체크) */
-    letters: []
+    letters: [],
+
+    /* 사람별 전달사항 — 홈 구성원 카드의 ‘💬 전달사항’ (owner: park|mom|yeju) */
+    notices: []
   };
 }

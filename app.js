@@ -88,6 +88,7 @@ const ui = {
   calMonth: '',          /* 달력에 보이는 달 'YYYY-MM' (기본: 이번 달) */
   calDate: '',           /* 달력에서 고른 날 'YYYY-MM-DD' (기본: 오늘) */
   expanded: {},          /* 구성원 카드 펼치기 상태 */
+  noticeOpen: {},        /* 구성원 카드 전달사항 더 보기 상태 */
   letterFiles: null
 };
 
@@ -169,6 +170,15 @@ function withDefaults(raw) {
     item.items = item.items.map((it) => Object.assign({ id: uid('li'), text: '', done: false }, it || {}));
     return item;
   });
+  /* 사람별 전달사항 — 홈 구성원 카드의 ‘💬 전달사항’ */
+  if (!Array.isArray(st.notices)) st.notices = [];
+  st.notices = st.notices.map((n) => {
+    const item = Object.assign({ id: uid('notice'), owner: 'park', text: '', done: false, createdAt: '' }, n || {});
+    if (!MEMBERS[item.owner]) item.owner = 'park';
+    item.done = !!item.done;
+    return item;
+  }).filter((n) => String(n.text || '').trim());
+
   ['school', 'periods', 'academy', 'homework', 'daily', 'dailyDone', 'supplyBase', 'supplyDone', 'supplyExtra'].forEach((k) => {
     if (st.yeju[k] == null) st.yeju[k] = d.yeju[k];
   });
@@ -713,6 +723,22 @@ function todoLineHtml(x) {
   </div>`;
 }
 
+function ownerNotices(owner) {
+  return (S.notices || [])
+    .filter((n) => (n.owner || 'park') === owner)
+    .slice()
+    .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)
+      || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+}
+
+function noticeLineHtml(n) {
+  return `<div class="mrow notice${n.done ? ' done' : ''}">
+    <button type="button" class="chk chk-sm${n.done ? ' on' : ''}" data-act="toggle-notice" data-id="${esc(n.id)}" aria-pressed="${n.done ? 'true' : 'false'}" aria-label="확인 표시">✓</button>
+    <span class="txt">${esc(n.text)}</span>
+    <button type="button" class="xbtn" data-act="del-notice" data-id="${esc(n.id)}" aria-label="전달사항 삭제">✕</button>
+  </div>`;
+}
+
 function ownerLetters(owner) {
   return (S.letters || [])
     .filter((l) => (l.owner || 'yeju') === owner)
@@ -746,16 +772,19 @@ function memberCardHtml(key) {
   const rows = shown.length ? shown.map(todoLineHtml).join('') : '<p class="mempty">남은 할 일 없음</p>';
   const moreText = expanded ? '접기 ▴' : Math.min(2, list.length) + '건 미리보기 ▾';
 
-  const letters = ownerLetters(key);
-  const pairs = [];
-  letters.forEach((l) => (l.items || []).forEach((it) => pairs.push({ l, it })));
-  const lshown = expanded ? pairs : pairs.slice(0, 2);
-  const letterRows = lshown.length
-    ? lshown.map(({ l, it }) => `<div class="mrow${it.done ? ' done' : ''}">
-        <button type="button" class="chk chk-sm${it.done ? ' on' : ''}" data-act="toggle-letter-item" data-id="${esc(l.id)}" data-item="${esc(it.id)}" aria-pressed="${it.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
-        <span class="txt">${esc(it.text)}</span>
-      </div>`).join('')
-    : '<p class="mempty">확인할 가정통신문 없음</p>';
+  /* 💬 전달사항 — 이 사람에게 남긴 말. 사람마다 따로 쌓입니다. */
+  const notices = ownerNotices(key);
+  const nleft = notices.filter((n) => !n.done).length;
+  const ncount = !notices.length ? '0건'
+    : (nleft ? '남은 ' + nleft + '건' : notices.length + '건 모두 확인');
+  const nopen = !!ui.noticeOpen[key];
+  const nshown = nopen ? notices : notices.slice(0, 2);
+  const noticeRows = nshown.length
+    ? nshown.map(noticeLineHtml).join('')
+    : '<p class="mempty">남긴 전달사항 없음</p>';
+  const noticeMore = notices.length > 2
+    ? `<button type="button" class="notice-more" data-act="notice-more" data-owner="${key}">${nopen ? '접기 ▴' : (notices.length - 2) + '건 더 보기 ▾'}</button>`
+    : '';
 
   return `<article class="mcard ${key}" data-owner="${key}">
     <div class="mtabs" role="tablist" aria-label="가족 구성원">
@@ -771,13 +800,17 @@ function memberCardHtml(key) {
       </div>
       <div class="mdivider"></div>
       <div class="msect">
-        <button type="button" class="msechead" data-act="go-tab" data-tab="letters">
-          <span class="mseclabel">📄 가정통신문</span>
-          <span class="mseccount">${letters.length}건 ›</span>
-        </button>
-        ${letterRows}
+        <div class="msechead">
+          <span class="mseclabel">💬 전달사항</span>
+          <span class="mseccount">${ncount}</span>
+        </div>
+        ${noticeRows}
+        ${noticeMore}
       </div>
-      <div class="mfoot"><button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button></div>
+      <div class="mfoot">
+        <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button>
+        <button type="button" class="link" data-act="open-notice-add" data-owner="${key}">+ 전달사항 추가</button>
+      </div>
     </div>
   </article>`;
 }
@@ -1084,11 +1117,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v8 · app.css v12 · 캐시 dj-family-v12</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v9 · app.css v13 · 캐시 dj-family-v13</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·일정·날씨·구성원 카드를 한눈에 보고, 가정통신문·예주·메모는 더보기에서 열어요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·일정·날씨·구성원 카드를 한눈에 보고, 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이에요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1903,6 +1936,13 @@ function toggleLetterItem(letterId, itemId) {
   commit();
 }
 
+function toggleNotice(id) {
+  const n = (S.notices || []).find((v) => v.id === id);
+  if (!n) return;
+  n.done = !n.done;
+  commit();
+}
+
 function openEventModal(id) {
   const ev = id ? S.events.find((x) => x.id === id) : null;
   const e = ev || { id: '', title: '', date: todayYmd(), type: 'family', memo: '', yearly: false };
@@ -1992,6 +2032,31 @@ function openTodoModal(owner) {
       <div class="field">
         <div class="label">언제까지</div>
         <input type="date" name="date" value="${todayYmd()}">
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">추가</button></div>
+    </form>`);
+  const input = document.querySelector('#modal input[name="text"]');
+  if (input) setTimeout(() => input.focus(), 60);
+}
+
+/* ---- 전달사항 추가 (사람 고르기 — 지금 보고 있는 사람이 기본) ---- */
+
+function openNoticeModal(owner) {
+  const who = MEMBERS[owner] ? owner : 'park';
+  const buttons = MEMBER_KEYS.map((k) => {
+    const m = MEMBERS[k];
+    return `<button type="button" data-act="pick-owner" data-owner="${k}" class="${who === k ? 'on' : ''}">${m.emoji} ${esc(m.role)}</button>`;
+  }).join('');
+  openModal('전달사항 추가', `
+    <form data-form="add-notice" autocomplete="off">
+      <div class="field">
+        <div class="label">누구에게</div>
+        <div class="typerow ownertype">${buttons}<input type="hidden" name="owner" value="${who}"></div>
+      </div>
+      <div class="field">
+        <div class="label">전달사항</div>
+        <input type="text" name="text" placeholder="예: 퇴근길에 우유 사 오기" enterkeyhint="done">
+        <p class="hint">그 사람 카드에만 보입니다. 다 확인하면 체크해 두세요.</p>
       </div>
       <div class="modalactions"><button type="submit" class="btn primary">추가</button></div>
     </form>`);
@@ -2122,6 +2187,25 @@ document.addEventListener('click', async (e) => {
     case 'open-letter-add':
       openLetterModal();
       break;
+    case 'open-notice-add':
+      openNoticeModal(el.dataset.owner);
+      break;
+    case 'toggle-notice':
+      toggleNotice(id);
+      break;
+    case 'del-notice': {
+      const n = (S.notices || []).find((x) => x.id === id);
+      if (!n) break;
+      S.notices = S.notices.filter((x) => x.id !== id);
+      commit();
+      break;
+    }
+    case 'notice-more': {
+      const owner = el.dataset.owner || 'park';
+      ui.noticeOpen[owner] = !ui.noticeOpen[owner];
+      render();
+      break;
+    }
     case 'toggle-letter-item':
       toggleLetterItem(id, el.dataset.item);
       break;
@@ -2454,6 +2538,22 @@ document.addEventListener('submit', async (e) => {
       l.items = l.items || [];
       l.items.push({ id: uid('li'), text, done: false });
       form.reset();
+      commit();
+      break;
+    }
+
+    case 'add-notice': {
+      if (!text) { window.alert('전달사항을 적어 주세요.'); return; }
+      const owner = String(data.get('owner') || 'park');
+      S.notices = S.notices || [];
+      S.notices.push({
+        id: uid('notice'),
+        owner: MEMBERS[owner] ? owner : 'park',
+        text,
+        done: false,
+        createdAt: new Date().toISOString()
+      });
+      closeModal();
       commit();
       break;
     }

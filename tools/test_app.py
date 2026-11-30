@@ -1237,7 +1237,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v6" in set_text and "app.css v9" in set_text and "dj-family-v9" in set_text,
+        check("app.js v6" in set_text and "app.css v10" in set_text and "dj-family-v10" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====

@@ -299,8 +299,9 @@ input[type=file]{width:100%;font-size:14.5px;color:var(--muted);background:#f8fa
 /* 오늘 — 선택테두리와 헷갈리지 않게 아주 옅은 파란 바탕 + 작은 '오늘' 글자 */
 .cald.today{background-image:linear-gradient(rgba(29,78,216,.10),rgba(29,78,216,.10))}
 .cald.today::before{
-  content:'오늘';position:absolute;left:0;right:0;top:1px;text-align:center;
+  content:'오늘';position:absolute;left:0;right:0;top:3px;text-align:center;
   font-size:8px;line-height:9px;font-weight:900;color:#1d4ed8;letter-spacing:-.2px;opacity:.95;
+  text-shadow:0 0 2px rgba(255,255,255,.95);
 }
 /* 고른 날짜 — 교대 색은 그대로 둔 채 파란 테두리 하나로만 */
 .cald.on,

@@ -196,6 +196,14 @@ def main():
         check(page.locator('#viewYeju .checkrow', has_text="익힘책 42쪽").count() == 1, "예주: 숙제 추가")
         page.locator('#viewYeju .checkrow', has_text="익힘책 42쪽").locator(".chk").click()
         page.wait_for_timeout(200)
+
+        # 숙제 삭제
+        page.fill('form[data-form="add-hw"] input[name="text"]', "지울 숙제")
+        page.click('form[data-form="add-hw"] button[type="submit"]')
+        page.wait_for_timeout(300)
+        page.locator('#viewYeju .checkrow', has_text="지울 숙제").locator(".xbtn").click()
+        page.wait_for_timeout(300)
+        check(page.locator('#viewYeju .checkrow', has_text="지울 숙제").count() == 0, "예주: 숙제 삭제")
         check(page.locator('#viewYeju .checkrow.done', has_text="익힘책 42쪽").count() == 1, "예주: 숙제 체크")
         page.locator('#viewYeju .checkrow', has_text="익힘책 42쪽").locator(".chk").click()
         page.wait_for_timeout(200)
@@ -224,6 +232,12 @@ def main():
         page.locator('#viewYeju .checkrow', has_text="우산").locator(".chk").click()
         page.wait_for_timeout(200)
         check(page.locator('#viewYeju .checkrow.done', has_text="우산").count() == 1, "예주: 준비물 체크")
+        page.fill('form[data-form="add-extra"] input[name="text"]', "지울 준비물")
+        page.click('form[data-form="add-extra"] button[type="submit"]')
+        page.wait_for_timeout(300)
+        page.locator('#viewYeju .checkrow', has_text="지울 준비물").locator(".xbtn").click()
+        page.wait_for_timeout(300)
+        check(page.locator('#viewYeju .checkrow', has_text="지울 준비물").count() == 0, "예주: 준비물 삭제")
 
         # 10) 메모 - 장보기/전달 사항
         page.click('#tabbar button[data-tab="memo"]')
@@ -247,6 +261,21 @@ def main():
         page.wait_for_timeout(300)
         check(page.locator('#viewMemo .note', has_text="저녁 7시에 도착해요").count() == 1, "메모: 전달 사항 남기기")
         check(page.locator('#viewMemo .note .who', has_text="엄마").count() == 1, "메모: 작성자 표시")
+
+        # 장보기·전달 사항 삭제
+        page.fill('form[data-form="add-shop"] input[name="text"]', "지울 것")
+        page.click('form[data-form="add-shop"] button[type="submit"]')
+        page.wait_for_timeout(300)
+        page.locator('#viewMemo .checkrow', has_text="지울 것").locator(".xbtn").click()
+        page.wait_for_timeout(300)
+        check(page.locator('#viewMemo .checkrow', has_text="지울 것").count() == 0, "메모: 장보기 삭제")
+
+        page.fill('form[data-form="add-note"] textarea[name="text"]', "지울 글")
+        page.click('form[data-form="add-note"] button[type="submit"]')
+        page.wait_for_timeout(300)
+        page.locator('#viewMemo .note', has_text="지울 글").locator(".xbtn").click()
+        page.wait_for_timeout(300)
+        check(page.locator('#viewMemo .note', has_text="지울 글").count() == 0, "메모: 전달 사항 삭제")
 
         # 11) 새로고침 후 유지
         page.reload(wait_until="load")

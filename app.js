@@ -1117,7 +1117,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v9 · app.css v13 · 캐시 dj-family-v13</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v10 · app.css v13 · 캐시 dj-family-v14</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1141,8 +1141,11 @@ function yejuToday(t) {
   const homework = dueToday.length ? `<em>${dueToday.length}개</em> 오늘까지예요` : '오늘까지 할 숙제 없어요';
 
   const aca = (S.yeju.academy || []).find((a) => a.day === key);
-  const academy = aca
-    ? '차량 ' + esc(aca.vehicle) + ' · ' + esc(aca.plan)
+  const acaBits = [];
+  if (aca && aca.vehicle) acaBits.push('차량 ' + esc(aca.vehicle));
+  if (aca && aca.plan) acaBits.push(esc(aca.plan));
+  const academy = acaBits.length
+    ? acaBits.join(' · ')
     : (key === 'sun' ? '오늘은 일요일이라 학교·학원 없어요' : '학원 일정이 없어요');
   return { supply, homework, academy };
 }
@@ -1180,7 +1183,7 @@ function yejuTimeline(t) {
   const veh = String(aca.vehicle || '').match(/(\d{1,2}):(\d{2})/);
   if (veh) items.push({ start: ytlMin(veh[1], veh[2]), end: null, open: false, label: '차량' });
 
-  String(aca.plan || '').split(/[→·]/).forEach((raw) => {
+  String(aca.plan || '').split(/[→·/\n]/).forEach((raw) => {
     const part = raw.replace(/\s+/g, ' ').trim();
     if (!part) return;
     const times = [...part.matchAll(YTL_TIME)];
@@ -1342,17 +1345,20 @@ function yejuAcademyHtml() {
   const list = S.yeju.academy || [];
   for (const key of ['mon', 'tue', 'wed', 'thu', 'fri', 'sat']) {
     const a = list.find((x) => x.day === key);
-    if (!a) continue;
+    const veh = a && a.vehicle ? `<span class="veh">차량 ${esc(a.vehicle)}</span>` : '';
     html += `
-      <div class="card academyday">
+      <div class="card academyday" data-day="${key}">
         <div class="ahead">
           <div class="dayname">${DAY_LABEL[key]}</div>
-          <span class="veh">차량 ${esc(a.vehicle)}</span>
+          <div class="dayright">
+            ${veh}
+            <button type="button" class="btn sm ghost" data-act="edit-academy" data-day="${key}">편집</button>
+          </div>
         </div>
-        <p class="plan">${esc(a.plan)}</p>
+        ${a && a.plan ? `<p class="plan">${esc(a.plan)}</p>` : '<p class="plan" style="color:#8791a3">비어 있음</p>'}
       </div>`;
   }
-  html += '<p class="footnote">‘차량’은 학원 차를 타는 시간이에요. 확인이 필요한 부분은 README에 적어 두었습니다.</p>';
+  html += '<p class="footnote">편집을 누르면 그 요일의 차량 시간과 학원 일정을 고칠 수 있어요. 학원 일정은 ‘시간 내용 / 시간 내용’처럼 /로 나눠 적으면 홈의 예주 오늘 시간표에 차례로 뜹니다. 두 칸을 모두 비우고 저장하면 그 요일은 비어 있음이 됩니다.</p>';
   return html;
 }
 
@@ -1998,6 +2004,28 @@ function openSchoolModal(day) {
     </form>`);
 }
 
+function openAcademyModal(day) {
+  const a = (S.yeju.academy || []).find((x) => x.day === day);
+  const vehicle = a && a.vehicle ? a.vehicle : '';
+  const plan = a && a.plan ? a.plan : '';
+  openModal(DAY_LABEL[day] + ' 학원 수정', `
+    <form data-form="save-academy" data-day="${day}" autocomplete="off">
+      <div class="field">
+        <div class="label">차량 시간</div>
+        <input type="text" name="vehicle" value="${esc(vehicle)}" placeholder="예: 2:40" enterkeyhint="next">
+        <p class="hint">학원 차를 타는 시간이에요. 없으면 비워 두세요.</p>
+      </div>
+      <div class="field">
+        <div class="label">학원 일정</div>
+        <textarea name="plan" placeholder="3:00 플라톤 독서토론 305동 / 4:30~5:30 리딩리더 영어 / 5:40~ 수학">${esc(plan)}</textarea>
+        <p class="hint">‘시간 내용 / 시간 내용’처럼 /로 나눠 적으면 홈의 ‘예주 오늘’ 시간표에 시간 순서대로 뜹니다. 한 칸만 비워도 되고, 둘 다 비우면 그 요일은 비어 있음이 됩니다.</p>
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
+    </form>`);
+  const input = document.querySelector('#modal input[name="vehicle"]');
+  if (input) setTimeout(() => input.focus(), 60);
+}
+
 function openBaseSupplyModal(day) {
   const list = S.yeju.supplyBase[day] || [];
   openModal(DAY_LABEL[day] + ' 기본 준비물', `
@@ -2276,6 +2304,9 @@ document.addEventListener('click', async (e) => {
     /* 예주 */
     case 'edit-school':
       openSchoolModal(el.dataset.day);
+      break;
+    case 'edit-academy':
+      openAcademyModal(el.dataset.day);
       break;
     case 'edit-base-supply':
       openBaseSupplyModal(el.dataset.day);
@@ -2582,6 +2613,27 @@ document.addEventListener('submit', async (e) => {
       const raw = String(data.get('subjects') || '');
       const list = raw.split(/[,·、\s]+/).map((s) => s.trim()).filter(Boolean);
       S.yeju.school[day] = list;
+      closeModal();
+      commit();
+      break;
+    }
+
+    case 'save-academy': {
+      const day = form.dataset.day;
+      const vehicle = String(data.get('vehicle') || '').trim();
+      const plan = String(data.get('plan') || '').replace(/\r/g, '')
+        .split('\n').map((s) => s.trim()).filter(Boolean).join(' / ');
+      S.yeju.academy = S.yeju.academy || [];
+      const i = S.yeju.academy.findIndex((x) => x.day === day);
+      if (!vehicle && !plan) {
+        /* 둘 다 비우면 그 요일은 없는 것으로 */
+        if (i >= 0) S.yeju.academy.splice(i, 1);
+      } else if (i >= 0) {
+        S.yeju.academy[i].vehicle = vehicle;
+        S.yeju.academy[i].plan = plan;
+      } else {
+        S.yeju.academy.push({ day, vehicle, plan });
+      }
       closeModal();
       commit();
       break;

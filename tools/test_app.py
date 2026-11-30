@@ -694,6 +694,9 @@ def main():
     today = now_local.strftime("%Y-%m-%d")
     yesterday = (now_local - datetime.timedelta(days=1)).strftime("%Y-%m-%d")
     this_month_title = "%d년 %d월" % (now_local.year, now_local.month)
+    day_key_today = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"][now_local.weekday()]
+    day_ko = {"mon": "월요일", "tue": "화요일", "wed": "수요일", "thu": "목요일",
+              "fri": "금요일", "sat": "토요일", "sun": "일요일"}
     photo_paths = make_test_photos()
 
     with sync_playwright() as p:
@@ -1305,6 +1308,72 @@ def main():
         page.click('[data-act="yeju-tab"][data-key="academy"]')
         page.wait_for_timeout(200)
         check(page.locator("#viewYeju", has_text="리딩리더 영어").count() == 1, "예주: 학원·차량 표시")
+        check(page.locator("#viewYeju .academyday").count() == 6, "예주: 학원 탭 월~토 6장(빈 요일 포함)")
+        check(page.locator('#viewYeju [data-act="edit-academy"]').count() == 6, "예주: 학원 요일마다 편집 버튼")
+
+        # ---- 학원 시간 직접 수정 (오늘이 월~토면 오늘 요일, 일요일이면 월요일로 확인) ----
+        acad_day = day_key_today if day_key_today != "sun" else "mon"
+        acad_label = day_ko[acad_day]
+        acad_new_plan = "3:10 테스트독서 302동 / 4:20~5:10 테스트영어 / 5:30~ 테스트수학"
+        page.click('[data-act="edit-academy"][data-day="%s"]' % acad_day)
+        page.wait_for_selector("#modal:not([hidden])")
+        check(page.locator("#modalTitle").inner_text().strip() == acad_label + " 학원 수정",
+              "학원 편집: 제목이 ‘%s 학원 수정’" % acad_label)
+        check(page.locator('#modal input[name="vehicle"]').count() == 1
+              and page.locator('#modal textarea[name="plan"]').count() == 1,
+              "학원 편집: 차량 시간·학원 일정 두 칸")
+        check("시간표" in page.locator('#modal textarea[name="plan"] ~ .hint').inner_text(),
+              "학원 편집: 홈 ‘예주 오늘’ 시간표 연동 안내")
+        acad_orig_veh = page.input_value('#modal input[name="vehicle"]')
+        acad_orig_plan = page.input_value('#modal textarea[name="plan"]')
+        page.fill('#modal input[name="vehicle"]', "2:45")
+        page.fill('#modal textarea[name="plan"]', acad_new_plan)
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(350)
+        check(page.locator("#modal").is_hidden(), "학원 편집: 저장하면 창이 닫힘")
+        acad_veh_sel = '#viewYeju .academyday[data-day="%s"] .veh' % acad_day
+        acad_plan_sel = '#viewYeju .academyday[data-day="%s"] .plan' % acad_day
+        check(page.locator(acad_veh_sel).inner_text().strip() == "차량 2:45", "학원 편집: 학원 탭 차량 시간 즉시 반영")
+        check(page.locator(acad_plan_sel).inner_text().strip() == acad_new_plan, "학원 편집: 학원 탭 일정 즉시 반영")
+
+        if acad_day == day_key_today:
+            open_tab(page, "home")
+            page.wait_for_timeout(350)
+            acad_tl = page.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .yejucard .ytl .ytli')).map((li) => ({
+                time: li.querySelector('.ytime').textContent.trim(),
+                main: li.querySelector('.ymain').innerText.trim()
+              }))""")
+            check([r["time"] for r in acad_tl] == ["14:45", "15:10", "16:20~17:10", "17:30~"],
+                  "학원 편집: 홈 ‘예주 오늘’ 시간표에 시간순 반영 (%s)" % " / ".join(r["time"] for r in acad_tl))
+            check([r["main"] for r in acad_tl] == ["차량", "테스트독서 302동", "테스트영어", "테스트수학"],
+                  "학원 편집: 홈 시간표 내용 반영 (%s)" % " · ".join(r["main"] for r in acad_tl))
+            open_tab(page, "yeju")
+            page.wait_for_timeout(250)
+
+        # ---- 다른 요일을 비우면 ‘비어 있음’ (오늘 시간표에는 영향 없음) ----
+        other_day = "sat" if acad_day != "sat" else "fri"
+        page.click('[data-act="yeju-tab"][data-key="academy"]')
+        page.wait_for_timeout(200)
+        page.click('[data-act="edit-academy"][data-day="%s"]' % other_day)
+        page.wait_for_selector("#modal:not([hidden])")
+        other_orig_veh = page.input_value('#modal input[name="vehicle"]')
+        other_orig_plan = page.input_value('#modal textarea[name="plan"]')
+        page.fill('#modal input[name="vehicle"]', "")
+        page.fill('#modal textarea[name="plan"]', "")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(350)
+        check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % other_day).inner_text().strip() == "비어 있음",
+              "학원 편집: 두 칸을 비우면 그 요일은 비어 있음")
+        check(page.locator('#viewYeju .academyday[data-day="%s"] .veh' % other_day).count() == 0,
+              "학원 편집: 빈 요일에는 차량 배지 없음")
+        page.click('[data-act="edit-academy"][data-day="%s"]' % other_day)
+        page.wait_for_selector("#modal:not([hidden])")
+        page.fill('#modal input[name="vehicle"]', other_orig_veh)
+        page.fill('#modal textarea[name="plan"]', other_orig_plan)
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(300)
+        check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % other_day).inner_text().strip() == other_orig_plan,
+              "학원 편집: 비운 요일을 원래대로 되돌리기")
 
         page.click('[data-act="yeju-tab"][data-key="homework"]')
         page.wait_for_timeout(200)
@@ -1394,7 +1463,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v9" in set_text and "app.css v13" in set_text and "dj-family-v13" in set_text,
+        check("app.js v10" in set_text and "app.css v13" in set_text and "dj-family-v14" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
@@ -1428,6 +1497,29 @@ def main():
               "새로고침 후 전달사항 유지")
         open_tab(page, "letters")
         check(page.locator("#viewLetters .lcard").count() == 1, "새로고침 후 가정통신문 유지")
+        open_tab(page, "yeju")
+        page.click('[data-act="yeju-tab"][data-key="academy"]')
+        page.wait_for_timeout(300)
+        check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % acad_day).inner_text().strip() == acad_new_plan,
+              "새로고침 후 학원 시간 수정 유지")
+        check(page.locator('#viewYeju .academyday[data-day="%s"] .veh' % acad_day).inner_text().strip() == "차량 2:45",
+              "새로고침 후 학원 차량 시간 유지")
+        if acad_day == day_key_today:
+            open_tab(page, "home")
+            page.wait_for_timeout(300)
+            check("테스트독서 302동" in page.locator("#viewHome .yejucard").inner_text(),
+                  "새로고침 후 홈 ‘예주 오늘’ 시간표에도 유지")
+            open_tab(page, "yeju")
+            page.wait_for_timeout(200)
+        # 수정한 요일을 원래 시간표로 되돌리기 (뒤 스크린샷은 실제 시간표로)
+        page.click('[data-act="edit-academy"][data-day="%s"]' % acad_day)
+        page.wait_for_selector("#modal:not([hidden])")
+        page.fill('#modal input[name="vehicle"]', acad_orig_veh)
+        page.fill('#modal textarea[name="plan"]', acad_orig_plan)
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(300)
+        check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % acad_day).inner_text().strip() == acad_orig_plan,
+              "학원 편집: 확인 뒤 원래 시간표로 되돌리기")
 
         # ===== 14) 하단 탭 =====
         want_tabs = ["홈", "일정", "앨범", "할 일", "더보기"] if album_on else ["홈", "일정", "할 일", "더보기"]
@@ -1503,6 +1595,18 @@ def main():
 
         # ===== 17) 스크린샷 (390px) =====
         if args.shots == "1":
+            open_tab(page, "yeju")
+            page.click('[data-act="yeju-tab"][data-key="academy"]')
+            page.wait_for_timeout(500)
+            page.screenshot(path=os.path.join(OUT, "family_yeju_academy_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_yeju_academy_390.png"))
+            page.click('[data-act="edit-academy"][data-day="%s"]' % acad_day)
+            page.wait_for_selector("#modal:not([hidden])")
+            page.wait_for_timeout(400)
+            page.screenshot(path=os.path.join(OUT, "family_yeju_academy_edit_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_yeju_academy_edit_390.png"))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(200)
             page.click('#tabbar button[data-tab="home"]')
             page.wait_for_timeout(600)
             page.click("#viewHome .mtab.park")

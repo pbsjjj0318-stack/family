@@ -11,9 +11,9 @@ service cloud.firestore {
       return request.auth != null
         && request.auth.token.email_verified == true
         && request.auth.token.email in [
-             'pbsjjj0318@gmail.com',   // 병수
-             'WIFE_EMAIL@gmail.com',   // 아내
-             'YEJU_EMAIL@gmail.com'    // 예주
+             'pbsjjj0318@gmail.com',    // 병수
+             'jungjinju0626@gmail.com', // 아내
+             'lily10186587@gmail.com'   // 예주
            ];
     }
 

@@ -27,11 +27,10 @@ window.FAMILY_CONFIG = {
   // 문서 하나에 전체 상태를 담습니다: families/{familyId}
   familyId: 'main',
 
-  // 앱에 들어올 수 있는 구글 계정 (비워 두면 '로그인한 사람 누구나'가 됩니다.
-  // 보안 규칙도 같은 주소로 막아야 실제로 안전합니다 — firestore.rules 참고)
+  // 앱에 들어올 수 있는 구글 계정 (이 세 계정만). 실제 차단은 firestore.rules 가 합니다.
   allowedEmails: [
-    // 'pbsjjj0318@gmail.com',
-    // 'yeju@gmail.com',
-    // 'wife@gmail.com'
+    'pbsjjj0318@gmail.com',
+    'jungjinju0626@gmail.com',
+    'lily10186587@gmail.com'
   ]
 };

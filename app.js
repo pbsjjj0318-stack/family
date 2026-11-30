@@ -1,5 +1,7 @@
 import { FamilyStore } from './store.js?v=1';
 import { seedState } from './seed.js?v=1';
+import { PhotoStore } from './photos.js?v=1';
+import { DrivePhotoStore, readDriveConfig } from './drive.js?v=1';
 
 /* ===================== 기본 값 ===================== */
 
@@ -11,6 +13,17 @@ const SCHOOL_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
 const WHO = { park: '병수', mom: '엄마', yeju: '예주' };
 
 const store = new FamilyStore(window.FAMILY_CONFIG || {});
+
+/* 사진은 drive-config.js 값이 채워지면 구글 드라이브, 비어 있으면 이 기기(IndexedDB)에 저장합니다.
+   두 저장소는 같은 인터페이스(init/list/get/save/remove)를 씁니다. */
+const driveCfg = readDriveConfig();
+const album = driveCfg.configured ? new DrivePhotoStore(driveCfg) : new PhotoStore();
+let PHOTOS = [];
+let albumLoaded = false;
+let albumError = '';
+const photoUrls = [];
+let viewerUrl = '';
+
 let S = null;
 const ui = {
   tab: 'home',
@@ -18,7 +31,10 @@ const ui = {
   dailyDate: null,
   supplyDate: null,
   author: 'park',
-  dayStamp: null
+  dayStamp: null,
+  photoIndex: -1,
+  uploadFiles: null,
+  uploading: false
 };
 
 /* ===================== 작은 도구 ===================== */
@@ -142,24 +158,27 @@ function allEventRows() {
 
 function render() {
   if (!S) return;
+  revokePhotoUrls();
   const now = new Date();
   document.getElementById('topToday').textContent = fmtMonthDayWeek(now);
   const subs = {
     home: '오늘 할 일과 다가오는 일정',
     events: '생일 · 기념일 · 가족 행사',
     yeju: '예주 학교 · 학원 · 숙제 · 준비물',
+    album: '가족 사진 모아 보기',
     memo: '장보기 목록과 전달 사항'
   };
   document.getElementById('topSub').textContent = subs[ui.tab] || '';
   document.querySelectorAll('#tabbar button').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === ui.tab);
   });
-  ['home', 'events', 'yeju', 'memo'].forEach((k) => {
+  ['home', 'events', 'yeju', 'album', 'memo'].forEach((k) => {
     document.getElementById('view' + k.charAt(0).toUpperCase() + k.slice(1)).hidden = ui.tab !== k;
   });
   if (ui.tab === 'home') renderHome();
   if (ui.tab === 'events') renderEvents();
   if (ui.tab === 'yeju') renderYeju();
+  if (ui.tab === 'album') renderAlbum();
   if (ui.tab === 'memo') renderMemo();
   updateDayStamp();
 }
@@ -217,6 +236,7 @@ function renderHome() {
 
     <div class="sectionhead"><h2>예주 오늘</h2><button type="button" class="more" data-act="go-yeju">열기 ›</button></div>
     <div class="card"><div class="yejubox">${yejuRows}</div></div>
+    ${recentAlbumHtml()}
     <p class="footnote">${store.mode === 'preview'
       ? '지금은 <b>미리보기 모드</b>라 이 폰에만 저장됩니다. 가족 셋이 함께 보려면 파이어베이스 연결이 필요해요(README · SETUP-FIREBASE.md).'
       : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
@@ -516,10 +536,259 @@ function renderMemo() {
     <p class="footnote">글을 남길 때 누가 쓰는지 골라 주세요. 가족이 함께 보면 이름이 함께 뜹니다.</p>`;
 }
 
+/* ===================== 앨범 ===================== */
+
+function revokePhotoUrls() {
+  while (photoUrls.length) {
+    try { URL.revokeObjectURL(photoUrls.pop()); } catch (err) { /* 무시 */ }
+  }
+}
+
+function thumbSrc(p) {
+  if (p.thumbUrl) return p.thumbUrl;
+  if (p.blob) {
+    const u = URL.createObjectURL(p.blob);
+    photoUrls.push(u);
+    return u;
+  }
+  return '';
+}
+
+async function loadBlob(p) {
+  if (p.blob) return p.blob;
+  const full = await album.get(p.id);
+  return full && full.blob ? full.blob : null;
+}
+
+function photoTileHtml(p) {
+  const cap = p.caption ? `<span class="thumbcap">${esc(p.caption)}</span>` : '';
+  return `<button type="button" class="thumb" data-act="open-photo" data-id="${esc(p.id)}" aria-label="${esc(p.caption || '가족 사진')}">
+    <img src="${esc(thumbSrc(p))}" alt="${esc(p.caption || '가족 사진')}" loading="lazy">${cap}
+  </button>`;
+}
+
+function recentAlbumHtml() {
+  if (!PHOTOS.length) return '';
+  const picks = PHOTOS.slice(0, 3);
+  return `
+    <div class="sectionhead"><h2>최근 앨범</h2><button type="button" class="more" data-act="go-album">전체 보기 ›</button></div>
+    <div class="card">
+      <div class="recentgrid">${picks.map((p) => photoTileHtml(p)).join('')}</div>
+    </div>`;
+}
+
+function albumGroups() {
+  const groups = [];
+  for (const p of PHOTOS) {
+    const key = p.date || String(p.createdAt || '').slice(0, 10) || todayYmd();
+    let g = groups[groups.length - 1];
+    if (!g || g.date !== key) {
+      g = { date: key, items: [] };
+      groups.push(g);
+    }
+    g.items.push(p);
+  }
+  return groups;
+}
+
+function storageNote() {
+  return album.mode === 'drive' ? '가족 드라이브에 저장됩니다' : '지금은 사진이 이 기기에만 저장됩니다';
+}
+
+function renderAlbum() {
+  const needConnect = album.mode === 'drive' && !album.connected;
+  let html = `<p class="albumnote">${esc(storageNote())}</p>`;
+  html += `<div class="sectionhead" style="margin-top:8px">
+    <h2>가족 앨범<span class="count">${PHOTOS.length}</span></h2>
+    ${needConnect ? '' : '<button type="button" class="btn primary sm" data-act="album-add">+ 사진 추가</button>'}
+  </div>`;
+
+  if (needConnect) {
+    html += `<div class="card connectcard">
+      <div class="connecttitle">가족 드라이브 연결</div>
+      <p class="connecttext">사진은 구글 드라이브의 가족 공유 폴더에 저장됩니다. 아래 버튼을 눌러 가족 구글 계정으로 한 번 연결해 주세요.</p>
+      <button type="button" class="btn primary block" data-act="drive-connect">드라이브 연결하기</button>
+      ${albumError ? '<p class="hint">' + esc(albumError) + '</p>' : ''}
+    </div>`;
+  }
+
+  if (!PHOTOS.length) {
+    html += '<div class="empty">아직 사진이 없어요. 가족 사진을 올려 보세요.</div>';
+  } else {
+    for (const g of albumGroups()) {
+      const d = parseYmd(g.date);
+      html += `<div class="albumday">${esc(fmtMonthDayWeek(d))} · ${g.items.length}장</div>`;
+      html += '<div class="thumbgrid">' + g.items.map((p) => photoTileHtml(p)).join('') + '</div>';
+    }
+  }
+  html += '<p class="footnote">사진을 누르면 크게 볼 수 있어요. 크게 보기에서 설명·날짜를 고치거나 지울 수 있습니다.</p>';
+  document.getElementById('viewAlbum').innerHTML = html;
+}
+
+/* ---- 크게 보기 ---- */
+
+function openPhoto(id) {
+  const idx = PHOTOS.findIndex((p) => p.id === id);
+  if (idx < 0) return;
+  ui.photoIndex = idx;
+  document.getElementById('viewer').hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderViewer();
+}
+
+function closeViewer() {
+  document.getElementById('viewer').hidden = true;
+  document.body.style.overflow = '';
+  ui.photoIndex = -1;
+  if (viewerUrl) {
+    try { URL.revokeObjectURL(viewerUrl); } catch (err) { /* 무시 */ }
+    viewerUrl = '';
+  }
+  document.getElementById('viewerStage').innerHTML = '';
+}
+
+async function renderViewer() {
+  const p = PHOTOS[ui.photoIndex];
+  if (!p) { closeViewer(); return; }
+  document.getElementById('viewerCount').textContent = (ui.photoIndex + 1) + ' / ' + PHOTOS.length;
+  document.getElementById('viewerDate').textContent = p.date ? fmtMonthDayWeek(parseYmd(p.date)) : '';
+  document.getElementById('viewerCap').textContent = p.caption || '';
+  document.querySelector('.vnav.prev').disabled = ui.photoIndex <= 0;
+  document.querySelector('.vnav.next').disabled = ui.photoIndex >= PHOTOS.length - 1;
+
+  const stage = document.getElementById('viewerStage');
+  stage.innerHTML = '<div class="vloading">사진을 불러오는 중…</div>';
+  let blob = null;
+  try {
+    blob = await loadBlob(p);
+  } catch (err) {
+    console.warn('[family] 사진을 불러오지 못했습니다.', err);
+  }
+  if (ui.photoIndex < 0 || PHOTOS[ui.photoIndex] !== p) return;
+  if (viewerUrl) {
+    try { URL.revokeObjectURL(viewerUrl); } catch (err) { /* 무시 */ }
+    viewerUrl = '';
+  }
+  const src = blob ? (viewerUrl = URL.createObjectURL(blob)) : (p.thumbUrl || '');
+  stage.innerHTML = src
+    ? `<img class="vphoto" src="${esc(src)}" alt="${esc(p.caption || '가족 사진')}">`
+    : '<div class="vloading">사진을 불러오지 못했어요.</div>';
+}
+
+function movePhoto(delta) {
+  const next = ui.photoIndex + delta;
+  if (next < 0 || next >= PHOTOS.length) return;
+  ui.photoIndex = next;
+  renderViewer();
+}
+
+/* ---- 올리기 ---- */
+
+/* 올릴 때 긴 변 1080px · JPEG 품질 0.8 로 줄여서 저장합니다(용량 절약). */
+async function shrinkImage(file, maxSide, quality) {
+  const MAX = maxSide || 1080;
+  const Q = quality == null ? 0.8 : quality;
+  let src = null;
+  let maybeRevoke = '';
+  let w = 0;
+  let h = 0;
+  if (typeof createImageBitmap === 'function') {
+    try {
+      src = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      w = src.width;
+      h = src.height;
+    } catch (err) {
+      src = null;
+    }
+  }
+  if (!src) {
+    const url = URL.createObjectURL(file);
+    maybeRevoke = url;
+    src = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('사진을 읽지 못했습니다.'));
+      im.src = url;
+    });
+    w = src.naturalWidth || src.width;
+    h = src.naturalHeight || src.height;
+  }
+  if (!w || !h) throw new Error('사진 크기를 알 수 없습니다.');
+  const scale = Math.min(1, MAX / Math.max(w, h));
+  const tw = Math.max(1, Math.round(w * scale));
+  const th = Math.max(1, Math.round(h * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = tw;
+  canvas.height = th;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, tw, th);
+  ctx.drawImage(src, 0, 0, tw, th);
+  if (maybeRevoke) URL.revokeObjectURL(maybeRevoke);
+  if (src.close) {
+    try { src.close(); } catch (err) { /* 무시 */ }
+  }
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', Q));
+  if (!blob) throw new Error('사진을 줄이지 못했습니다.');
+  return { blob, w: tw, h: th };
+}
+
+function openUploadModal(files) {
+  ui.uploadFiles = files;
+  const preview = files.slice(0, 4).map((f) => {
+    const u = URL.createObjectURL(f);
+    photoUrls.push(u);
+    return `<img src="${esc(u)}" alt="">`;
+  }).join('');
+  openModal('사진 올리기', `
+    <form data-form="upload-photos" autocomplete="off">
+      <div class="uploadprev">${preview}</div>
+      <p class="hint" style="margin:0 2px 12px">사진 ${files.length}장 · 올릴 때 긴 변 1080px 로 줄여서 저장해요.</p>
+      <div class="field">
+        <div class="label">한 줄 설명 (선택)</div>
+        <input type="text" name="caption" placeholder="예: 예주 생일 파티" enterkeyhint="done">
+      </div>
+      <div class="field">
+        <div class="label">날짜</div>
+        <input type="date" name="date" value="${todayYmd()}">
+      </div>
+      <div class="modalactions">
+        <button type="submit" class="btn primary">올리기 (${files.length}장)</button>
+      </div>
+    </form>`);
+}
+
+function openPhotoEditModal(p) {
+  openModal('사진 설명 고치기', `
+    <form data-form="save-photo-meta" data-id="${esc(p.id)}" autocomplete="off">
+      <div class="field">
+        <div class="label">한 줄 설명</div>
+        <input type="text" name="caption" value="${esc(p.caption || '')}" placeholder="예: 예주 생일 파티" enterkeyhint="done">
+      </div>
+      <div class="field">
+        <div class="label">날짜</div>
+        <input type="date" name="date" value="${esc(p.date || todayYmd())}">
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
+    </form>`);
+}
+
+async function refreshPhotos() {
+  try {
+    PHOTOS = await album.list();
+    albumLoaded = true;
+    albumError = '';
+  } catch (err) {
+    albumLoaded = true;
+    albumError = err && err.message ? err.message : String(err);
+    console.warn('[family] 사진 목록을 불러오지 못했습니다.', err);
+  }
+}
+
 /* ===================== 동작 ===================== */
 
 function goTab(tab) {
-  if (!['home', 'events', 'yeju', 'memo'].includes(tab)) tab = 'home';
+  if (!['home', 'events', 'yeju', 'album', 'memo'].includes(tab)) tab = 'home';
   ui.tab = tab;
   if (location.hash.replace('#', '') !== tab) {
     try { history.replaceState(null, '', '#' + tab); } catch (err) { /* 무시 */ }
@@ -628,7 +897,7 @@ function closeModal() {
 
 /* ===================== 이벤트 처리 ===================== */
 
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
   const act = el.dataset.act;
@@ -644,6 +913,9 @@ document.addEventListener('click', (e) => {
     case 'go-yeju':
       ui.yejuTab = 'school';
       goTab('yeju');
+      break;
+    case 'go-album':
+      goTab('album');
       break;
     case 'yeju-tab':
       ui.yejuTab = el.dataset.key;
@@ -765,6 +1037,61 @@ document.addEventListener('click', (e) => {
       break;
     }
 
+    /* 앨범 */
+    case 'album-add': {
+      const input = document.getElementById('photoInput');
+      if (input) input.click();
+      break;
+    }
+    case 'open-photo':
+      openPhoto(id);
+      break;
+    case 'close-photo':
+      closeViewer();
+      break;
+    case 'photo-prev':
+      movePhoto(-1);
+      break;
+    case 'photo-next':
+      movePhoto(1);
+      break;
+    case 'edit-photo': {
+      const p = PHOTOS[ui.photoIndex];
+      if (p) openPhotoEditModal(p);
+      break;
+    }
+    case 'del-photo': {
+      const p = PHOTOS[ui.photoIndex];
+      if (!p) break;
+      if (!window.confirm('이 사진을 지울까요?')) break;
+      try {
+        await album.remove(p.id);
+        await refreshPhotos();
+        if (!PHOTOS.length) {
+          closeViewer();
+        } else {
+          ui.photoIndex = Math.min(ui.photoIndex, PHOTOS.length - 1);
+          renderViewer();
+        }
+      } catch (err) {
+        window.alert('사진을 지우지 못했어요. ' + (err && err.message ? err.message : ''));
+      }
+      render();
+      break;
+    }
+    case 'drive-connect': {
+      const btn = el.closest('button');
+      if (btn) { btn.disabled = true; btn.textContent = '연결 중…'; }
+      const ok = await album.connect();
+      if (ok) {
+        await refreshPhotos();
+      } else {
+        albumError = album.lastError || '드라이브에 연결하지 못했어요.';
+      }
+      render();
+      break;
+    }
+
     /* 메모 */
     case 'toggle-shop': {
       const x = S.memos.shopping.find((v) => v.id === id);
@@ -792,7 +1119,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-document.addEventListener('submit', (e) => {
+document.addEventListener('submit', async (e) => {
   const form = e.target.closest('form[data-form]');
   if (!form) return;
   e.preventDefault();
@@ -890,6 +1217,72 @@ document.addEventListener('submit', (e) => {
       break;
     }
 
+    case 'upload-photos': {
+      const files = ui.uploadFiles || [];
+      if (!files.length) { closeModal(); return; }
+      if (ui.uploading) return;
+      const caption = String(data.get('caption') || '').trim();
+      const date = String(data.get('date') || '').trim() || todayYmd();
+      const btn = form.querySelector('button[type="submit"]');
+      ui.uploading = true;
+      if (btn) { btn.disabled = true; btn.textContent = '올리는 중…'; }
+      let okCount = 0;
+      const failed = [];
+      for (let i = 0; i < files.length; i += 1) {
+        try {
+          const small = await shrinkImage(files[i]);
+          await album.save({
+            date,
+            caption,
+            createdAt: new Date().toISOString(),
+            uploadedBy: album.email || '',
+            blob: small.blob,
+            w: small.w,
+            h: small.h,
+            bytes: small.blob.size
+          });
+          okCount += 1;
+        } catch (err) {
+          console.warn('[family] 사진을 올리지 못했습니다.', err);
+          failed.push(files[i].name || '사진');
+        }
+        if (btn) btn.textContent = '올리는 중… ' + (i + 1) + '/' + files.length;
+      }
+      ui.uploading = false;
+      ui.uploadFiles = null;
+      await refreshPhotos();
+      closeModal();
+      const input = document.getElementById('photoInput');
+      if (input) input.value = '';
+      render();
+      if (failed.length) {
+        window.alert('사진 ' + failed.length + '장을 올리지 못했어요. (' + failed.join(', ') + ')');
+      }
+      break;
+    }
+
+    case 'save-photo-meta': {
+      const pid = form.dataset.id;
+      const p = PHOTOS.find((x) => x.id === pid);
+      if (!p) { closeModal(); return; }
+      const caption = String(data.get('caption') || '').trim();
+      const date = String(data.get('date') || '').trim() || p.date || todayYmd();
+      try {
+        await album.save(Object.assign({}, p, { caption, date }));
+        await refreshPhotos();
+        closeModal();
+        const idx = PHOTOS.findIndex((x) => x.id === pid);
+        if (idx >= 0 && ui.photoIndex >= 0) {
+          ui.photoIndex = idx;
+          renderViewer();
+        }
+        render();
+      } catch (err) {
+        window.alert('사진 설명을 고치지 못했어요. ' + (err && err.message ? err.message : ''));
+      }
+      break;
+    }
+
     default:
       break;
   }
@@ -902,7 +1295,39 @@ document.getElementById('tabbar').addEventListener('click', (e) => {
 
 window.addEventListener('hashchange', () => {
   const tab = location.hash.replace('#', '');
-  if (['home', 'events', 'yeju', 'memo'].includes(tab) && tab !== ui.tab) goTab(tab);
+  if (['home', 'events', 'yeju', 'album', 'memo'].includes(tab) && tab !== ui.tab) goTab(tab);
+});
+
+/* 사진 고르기 · 크게 보기 좌우 넘기기 */
+const photoInputEl = document.getElementById('photoInput');
+if (photoInputEl) {
+  photoInputEl.addEventListener('change', () => {
+    const files = Array.from(photoInputEl.files || []);
+    if (!files.length) return;
+    openUploadModal(files);
+  });
+}
+
+let viewerTouchX = null;
+const viewerStageEl = document.getElementById('viewerStage');
+if (viewerStageEl) {
+  viewerStageEl.addEventListener('touchstart', (e) => {
+    viewerTouchX = e.touches && e.touches[0] ? e.touches[0].clientX : null;
+  }, { passive: true });
+  viewerStageEl.addEventListener('touchend', (e) => {
+    if (viewerTouchX == null) return;
+    const endX = e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : viewerTouchX;
+    const dx = endX - viewerTouchX;
+    viewerTouchX = null;
+    if (Math.abs(dx) > 40) movePhoto(dx > 0 ? -1 : 1);
+  }, { passive: true });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (!document.getElementById('viewer').hidden) closeViewer();
+    else if (!document.getElementById('modal').hidden) closeModal();
+  }
 });
 
 /* ===================== 로그인 화면 (파이어베이스 모드) ===================== */
@@ -967,7 +1392,7 @@ async function loadAndRender() {
 
 async function boot() {
   const hash = location.hash.replace('#', '');
-  if (['home', 'events', 'yeju', 'memo'].includes(hash)) ui.tab = hash;
+  if (['home', 'events', 'yeju', 'album', 'memo'].includes(hash)) ui.tab = hash;
 
   const info = await store.init();
   const bar = document.getElementById('previewBar');
@@ -993,6 +1418,20 @@ async function boot() {
     });
   } else {
     await loadAndRender();
+  }
+
+  /* 사진 저장소(이 기기 또는 가족 드라이브)를 먼저 열어 둡니다. */
+  try {
+    await album.init();
+  } catch (err) {
+    albumError = err && err.message ? err.message : String(err);
+    console.warn('[family] 사진 저장소를 열지 못했습니다.', err);
+  }
+  if (album.mode === 'drive' && !album.connected) {
+    render();
+  } else {
+    await refreshPhotos();
+    render();
   }
 
   // 날짜가 바뀌면 화면을 새로 그립니다.

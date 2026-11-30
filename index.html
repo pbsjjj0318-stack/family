@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>우리 가족</title>
-<meta name="description" content="가족 일정, 예주 일정, 장보기와 전달 사항을 함께 보는 가족 앱">
+<meta name="description" content="가족 일정, 예주 일정, 가족 앨범, 장보기와 전달 사항을 함께 보는 가족 앱">
 <meta name="theme-color" content="#1d4ed8">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="app.css?v=1">
+<link rel="stylesheet" href="app.css?v=2">
 </head>
 <body>
 
@@ -40,6 +40,7 @@
   <section id="viewHome" class="view"></section>
   <section id="viewEvents" class="view" hidden></section>
   <section id="viewYeju" class="view" hidden></section>
+  <section id="viewAlbum" class="view" hidden></section>
   <section id="viewMemo" class="view" hidden></section>
 </main>
 
@@ -47,8 +48,27 @@
   <button type="button" data-tab="home" class="active"><span class="ti">🏠</span><span class="tl">홈</span></button>
   <button type="button" data-tab="events"><span class="ti">📅</span><span class="tl">가족 일정</span></button>
   <button type="button" data-tab="yeju"><span class="ti">🎒</span><span class="tl">예주</span></button>
+  <button type="button" data-tab="album"><span class="ti">📷</span><span class="tl">앨범</span></button>
   <button type="button" data-tab="memo"><span class="ti">📝</span><span class="tl">메모</span></button>
 </nav>
+
+<input type="file" id="photoInput" accept="image/*" multiple hidden>
+
+<div id="viewer" class="viewer" hidden>
+  <div class="viewerhead">
+    <button type="button" class="vbtn" data-act="close-photo" aria-label="닫기">✕</button>
+    <div class="vcount" id="viewerCount"></div>
+    <button type="button" class="vbtn" data-act="edit-photo" aria-label="설명 고치기">✎</button>
+  </div>
+  <div class="viewerstage" id="viewerStage"></div>
+  <div class="viewerfoot">
+    <div class="vdate" id="viewerDate"></div>
+    <p class="vcap" id="viewerCap"></p>
+    <button type="button" class="vdel" data-act="del-photo">이 사진 지우기</button>
+  </div>
+  <button type="button" class="vnav prev" data-act="photo-prev" aria-label="이전 사진">‹</button>
+  <button type="button" class="vnav next" data-act="photo-next" aria-label="다음 사진">›</button>
+</div>
 
 <div id="modal" class="modal" hidden>
   <div class="modalback" data-act="modal-close"></div>
@@ -62,6 +82,7 @@
 </div>
 
 <script src="firebase-config.js"></script>
-<script type="module" src="app.js?v=1"></script>
+<script src="drive-config.js?v=1"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 import { FamilyStore } from './store.js?v=1';
 import { seedState } from './seed.js?v=1';
-import { HANJA } from './hanja.js?v=1';
+import { HANJA } from './hanja.js?v=2';
 import { PhotoStore } from './photos.js?v=2';
 import { DrivePhotoStore, readDriveConfig } from './drive.js?v=1';
 import {
@@ -1126,7 +1126,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v16 · app.css v18 · 캐시 dj-family-v20</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v17 · app.css v18 · hanja.js v2 · 캐시 dj-family-v21</span></div>
     </section>
     ${albumHtml}
     <section class="card">

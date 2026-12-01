@@ -1126,7 +1126,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v12 · app.css v16 · 캐시 dj-family-v16</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v13 · app.css v17 · 캐시 dj-family-v17</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1385,7 +1385,9 @@ function renderHanja() {
       <section class="card hjcard">
         <div class="hjlabel">오늘의 한자</div>
         <div class="hjchar" role="img" aria-label="${esc(item.mean)} ${esc(item.eum)}">${esc(item.han)}</div>
-        <div class="hjread"><b>${esc(item.mean)}</b><span class="hjdot" aria-hidden="true">·</span><b>${esc(item.eum)}</b></div>
+        <div class="hjread">${item.mean === item.eum
+          ? `<b>${esc(item.mean)}</b><span class="hjsame">음과 뜻이 같아요</span>`
+          : `<b>${esc(item.mean)}</b><span class="hjdot" aria-hidden="true">·</span><b>${esc(item.eum)}</b>`}</div>
         <div class="hjwords">${item.words.map((w) => `<span class="hjword">${esc(w)}</span>`).join('')}</div>
         <button type="button" class="hjcheck${done ? ' on' : ''}" data-act="hanja-check" data-date="${tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 오늘 외웠어요' : '외웠어요'}</button>
       </section>

@@ -1275,6 +1275,7 @@ def main():
           return {
             char: card.querySelector('.hjchar').textContent.trim(),
             read: Array.from(card.querySelectorAll('.hjread b')).map((b) => b.textContent.trim()).join(' '),
+            sameRead: !!card.querySelector('.hjread .hjsame'),
             words: Array.from(card.querySelectorAll('.hjword')).map((w) => w.textContent.trim()),
             charSize: parseFloat(getComputedStyle(card.querySelector('.hjchar')).fontSize),
             btn: card.querySelector('.hjcheck').textContent.trim()
@@ -1282,7 +1283,8 @@ def main():
         }""")
         check(len(hanja_info["char"]) == 1, "한자: 오늘의 한자 한 글자 (%s)" % hanja_info["char"])
         check(hanja_info["charSize"] >= 90, "한자: 아주 크게 (%dpx)" % hanja_info["charSize"])
-        check(len(hanja_info["read"].split()) == 2, "한자: 뜻·음 표시 (%s)" % hanja_info["read"])
+        check(len(hanja_info["read"].split()) + (1 if hanja_info["sameRead"] else 0) == 2,
+              "한자: 뜻·음 표시 (%s%s)" % (hanja_info["read"], " · 음과 뜻이 같음" if hanja_info["sameRead"] else ""))
         check(len(hanja_info["words"]) == 2 and all(hanja_info["words"]),
               "한자: 예시 단어 2개 (%s)" % " · ".join(hanja_info["words"]))
         check(hanja_info["btn"] == "외웠어요", "한자: 처음엔 '외웠어요' 버튼")
@@ -1508,7 +1510,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v12" in set_text and "app.css v16" in set_text and "dj-family-v16" in set_text,
+        check("app.js v13" in set_text and "app.css v17" in set_text and "dj-family-v17" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====

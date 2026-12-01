@@ -1126,7 +1126,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v17 · app.css v18 · hanja.js v2 · 캐시 dj-family-v21</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v18 · app.css v19 · hanja.js v2 · 캐시 dj-family-v22</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1354,6 +1354,15 @@ function hanjaIsDone(day) {
   return !!hanjaDoneMap()[day];
 }
 
+/* 예시 단어에서 오늘 한자의 음(예: 一 → '일')에 해당하는 글자만 빨갛게 표시합니다. */
+function hjWordHtml(word, eum) {
+  const w = String(word == null ? '' : word);
+  const e = String(eum == null ? '' : eum);
+  const i = e ? w.indexOf(e) : -1;
+  if (i < 0) return esc(w);
+  return `${esc(w.slice(0, i))}<b class="hjred">${esc(e)}</b>${esc(w.slice(i + e.length))}`;
+}
+
 function renderHanja() {
   const today = startOfDay(new Date());
   const tKey = ymd(today);
@@ -1388,7 +1397,7 @@ function renderHanja() {
         <div class="hjread">${item.mean === item.eum
           ? `<b>${esc(item.mean)}</b><span class="hjsame">음과 뜻이 같아요</span>`
           : `<b>${esc(item.mean)}</b><span class="hjdot" aria-hidden="true">·</span><b>${esc(item.eum)}</b>`}</div>
-        <div class="hjwords">${item.words.map((w) => `<span class="hjword">${esc(w)}</span>`).join('')}</div>
+        <div class="hjwords">${item.words.map((w) => `<span class="hjword">${hjWordHtml(w, item.eum)}</span>`).join('')}</div>
         <button type="button" class="hjcheck${done ? ' on' : ''}" data-act="hanja-check" data-date="${tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 오늘 외웠어요' : '외웠어요'}</button>
       </section>
       <section class="card hjweekcard">

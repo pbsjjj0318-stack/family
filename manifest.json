@@ -1,7 +1,7 @@
 {
-  "name": "우리 가족",
-  "short_name": "우리 가족",
-  "description": "가족 일정, 예주 일정, 장보기와 전달 사항을 함께 보는 가족 앱",
+  "name": "예주 가족",
+  "short_name": "예주 가족",
+  "description": "가족 달력, 한자 공부, 예주 일정, 장보기와 전달 사항을 함께 보는 가족 앱",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",

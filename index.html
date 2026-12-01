@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>우리 가족</title>
-<meta name="description" content="가족 달력, 할 일, 가정통신문, 날씨, 앨범을 한 화면에서 보는 가족 앱">
+<title>예주 가족</title>
+<meta name="description" content="가족 달력, 한자 공부, 할 일, 가정통신문, 날씨, 앨범을 한 화면에서 보는 가족 앱">
 <meta name="theme-color" content="#2563eb">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="우리 가족">
+<meta name="apple-mobile-web-app-title" content="예주 가족">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="app.css?v=15">
+<link rel="stylesheet" href="app.css?v=16">
 </head>
 <body>
 
@@ -26,13 +26,13 @@
     <div class="sbbrand">
       <span class="sblogo" aria-hidden="true">🏠</span>
       <div>
-        <div class="sbname">우리 가족</div>
+        <div class="sbname">예주 가족</div>
         <div class="sbsub">가족 보드</div>
       </div>
     </div>
     <nav class="sbnav">
       <button type="button" data-tab="home"><span class="sbi" aria-hidden="true">🏠</span><span class="sbl">홈</span></button>
-      <button type="button" data-tab="events"><span class="sbi" aria-hidden="true">📅</span><span class="sbl">일정</span></button>
+      <button type="button" data-tab="hanja"><span class="sbi" aria-hidden="true">📖</span><span class="sbl">한자</span></button>
       <button type="button" data-tab="album" data-feature="album"><span class="sbi" aria-hidden="true">📷</span><span class="sbl">앨범</span></button>
       <button type="button" data-tab="todos"><span class="sbi" aria-hidden="true">✅</span><span class="sbl">할 일</span></button>
       <button type="button" data-tab="letters"><span class="sbi" aria-hidden="true">📄</span><span class="sbl">가정통신문</span></button>
@@ -47,7 +47,7 @@
 
     <header class="topbar">
       <div class="toprow">
-        <h1 class="brand"><span class="logo" aria-hidden="true">🏠</span><span>우리 가족</span></h1>
+        <h1 class="brand"><span class="logo" aria-hidden="true">🏠</span><span>예주 가족</span></h1>
         <div class="topright">
           <span class="today" id="topToday"></span>
           <button type="button" class="iconbtn" data-act="refresh" aria-label="새로고침">↻</button>
@@ -60,7 +60,7 @@
 
     <div id="gate" class="gate" hidden>
       <div class="gatecard">
-        <div class="gatetitle" id="gateTitle">우리 가족</div>
+        <div class="gatetitle" id="gateTitle">예주 가족</div>
         <p class="gatetext" id="gateText"></p>
         <button type="button" class="btn primary block" id="gateBtn">구글 계정으로 들어가기</button>
         <button type="button" class="btn ghost block" id="gateOut" hidden>다른 계정으로 들어가기</button>
@@ -69,6 +69,7 @@
 
     <main id="app">
       <section id="viewHome" class="view"></section>
+      <section id="viewHanja" class="view" hidden></section>
       <section id="viewEvents" class="view" hidden></section>
       <section id="viewTodos" class="view" hidden></section>
       <section id="viewLetters" class="view" hidden></section>
@@ -82,7 +83,7 @@
 
     <nav class="tabbar" id="tabbar" aria-label="주요 화면">
       <button type="button" data-tab="home" class="active"><span class="ti" aria-hidden="true">🏠</span><span class="tl">홈</span></button>
-      <button type="button" data-tab="events"><span class="ti" aria-hidden="true">📅</span><span class="tl">일정</span></button>
+      <button type="button" data-tab="hanja"><span class="ti" aria-hidden="true">📖</span><span class="tl">한자</span></button>
       <button type="button" data-tab="album" data-feature="album"><span class="ti" aria-hidden="true">📷</span><span class="tl">앨범</span></button>
       <button type="button" data-tab="todos"><span class="ti" aria-hidden="true">✅</span><span class="tl">할 일</span></button>
       <button type="button" data-tab="more"><span class="ti" aria-hidden="true">⋯</span><span class="tl">더보기</span></button>
@@ -139,6 +140,6 @@
 <script src="firebase-config.js"></script>
 <script src="drive-config.js?v=1"></script>
 <script src="album-config.js?v=1"></script>
-<script type="module" src="app.js?v=11"></script>
+<script type="module" src="app.js?v=12"></script>
 </body>
 </html>

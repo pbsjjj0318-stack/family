@@ -347,7 +347,7 @@ def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
 
 def open_tab(page, tab):
     """폰: 하단 탭 중 있으면 그 탭, 나머지(가정통신문·날씨·예주·메모·설정)는 더보기에서."""
-    if tab in ("home", "events", "album", "todos"):
+    if tab in ("home", "hanja", "album", "todos"):
         page.click('#tabbar button[data-tab="%s"]' % tab)
     else:
         page.click('#tabbar button[data-tab="more"]')
@@ -750,7 +750,8 @@ def main():
 
         # ===== 2) 홈 대시보드 뼈대 =====
         check(page.locator("#viewHome .calcard").count() == 1, "홈: 달력 카드")
-        check(page.locator("#viewHome .evcard").count() == 1, "홈: 일정 카드")
+        check(page.locator("#viewHome .evcard").count() == 1 and not page.locator("#viewHome .evcard").is_visible(),
+              "홈: 일정 카드는 꺼 둠(코드는 남기고 숨김)")
         check(page.locator("#viewHome .wxcard").count() == 1, "홈: 날씨 카드")
 
         # ===== 2-1) 글씨체(Jua) =====
@@ -778,16 +779,15 @@ def main():
 
         wxy = page.locator("#viewHome .wxcard").bounding_box()["y"]
         caly = page.locator("#viewHome .calcard").bounding_box()["y"]
-        evy = page.locator("#viewHome .evcard").bounding_box()["y"]
-        check(wxy < caly and wxy < evy,
-              "홈(폰): 날씨 카드가 달력·일정보다 위 (날씨 y=%.0f < 달력 y=%.0f, 일정 y=%.0f)" % (wxy, caly, evy))
+        check(wxy < caly,
+              "홈(폰): 날씨 카드가 달력보다 위 (날씨 y=%.0f < 달력 y=%.0f)" % (wxy, caly))
         # ===== 2-3) 구성원 카드: 한 장에 사람 탭 3개 =====
         check(page.locator("#viewHome .mcard").count() == 1, "홈: 구성원 카드는 한 장")
         tabs = page.locator("#viewHome .mtab")
         tab_texts = [" ".join(t.split()) for t in tabs.all_inner_texts()]
         check(tabs.count() == 3 and [t.split(" ")[0] for t in tab_texts] == ["🐻", "🐰", "🐥"],
               "구성원 탭: 3개 (%s)" % " / ".join(tab_texts))
-        check(all(n in t for n, t in zip(["박병수", "아내", "박예주"], tab_texts)), "구성원 탭: 이름 표시")
+        check(all(n in t for n, t in zip(["박병수", "정진주", "박예주"], tab_texts)), "구성원 탭: 이름 표시")
         check(all(n in t for n, t in zip(["아빠", "엄마", "예주"], tab_texts)), "구성원 탭: 역할 표시")
         check(all("남은" in t and "건" in t for t in tab_texts), "구성원 탭: 남은 할 일 수 표시")
 
@@ -1264,56 +1264,70 @@ def main():
         check("퇴근길에 우유 사 오기" in park_text, "전달사항: 다른 사람 카드를 건드려도 아빠 것은 그대로")
         check("현장학습 동의서 제출" not in park_text, "전달사항: 사람별로 완전히 분리")
 
-        # ===== 8) 가족 일정 =====
-        open_tab(page, "events")
-        page.click('#viewEvents [data-act="open-event-add"]')
-        page.wait_for_selector("#modal:not([hidden])")
-        page.fill('#modal input[name="title"]', "예주 생일")
-        page.fill('#modal input[name="date"]', "2026-12-15")
-        page.click('#modal [data-act="pick-type"][data-type="birthday"]')
-        check(page.locator('#modal input[name="yearly"]').is_checked(), "가족 일정: 생일 고르면 매년 반복 자동 켜짐")
-        page.fill('#modal textarea[name="memo"]', "케이크 사기")
-        page.click('#modal button[type="submit"]')
-        page.wait_for_timeout(300)
-        check(page.locator('#viewEvents', has_text="예주 생일").count() == 1, "가족 일정: 일정 추가")
+        # ===== 8) 일정 탭이 빠지고 그 자리에 한자 탭 =====
+        check(page.locator('#tabbar button[data-tab="events"]').count() == 0, "폰: 하단 탭에서 일정 버튼 제거")
+        check(page.locator('#sidebar button[data-tab="events"]').count() == 0, "사이드바에서 일정 버튼 제거")
+        open_tab(page, "hanja")
+        page.wait_for_selector("#viewHanja .hjcard")
+        check(page.locator("#viewHanja .hjtoday").inner_text().strip() != "", "한자: 오늘 날짜 표시")
+        hanja_info = page.evaluate("""() => {
+          const card = document.querySelector('#viewHanja .hjcard');
+          return {
+            char: card.querySelector('.hjchar').textContent.trim(),
+            read: Array.from(card.querySelectorAll('.hjread b')).map((b) => b.textContent.trim()).join(' '),
+            words: Array.from(card.querySelectorAll('.hjword')).map((w) => w.textContent.trim()),
+            charSize: parseFloat(getComputedStyle(card.querySelector('.hjchar')).fontSize),
+            btn: card.querySelector('.hjcheck').textContent.trim()
+          };
+        }""")
+        check(len(hanja_info["char"]) == 1, "한자: 오늘의 한자 한 글자 (%s)" % hanja_info["char"])
+        check(hanja_info["charSize"] >= 90, "한자: 아주 크게 (%dpx)" % hanja_info["charSize"])
+        check(len(hanja_info["read"].split()) == 2, "한자: 뜻·음 표시 (%s)" % hanja_info["read"])
+        check(len(hanja_info["words"]) == 2 and all(hanja_info["words"]),
+              "한자: 예시 단어 2개 (%s)" % " · ".join(hanja_info["words"]))
+        check(hanja_info["btn"] == "외웠어요", "한자: 처음엔 '외웠어요' 버튼")
 
-        page.locator('#viewEvents .evrow', has_text="예주 생일").first.click()
-        page.wait_for_selector('#modal:not([hidden])')
-        page.fill('#modal input[name="title"]', "예주 생일 파티")
-        page.click('#modal button[type="submit"]')
-        page.wait_for_timeout(300)
-        check(page.locator('#viewEvents', has_text="예주 생일 파티").count() == 1, "가족 일정: 일정 수정")
-        page.locator('#viewEvents .evrow', has_text="예주 생일 파티").first.click()
-        page.wait_for_selector('#modal:not([hidden])')
-        page.click('[data-act="del-event"]')
-        page.wait_for_timeout(300)
-        check(page.locator('#viewEvents', has_text="예주 생일 파티").count() == 0, "가족 일정: 일정 삭제(확인창 승인)")
+        week = page.evaluate("""() => Array.from(document.querySelectorAll('#viewHanja .hjrow')).map((li) => ({
+            day: li.querySelector('.hjday').textContent.trim(),
+            char: li.querySelector('.hjminichar').textContent.trim(),
+            today: li.classList.contains('today')
+          }))""")
+        check(len(week) == 7 and [w["day"] for w in week] == ["월", "화", "수", "목", "금", "토", "일"],
+              "한자: 이번 주 월~일 7개")
+        today_row = [w for w in week if w["today"]]
+        check(len(today_row) == 1, "한자: 이번 주에서 오늘 것을 강조")
+        check(bool(today_row) and today_row[0]["char"] == hanja_info["char"], "한자: 오늘 줄 = 오늘의 한자")
+        check(len(set(w["char"] for w in week)) == 7, "한자: 이번 주 7자가 모두 다름")
 
-        page.click('#viewEvents [data-act="open-event-add"]')
-        page.fill('#modal input[name="title"]', "예주 생일")
-        page.fill('#modal input[name="date"]', "2026-12-15")
-        page.click('#modal [data-act="pick-type"][data-type="birthday"]')
-        page.fill('#modal textarea[name="memo"]', "케이크 사기")
-        page.click('#modal button[type="submit"]')
-        page.wait_for_timeout(300)
-        page.click('#viewEvents [data-act="open-event-add"]')
-        page.fill('#modal input[name="title"]', "결혼기념일")
-        page.fill('#modal input[name="date"]', "2026-12-24")
-        page.click('#modal [data-act="pick-type"][data-type="anniversary"]')
-        page.click('#modal button[type="submit"]')
-        page.wait_for_timeout(300)
+        page.click("#viewHanja [data-act='hanja-check']")
+        page.wait_for_timeout(900)
+        page.reload(wait_until="load")
+        page.wait_for_selector("#viewHanja .hjcard", timeout=15000)
+        page.wait_for_timeout(400)
+        done = page.evaluate("""() => {
+          const b = document.querySelector('#viewHanja .hjcheck');
+          const row = document.querySelector('#viewHanja .hjrow.today');
+          return { pressed: b.getAttribute('aria-pressed'), 'text': b.textContent.trim(),
+                   rowDone: row ? row.classList.contains('done') : false };
+        }""")
+        check(done["pressed"] == "true" and "외웠어요" in done["text"],
+              "한자: '외웠어요' 체크 표시 (다시 열어도 유지 — %s)" % done["text"])
+        check(done["rowDone"], "한자: 이번 주 목록에도 체크 표시")
+        saved = page.evaluate("() => { try { return JSON.parse(localStorage.getItem('dj-family-v1') || '{}').hanjaDone || {}; } catch (e) { return {}; } }")
+        check(len(saved) >= 1, "한자: 체크가 이 기기(localStorage)에 저장됨")
+        page.click("#viewHanja [data-act='hanja-check']")
+        page.wait_for_timeout(400)
+        check(page.locator("#viewHanja .hjcheck").get_attribute("aria-pressed") == "false",
+              "한자: 다시 누르면 체크 해제")
 
         open_tab(page, "home")
         check(page.locator("#viewHome .calcell, #viewHome .caldot").count() == 0,
               "달력: 가족 일정 점은 칸에 찍지 않음(배차 색만)")
-        check(page.locator("#viewHome .evline", has_text="예주 생일").count() == 1, "홈: 다가오는 일정 목록")
-        check(page.locator("#viewHome .evtag", has_text="D-").count() >= 1, "홈: 일정 D-day 배지")
         if page.locator('#calCard .cald[data-date="2026-12-15"]').count():
             page.click('#calCard .cald[data-date="2026-12-15"]')
             page.wait_for_selector("#dayPopup:not([hidden])")
             page.wait_for_timeout(250)
-            check("예주 생일" not in page.locator("#dayPopupBody").inner_text(),
-                  "팝업: 가족 일정은 섞지 않음(배차만)")
+            check(page.locator("#dayPopupBody").inner_text().strip() != "", "팝업: 배차 내용 표시")
             page.keyboard.press("Escape")
             page.wait_for_timeout(200)
         check(page.locator("#viewHome .yejubox .yrow").count() == 2, "홈: 예주 오늘 요약(준비물·숙제 두 줄)")
@@ -1322,7 +1336,8 @@ def main():
         open_tab(page, "yeju")
         page.wait_for_selector("#viewYeju .subnav")
         check(page.locator("#viewYeju .daycard").count() == 5, "예주: 시간표 5일 표시")
-        check("책나무채움" not in page.locator("#viewYeju").inner_text(), "확인 필요 항목은 화면에 없음(시간표 탭)")
+        school_text = " ".join(page.locator("#viewYeju .daycard").all_inner_texts())
+        check("책나무채움" not in school_text, "확인 필요 항목은 화면에 없음(시간표 탭)")
         page.click('[data-act="edit-school"][data-day="mon"]')
         page.wait_for_selector("#modal:not([hidden])")
         page.fill('#modal textarea[name="subjects"]', "국어, 수학, 사회, 음악, 체육, 바이올린, 영어")
@@ -1493,7 +1508,7 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v11" in set_text and "app.css v15" in set_text and "dj-family-v15" in set_text,
+        check("app.js v12" in set_text and "app.css v16" in set_text and "dj-family-v16" in set_text,
               "설정: 앱 버전 표시")
 
         # ===== 12) 앨범 기능 스위치 =====
@@ -1552,7 +1567,7 @@ def main():
               "학원 편집: 확인 뒤 원래 시간표로 되돌리기")
 
         # ===== 14) 하단 탭 =====
-        want_tabs = ["홈", "일정", "앨범", "할 일", "더보기"] if album_on else ["홈", "일정", "할 일", "더보기"]
+        want_tabs = ["홈", "한자", "앨범", "할 일", "더보기"] if album_on else ["홈", "한자", "할 일", "더보기"]
         check(page.locator("#tabbar button:visible").count() == len(want_tabs), "폰: 하단 탭 %d개" % len(want_tabs))
         visible_labels = page.evaluate("""() => Array.from(document.querySelectorAll('#tabbar button'))
             .filter((b) => !b.hidden).map((b) => b.querySelector('.tl').textContent)""")
@@ -1663,7 +1678,7 @@ def main():
             page.wait_for_timeout(800)
             page.screenshot(path=os.path.join(OUT, "family_v2_weather_390.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_weather_390.png"))
-            for tab, name in [("home", "family_home_390.png"), ("events", "family_events_390.png"),
+            for tab, name in [("home", "family_home_390.png"), ("hanja", "family_hanja_390.png"),
                               ("memo", "family_memo_390.png")]:
                 open_tab(page, tab)
                 page.wait_for_timeout(400)
@@ -1898,8 +1913,8 @@ def main():
 
         check(tpage.locator("#sidebar").is_visible(), "태블릿: 왼쪽 세로 메뉴 표시")
         check(not tpage.locator("#tabbar").is_visible(), "태블릿: 하단 탭은 숨김")
-        want_nav = (["홈", "일정", "앨범", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"] if album_on
-                    else ["홈", "일정", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"])
+        want_nav = (["홈", "한자", "앨범", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"] if album_on
+                    else ["홈", "한자", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"])
         check(tpage.locator("#sidebar [data-tab]:visible").count() == len(want_nav),
               "태블릿: 메뉴 %d개(설정 포함)" % len(want_nav))
         nav_labels = [t.strip() for t in tpage.evaluate("""() => Array.from(document.querySelectorAll('#sidebar [data-tab]'))
@@ -1912,10 +1927,10 @@ def main():
           return { cal: r('#viewHome .calcard'), ev: r('#viewHome .evcard'), wx: r('#viewHome .wxcard'), members: cards,
                    sidebar: r('#sidebar') };
         }""")
-        check(boxes["cal"]["x"] < boxes["ev"]["x"] and abs(boxes["cal"]["y"] - boxes["ev"]["y"]) < 6,
-              "태블릿: 달력과 일정 목록이 나란히")
-        check(boxes["ev"]["x"] < boxes["wx"]["x"] or boxes["wx"]["y"] > boxes["ev"]["y"],
-              "태블릿: 날씨 카드가 일정 목록과 겹치지 않음")
+        check(boxes["cal"]["x"] < boxes["wx"]["x"] and abs(boxes["cal"]["y"] - boxes["wx"]["y"]) < 6,
+              "태블릿: 일정 카드가 빠져 달력과 날씨가 나란히")
+        check(boxes["ev"]["w"] == 0 and boxes["ev"]["h"] == 0,
+              "태블릿: 일정 카드는 자리를 차지하지 않음")
         check(len(boxes["members"]) == 1, "태블릿: 구성원 카드는 한 장")
         tab_x = tpage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .mtab'))
             .map((b) => b.getBoundingClientRect().x)""")

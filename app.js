@@ -1,5 +1,6 @@
 import { FamilyStore } from './store.js?v=1';
 import { seedState } from './seed.js?v=1';
+import { HANJA } from './hanja.js?v=1';
 import { PhotoStore } from './photos.js?v=2';
 import { DrivePhotoStore, readDriveConfig } from './drive.js?v=1';
 import {
@@ -18,7 +19,7 @@ const WHO = { park: '병수', mom: '엄마', yeju: '예주' };
 /* 가족 구성원 — 카드 색은 사람마다 다릅니다(테두리·이름 점·체크박스). */
 const MEMBERS = {
   park: { key: 'park', name: '박병수', role: '아빠', emoji: '🐻' },
-  mom: { key: 'mom', name: '아내', role: '엄마', emoji: '🐰' },
+  mom: { key: 'mom', name: '정진주', role: '엄마', emoji: '🐰' },
   yeju: { key: 'yeju', name: '박예주', role: '예주', emoji: '🐥' }
 };
 const MEMBER_KEYS = ['park', 'mom', 'yeju'];
@@ -26,19 +27,23 @@ const MEMBER_KEYS = ['park', 'mom', 'yeju'];
 /* ===== 기능 스위치 =====
    앨범은 2026-12-01 사용자 요청으로 화면에서 빼 두었습니다.
    코드(photos.js·script-photos.js·apps-script)·문서·드라이브 폴더는 그대로 남아 있고,
-   아래 album 을 true 로 바꾸면 왼쪽 메뉴·하단 탭·홈 최근 앨범 카드·설정의 연결 화면이 한 번에 돌아옵니다. */
-const FEATURES = { album: false };
+   아래 album 을 true 로 바꾸면 왼쪽 메뉴·하단 탭·홈 최근 앨범 카드·설정의 연결 화면이 한 번에 돌아옵니다.
+   가족 일정(events)은 2026-12-02 사용자 요청으로 화면에서 빼고 그 자리에 '한자' 탭을 넣었습니다.
+   일정 데이터(S.events)·일정 화면·입력 창·홈의 일정 카드는 그대로 남아 있어,
+   events 를 true 로 바꾸고 사이드바·하단 탭에 일정 버튼을 다시 넣으면 되살아납니다. */
+const FEATURES = { album: false, events: false };
 if (typeof window !== 'undefined') window.FAMILY_FEATURES = FEATURES;
 
 /* 화면 목록 */
-const TABS = ['home', 'events', 'todos', 'letters', 'weather', 'yeju', 'album', 'memo', 'settings', 'more'];
+const TABS = ['home', 'hanja', 'events', 'todos', 'letters', 'weather', 'yeju', 'album', 'memo', 'settings', 'more'];
 const VIEW_IDS = {
-  home: 'viewHome', events: 'viewEvents', todos: 'viewTodos', letters: 'viewLetters',
+  home: 'viewHome', hanja: 'viewHanja', events: 'viewEvents', todos: 'viewTodos', letters: 'viewLetters',
   weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum', memo: 'viewMemo',
   settings: 'viewSettings', more: 'viewMore'
 };
 const TAB_SUB = {
   home: '오늘 가족 보드',
+  hanja: '매일 한 자씩 익히는 한자',
   events: '생일 · 기념일 · 가족 행사',
   todos: '누가 무엇을 할까',
   letters: '예주 학교 가정통신문',
@@ -156,6 +161,8 @@ function withDefaults(raw) {
   st.memos = Object.assign({}, d.memos, (raw && raw.memos) || {});
   if (!Array.isArray(st.todos)) st.todos = [];
   if (!Array.isArray(st.events)) st.events = [];
+  /* 한자 — 날짜별 '외웠어요' 표시 { '2026-12-02': true } */
+  if (!st.hanjaDone || typeof st.hanjaDone !== 'object' || Array.isArray(st.hanjaDone)) st.hanjaDone = {};
 
   /* 할 일에 담당자를 붙입니다. 예전에 저장한 항목(담당자 없음)은 아빠로 옮깁니다. */
   st.todos = st.todos.map((x) => Object.assign({ owner: 'park', date: '', done: false }, x || {}));
@@ -237,6 +244,7 @@ function allEventRows() {
 function render() {
   if (!S) return;
   if (ui.tab === 'album' && !FEATURES.album) ui.tab = 'home';
+  if (ui.tab === 'events' && !FEATURES.events) ui.tab = 'home';
   revokePhotoUrls();
   const now = new Date();
   document.getElementById('topToday').textContent = fmtMonthDayWeek(now);
@@ -255,6 +263,7 @@ function render() {
   }
   const painters = {
     home: renderHome,
+    hanja: renderHanja,
     events: renderEvents,
     todos: renderTodos,
     letters: renderLetters,
@@ -279,9 +288,9 @@ function updateDayStamp() {
 function renderHome() {
   document.getElementById('viewHome').innerHTML = `
     <div class="dash">
-      <div class="dash-top">
+      <div class="dash-top${FEATURES.events ? '' : ' no-ev'}">
         <section class="card dashcard calcard" id="calCard">${calendarHtml()}</section>
-        <section class="card dashcard evcard">
+        <section class="card dashcard evcard"${FEATURES.events ? '' : ' hidden'}>
           <div class="dhead">
             <h2 class="dtitle">📅 일정</h2>
             <button type="button" class="btn primary sm" data-act="open-event-add">+ 일정 추가</button>
@@ -1117,11 +1126,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v11 · app.css v15 · 캐시 dj-family-v15</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v12 · app.css v16 · 캐시 dj-family-v16</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·일정·날씨·구성원 카드를 한눈에 보고, 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이에요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·날씨·구성원 카드를 한눈에 보고, 한자는 아래 ‘한자’ 메뉴에서 매일 한 자씩 봐요. 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이에요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1318,6 +1327,76 @@ function refreshYejuTimelines() {
   document.querySelectorAll('[data-ytl]').forEach((el) => { el.outerHTML = html; });
 }
 
+/* ===================== 한자 (매일 한 자) =====================
+   · 하루에 한 자씩, 기준일로부터 지난 날 수로 오늘의 한자를 정합니다(무작위 아님).
+   · 날짜가 바뀌면 다음 글자로 넘어갑니다 — boot() 의 30초 날짜 확인이 화면을 다시 그립니다.
+   · '외웠어요' 표시는 S.hanjaDone 에 날짜별로 남고, store 가 이 기기(localStorage)에 저장합니다. */
+
+const HANJA_BASE = new Date(2026, 0, 1);   /* 이 날이 목록 첫 글자(一)입니다. */
+
+function hanjaIndexOf(date) {
+  const n = HANJA.length;
+  if (!n) return 0;
+  const days = diffDays(date, HANJA_BASE);
+  return ((days % n) + n) % n;
+}
+
+function hanjaFor(date) {
+  return HANJA[hanjaIndexOf(date)] || HANJA[0] || { han: '', mean: '', eum: '', words: [] };
+}
+
+function hanjaDoneMap() {
+  if (!S.hanjaDone || typeof S.hanjaDone !== 'object' || Array.isArray(S.hanjaDone)) S.hanjaDone = {};
+  return S.hanjaDone;
+}
+
+function hanjaIsDone(day) {
+  return !!hanjaDoneMap()[day];
+}
+
+function renderHanja() {
+  const today = startOfDay(new Date());
+  const tKey = ymd(today);
+  const item = hanjaFor(today);
+  const done = hanjaIsDone(tKey);
+
+  /* 이번 주 월~일 — 오늘 것을 강조합니다. */
+  const back = today.getDay() === 0 ? 6 : today.getDay() - 1;
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+  const rows = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const h = hanjaFor(d);
+    const key = ymd(d);
+    const isToday = key === tKey;
+    const isDone = hanjaIsDone(key);
+    rows.push(`<li class="hjrow${isToday ? ' today' : ''}${isDone ? ' done' : ''}">
+      <span class="hjday">${WEEK[d.getDay()]}</span>
+      <span class="hjminichar" aria-hidden="true">${esc(h.han)}</span>
+      <span class="hjminimean">${esc(h.mean)} ${esc(h.eum)}</span>
+      <span class="hjminicheck" aria-hidden="true">${isDone ? '✓' : ''}</span>
+    </li>`);
+  }
+
+  document.getElementById('viewHanja').innerHTML = `
+    <div class="hjwrap">
+      <div class="hjtoday">${fmtMonthDayWeek(today)}</div>
+      <section class="card hjcard">
+        <div class="hjlabel">오늘의 한자</div>
+        <div class="hjchar" role="img" aria-label="${esc(item.mean)} ${esc(item.eum)}">${esc(item.han)}</div>
+        <div class="hjread"><b>${esc(item.mean)}</b><span class="hjdot" aria-hidden="true">·</span><b>${esc(item.eum)}</b></div>
+        <div class="hjwords">${item.words.map((w) => `<span class="hjword">${esc(w)}</span>`).join('')}</div>
+        <button type="button" class="hjcheck${done ? ' on' : ''}" data-act="hanja-check" data-date="${tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 오늘 외웠어요' : '외웠어요'}</button>
+      </section>
+      <section class="card hjweekcard">
+        <div class="dhead"><h2 class="dtitle">📖 이번 주 한자</h2><span class="dcount">${fmtMonthDay(monday)} ~ ${fmtMonthDay(sunday)}</span></div>
+        <ul class="hjlist">${rows.join('')}</ul>
+      </section>
+      <p class="footnote">날짜가 바뀌면 다음 한자로 넘어가요. 지금 ${HANJA.length}자가 준비되어 있고, 끝까지 보면 다시 처음부터 복습합니다. 매일 한 자씩 익혀 보세요.</p>
+    </div>`;
+}
+
 function renderEvents() {
   const rows = allEventRows();
   let html = `
@@ -1402,7 +1481,7 @@ function yejuSchoolHtml() {
         <div class="subjects">${subs.length ? subs.map((s) => esc(s)).join('<span class="sep">·</span>') : '<span style="color:#8791a3">비어 있음</span>'}</div>
       </div>`;
   }
-  html += '<div class="card"><div class="label" style="font-size:14.5px;font-weight:800;color:var(--muted)">교시 시간</div>' +
+  html += '<div class="card"><div class="label" style="font-size:15.5px;font-weight:800;color:var(--muted)">교시 시간</div>' +
     '<p class="periods">' + (S.yeju.periods || []).map((p, i) => (i + 1) + '교시 ' + esc(p)).join('<br>') + '</p></div>';
   html += '<p class="footnote">편집을 누르면 그 요일 과목을 쉼표나 띄어쓰기로 나눠 고칠 수 있어요. 1교시부터 차례로 들어갑니다.</p>';
   return html;
@@ -1452,7 +1531,7 @@ function yejuHomeworkHtml() {
 
   return `
     <div class="card" style="background:#fbfdff;border-color:var(--blue-line)">
-      <div style="font-size:17px;font-weight:800">오늘까지 할 숙제 <span style="color:var(--blue)">${leftToday}개</span></div>
+      <div style="font-size:18px;font-weight:800">오늘까지 할 숙제 <span style="color:var(--blue)">${leftToday}개</span></div>
       <p class="footnote" style="margin-top:6px">${leftToday ? '체크하면 목록에서 완료로 바뀝니다.' : '오늘 마감인 숙제가 없어요.'}</p>
     </div>
     <div class="card pad0">${rows}</div>
@@ -1535,11 +1614,11 @@ function yejuSupplyHtml() {
   return `
     ${dateStepperHtml(t, 'supply-prev', 'supply-next', 'supply-today')}
     <div class="sectionhead" style="margin-top:2px">
-      <h2 style="font-size:19px">${DAY_LABEL[key]} 기본 준비물</h2>
+      <h2 style="font-size:20px">${DAY_LABEL[key]} 기본 준비물</h2>
       <button type="button" class="btn sm ghost" data-act="edit-base-supply" data-day="${key}">기본 준비물 편집</button>
     </div>
     <div class="card pad0">${baseRows}</div>
-    <div class="sectionhead"><h2 style="font-size:19px">이날 추가로 챙길 것</h2></div>
+    <div class="sectionhead"><h2 style="font-size:20px">이날 추가로 챙길 것</h2></div>
     <div class="card pad0">${extraRows || '<div class="empty">추가한 것이 없어요.</div>'}</div>
     <form data-form="add-extra" class="addrow" autocomplete="off">
       <input type="text" name="text" placeholder="예: 도서관 책, 우산" enterkeyhint="done">
@@ -1974,8 +2053,15 @@ async function refreshPhotos() {
 
 /* ===================== 동작 ===================== */
 
+/* 기능 스위치로 꺼 둔 화면은 홈으로 보냅니다(앨범·일정). */
+function tabOpen(tab) {
+  if (tab === 'album') return !!FEATURES.album;
+  if (tab === 'events') return !!FEATURES.events;
+  return true;
+}
+
 function goTab(tab) {
-  if (TABS.indexOf(tab) < 0) tab = 'home';
+  if (TABS.indexOf(tab) < 0 || !tabOpen(tab)) tab = 'home';
   baCloseDayPopup();
   ui.tab = tab;
   if (location.hash.replace('#', '') !== tab) {
@@ -2348,6 +2434,15 @@ document.addEventListener('click', async (e) => {
       break;
     case 'del-todo': {
       S.todos = S.todos.filter((x) => x.id !== id);
+      commit();
+      break;
+    }
+
+    /* 한자 */
+    case 'hanja-check': {
+      const day = el.dataset.date || todayYmd();
+      const map = hanjaDoneMap();
+      if (map[day]) delete map[day]; else map[day] = true;
       commit();
       break;
     }
@@ -2914,7 +3009,7 @@ function showGate(kind, email) {
   gate.hidden = false;
 
   if (kind === 'signin') {
-    title.textContent = '우리 가족';
+    title.textContent = '예주 가족';
     text.textContent = '가족 셋이 함께 보는 앱입니다. 허용된 구글 계정으로 들어와 주세요.';
     btn.hidden = false;
     btn.textContent = '구글 계정으로 들어가기';
@@ -2931,7 +3026,7 @@ function showGate(kind, email) {
     out.hidden = true;
   } else {
     title.textContent = '이 계정은 쓸 수 없어요';
-    text.textContent = (email || '지금 계정') + ' 은(는) 가족 앱에 허용된 계정이 아닙니다. 병수 님·아내분·예주 계정 중 하나로 들어와 주세요.';
+    text.textContent = (email || '지금 계정') + ' 은(는) 가족 앱에 허용된 계정이 아닙니다. 병수 님·정진주 님·예주 계정 중 하나로 들어와 주세요.';
     btn.hidden = true;
     out.hidden = false;
     out.onclick = async () => {
@@ -2969,6 +3064,7 @@ async function boot() {
   const hash = location.hash.replace('#', '');
   if (TABS.indexOf(hash) >= 0) ui.tab = hash;
   if (ui.tab === 'album' && !FEATURES.album) ui.tab = 'home';
+  if (ui.tab === 'events' && !FEATURES.events) ui.tab = 'home';
 
   const info = await store.init();
   const bar = document.getElementById('previewBar');

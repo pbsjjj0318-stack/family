@@ -335,6 +335,9 @@ def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
           static now() { return window.__fixed; }
         }
         window.Date = FakeDate;
+        const realSI = window.setInterval;
+        window.__intervals = [];
+        window.setInterval = function (fn, ms) { window.__intervals.push(ms); return realSI(fn, ms); };
       })();
     """ % fixed_iso)
     route_weather(ctx)
@@ -1739,6 +1742,8 @@ def main():
         check(abs(mw - 0.17) < 0.05, "예주 진행률: 미니 막대가 그 일정 안의 17%% (%d%%)" % round(mw * 100))
         check(yprog["metas"] == ["50분 남음", "1시간 뒤"], "예주 진행률: 남은 분·다음까지 (%s)" % " / ".join(yprog["metas"]))
         check(yprog["badges"] == ["진행 중", "다음"], "예주 진행률: 진행 중·다음 배지 (%s)" % "·".join(yprog["badges"]))
+        check(60000 in ypage.evaluate("() => window.__intervals"),
+              "예주 진행률: 60초 자동 갱신 타이머 설치 (%s)" % ypage.evaluate("() => window.__intervals"))
 
         if args.shots == "1":
             shot = os.path.join(OUT, "family_yeju_timeline_390.png")

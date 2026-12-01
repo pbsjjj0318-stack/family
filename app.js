@@ -1126,7 +1126,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v13 · app.css v17 · 캐시 dj-family-v17</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v14 · app.css v18 · 캐시 dj-family-v18</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1307,7 +1307,7 @@ function yejuTimelineHtml(t, nowMin) {
       </div>
       <div class="yptrack" role="progressbar" aria-label="예주 오늘 일정 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
         <span class="ypfill" style="width:${pct}%"></span>
-        <span class="ypmark" style="left:${markLeft}%"></span>
+        <span class="ypmark" style="left:${markLeft}%"><img class="ypface" src="icons/yeju-face.jpg" alt="" width="30" height="30"></span>
       </div>
       <div class="yptimes"><span>${ytlClock(winStart)}</span><span>${ytlClock(winEnd)}</span></div>
     </div>

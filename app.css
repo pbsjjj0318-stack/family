@@ -206,9 +206,10 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .ypstate{font-size:13.5px;font-weight:800;color:var(--yeju);text-align:right}
 .yptrack{position:relative;height:10px;border-radius:999px;background:#e8edf6;box-shadow:inset 0 1px 2px rgba(16,40,80,.08)}
 .ypfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#3fa63f,#74ce72)}
-.ypmark{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;border-radius:3px;background:#0f172a}
-.ypmark::after{content:"";position:absolute;left:50%;top:-4px;width:11px;height:11px;margin-left:-5.5px;border-radius:50%;background:#0f172a;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.35)}
-.yptimes{display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums}
+.ypmark{position:absolute;top:50%;width:30px;height:30px;margin-left:-15px;transform:translateY(-50%);border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.3);overflow:hidden;z-index:2;box-sizing:border-box}
+.ypmark::after{content:none;display:none}
+.ypmark .ypface{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+.yptimes{display:flex;justify-content:space-between;margin-top:15px;font-size:12.5px;font-weight:800;color:var(--soft);font-variant-numeric:tabular-nums}
 .ytli.done .ydot{background:#e6efff;border-color:#b9cdfa;color:#2563eb}
 .ytli.done{opacity:.8}
 .ytli.done .ytime{background:#f6f8fc;color:#a6b0c2}

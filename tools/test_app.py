@@ -22,6 +22,7 @@ import http.server
 import io
 import json
 import os
+import re
 import socketserver
 import tempfile
 import threading
@@ -1510,8 +1511,18 @@ def main():
         open_tab(page, "settings")
         set_text = page.locator("#viewSettings").inner_text()
         check("미리보기 모드" in set_text, "설정: 저장 방식 표시")
-        check("app.js v13" in set_text and "app.css v17" in set_text and "dj-family-v17" in set_text,
-              "설정: 앱 버전 표시")
+        # 버전 문구는 index.html·sw.js 에 적힌 값과 같은지로 확인합니다(버전을 올릴 때마다 테스트를 고치지 않도록).
+        index_html = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+        sw_js = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
+        app_v = (re.search(r"app\.js\?v=(\d+)", index_html) or [None, ""])[1]
+        css_v = (re.search(r"app\.css\?v=(\d+)", index_html) or [None, ""])[1]
+        cache_v = (re.search(r"dj-family-v(\d+)", sw_js) or [None, ""])[1]
+        hanja_v = re.search(r"hanja\.js\?v=(\d+)", sw_js)
+        want = ["app.js v" + app_v, "app.css v" + css_v, "dj-family-v" + cache_v]
+        if hanja_v:
+            want.append("hanja.js v" + hanja_v.group(1))
+        check(all(w in set_text for w in want),
+              "설정: 앱 버전 표시 (%s)" % " · ".join(want))
 
         # ===== 12) 앨범 기능 스위치 =====
         if album_on:
@@ -1733,6 +1744,7 @@ def main():
               trackX: tb ? tb.x : 0,
               trackW: tb ? tb.width : 0,
               markX: mark ? mark.getBoundingClientRect().x : 0,
+              markW: mark ? mark.getBoundingClientRect().width : 0,
               times: w ? Array.from(w.querySelectorAll('.yptimes span')).map((s) => s.textContent.trim()) : [],
               mins: w ? Array.from(w.querySelectorAll('.ymini')).map((m) => {
                     const f = m.querySelector('.yminifill');
@@ -1749,7 +1761,7 @@ def main():
         check(yprog["state"] == "진행률 52% · 2/4 완료", "예주 진행률: 상태 문구 (%s)" % yprog["state"])
         fw = yprog["fillW"] / yprog["trackW"] if yprog["trackW"] else 0
         check(abs(fw - 0.52) < 0.03, "예주 진행률: 채움 막대가 52%%만큼 (%d%%)" % round(fw * 100))
-        mx = (yprog["markX"] - yprog["trackX"]) / yprog["trackW"] if yprog["trackW"] else 0
+        mx = (yprog["markX"] + yprog["markW"] / 2 - yprog["trackX"]) / yprog["trackW"] if yprog["trackW"] else 0
         check(abs(mx - 0.52) < 0.03, "예주 진행률: 현재 시각 마커가 52%% 자리 (%d%%)" % round(mx * 100))
         check(yprog["times"] == ["14:40", "18:30"], "예주 진행률: 트랙 양끝 시작·종료 시각 (%s)" % " ~ ".join(yprog["times"]))
         check(len(yprog["mins"]) == 1 and yprog["mins"][0]["w"] > 0
@@ -1817,7 +1829,7 @@ def main():
               pct: Number(track.getAttribute('aria-valuenow')),
               fillW: fill.getBoundingClientRect().width,
               trackW: tb.width,
-              markX: (mark.getBoundingClientRect().x - tb.x) / tb.width,
+              markX: (mark.getBoundingClientRect().x + mark.getBoundingClientRect().width / 2 - tb.x) / tb.width,
               done: w.querySelectorAll('.ytli.done').length,
               rows: w.querySelectorAll('.ytli').length,
               mins: w.querySelectorAll('.ymini').length,
@@ -1855,7 +1867,7 @@ def main():
               state: w.querySelector('.ypstate').textContent.trim(),
               pct: Number(track.getAttribute('aria-valuenow')),
               fillW: fill.getBoundingClientRect().width,
-              markX: (mark.getBoundingClientRect().x - tb.x) / tb.width,
+              markX: (mark.getBoundingClientRect().x + mark.getBoundingClientRect().width / 2 - tb.x) / tb.width,
               next: Array.from(w.querySelectorAll('.ytli')).map((li) => li.className.replace('ytli', '').trim()),
               nextMeta: (w.querySelector('.ytli.next .ymeta') || {}).textContent
             };

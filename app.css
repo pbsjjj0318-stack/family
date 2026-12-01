@@ -753,7 +753,7 @@ body.dayopen{overflow:hidden}
   font-size:21px;font-weight:800;color:#1d4ed8;background:var(--blue-bg);
   border:1px solid var(--blue-line);border-radius:14px;padding:7px 15px;
 }
-.hjword .hjred{color:#e5372e}
+.hjred{color:#e5372e}
 .hjcheck{
   margin-top:18px;width:100%;max-width:340px;min-height:56px;border-radius:16px;
   border:2px solid var(--blue-line);background:#fff;color:var(--blue);font-size:20px;font-weight:800;

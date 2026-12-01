@@ -1126,7 +1126,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v15 · app.css v18 · 캐시 dj-family-v19</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v16 · app.css v18 · 캐시 dj-family-v20</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1332,7 +1332,7 @@ function refreshYejuTimelines() {
    · 날짜가 바뀌면 다음 글자로 넘어갑니다 — boot() 의 30초 날짜 확인이 화면을 다시 그립니다.
    · '외웠어요' 표시는 S.hanjaDone 에 날짜별로 남고, store 가 이 기기(localStorage)에 저장합니다. */
 
-const HANJA_BASE = new Date(2026, 0, 1);   /* 이 날이 목록 첫 글자(一)입니다. */
+const HANJA_BASE = new Date(2026, 11, 2);  /* 2026-12-02(오늘)가 목록 첫 글자(一)입니다. */
 
 function hanjaIndexOf(date) {
   const n = HANJA.length;

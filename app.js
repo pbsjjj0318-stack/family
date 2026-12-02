@@ -327,6 +327,7 @@ function updateDayStamp() {
 /* ===================== 홈 대시보드 ===================== */
 
 function renderHome() {
+  const albumCard = recentAlbumHtml();
   document.getElementById('viewHome').innerHTML = `
     <div class="dash">
       <div class="dash-top${FEATURES.events ? '' : ' no-ev'}">
@@ -340,11 +341,9 @@ function renderHome() {
         </section>
         <section class="card dashcard wxcard wxcard-mini" data-wxcard data-wxcompact="1">${weatherBodyHtml({ compact: true })}</section>
       </div>
+      <div class="yejuwrap">${yejuTodayCardHtml()}</div>
       <div class="members">${memberCardHtml(memberKey())}</div>
-      <div class="dash-bottom">
-        ${recentAlbumHtml()}
-        ${yejuTodayCardHtml()}
-      </div>
+      ${albumCard ? `<div class="dash-bottom">${albumCard}</div>` : ''}
       <p class="footnote">${store.mode === 'preview'
         ? '지금은 <b>미리보기 모드</b>라 이 폰에만 저장됩니다. 가족 셋이 함께 보려면 파이어베이스 연결이 필요해요(README · SETUP-FIREBASE.md).'
         : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
@@ -1224,7 +1223,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v33 · app.css v33 · hanja.js v2 · words.js v1 · 캐시 dj-family-v39</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v34 · app.css v34 · hanja.js v2 · words.js v1 · 캐시 dj-family-v40</span></div>
     </section>
     ${albumHtml}
     <section class="card">

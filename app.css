@@ -316,6 +316,8 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 /* ===== 홈 대시보드 ===== */
 .dash{display:flex;flex-direction:column;gap:2px}
 .dash-top{display:grid;grid-template-columns:1fr;gap:12px}
+/* 홈 순서(2026-12-02): 날씨 → 예주 오늘 → 구성원 카드 */
+.yejuwrap{margin-top:12px}
 /* 폰: 날씨 카드를 맨 위로 (태블릿은 아래 grid-template-areas 가 자리를 정합니다) */
 .dash-top > .wxcard{order:-1}
 .dashcard{margin:0;display:flex;flex-direction:column;min-width:0}
@@ -345,32 +347,32 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
   color:#43506a;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;
 }
 .cald .dn{position:relative;z-index:1;line-height:1.15}
-/* 2026-12-02 색 변경 — 오전 파란 바탕 · 오후 빨간 바탕 · 휴무는 바탕 없이 진한 빨간 글자 */
-.cald.am{background:#2563eb;color:#fff;font-weight:900;box-shadow:inset 0 0 0 1px #1d4ed8}
-.cald.pm{background:#dc2626;color:#fff;font-weight:900;box-shadow:inset 0 0 0 1px #b91c1c}
+/* 2026-12-02 색 — 오전 파란 바탕 · 오후 빨간 바탕(연하게) · 휴무는 바탕 없이 진한 빨간 글자 */
+.cald.am{background:#dbeafe;color:#1e40af;font-weight:900;box-shadow:inset 0 0 0 1px #93c5fd}
+.cald.pm{background:#fee2e2;color:#991b1b;font-weight:900;box-shadow:inset 0 0 0 1px #fca5a5}
 .cald.off,.cald.noname{background:transparent;color:#b91c1c;font-weight:900;box-shadow:none;letter-spacing:-.2px}
 /* 오늘 — 선택테두리와 헷갈리지 않게 아주 옅은 파란 바탕 + 작은 '오늘' 글자 */
-.cald.today{background-image:linear-gradient(rgba(29,78,216,.10),rgba(29,78,216,.10));padding-top:11px}
-.cald.am.today,.cald.pm.today{background-image:linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,.14))}
+.cald.today{background-image:linear-gradient(rgba(29,78,216,.07),rgba(29,78,216,.07));padding-top:11px}
+.cald.am.today,.cald.pm.today{background-image:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.05))}
 .cald.today::before{
   content:'오늘';position:absolute;left:0;right:0;top:1px;text-align:center;
   font-size:8.5px;line-height:8.5px;font-weight:900;color:#1d4ed8;letter-spacing:-.2px;opacity:.95;
   text-shadow:0 0 2px rgba(255,255,255,.95);
 }
-/* 파란·빨간 바탕 위에서는 '오늘'을 흰 글자로 */
-.cald.am.today::before,.cald.pm.today::before{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
-/* 고른 날짜 — 교대 색은 그대로 둔 채 흰 테두리 + 파란 테두리 두 겹으로 (파란·빨간 칸에서도 보이게) */
+/* 파스텔 바탕에서는 숫자도 진한 색이라 '오늘' 라벨은 기본(파란색) 그대로 */
+
+/* 고른 날짜 — 교대 색은 그대로 둔 채 파란 테두리로 */
 .cald.on,
 .cald.today.on,.cald.am.on,.cald.pm.on,.cald.off.on,.cald.noname.on{
-  box-shadow:inset 0 0 0 2.5px #fff, inset 0 0 0 4.5px #1d4ed8;
+  box-shadow:inset 0 0 0 2.5px #1d4ed8;
 }
 .cald:focus{outline:none}
 .cald:focus-visible:not(.on){outline:2px solid rgba(29,78,216,.6);outline-offset:1px;border-radius:10px}
 .callegend{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:9px;color:#5b6577;font-size:12.5px;font-weight:800}
 .callegend .lg{display:inline-flex;align-items:center;gap:4px}
 .callegend .sw{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,35,60,.14)}
-.callegend .sw.am{background:#2563eb}
-.callegend .sw.pm{background:#dc2626}
+.callegend .sw.am{background:#93c5fd}
+.callegend .sw.pm{background:#fca5a5}
 .callegend .sw.off{background:#fff;box-shadow:inset 0 0 0 1.5px #b91c1c}
 .callegend .lg.off{color:#b91c1c;font-weight:900}
 .calfoot-legend{margin:2px 2px 0;text-align:center;color:var(--soft);font-size:13.5px;font-weight:700}

@@ -851,8 +851,11 @@ def main():
 
         wxy = page.locator("#viewHome .wxcard").bounding_box()["y"]
         mcy = page.locator("#viewHome .mcard").bounding_box()["y"]
+        yjy = page.locator("#viewHome .yejucard").bounding_box()["y"]
         check(wxy < mcy,
               "홈(폰): 날씨 카드가 맨 위 (날씨 y=%.0f < 구성원 카드 y=%.0f)" % (wxy, mcy))
+        check(wxy < yjy < mcy,
+              "홈(폰): 날씨 → 예주 오늘 → 구성원 카드 순서 (%.0f < %.0f < %.0f)" % (wxy, yjy, mcy))
         # ===== 2-3) 구성원 카드: 한 장에 사람 탭 3개 =====
         check(page.locator("#viewHome .mcard").count() == 1, "홈: 구성원 카드는 한 장")
         tabs = page.locator("#viewHome .mtab")
@@ -958,7 +961,7 @@ def main():
             check(False, "달력: 날짜별 색이 배차표와 어긋남 → %s" % str(wrong[:4]))
         else:
             check(True, "달력: 날짜마다 오전·오후·휴무 색이 실제 배차표와 일치 (%d칸)" % len(cal_cells))
-        want_bg = {"am": "rgb(37, 99, 235)", "pm": "rgb(220, 38, 38)"}
+        want_bg = {"am": "rgb(219, 234, 254)", "pm": "rgb(254, 226, 226)"}
         seen_bg = {}
         seen_fg = {}
         for c in cal_cells:
@@ -967,12 +970,13 @@ def main():
                 seen_bg[k] = c["bg"]
                 seen_fg[k] = c["color"]
         check(all(seen_bg.get(k) == v for k, v in want_bg.items() if k in seen_bg),
-              "달력: 오전 파란 바탕(#2563eb)·오후 빨간 바탕(#dc2626) (%s)" % seen_bg)
+              "달력: 오전 연한 파랑(#dbeafe)·오후 연한 빨강(#fee2e2) (%s)" % seen_bg)
         if "off" in seen_fg:
             check(seen_bg["off"] == "rgba(0, 0, 0, 0)" and seen_fg["off"] == "rgb(185, 28, 28)",
                   "달력: 휴무는 바탕 없이 진한 빨간 글자 (%s / %s)" % (seen_bg["off"], seen_fg["off"]))
-        check(all(seen_fg.get(k) == "rgb(255, 255, 255)" for k in ("am", "pm") if k in seen_fg),
-              "달력: 오전·오후 칸 숫자는 흰 글자 (%s)" % seen_fg)
+        check(all(seen_fg.get(k) in ("rgb(30, 64, 175)", "rgb(153, 27, 27)")
+                  for k in ("am", "pm") if k in seen_fg),
+              "달력: 오전·오후 숫자는 바탕에 맞선 진한 글자 (%s)" % seen_fg)
         white = [c["bg"] for c in cal_cells if exp.get(c["date"]) == "notable"]
         if white:
             check(white[0] == "rgb(255, 255, 255)", "달력: 표 없는 날은 흰 바탕 (%s)" % white[0])
@@ -990,9 +994,8 @@ def main():
         sel = page.locator("#calCard .cald.on")
         check(sel.count() == 1 and sel.get_attribute("data-date") == today, "달력: 처음엔 오늘 날짜가 선택됨")
         sel_shadow = page.evaluate("() => getComputedStyle(document.querySelector('#calCard .cald.on')).boxShadow")
-        check("2.5px" in sel_shadow and "4.5px" in sel_shadow and "rgb(29, 78, 216)" in sel_shadow
-              and sel_shadow.count("inset") == 2,
-              "달력: 고른 날짜는 테두리 두 겹으로 표시 (%s)" % sel_shadow)
+        check("2.5px" in sel_shadow and "rgb(29, 78, 216)" in sel_shadow and sel_shadow.count("inset") == 1,
+              "달력: 고른 날짜는 파란 테두리 하나로만 (%s)" % sel_shadow)
         check(want_cls[exp.get(today)] is None or want_cls[exp.get(today)] in (sel.get_attribute("class") or ""),
               "달력: 고른 날짜도 교대 색은 그대로")
 
@@ -2611,14 +2614,17 @@ def main():
         boxes = tpage.evaluate("""() => {
           const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height}; };
           const cards = Array.from(document.querySelectorAll('#viewHome .mcard')).map((el) => { const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height}; });
-          return { cal: r('#viewHome .calcard'), ev: r('#viewHome .evcard'), wx: r('#viewHome .wxcard'), members: cards,
-                   sidebar: r('#sidebar') };
+          return { cal: r('#viewHome .calcard'), ev: r('#viewHome .evcard'), wx: r('#viewHome .wxcard'),
+                   yeju: r('#viewHome .yejucard'), members: cards, sidebar: r('#sidebar') };
         }""")
         check(boxes["cal"] is None, "태블릿: 홈에 달력 카드가 없음(근무표 탭으로 이동)")
         check(boxes["ev"]["w"] == 0 and boxes["ev"]["h"] == 0,
               "태블릿: 일정 카드는 자리를 차지하지 않음")
         check(boxes["wx"] is not None and boxes["wx"]["x"] > boxes["sidebar"]["w"],
               "태블릿: 홈에는 날씨 카드가 자리를 잡음")
+        check(boxes["wx"]["y"] < boxes["yeju"]["y"] < boxes["members"][0]["y"],
+              "태블릿: 홈 순서가 날씨 → 예주 오늘 → 구성원 카드 (%.0f < %.0f < %.0f)"
+              % (boxes["wx"]["y"], boxes["yeju"]["y"], boxes["members"][0]["y"]))
         check(len(boxes["members"]) == 1, "태블릿: 구성원 카드는 한 장")
         tab_x = tpage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .mtab'))
             .map((b) => b.getBoundingClientRect().x)""")

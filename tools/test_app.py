@@ -6,7 +6,7 @@
     python3 tools/test_app.py --url https://pbsjjj0318-stack.github.io/family/  # 배포본 확인
 스크린샷은 downloads/family_v2_*.png 로 저장됩니다.
 
-- 홈은 모아보드 스타일 대시보드입니다: 달력 · 일정 목록 · 날씨 · 구성원 카드(전달사항만) · 예주 오늘.
+- 홈은 모아보드 스타일 대시보드입니다: 날씨 · 예주 오늘 · 구성원 카드(할 일·전달사항) — 구성원 카드의 할 일은 할 일 탭과 같은 목록(S.todos)입니다.
 - **앨범은 app.js 의 FEATURES.album 스위치로 꺼 두었습니다.** 이 검사는 스위치가 켜져 있으면
   앨범 화면 검사까지 돌리고(run_album_checks), 꺼져 있으면 앨범이 화면에서 빠졌는지만 확인합니다.
   앨범 코드(photos.js·script-photos.js·apps-script)·문서는 그대로 저장소에 남아 있습니다.
@@ -910,8 +910,11 @@ def main():
             page.wait_for_timeout(250)
             txt = page.locator("#viewHome .mcard").inner_text()
             seen[key] = {"notice": "💬 전달사항" in txt, "letter": "가정통신문" in txt,
-                         "empty": "남긴 전달사항 없음" in txt}
+                         "empty": "남긴 전달사항 없음" in txt, "todo": "✅ 할 일" in txt,
+                         "todoempty": "남은 할 일 없음" in txt}
         check(all(v["notice"] for v in seen.values()), "구성원 카드: 세 사람 모두 💬 전달사항")
+        check(all(v["todo"] for v in seen.values()), "구성원 카드: 세 사람 모두 ✅ 할 일")
+        check(all(v["todoempty"] for v in seen.values()), "구성원 카드: 할 일이 없으면 ‘남은 할 일 없음’")
         check(not any(v["letter"] for v in seen.values()), "구성원 카드: 📄 가정통신문 섹션은 뺌")
         check(all(v["empty"] for v in seen.values()), "구성원 카드: 전달사항 빈 상태 안내")
         check(page.locator('#viewHome .mcard [data-act="open-notice-add"]').count() == 1,
@@ -1168,22 +1171,84 @@ def main():
         check(page.locator("#viewTodos .ownercard.mom .checkrow", has_text="장보기").count() == 1,
               "할 일: 엄마 몫으로도 추가")
 
-        # ===== 6) 구성원 카드는 전달사항만 (할 일은 할 일 탭에서) =====
+        # ===== 6) 구성원 카드 할 일 ↔ 할 일 탭 (같은 목록·양방향 체크) =====
         open_tab(page, "home")
         park_card = page.locator("#viewHome .mcard.park")
         park_text = park_card.inner_text()
-        check("✅ 할 일" not in park_text, "구성원 카드: ✅ 할 일 섹션 없음")
-        check(park_card.locator(".mrow:not(.notice)").count() == 0, "구성원 카드: 할 일 줄이 없음")
-        check("은행 들르기" not in park_text, "구성원 카드: 아빠 할 일은 카드에 안 보임")
-        check(park_card.locator('[data-act="open-todo-add"]').count() == 0,
-              "구성원 카드: ‘+ 할 일 추가’ 버튼 없음")
+        check("✅ 할 일" in park_text, "구성원 카드: ✅ 할 일 섹션")
+        check(park_text.index("✅ 할 일") < park_text.index("💬 전달사항"),
+              "구성원 카드: 순서는 할 일 → 전달사항")
+        check(park_card.locator(".msect").count() == 2, "구성원 카드: 할 일·전달사항 두 칸")
+        check("은행 들르기" in park_text, "구성원 카드: 아빠 할 일이 카드에도 보임")
+        check("받아쓰기 연습" not in park_text and "장보기" not in park_text,
+              "구성원 카드: 다른 사람 할 일은 안 보임")
+        check("1건 남음 · 모두 1건" in park_text, "구성원 카드: 할 일 건수 표시")
+        check(park_card.locator('[data-act="open-todo-add"]').count() == 1,
+              "구성원 카드: ‘+ 할 일 추가’ 버튼")
         check(park_card.locator('[data-act="open-notice-add"]').count() == 1,
               "구성원 카드: ‘+ 전달사항 추가’ 버튼은 그대로")
         check("💬 전달사항" in park_text and "남긴 전달사항 없음" in park_text,
               "구성원 카드: 전달사항 칸과 빈 상태 문구는 그대로")
 
-        # ② 세 사람 카드 모두 같은 모양(전달사항만)
+        # ② 카드에서 체크 → 할 일 탭도 완료
+        park_card.locator(".mrow:not(.notice)", has_text="은행 들르기").locator(".chk").click()
+        page.wait_for_timeout(350)
+        check(park_card.locator(".mrow.done", has_text="은행 들르기").count() == 1,
+              "구성원 카드: 카드에서 체크하면 카드에 완료 표시")
+        check("0건 남음 · 모두 1건" in park_card.inner_text(),
+              "구성원 카드: 체크하면 남은 건수도 바뀜")
+        card_done_css = page.evaluate("""() => {
+          const el = document.querySelector('#viewHome .mcard.park .mrow.done .txt');
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { deco: cs.textDecorationLine, color: cs.color };
+        }""")
+        open_tab(page, "todos")
+        check(page.locator("#viewTodos .ownercard.park .checkrow.done", has_text="은행 들르기").count() == 1,
+              "할 일 탭: 카드에서 체크한 것이 완료로 보임")
+        todo_done_css = page.evaluate("""() => {
+          const el = document.querySelector('#viewTodos .ownercard.park .checkrow.done .txt');
+          if (!el) return null;
+          const cs = getComputedStyle(el);
+          return { deco: cs.textDecorationLine, color: cs.color };
+        }""")
+        check(card_done_css is not None and card_done_css == todo_done_css
+              and card_done_css.get("deco") == "line-through",
+              "구성원 카드: 완료 모양(취소선·흐린 글씨)이 할 일 탭과 같음 (%s / %s)"
+              % (json.dumps(card_done_css, ensure_ascii=False), json.dumps(todo_done_css, ensure_ascii=False)))
+
+        # ③ 할 일 탭에서 해제 → 카드도 해제 (양방향)
+        page.locator("#viewTodos .ownercard.park .checkrow", has_text="은행 들르기").locator(".chk").click()
+        page.wait_for_timeout(350)
+        check(page.locator("#viewTodos .ownercard.park .checkrow.done", has_text="은행 들르기").count() == 0,
+              "할 일 탭: 다시 누르면 해제")
+        open_tab(page, "home")
+        page.wait_for_timeout(250)
+        check(page.locator("#viewHome .mcard.park .mrow.done", has_text="은행 들르기").count() == 0
+              and page.locator("#viewHome .mcard.park .mrow", has_text="은행 들르기").count() == 1,
+              "구성원 카드: 할 일 탭에서 해제하면 카드도 해제")
+
+        # ④ 카드의 ‘+ 할 일 추가’ — 담당자가 그 사람으로 미리 선택
+        page.locator('#viewHome .mcard.park [data-act="open-todo-add"]').click()
+        page.wait_for_selector("#modal:not([hidden])")
+        check(page.input_value('#modal input[name="owner"]') == "park", "구성원 카드: 추가 창 담당자 기본값 아빠")
+        check("on" in (page.get_attribute('#modal .ownertype [data-owner="park"]', 'class') or ''),
+              "구성원 카드: 추가 창에서 아빠 버튼이 선택돼 있음")
+        page.fill('#modal input[name="text"]', "차 검사 예약")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(350)
+        park_text = page.locator("#viewHome .mcard.park").inner_text()
+        check("차 검사 예약" in park_text, "구성원 카드: 카드에서 추가한 할 일이 카드에 보임")
+        open_tab(page, "todos")
+        check(page.locator("#viewTodos .ownercard.park .checkrow", has_text="차 검사 예약").count() == 1,
+              "할 일 탭: 카드에서 추가한 할 일도 함께 보임")
+        check(page.locator("#viewTodos .ownercard.mom .checkrow", has_text="차 검사 예약").count() == 0,
+              "할 일 탭: 다른 사람 카드에는 안 들어감")
+
+        # ⑤ 세 사람 카드 모두 할 일·전달사항 두 칸 (사람별로 따로)
+        open_tab(page, "home")
         card_shapes = {}
+        expect_rows = {"park": 2, "mom": 1, "yeju": 1}   # 은행 들르기·차 검사 예약 / 장보기 / 받아쓰기 연습
         for key in ("park", "mom", "yeju"):
             page.click("#viewHome .mtab.%s" % key)
             page.wait_for_timeout(250)
@@ -1195,16 +1260,16 @@ def main():
                 "addtodo": c.locator('[data-act="open-todo-add"]').count(),
                 "addnotice": c.locator('[data-act="open-notice-add"]').count()
             }
-        check(all(v["notice"] and not v["todo"] and v["rows"] == 0 and v["addtodo"] == 0
-                  and v["addnotice"] == 1 for v in card_shapes.values()),
-              "구성원 카드: 세 사람 모두 전달사항만 (%s)" % json.dumps(card_shapes, ensure_ascii=False))
+        check(all(v["notice"] and v["todo"] and v["rows"] == expect_rows[k] and v["addtodo"] == 1
+                  and v["addnotice"] == 1 for k, v in card_shapes.items()),
+              "구성원 카드: 세 사람 모두 할 일·전달사항 (%s)" % json.dumps(card_shapes, ensure_ascii=False))
         page.click("#viewHome .mtab.park")
         page.wait_for_timeout(250)
 
-        # 할 일 데이터는 지우지 않고 할 일 탭에 그대로
+        # 할 일 탭에도 같은 목록이 그대로
         open_tab(page, "todos")
         check(page.locator("#viewTodos .ownercard.park .checkrow", has_text="은행 들르기").count() == 1,
-              "할 일 탭: 아빠 할 일은 그대로 남아 있음")
+              "할 일 탭: 아빠 할 일은 그대로 있음")
         check(page.locator("#viewTodos .ownercard.yeju .checkrow", has_text="받아쓰기 연습").count() == 1,
               "할 일 탭: 예주 할 일도 그대로")
 
@@ -2000,8 +2065,8 @@ def main():
         check(page.locator("#viewTodos .ownercard.park .checkrow", has_text="은행 들르기").count() == 1,
               "새로고침 후 할 일 유지")
         open_tab(page, "home")
-        check(page.locator("#viewHome .mcard.park .mrow:not(.notice)").count() == 0,
-              "새로고침 후에도 구성원 카드는 전달사항만")
+        check(page.locator("#viewHome .mcard.park .mrow:not(.notice)", has_text="은행 들르기").count() == 1,
+              "새로고침 후에도 구성원 카드에 할 일이 보임")
         check(page.locator("#viewHome .mcard.park .mrow.notice", has_text="퇴근길에 우유 사 오기").count() == 1,
               "새로고침 후 전달사항 유지")
         open_tab(page, "letters")
@@ -2287,12 +2352,23 @@ def main():
             rcard.screenshot(path=os.path.join(OUT, "family_todo_repeat_list_390.png"))
             print("스크린샷:", os.path.join(OUT, "family_todo_repeat_list_390.png"))
 
-        # 홈 구성원 카드에는 반복 할 일도 안 보임(전달사항만)
+        # 홈 구성원 카드도 같은 목록·같은 순서 (할 일 탭과 한 데이터)
         open_tab(rpage, "home")
         rpage.wait_for_timeout(250)
-        rtext_home = rpage.locator("#viewHome .mcard").inner_text()
-        check(not any(t in rtext_home for t in ("매일 약 먹기", "수요일 체육복", "월요일 영수증", "은행 들르기")),
-              "할 일 반복: 홈 구성원 카드에는 할 일이 안 보임")
+        rcard_home = rpage.locator("#viewHome .mcard.park")
+        rtext_home = rcard_home.inner_text()
+        check("매일 약 먹기" in rtext_home and "수요일 체육복" in rtext_home and "은행 들르기" in rtext_home,
+              "할 일 반복: 홈 구성원 카드에도 같은 항목이 보임")
+        check("월요일 영수증" not in rtext_home, "할 일 반복: 홈 카드에도 수요일엔 월요일 항목 안 보임")
+        home_order = rcard_home.locator(".mrow:not(.notice) .txt").all_inner_texts()
+        todo_order = rpage.evaluate("""() => Array.from(
+          document.querySelectorAll('#viewTodos .ownercard.park .checkrow .txt')
+        ).map((e) => (e.firstChild ? e.firstChild.textContent : e.textContent).trim())""")
+        check(home_order == todo_order,
+              "할 일 반복: 홈 카드 순서가 할 일 탭과 같음 (%s / %s)"
+              % (json.dumps(home_order, ensure_ascii=False), json.dumps(todo_order, ensure_ascii=False)))
+        check(rcard_home.locator('.mrow', has_text="매일 약 먹기").locator(".badge").inner_text().strip() == "매일",
+              "할 일 반복: 홈 카드에도 ‘매일’ 배지")
 
         # ③ 매일 항목 체크 — 날짜별로 남기고, 날짜가 바뀌면 풀림
         open_tab(rpage, "todos")
@@ -2334,6 +2410,162 @@ def main():
         check(len(rerrors) == 0, "할 일 반복: 콘솔 오류 0건"
               + ("" if not rerrors else " → " + json.dumps(rerrors[:3], ensure_ascii=False)))
         rctx.close()
+
+        # ============ 요일 다중 선택 (한 항목으로 월·수·금) ============
+        dctx = clock_ctx(browser, "2026-12-02T09:00:00+09:00")   # 수요일
+        dpage = dctx.new_page()
+        derrors = []
+        dmessages = []
+        dpage.on("console", lambda m: derrors.append(m.text) if m.type == "error" else None)
+        dpage.on("pageerror", lambda e: derrors.append("pageerror: " + str(e)))
+        dpage.on("dialog", lambda d: (dmessages.append(d.message), d.accept()))
+        dpage.goto(url, wait_until="load")
+        dpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        dpage.wait_for_timeout(600)
+
+        def day_on(page_obj):
+            return page_obj.evaluate("""() => Array.from(
+              document.querySelectorAll('#modal .daytype [data-repeat]')
+            ).filter((b) => b.classList.contains('on')).map((b) => b.dataset.repeat)""")
+
+        open_tab(dpage, "todos")
+        dpage.click('#viewTodos [data-act="open-todo-add"][data-owner="park"]')
+        dpage.wait_for_selector("#modal:not([hidden])")
+        dpage.fill('#modal input[name="text"]', "월·수·금 아침 운동")
+        check(dpage.locator('#modal [data-dayinfo]').is_hidden(), "요일 다중: 처음엔 요일 안내 숨김")
+        for k in ("mon", "wed", "fri"):
+            dpage.click('#modal .daytype [data-repeat="%s"]' % k)
+            dpage.wait_for_timeout(80)
+        check(day_on(dpage) == ["mon", "wed", "fri"],
+              "요일 다중: 세 요일이 함께 선택됨 (%s)" % json.dumps(day_on(dpage)))
+        check(dpage.input_value('#modal input[name="repeat"]') == "mon,wed,fri",
+              "요일 다중: 숨은 값 mon,wed,fri")
+        check("on" not in (dpage.get_attribute('#modal .repeattype [data-repeat=""]', 'class') or '')
+              and "on" not in (dpage.get_attribute('#modal .repeattype [data-repeat="daily"]', 'class') or ''),
+              "요일 다중: 한 번·매일 강조는 꺼짐")
+        check(not dpage.locator('#modal [data-datefield]').is_visible(), "요일 다중: 날짜 칸은 숨김")
+        dinfo = dpage.locator('#modal [data-dayinfo]').inner_text()
+        check("월·수·금" in dinfo and "3일" in dinfo, "요일 다중: 고른 요일 안내 (%s)" % dinfo)
+
+        dpage.click('#modal .daytype [data-repeat="fri"]')
+        dpage.wait_for_timeout(120)
+        check(day_on(dpage) == ["mon", "wed"]
+              and dpage.input_value('#modal input[name="repeat"]') == "mon,wed",
+              "요일 다중: 다시 누르면 그 요일만 해제")
+        dpage.click('#modal .daytype [data-repeat="mon"]')
+        dpage.click('#modal .daytype [data-repeat="wed"]')
+        dpage.wait_for_timeout(120)
+        check(day_on(dpage) == [] and dpage.input_value('#modal input[name="repeat"]') == "",
+              "요일 다중: 다 끄면 선택 없음")
+        check(dinfo != dpage.locator('#modal [data-dayinfo]').inner_text()
+              and "요일을 하나 이상" in dpage.locator('#modal [data-dayinfo]').inner_text(),
+              "요일 다중: 아무 요일도 없으면 안내 문구")
+        n_before = len(dpage.evaluate("() => (JSON.parse(localStorage.getItem('dj-family-v1') || '{}').todos) || []"))
+        dpage.click('#modal button[type="submit"]')
+        dpage.wait_for_timeout(300)
+        check(any("요일" in m for m in dmessages), "요일 다중: 요일 없이 저장하면 경고 (%s)" % json.dumps(dmessages, ensure_ascii=False))
+        check(not dpage.locator("#modal").is_hidden(), "요일 다중: 경고 뒤에도 창은 열려 있음")
+        n_after = len(dpage.evaluate("() => (JSON.parse(localStorage.getItem('dj-family-v1') || '{}').todos) || []"))
+        check(n_before == n_after, "요일 다중: 요일 없이 저장한 것은 들어가지 않음")
+
+        for k in ("mon", "wed", "fri"):
+            dpage.click('#modal .daytype [data-repeat="%s"]' % k)
+            dpage.wait_for_timeout(80)
+        dpage.click('#modal button[type="submit"]')
+        dpage.wait_for_timeout(400)
+        dstate = read_state(dpage)
+        ditem = [x for x in dstate["todos"] if x["text"] == "월·수·금 아침 운동"]
+        check(len(ditem) == 1, "요일 다중: 한 항목으로 저장(여러 개로 쪼개지 않음) (%d건)" % len(ditem))
+        check(bool(ditem) and ditem[0].get("repeat") == "mon,wed,fri" and ditem[0].get("date") == "",
+              "요일 다중: 저장 형식 repeat 'mon,wed,fri'·날짜 없음 (%s)" % (ditem[0].get("repeat") if ditem else None))
+        drows = dpage.locator('#viewTodos .ownercard.park .checkrow', has_text="월·수·금 아침 운동")
+        check(drows.count() == 1 and drows.first.locator(".when").inner_text().strip() == "월·수·금요일마다",
+              "요일 다중: 수요일에 보이고 ‘월·수·금요일마다’ 표시")
+        check(dpage.locator('#viewTodos .ownercard.park .checkrow', has_text="월·수·금 아침 운동")
+              .locator(".badge").count() == 0, "요일 다중: 할 일 탭은 ‘언제’ 글자로 보여 줌")
+
+        # 홈 구성원 카드에서도 같은 모양·같은 체크
+        open_tab(dpage, "home")
+        dpage.wait_for_timeout(250)
+        dcard = dpage.locator("#viewHome .mcard.park")
+        check(dcard.locator(".mrow", has_text="월·수·금 아침 운동").count() == 1,
+              "요일 다중: 홈 카드에도 보임")
+        check(dcard.locator(".mrow", has_text="월·수·금 아침 운동").locator(".badge").inner_text().strip() == "월·수·금",
+              "요일 다중: 홈 카드 배지도 ‘월·수·금’")
+        dcard.locator(".mrow", has_text="월·수·금 아침 운동").locator(".chk").click()
+        dpage.wait_for_timeout(400)
+        dstate2 = read_state(dpage)
+        ddaily = [x for x in dstate2["todos"] if x["text"] == "월·수·금 아침 운동"][0]
+        check(((dstate2.get("todoDone") or {}).get("2026-12-02") or {}).get(ddaily["id"]) is True,
+              "요일 다중: 카드에서 체크하면 날짜별 체크로 저장")
+
+        # 월요일엔 보이고, 화요일엔 안 보이고, 체크는 날짜별
+        dctx.add_init_script("window.__fixed = new Date('2026-12-07T09:00:00+09:00').getTime();")  # 월요일
+        dpage.reload(wait_until="load")
+        dpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        dpage.wait_for_timeout(700)
+        dmon = dpage.locator("#viewHome .mcard.park")
+        check(dmon.locator(".mrow", has_text="월·수·금 아침 운동").count() == 1,
+              "요일 다중: 월요일에도 보임")
+        check(dmon.locator(".mrow.done", has_text="월·수·금 아침 운동").count() == 0,
+              "요일 다중: 월요일엔 체크가 풀려 있음(날짜별)")
+        dctx.add_init_script("window.__fixed = new Date('2026-12-08T09:00:00+09:00').getTime();")  # 화요일
+        dpage.reload(wait_until="load")
+        dpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        dpage.wait_for_timeout(700)
+        check(dpage.locator("#viewHome .mcard.park .mrow", has_text="월·수·금 아침 운동").count() == 0,
+              "요일 다중: 화요일엔 안 보임")
+        open_tab(dpage, "todos")
+        check(dpage.locator("#viewTodos .ownercard.park .checkrow", has_text="월·수·금 아침 운동").count() == 0,
+              "요일 다중: 할 일 탭에서도 화요일엔 안 보임")
+
+        # 구성원 카드의 ‘+ 할 일 추가’도 같은 창 — 거기서도 여러 요일
+        open_tab(dpage, "home")
+        dpage.locator('#viewHome .mcard.park [data-act="open-todo-add"]').click()
+        dpage.wait_for_selector("#modal:not([hidden])")
+        dpage.fill('#modal input[name="text"]', "카드에서 고른 요일")
+        dpage.click('#modal .daytype [data-repeat="tue"]')
+        dpage.click('#modal .daytype [data-repeat="thu"]')
+        dpage.wait_for_timeout(120)
+        check(day_on(dpage) == ["tue", "thu"]
+              and dpage.input_value('#modal input[name="repeat"]') == "tue,thu",
+              "요일 다중: 구성원 카드 창에서도 여러 요일 선택")
+        dpage.click('#modal button[type="submit"]')
+        dpage.wait_for_timeout(400)
+        dstate3 = read_state(dpage)
+        dcard_item = [x for x in dstate3["todos"] if x["text"] == "카드에서 고른 요일"]
+        check(bool(dcard_item) and dcard_item[0].get("repeat") == "tue,thu"
+              and dcard_item[0].get("owner") == "park",
+              "요일 다중: 카드에서 넣은 항목도 repeat 'tue,thu'·담당자 아빠")
+
+        # 예전(v40까지) 요일 하나짜리 저장값도 그대로
+        dpage.evaluate("""() => {
+          const st = JSON.parse(localStorage.getItem('dj-family-v1') || '{}');
+          st.todos = (st.todos || []).concat([
+            { id: 'legacy-wed', text: '옛 수요일 항목', date: '', owner: 'park', done: false, repeat: 'wed' }
+          ]);
+          localStorage.setItem('dj-family-v1', JSON.stringify(st));
+        }""")
+        dpage.reload(wait_until="load")
+        dpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        dpage.wait_for_timeout(700)
+        lrow = dpage.locator("#viewHome .mcard.park .mrow", has_text="옛 수요일 항목")
+        check(lrow.count() == 0, "예전 요일 값: 화요일엔 안 보임")
+        dctx.add_init_script("window.__fixed = new Date('2026-12-09T09:00:00+09:00').getTime();")  # 수요일
+        dpage.reload(wait_until="load")
+        dpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        dpage.wait_for_timeout(700)
+        lrow = dpage.locator("#viewHome .mcard.park .mrow", has_text="옛 수요일 항목")
+        check(lrow.count() == 1, "예전 요일 값: 수요일에 그대로 보임")
+        check(lrow.locator(".badge").inner_text().strip() == "수", "예전 요일 값: 배지 ‘수’ 하나")
+        lrow.locator(".chk").click()
+        dpage.wait_for_timeout(400)
+        open_tab(dpage, "todos")
+        check(dpage.locator("#viewTodos .ownercard.park .checkrow.done", has_text="옛 수요일 항목").count() == 1,
+              "예전 요일 값: 체크도 할 일 탭과 함께 동작")
+        check(len(derrors) == 0, "요일 다중: 콘솔 오류 0건"
+              + ("" if not derrors else " → " + json.dumps(derrors[:3], ensure_ascii=False)))
+        dctx.close()
 
         # ============ 예전 할 일(repeat 없음) 그대로 ============
         lctx = clock_ctx(browser, "2026-12-02T09:00:00+09:00")

@@ -12,6 +12,8 @@ import {
 
 const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+/* 할 일 ‘언제’의 요일 순서 — 추가 창에 보이는 월·화…일 순서 그대로 씁니다. */
+const TODO_DAY_ORDER = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const DAY_LABEL = { mon: '월요일', tue: '화요일', wed: '수요일', thu: '목요일', fri: '금요일', sat: '토요일', sun: '일요일' };
 const TYPE_LABEL = { birthday: '생일', anniversary: '기념일', family: '가족 행사' };
 const SCHOOL_DAYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
@@ -173,12 +175,14 @@ function withDefaults(raw) {
   if (!st.engDone || typeof st.engDone !== 'object' || Array.isArray(st.engDone)) st.engDone = {};
 
   /* 할 일에 담당자를 붙입니다. 예전에 저장한 항목(담당자 없음)은 아빠로 옮깁니다.
-     repeat 는 반복 종류입니다 — '' 한 번(예전과 같음), 'daily' 매일, 'sun'~'sat' 그 요일마다.
-     예전 저장값에는 repeat 이 없으므로 한 번짜리('')로 채워집니다. */
+     repeat 는 반복 종류입니다 — '' 한 번(예전과 같음), 'daily' 매일, 'wed' 그 요일마다,
+     'mon,wed,fri' 처럼 여러 요일마다. 예전 저장값에는 repeat 이 없으므로 한 번짜리('')로 채워집니다. */
   st.todos = st.todos.map((x) => Object.assign({ owner: 'park', date: '', done: false, repeat: '' }, x || {}));
   st.todos.forEach((x) => {
     if (!MEMBERS[x.owner]) x.owner = 'park';
-    if (x.repeat !== 'daily' && DAY_KEYS.indexOf(x.repeat) < 0) x.repeat = '';
+    /* 요일 값은 읽기 좋은 모양으로 다듬습니다 — 요일 하나는 'wed', 여러 개는 'mon,wed,fri'.
+       모르는 값은 한 번('')으로. (예전 v40까지의 요일 하나짜리 저장값도 그대로 살아납니다) */
+    if (x.repeat !== 'daily') x.repeat = todoRepeatDays(x).join(',');
   });
   /* 반복 할 일의 날짜별 체크 { '2026-12-02': { 'todo-abc': true } } — 날짜가 바뀌면 새로 시작합니다. */
   if (!st.todoDone || typeof st.todoDone !== 'object' || Array.isArray(st.todoDone)) st.todoDone = {};
@@ -766,16 +770,26 @@ function ownerTodos(owner) {
     .filter((x) => (x.owner || 'park') === owner || x.owner === 'all')
     .filter((x) => {
       if (x.repeat === 'daily') return true;                        /* 매일 — 어느 요일이든 늘 보입니다 */
-      if (DAY_KEYS.indexOf(x.repeat) >= 0) return x.repeat === wd;  /* 요일별 — 그 요일에만 보입니다 */
+      const days = todoRepeatDays(x);
+      if (days.length) return days.indexOf(wd) >= 0;                /* 요일별 — 고른 요일에만(여러 요일도 한 항목) */
       return !x.done || String(x.date || '') >= t;                  /* 한 번 — 예전 규칙 그대로 */
     })
     .sort((a, b) => (todoIsDone(a) ? 1 : 0) - (todoIsDone(b) ? 1 : 0)
       || String(a.date || '').localeCompare(String(b.date || '')));
 }
 
-/* 반복 할 일인지 — 'daily' 이거나 'sun'~'sat' 중 하나. */
+/* 반복 요일 목록 — 'wed' 하나이거나 'mon,wed,fri' 처럼 여러 개.
+   예전에 요일 하나로 저장한 값(dj-family v1~v40)도 그대로 읽힙니다. */
+function todoRepeatDays(x) {
+  if (!x || !x.repeat || x.repeat === 'daily') return [];
+  const raw = Array.isArray(x.repeat) ? x.repeat : String(x.repeat).split(',');
+  const picked = raw.map((s) => String(s || '').trim()).filter((k) => DAY_KEYS.indexOf(k) >= 0);
+  return TODO_DAY_ORDER.filter((k) => picked.indexOf(k) >= 0);
+}
+
+/* 반복 할 일인지 — 'daily' 이거나 요일(하나 이상). */
 function todoIsRepeat(x) {
-  return !!x && (x.repeat === 'daily' || DAY_KEYS.indexOf(x.repeat) >= 0);
+  return !!x && (x.repeat === 'daily' || todoRepeatDays(x).length > 0);
 }
 
 /* 오늘 기준 완료 여부. 반복 할 일은 날짜별 체크(S.todoDone)를 쓰고, 한 번짜리는 예전처럼 done 을 씁니다. */
@@ -788,20 +802,25 @@ function todoIsDone(x, day) {
   return !!(map && typeof map === 'object' && !Array.isArray(map) && map[x.id]);
 }
 
-/* 반복 배지 — 매일은 ‘매일’, 요일별은 ‘월’·‘화’처럼. */
+/* 반복 배지 — 매일은 ‘매일’, 요일별은 ‘월’·‘월·수·금’처럼. */
 function todoRepeatBadge(x) {
   if (!x) return '';
   if (x.repeat === 'daily') return '<span class="badge gray">매일</span>';
-  const i = DAY_KEYS.indexOf(x.repeat);
-  if (i >= 0) return '<span class="badge gray">' + WEEK[i] + '</span>';
+  const days = todoRepeatDays(x);
+  if (days.length) return '<span class="badge gray">' + todoDayLabels(days).join('·') + '</span>';
   return '';
+}
+
+/* 요일 키 목록 → 화면 글자('월','수') */
+function todoDayLabels(days) {
+  return (days || []).map((k) => WEEK[DAY_KEYS.indexOf(k)] || '').filter(Boolean);
 }
 
 /* 한 줄에 보여 줄 ‘언제’ 글자. */
 function todoWhenText(x) {
   if (x.repeat === 'daily') return '매일';
-  const i = DAY_KEYS.indexOf(x.repeat);
-  if (i >= 0) return WEEK[i] + '요일마다';
+  const days = todoRepeatDays(x);
+  if (days.length) return todoDayLabels(days).join('·') + '요일마다';
   return x.date ? (x.date === todayYmd() ? '오늘까지' : fmtMonthDay(parseYmd(x.date)) + '까지') : '날짜 없음';
 }
 
@@ -867,8 +886,16 @@ function memberTabHtml(key) {
 }
 
 function memberCardHtml(key) {
-  /* 💬 전달사항만 — 이 사람에게 남긴 말. 사람마다 따로 쌓입니다.
-     할 일(S.todos)은 이 카드에서 빼고 할 일 탭에서만 보여 줍니다. */
+  /* ✅ 할 일 — 할 일 탭과 똑같은 목록(ownerTodos)·같은 저장소(S.todos)를 그대로 씁니다.
+     별도 복사본이 없으니 카드에서 체크하면(toggle-todo) 할 일 탭도 함께 바뀌고, 그 반대도 같습니다.
+     그 아래 💬 전달사항은 이 사람에게 남긴 말입니다(사람마다 따로 쌓입니다). */
+  const todos = ownerTodos(key);
+  const tleft = todos.filter((x) => !todoIsDone(x)).length;
+  const tcount = !todos.length ? '0건'
+    : tleft + '건 남음 · 모두 ' + todos.length + '건';
+  const todoRows = todos.length
+    ? todos.map(todoLineHtml).join('')
+    : '<p class="mempty">남은 할 일 없음</p>';
 
   const notices = ownerNotices(key);
   const nleft = notices.filter((n) => !n.done).length;
@@ -885,12 +912,21 @@ function memberCardHtml(key) {
     <div class="mbody">
       <div class="msect">
         <div class="msechead">
+          <span class="mseclabel">✅ 할 일</span>
+          <span class="mseccount">${tcount}</span>
+        </div>
+        ${todoRows}
+      </div>
+      <div class="mdivider"></div>
+      <div class="msect">
+        <div class="msechead">
           <span class="mseclabel">💬 전달사항</span>
           <span class="mseccount">${ncount}</span>
         </div>
         ${noticeRows}
       </div>
       <div class="mfoot">
+        <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button>
         <button type="button" class="link" data-act="open-notice-add" data-owner="${key}">+ 전달사항 추가</button>
       </div>
     </div>
@@ -1223,11 +1259,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v34 · app.css v34 · hanja.js v2 · words.js v1 · 캐시 dj-family-v40</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v35 · app.css v35 · hanja.js v2 · words.js v1 · 캐시 dj-family-v41</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(💬 전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물을 봐요. 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물을 봐요. 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목).</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -2469,9 +2505,10 @@ function openTodoModal(owner) {
     const m = MEMBERS[k];
     return `<button type="button" data-act="pick-owner" data-owner="${k}" class="${who === k ? 'on' : ''}">${m.emoji} ${esc(m.role)}</button>`;
   }).join('');
-  /* 반복 고르기 — 한 번 / 매일 / 일~토. 고른 repeat 값은 숨은 input 으로 저장합니다. */
-  const days = [1, 2, 3, 4, 5, 6, 0].map((i) =>
-    `<button type="button" data-act="pick-repeat" data-repeat="${DAY_KEYS[i]}">${WEEK[i]}</button>`).join('');
+  /* 반복 고르기 — 한 번 / 매일, 그리고 요일은 여러 개를 한 번에 골라도 됩니다(다시 누르면 해제).
+     고른 repeat 값은 숨은 input 으로 저장합니다 — 요일 하나는 'wed', 여러 개면 'mon,wed,fri'. */
+  const days = TODO_DAY_ORDER.map((k) =>
+    `<button type="button" data-act="pick-repeat" data-repeat="${k}">${WEEK[DAY_KEYS.indexOf(k)]}</button>`).join('');
   openModal('할 일 추가', `
     <form data-form="add-todo" autocomplete="off">
       <div class="field">
@@ -2489,8 +2526,9 @@ function openTodoModal(owner) {
           <button type="button" data-act="pick-repeat" data-repeat="daily">매일</button>
         </div>
         <div class="typerow daytype">${days}</div>
+        <p class="hint dayinfo" data-dayinfo hidden></p>
         <input type="hidden" name="repeat" value="">
-        <p class="hint">한 번은 아래 날짜까지, 매일은 어느 요일이든 늘, 요일은 그 요일마다 보여요.</p>
+        <p class="hint">한 번은 아래 날짜까지, 매일은 어느 요일이든 늘, 요일은 고른 요일마다 보여요(여러 요일을 같이 골라도 돼요).</p>
       </div>
       <div class="field" data-datefield>
         <div class="label">언제까지</div>
@@ -2808,17 +2846,44 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'pick-repeat': {
-      /* 한 번 / 매일 / 요일 고르기 — 반복이면 ‘언제까지’ 날짜 칸을 감춥니다. */
+      /* 한 번 / 매일 / 요일 고르기 — 요일 버튼은 누를 때마다 켜고 꺼서 여러 요일을 한 번에 고릅니다.
+         반복이면 ‘언제까지’ 날짜 칸을 감춭니다. */
       const form = el.closest('form');
       if (!form) break;
-      const rep = el.dataset.repeat || '';
       const hidden = form.querySelector('[name="repeat"]');
-      if (hidden) hidden.value = rep;
-      form.querySelectorAll('.repeattype [data-repeat], .daytype [data-repeat]')
-        .forEach((b) => b.classList.toggle('on', b === el));
       const dateField = form.querySelector('[data-datefield]');
       const dateInput = form.querySelector('input[name="date"]');
-      if (rep) {
+      const info = form.querySelector('[data-dayinfo]');
+      const dayBtns = Array.from(form.querySelectorAll('.daytype [data-repeat]'));
+      const onDay = dayBtns.indexOf(el) >= 0;
+      if (onDay) {
+        el.classList.toggle('on');
+        form.querySelectorAll('.repeattype [data-repeat]').forEach((b) => b.classList.remove('on'));
+        form.dataset.daypick = '1';          /* 요일 모드 — 고른 요일이 없으면 저장을 막습니다 */
+      } else {
+        form.querySelectorAll('.repeattype [data-repeat]')
+          .forEach((b) => b.classList.toggle('on', b === el));
+        dayBtns.forEach((b) => b.classList.remove('on'));
+        form.dataset.daypick = '0';
+      }
+      const picked = dayBtns.filter((b) => b.classList.contains('on')).map((b) => b.dataset.repeat);
+      const days = TODO_DAY_ORDER.filter((k) => picked.indexOf(k) >= 0);
+      const rep = form.dataset.daypick === '1' ? days.join(',') : (el.dataset.repeat || '');
+      if (hidden) hidden.value = rep;
+      if (info) {
+        if (form.dataset.daypick === '1') {
+          info.hidden = false;
+          info.classList.toggle('warn', !days.length);
+          info.textContent = days.length
+            ? '고른 요일: ' + todoDayLabels(days).join('·') + '요일마다 (' + days.length + '일)'
+            : '요일을 하나 이상 골라 주세요.';
+        } else {
+          info.hidden = true;
+          info.classList.remove('warn');
+          info.textContent = '';
+        }
+      }
+      if (rep || form.dataset.daypick === '1') {
         if (dateField) dateField.hidden = true;
         if (dateInput) dateInput.value = '';
       } else {
@@ -3121,7 +3186,15 @@ document.addEventListener('submit', async (e) => {
       if (!text) { window.alert('할 일을 적어 주세요.'); return; }
       const owner = String(data.get('owner') || 'park');
       const rawRepeat = String(data.get('repeat') || '');
-      const repeat = (rawRepeat === 'daily' || DAY_KEYS.indexOf(rawRepeat) >= 0) ? rawRepeat : '';
+      const pickedDays = rawRepeat.split(',').map((s) => s.trim())
+        .filter((k) => DAY_KEYS.indexOf(k) >= 0);
+      const days = TODO_DAY_ORDER.filter((k) => pickedDays.indexOf(k) >= 0);
+      /* 요일을 고르는 중인데 아무 요일도 안 남았으면 저장하지 않고 안내합니다. */
+      if (form.dataset.daypick === '1' && !days.length) {
+        window.alert('요일을 하나 이상 골라 주세요.');
+        return;
+      }
+      const repeat = rawRepeat === 'daily' ? 'daily' : days.join(',');
       const date = repeat ? '' : (String(data.get('date') || '').trim() || todayYmd());
       S.todos.push({
         id: uid('todo'), text, date,

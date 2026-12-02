@@ -711,6 +711,10 @@ body.dayopen{overflow:hidden}
 .repeattype{margin-bottom:8px}
 .daytype{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .daytype button{flex:none;padding:10px 0;font-size:15.5px}
+/* 여러 요일을 한 번에 고르는 줄 — 고른 요일이 또렷하게 보이도록 */
+.daytype button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.dayinfo{margin-top:8px!important;font-weight:800;color:var(--blue)}
+.dayinfo.warn{color:#c0392b}
 .mrow .badge{font-size:12px;padding:2px 7px;flex:0 0 auto}
 .switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 2px}
 .switchrow .swtext{font-size:17px;font-weight:700}

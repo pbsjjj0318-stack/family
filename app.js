@@ -1,5 +1,5 @@
 import { FamilyStore } from './store.js?v=1';
-import { seedState } from './seed.js?v=1';
+import { seedState } from './seed.js?v=2';
 import { HANJA } from './hanja.js?v=2';
 import { WORDS } from './words.js?v=1';
 import { PhotoStore } from './photos.js?v=2';
@@ -89,7 +89,6 @@ let S = null;
 const ui = {
   tab: 'home',
   yejuTab: 'school',
-  dailyDate: null,
   supplyDate: null,
   author: 'park',
   memoOwner: 'park',     /* 메모 화면 ‘전달 사항’에서 고른 받는 사람 */
@@ -186,6 +185,44 @@ function withDefaults(raw) {
   });
   /* 반복 할 일의 날짜별 체크 { '2026-12-02': { 'todo-abc': true } } — 날짜가 바뀌면 새로 시작합니다. */
   if (!st.todoDone || typeof st.todoDone !== 'object' || Array.isArray(st.todoDone)) st.todoDone = {};
+
+  /* 예주 ‘매일’ 할 일(S.yeju.daily)을 할 일 저장소(S.todos) 하나로 합칩니다 (2026-12-02, app.js v36).
+     - 예주 할 일은 owner 'yeju' 인 할 일 항목(반복 '매일')으로 삽니다 — 홈 예주 오늘·시간표 탭·할 일 탭이 같은 목록·같은 체크를 씁니다.
+     - 옮긴 표시(st.yeju.dailyMerged)를 남기고 daily·dailyDone 을 비우므로 두 번 옮기지 않습니다.
+     - 옮긴 항목 id 는 'todo-daily-' + 옛 id 로 고정 — 다시 실행돼도 같은 항목을 또 만들지 않습니다.
+     - 옛 날짜별 체크(dailyDone)는 같은 id 의 날짜별 체크(todoDone)로 옮겨 오늘 화면이 갑자기 미체크로 보이지 않게 합니다. */
+  if (!st.yeju.dailyMerged) {
+    const legacyDaily = Array.isArray(st.yeju.daily) ? st.yeju.daily : [];
+    legacyDaily.forEach((it, i) => {
+      const text = String((it && it.text) || '').trim();
+      if (!text) return;
+      const id = 'todo-daily-' + String((it && it.id) || ('seed' + i));
+      if (st.todos.some((x) => x.id === id)) return;
+      st.todos.push({
+        id, text, date: '', owner: 'yeju', done: false, doneAt: null, repeat: 'daily',
+        createdAt: (it && it.createdAt) || ''
+      });
+    });
+    const legacyDone = (st.yeju.dailyDone && typeof st.yeju.dailyDone === 'object' && !Array.isArray(st.yeju.dailyDone))
+      ? st.yeju.dailyDone : {};
+    Object.keys(legacyDone).forEach((day) => {
+      const marks = legacyDone[day];
+      if (!marks || typeof marks !== 'object' || Array.isArray(marks)) return;
+      Object.keys(marks).forEach((oldId) => {
+        if (!marks[oldId]) return;
+        const id = 'todo-daily-' + String(oldId);
+        if (!st.todos.some((x) => x.id === id)) return;
+        if (!st.todoDone[day] || typeof st.todoDone[day] !== 'object' || Array.isArray(st.todoDone[day])) st.todoDone[day] = {};
+        st.todoDone[day][id] = true;
+      });
+    });
+    st.yeju.daily = [];
+    st.yeju.dailyDone = {};
+    st.yeju.dailyMerged = true;
+  } else {
+    /* 이미 합친 뒤에는 옛 목록을 다시 만들지 않습니다(시드 기본값이 되살아나지 않게). */
+    st.yeju.daily = [];
+  }
 
   /* 가정통신문 보관함 (새 기능) */
   if (!Array.isArray(st.letters)) st.letters = [];
@@ -848,7 +885,7 @@ function ownerNotices(owner) {
       || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
 
-/* 전달사항 글자 — 누르면 고치기 창이 열립니다(예주 탭 ‘매일’과 같은 방식, 작은 연필 표시). */
+/* 전달사항 글자 — 누르면 고치기 창이 열립니다(작은 연필 표시). */
 function noticeTextBtnHtml(n) {
   return `<button type="button" class="txt dailyedit noticeedit" data-act="edit-notice" data-id="${esc(n.id)}" aria-label="내용 고치기"><span class="ntxt">${esc(n.text)}</span><svg class="editpencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>`;
 }
@@ -937,19 +974,16 @@ function yejuTodayBodyHtml() {
   const t = todayYmd();
   const y = yejuToday(t);
   const tl = yejuTimelineHtml(t, yejuNowMinutes());
-  /* 할 일 — 예주 탭 '매일' 목록(S.yeju.daily)을 오늘 날짜 체크로 보여 줍니다.
-     누르면 예주 탭과 같은 toggle-daily — data-day 로 오늘 날짜를 박아 둡니다. */
-  const daily = Array.isArray(S.yeju.daily) ? S.yeju.daily : [];
-  const ddone = (S.yeju.dailyDone && S.yeju.dailyDone[t]) || {};
-  const dailyRow = daily.length ? `
-      <div class="yrow ytorow"><span class="k">할 일</span><span class="v"><span class="ytodos">${daily.map((it) => {
-        const on = !!ddone[it.id];
-        return `<button type="button" class="ytodo${on ? ' on' : ''}" data-act="toggle-daily" data-id="${esc(it.id)}" data-day="${t}" aria-pressed="${on ? 'true' : 'false'}" aria-label="완료 표시"><span class="ychk" aria-hidden="true">✓</span><span class="ytxt">${esc(it.text)}</span></button>`;
-      }).join('')}</span></span></div>` : '';
+  /* 할 일 — 할 일 탭·구성원 카드(예주)와 똑같은 목록(ownerTodos('yeju'))·똑같은 저장소(S.todos)·
+     똑같은 체크(toggle-todo)를 그대로 씁니다. 그래서 어디서 눌러도 바로 함께 바뀝니다.
+     줄 모양도 할 일 탭과 같게(todoLineHtml) 그리고, 이 카드만 글씨를 조금 키웁니다. */
+  const todos = ownerTodos('yeju');
+  const todoRow = todos.length ? `
+      <div class="yrow ytorow"><span class="k">할 일</span><span class="v"><span class="ytodos">${todos.map(todoLineHtml).join('')}</span></span></div>` : '';
   return `
     <div class="yejubox">
       <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
-      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>${dailyRow}
+      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>${todoRow}
     </div>
     ${tl || `<div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>`}`;
 }
@@ -1259,11 +1293,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v35 · app.css v35 · hanja.js v2 · words.js v1 · 캐시 dj-family-v41</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v36 · app.css v36 · hanja.js v2 · words.js v1 · 캐시 dj-family-v42</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물을 봐요. 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목).</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목).</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1682,9 +1716,11 @@ function renderYeju() {
     ['school', '시간표'],
     ['academy', '학원'],
     ['homework', '숙제'],
-    ['daily', '매일'],
+    ['todo', '할 일'],
     ['supply', '준비물']
   ];
+  /* 옛 주소(#yeju 에서 ‘매일’ 탭을 보던 상태)는 ‘할 일’ 탭으로 보냅니다. */
+  if (ui.yejuTab === 'daily') ui.yejuTab = 'todo';
   let html = `<section class="card yejucard ytodaycard">
       <div class="dhead"><h2 class="dtitle">🎒 예주 오늘</h2><span class="ytodaydate">${fmtMonthDay(new Date())}</span></div>
       ${yejuTodayBodyHtml()}
@@ -1694,7 +1730,7 @@ function renderYeju() {
   if (ui.yejuTab === 'school') html += yejuSchoolHtml();
   if (ui.yejuTab === 'academy') html += yejuAcademyHtml();
   if (ui.yejuTab === 'homework') html += yejuHomeworkHtml();
-  if (ui.yejuTab === 'daily') html += yejuDailyHtml();
+  if (ui.yejuTab === 'todo' || ui.yejuTab === 'daily') html += yejuTodoTabHtml();
   if (ui.yejuTab === 'supply') html += yejuSupplyHtml();
   document.getElementById('viewYeju').innerHTML = html;
 }
@@ -1802,27 +1838,26 @@ function dateStepperHtml(dateStr, actPrev, actNext, actToday) {
     </div>`;
 }
 
-function yejuDailyHtml() {
-  const t = ui.dailyDate || todayYmd();
-  const done = S.yeju.dailyDone[t] || {};
-  const items = S.yeju.daily;
-  const rows = items.length
-    ? items.map((it) => `
-      <div class="checkrow${done[it.id] ? ' done' : ''}">
-        <button type="button" class="chk${done[it.id] ? ' on' : ''}" data-act="toggle-daily" data-id="${esc(it.id)}" aria-pressed="${done[it.id] ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
-        <button type="button" class="txt dailyedit" data-act="edit-daily-item" data-id="${esc(it.id)}" aria-label="내용 고치기">${esc(it.text)}<svg class="editpencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>
-        <button type="button" class="xbtn" data-act="del-daily-item" data-id="${esc(it.id)}" aria-label="목록에서 빼기">✕</button>
-      </div>`).join('')
-    : '<div class="empty">매일 하는 일을 하나 넣어 두세요.<br>넣은 항목은 날짜마다 새로 체크합니다.</div>';
+/* 시간표 탭 ‘할 일’ — 할 일 탭·구성원 카드(예주)와 같은 목록(ownerTodos('yeju'))·같은 체크(toggle-todo).
+   옛 ‘매일’ 목록(S.yeju.daily)은 이 저장소로 합쳐져 없앴습니다(2026-12-02). */
+function yejuTodoTabHtml() {
+  const list = ownerTodos('yeju');
+  const rows = list.length
+    ? list.map((x) => {
+      const done = todoIsDone(x);
+      return `
+      <div class="checkrow${done ? ' done' : ''}">
+        <button type="button" class="chk${done ? ' on' : ''}" data-act="toggle-todo" data-id="${esc(x.id)}" aria-pressed="${done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+        <span class="txt">${esc(x.text)}<span class="when">${esc(todoWhenText(x))}</span></span>
+        <button type="button" class="xbtn" data-act="del-todo" data-id="${esc(x.id)}" aria-label="삭제">✕</button>
+      </div>`;
+    }).join('')
+    : '<div class="empty">할 일이 없어요.<br>아래 ‘+ 할 일 추가’로 넣어 두세요.</div>';
 
   return `
-    ${dateStepperHtml(t, 'daily-prev', 'daily-next', 'daily-today')}
-    <div class="card pad0">${rows}</div>
-    <form data-form="add-daily" class="addrow" autocomplete="off">
-      <input type="text" name="text" placeholder="매일 할 일 추가 (예: 일기 쓰기)" enterkeyhint="done">
-      <button type="submit" class="btn primary">추가</button>
-    </form>
-    <p class="footnote">날짜가 바뀌면 체크가 새로 시작됩니다. 글자를 누르면 내용을 고칠 수 있고, ✕는 그 항목을 목록에서 뺍니다.</p>`;
+    <div class="card pad0 todolistcard">${rows}</div>
+    <button type="button" class="btn primary block" data-act="open-todo-add" data-owner="yeju" style="margin-top:10px">+ 할 일 추가</button>
+    <p class="footnote">할 일 탭·홈 구성원 카드(예주)와 같은 목록입니다. 어디서 체크해도 함께 바뀝니다. ‘매일’은 어느 요일이든 늘 보이고, 날짜가 바뀌면 체크가 새로 시작됩니다.</p>`;
 }
 
 function yejuSupplyHtml() {
@@ -2565,24 +2600,6 @@ function openNoticeModal(owner) {
   if (input) setTimeout(() => input.focus(), 60);
 }
 
-/* ---- 매일 할 일 고치기 (글자만 바꿈 — id 는 그대로라 날짜별 체크가 유지됩니다) ---- */
-
-function openDailyEditModal(id) {
-  const it = (S.yeju.daily || []).find((x) => x.id === id);
-  if (!it) return;
-  openModal('매일 할 일 고치기', `
-    <form data-form="save-daily" data-id="${esc(it.id)}" autocomplete="off">
-      <div class="field">
-        <div class="label">내용</div>
-        <input type="text" name="text" value="${esc(it.text)}" enterkeyhint="done">
-        <p class="hint">이미 체크해 둔 날짜의 표시는 그대로 남습니다.</p>
-      </div>
-      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
-    </form>`);
-  const input = document.querySelector('#modal input[name="text"]');
-  if (input) setTimeout(() => { input.focus(); input.select(); }, 60);
-}
-
 /* ---- 전달사항 고치기 (글자만 — 받는 사람·확인 표시·남긴 시각은 그대로) ---- */
 
 function openNoticeEditModal(id) {
@@ -2999,16 +3016,6 @@ document.addEventListener('click', async (e) => {
       S.yeju.homework = S.yeju.homework.filter((x) => x.id !== id);
       commit();
       break;
-    case 'daily-prev':
-      shiftDate('dailyDate', -1);
-      break;
-    case 'daily-next':
-      shiftDate('dailyDate', 1);
-      break;
-    case 'daily-today':
-      ui.dailyDate = todayYmd();
-      render();
-      break;
     case 'supply-prev':
       shiftDate('supplyDate', -1);
       break;
@@ -3018,25 +3025,6 @@ document.addEventListener('click', async (e) => {
     case 'supply-today':
       ui.supplyDate = todayYmd();
       render();
-      break;
-    case 'toggle-daily': {
-      /* 홈의 예주 오늘 카드는 data-day 로 오늘 날짜를 지정합니다(예주 탭은 보던 날짜). */
-      const t = el.dataset.day || ui.dailyDate || todayYmd();
-      S.yeju.dailyDone[t] = S.yeju.dailyDone[t] || {};
-      S.yeju.dailyDone[t][id] = !S.yeju.dailyDone[t][id];
-      commit();
-      break;
-    }
-    case 'del-daily-item': {
-      const it = S.yeju.daily.find((x) => x.id === id);
-      if (it && window.confirm('매일 할 일에서 ‘' + it.text + '’을(를) 뺄까요?')) {
-        S.yeju.daily = S.yeju.daily.filter((x) => x.id !== id);
-        commit();
-      }
-      break;
-    }
-    case 'edit-daily-item':
-      openDailyEditModal(id);
       break;
     case 'toggle-base': {
       const t = ui.supplyDate || todayYmd();
@@ -3383,23 +3371,6 @@ document.addEventListener('submit', async (e) => {
       break;
     }
 
-    case 'add-daily':
-      if (!text) return;
-      S.yeju.daily.push({ id: uid('d'), text });
-      form.reset();
-      commit();
-      break;
-
-    case 'save-daily': {
-      const it = (S.yeju.daily || []).find((x) => x.id === form.dataset.id);
-      if (!it) { closeModal(); return; }
-      if (!text) { window.alert('내용을 적어 주세요.'); return; }
-      it.text = text;
-      closeModal();
-      commit();
-      break;
-    }
-
     case 'save-notice': {
       const n = (S.notices || []).find((x) => x.id === form.dataset.id);
       if (!n) { closeModal(); return; }
@@ -3634,7 +3605,8 @@ async function loadAndRender() {
   S = withDefaults(raw);
   /* 메모의 옛 ‘전달 사항’을 홈 전달사항으로 옮겼다면 그 결과를 바로 저장합니다(한 번만). */
   if (raw && raw.memos && Array.isArray(raw.memos.notes) && raw.memos.notes.length) store.save(S);
-  if (!ui.dailyDate) ui.dailyDate = todayYmd();
+  /* 예주 ‘매일’ 목록을 할 일(S.todos)로 합쳤다면 그 결과를 바로 저장합니다(한 번만 — 다음 실행에서 또 옮기지 않게). */
+  if (raw && raw.yeju && Array.isArray(raw.yeju.daily) && raw.yeju.daily.length && !raw.yeju.dailyMerged) store.save(S);
   if (!ui.supplyDate) ui.supplyDate = todayYmd();
   store.subscribe((st) => {
     S = withDefaults(st);
@@ -3694,7 +3666,6 @@ async function boot() {
   // 날짜가 바뀌면 화면을 새로 그립니다.
   setInterval(() => {
     if (S && todayYmd() !== ui.dayStamp) {
-      if (ui.dailyDate === ui.dayStamp) ui.dailyDate = todayYmd();
       if (ui.supplyDate === ui.dayStamp) ui.supplyDate = todayYmd();
       updateDayStamp();
       render();

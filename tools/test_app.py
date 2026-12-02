@@ -816,39 +816,52 @@ def main():
           return { tl: c.querySelectorAll('.ytl .ytli').length, note: c.innerText.includes('오늘 일정') }; }""")
         check(yhas["tl"] >= 2 or yhas["note"], "홈: 예주 오늘 일정(타임스케줄 또는 안내 한 줄)")
 
-        # ---- 2-2b) 예주 오늘: 오늘 할 일 (예주 탭 ‘매일’ 목록) ----
-        open_tab(page, "yeju")
-        page.click('[data-act="yeju-tab"][data-key="daily"]')
-        page.wait_for_timeout(300)
-        ydaily = [{"text": t.strip()} for t in page.locator("#viewYeju .dailyedit").all_inner_texts()]
-        open_tab(page, "home")
-        page.wait_for_timeout(300)
+        # ---- 2-2b) 예주 오늘: 오늘 할 일 (할 일 탭·시간표 탭과 같은 S.todos 목록) ----
         ytodo = page.evaluate("""() => {
           const c = document.querySelector('#viewHome .yejucard');
           const row = c.querySelector('.ytorow');
           const tl = c.querySelector('.ytlwrap');
           return {
             label: row ? row.querySelector('.k').textContent.trim() : '',
-            items: row ? Array.from(row.querySelectorAll('.ytodo')).map((b) => ({
-              id: b.dataset.id, day: b.dataset.day || '',
-              text: b.querySelector('.ytxt').textContent.trim(),
-              on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed')
-            })) : [],
+            items: row ? Array.from(row.querySelectorAll('.mrow')).map((m) => {
+              const b = m.querySelector('.chk');
+              const t = m.querySelector('.txt');
+              const badge = m.querySelector('.badge');
+              return { id: b.dataset.id, act: b.dataset.act,
+                       text: (t.firstChild ? t.firstChild.textContent : t.textContent).trim(),
+                       badge: badge ? badge.textContent.trim() : '',
+                       on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed') };
+            }) : [],
             labels: Array.from(c.querySelectorAll('.yejubox > .yrow .k')).map((e) => e.textContent.trim()),
             beforeTl: tl ? !!((c.querySelector('.ytorow').compareDocumentPosition(tl)) & 4) : null
           };
         }""")
-        check(len(ydaily) > 0 and len(ytodo["items"]) == len(ydaily),
-              "홈: 예주 오늘에 오늘 할 일 %d개" % len(ytodo["items"]))
+        check(len(ytodo["items"]) > 0, "홈: 예주 오늘에 오늘 할 일 %d개" % len(ytodo["items"]))
         check(ytodo["label"] == "할 일", "홈: 예주 오늘 할 일 줄 라벨 ‘할 일’")
-        check([i["text"] for i in ytodo["items"]] == [x["text"] for x in ydaily],
-              "홈: 예주 탭 매일 목록 그대로 (%s)" % " / ".join(i["text"] for i in ytodo["items"]))
-        check(all(i["day"] == today and i["pressed"] == "false" and not i["on"] for i in ytodo["items"]),
-              "홈: 할 일 항목마다 오늘 날짜·미완료 표시 (%s)" % today)
+        check(all(i["act"] == "toggle-todo" and i["pressed"] == "false" and not i["on"] for i in ytodo["items"]),
+              "홈: 할 일 체크는 할 일 탭과 같은 toggle-todo·미완료 표시")
         check(ytodo["labels"][:3] == ["준비물", "숙제", "할 일"],
               "홈: 순서가 준비물 → 숙제 → 할 일 (%s)" % " / ".join(ytodo["labels"]))
         check(ytodo["beforeTl"] is not False, "홈: 할 일 줄은 학원 타임라인보다 위")
 
+        # 같은 목록이 할 일 탭 예주 카드·시간표 탭 ‘할 일’에도 (S.todos 하나)
+        open_tab(page, "todos")
+        page.wait_for_timeout(250)
+        tab_ids = page.evaluate("""() => Array.from(
+          document.querySelectorAll('#viewTodos .ownercard.yeju .checkrow .chk')
+        ).map((b) => b.dataset.id)""")
+        check(tab_ids == [i["id"] for i in ytodo["items"]],
+              "홈: 할 일 탭 예주 카드와 같은 항목·같은 순서 (%s)" % json.dumps(tab_ids, ensure_ascii=False))
+        open_tab(page, "yeju")
+        page.click('[data-act="yeju-tab"][data-key="todo"]')
+        page.wait_for_timeout(300)
+        sub_ids = page.evaluate("""() => Array.from(
+          document.querySelectorAll('#viewYeju .checkrow .chk')
+        ).map((b) => b.dataset.id)""")
+        check(sub_ids == [i["id"] for i in ytodo["items"]],
+              "홈: 시간표 탭 ‘할 일’과도 같은 항목·같은 순서")
+        open_tab(page, "home")
+        page.wait_for_timeout(250)
         wxy = page.locator("#viewHome .wxcard").bounding_box()["y"]
         mcy = page.locator("#viewHome .mcard").bounding_box()["y"]
         yjy = page.locator("#viewHome .yejucard").bounding_box()["y"]
@@ -914,7 +927,10 @@ def main():
                          "todoempty": "남은 할 일 없음" in txt}
         check(all(v["notice"] for v in seen.values()), "구성원 카드: 세 사람 모두 💬 전달사항")
         check(all(v["todo"] for v in seen.values()), "구성원 카드: 세 사람 모두 ✅ 할 일")
-        check(all(v["todoempty"] for v in seen.values()), "구성원 카드: 할 일이 없으면 ‘남은 할 일 없음’")
+        check(all(v["todoempty"] for k, v in seen.items() if k != "yeju"),
+              "구성원 카드: 할 일이 없으면 ‘남은 할 일 없음’ (아빠·엄마)")
+        check(not seen["yeju"]["todoempty"],
+              "구성원 카드: 예주 카드에는 옛 ‘매일’에서 옮겨 온 할 일이 보임")
         check(not any(v["letter"] for v in seen.values()), "구성원 카드: 📄 가정통신문 섹션은 뺌")
         check(all(v["empty"] for v in seen.values()), "구성원 카드: 전달사항 빈 상태 안내")
         check(page.locator('#viewHome .mcard [data-act="open-notice-add"]').count() == 1,
@@ -1155,6 +1171,19 @@ def main():
         page.wait_for_timeout(300)
         check(page.locator('#viewTodos .checkrow', has_text="은행 들르기").count() == 1, "할 일: 추가")
 
+        # ---- 옛 ‘매일’ 기본값이 예주 할 일(S.todos)로 옮겨졌는지 (새로 시작한 기기) ----
+        st_todo = read_state(page)
+        mig_yeju = [x for x in (st_todo.get("todos") or []) if x.get("owner") == "yeju"]
+        check([x.get("text") for x in mig_yeju] == ["알림장 확인", "숙제 가방에 넣기", "물통 챙기기"],
+              "마이그레이션: 새 기기의 매일 3건이 예주 할 일로 (글·순서 그대로 %s)"
+              % " / ".join(str(x.get("text")) for x in mig_yeju))
+        check(all(x.get("repeat") == "daily" and x.get("date") == ""
+                  and str(x.get("id", "")).startswith("todo-daily-") for x in mig_yeju),
+              "마이그레이션: 반복은 ‘매일’(daily)·날짜 없음·id 는 todo-daily-")
+        check(not ((st_todo.get("yeju") or {}).get("daily") or [])
+              and (st_todo.get("yeju") or {}).get("dailyMerged") is True,
+              "마이그레이션: 옛 매일 목록은 비우고 옮겼다는 표시를 저장")
+
         page.click('#viewTodos [data-act="open-todo-add"][data-owner="yeju"]')
         page.wait_for_selector("#modal:not([hidden])")
         page.fill('#modal input[name="text"]', "받아쓰기 연습")
@@ -1248,7 +1277,7 @@ def main():
         # ⑤ 세 사람 카드 모두 할 일·전달사항 두 칸 (사람별로 따로)
         open_tab(page, "home")
         card_shapes = {}
-        expect_rows = {"park": 2, "mom": 1, "yeju": 1}   # 은행 들르기·차 검사 예약 / 장보기 / 받아쓰기 연습
+        expect_rows = {"park": 2, "mom": 1, "yeju": 4}   # 은행 들르기·차 검사 예약 / 장보기 / 받아쓰기 연습 + 옮겨 온 매일 3건
         for key in ("park", "mom", "yeju"):
             page.click("#viewHome .mtab.%s" % key)
             page.wait_for_timeout(250)
@@ -1432,7 +1461,7 @@ def main():
         check("퇴근길에 우유 사 오기" in park_text, "전달사항: 다른 사람 카드를 건드려도 아빠 것은 그대로")
         check("현장학습 동의서 제출" not in park_text, "전달사항: 사람별로 완전히 분리")
 
-        # ============ 홈 예주 오늘 — 오늘 할 일(매일 목록) ============
+        # ============ 홈 예주 오늘 — 오늘 할 일(할 일 탭과 한 목록) ============
         jctx = clock_ctx(browser, "2026-12-02T09:00:00+09:00")
         jpage = jctx.new_page()
         jerrors = []
@@ -1441,105 +1470,219 @@ def main():
         jpage.on("dialog", lambda d: d.accept())
         jpage.goto(url, wait_until="load")
         jpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        # 옛 저장값 그대로 넣기 — 예주 탭 ‘매일’ 목록(2건)과 날짜별 체크
         jpage.evaluate("""() => {
           const st = JSON.parse(localStorage.getItem('dj-family-v1') || '{}');
           st.yeju = st.yeju || {};
+          st.todos = [];
+          st.todoDone = {};
           st.yeju.daily = [{ id: 'jd1', text: '일기 쓰기' }, { id: 'jd2', text: '피아노 연습 30분' }];
           st.yeju.dailyDone = { '2026-12-02': { jd1: true }, '2026-12-01': { jd2: true } };
+          delete st.yeju.dailyMerged;
           localStorage.setItem('dj-family-v1', JSON.stringify(st));
         }""")
         jpage.reload(wait_until="load")
         jpage.wait_for_selector("#viewHome .dash", timeout=15000)
-        jpage.wait_for_timeout(700)
-        jitems = jpage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .yejucard .ytodo')).map((b) => ({
-            id: b.dataset.id, day: b.dataset.day || '', text: b.querySelector('.ytxt').textContent.trim(),
-            on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed') }))""")
-        check(len(jitems) == 2, "예주 할 일: 홈 카드에 오늘 할 일 2개 (%d개)" % len(jitems))
-        check([i["text"] for i in jitems] == ["일기 쓰기", "피아노 연습 30분"],
-              "예주 할 일: 매일 목록 순서대로 (%s)" % " / ".join(i["text"] for i in jitems))
-        check(all(i["day"] == "2026-12-02" for i in jitems), "예주 할 일: 오늘 날짜로 체크")
-        # ③ 완료 표시가 dailyDone[오늘]과 일치 (jd2 는 어제만 완료 → 오늘은 미완료)
-        jd = {i["id"]: i for i in jitems}
-        check(jd["jd1"]["on"] and jd["jd1"]["pressed"] == "true", "예주 할 일: 오늘 완료한 항목은 체크된 모양")
-        check(not jd["jd2"]["on"] and jd["jd2"]["pressed"] == "false",
-              "예주 할 일: 어제만 한 항목은 오늘 미완료(날짜별 체크)")
-        jcolors = jpage.evaluate("""() => {
-          const on = document.querySelector('#viewHome .yejucard .ytodo.on .ychk');
-          const off = document.querySelector('#viewHome .yejucard .ytodo:not(.on) .ychk');
-          return { on: on ? getComputedStyle(on).backgroundColor : '',
-                   onMark: on ? getComputedStyle(on).color : '',
-                   off: off ? getComputedStyle(off).backgroundColor : '' };
-        }""")
-        check(jcolors["on"] == "rgb(63, 166, 63)" and jcolors["onMark"] == "rgb(255, 255, 255)",
-              "예주 할 일: 완료면 예주 색 체크 (%s / %s)" % (jcolors["on"], jcolors["onMark"]))
-        check(jcolors["off"] == "rgb(255, 255, 255)", "예주 할 일: 미완료는 빈 칸 (%s)" % jcolors["off"])
+        jpage.wait_for_timeout(800)
+
+        def home_yeju_items():
+            return jpage.evaluate("""() => {
+              const c = document.querySelector('#viewHome .yejucard');
+              const row = c.querySelector('.ytorow');
+              return {
+                labels: Array.from(c.querySelectorAll('.yejubox > .yrow .k')).map((e) => e.textContent.trim()),
+                items: row ? Array.from(row.querySelectorAll('.mrow')).map((m) => {
+                  const b = m.querySelector('.chk');
+                  const t = m.querySelector('.txt');
+                  const badge = m.querySelector('.badge');
+                  return { id: b.dataset.id, act: b.dataset.act,
+                           text: (t.firstChild ? t.firstChild.textContent : t.textContent).trim(),
+                           badge: badge ? badge.textContent.trim() : '',
+                           on: b.classList.contains('on'), pressed: b.getAttribute('aria-pressed') };
+                }) : []
+              };
+            }""")
+
+        jh = home_yeju_items()
+        check([i["text"] for i in jh["items"]] == ["피아노 연습 30분", "일기 쓰기"],
+              "예주 할 일: 옛 매일 목록 2건이 글 그대로 홈에 (미완료 먼저 — 할 일 탭과 같은 순서) (%s)"
+              % " / ".join(i["text"] for i in jh["items"]))
+        check(sorted(i["id"] for i in jh["items"]) == ["todo-daily-jd1", "todo-daily-jd2"],
+              "예주 할 일: 옮긴 항목 id 는 todo-daily- + 옛 id")
+        check(all(i["act"] == "toggle-todo" for i in jh["items"]),
+              "예주 할 일: 홈 체크도 할 일 탭과 같은 toggle-todo")
+        check(all(i["badge"] == "매일" for i in jh["items"]),
+              "예주 할 일: 반복 배지 ‘매일’로 보임 (요일 다중 선택과 충돌 없음)")
+        jd = {i["id"]: i for i in jh["items"]}
+        check(jd["todo-daily-jd1"]["on"] and jd["todo-daily-jd1"]["pressed"] == "true",
+              "예주 할 일: 오늘 체크(dailyDone[오늘])가 그대로 옮겨져 체크된 모양")
+        check(not jd["todo-daily-jd2"]["on"], "예주 할 일: 어제만 한 항목은 오늘 미완료")
+
+        # 저장값 — S.todos 하나로 옮겨지고 옛 목록은 비워짐
+        js0 = read_state(jpage)
+        mig = [x for x in (js0.get("todos") or []) if x.get("owner") == "yeju"]
+        check([x.get("text") for x in mig] == ["일기 쓰기", "피아노 연습 30분"]
+              and all(x.get("repeat") == "daily" and x.get("date") == "" and x.get("done") is False for x in mig),
+              "예주 할 일: S.todos 에 owner yeju·repeat daily·날짜 없음으로 저장")
+        check(((js0.get("todoDone") or {}).get("2026-12-02") or {}).get("todo-daily-jd1") is True,
+              "예주 할 일: 오늘 체크가 todoDone[오늘] 로 옮겨짐")
+        check(((js0.get("todoDone") or {}).get("2026-12-01") or {}).get("todo-daily-jd2") is True,
+              "예주 할 일: 다른 날짜 체크도 옛 id 그대로 옮겨짐")
+        check(((js0.get("yeju") or {}).get("daily") or []) == []
+              and ((js0.get("yeju") or {}).get("dailyDone") or {}) == {}
+              and (js0.get("yeju") or {}).get("dailyMerged") is True,
+              "예주 할 일: 옛 daily·dailyDone 은 비우고 옮긴 표시(dailyMerged)를 저장")
+
+        # 여러 번 열어도 중복 생성 없음(idempotent)
+        for _ in range(2):
+            jpage.reload(wait_until="load")
+            jpage.wait_for_selector("#viewHome .dash", timeout=15000)
+            jpage.wait_for_timeout(500)
+        js1 = read_state(jpage, 500)
+        check(len([x for x in (js1.get("todos") or []) if x.get("owner") == "yeju"]) == 2,
+              "예주 할 일: 다시 열어도 중복 없이 2건 그대로")
+
+        # 글씨·체크 크기(지난 요청 유지) — 다른 줄(준비물·숙제)은 그대로
         jw = jpage.evaluate("""() => {
-          const b = document.querySelector('#viewHome .yejucard .ytodo');
-          const t = b.querySelector('.ytxt');
-          const cs = getComputedStyle(b);
-          const chk = b.querySelector('.ychk');
+          const m = document.querySelector('#viewHome .yejucard .ytorow .mrow');
+          const t = m.querySelector('.txt');
+          const cs = getComputedStyle(t);
+          const chk = m.querySelector('.chk');
           const plain = document.querySelector('#viewHome .yejucard .yejubox .yrow:not(.ytorow) .v');
-          return { h: b.getBoundingClientRect().height, clip: getComputedStyle(t).textOverflow,
-                   white: getComputedStyle(t).whiteSpace, fs: parseFloat(cs.fontSize),
-                   fw: cs.fontWeight, chkW: chk.getBoundingClientRect().width,
+          return { fs: parseFloat(cs.fontSize), fw: cs.fontWeight, clip: cs.textOverflow, white: cs.whiteSpace,
+                   chkW: chk.getBoundingClientRect().width,
                    plainFs: plain ? parseFloat(getComputedStyle(plain).fontSize) : 0,
-                   card: document.querySelector('#viewHome .yejucard').getBoundingClientRect().width,
-                   over: b.scrollWidth > b.clientWidth };
+                   over: m.scrollWidth > m.clientWidth };
         }""")
         check(jw["fs"] >= 17 and int(jw["fw"]) >= 700 and jw["chkW"] >= 20,
-              "예주 할 일: 글씨 %spx·굵기 %s·체크 %spx 로 크게 (%s)" % (jw["fs"], jw["fw"], jw["chkW"], jw["white"]))
+              "예주 할 일: 글씨 %spx·굵기 %s·체크 %spx 로 크게" % (jw["fs"], jw["fw"], jw["chkW"]))
         check(jw["plainFs"] == 17, "예주 할 일: 다른 줄(준비물·숙제) 글씨는 그대로 (%spx)" % jw["plainFs"])
-        check(jw["clip"] == "clip" and jw["white"] == "normal", "예주 할 일: 긴 글은 말줌임 대신 줄바꿈")
-        check(not jw["over"], "예주 할 일: 390px 카드 안에서 넘치지 않음")
+        check(jw["clip"] == "clip" and jw["white"] == "normal" and not jw["over"],
+              "예주 할 일: 긴 글은 줄바꿈, 390px 카드 안에서 넘치지 않음")
 
-        # ⑤ 홈에서 체크를 누르면 오늘 날짜(dailyDone[오늘])가 바뀜
-        jpage.locator('#viewHome .yejucard .ytodo', has_text="피아노 연습 30분").click()
-        jpage.wait_for_timeout(350)
-        js1 = read_state(jpage)
-        check(((js1.get("yeju") or {}).get("dailyDone") or {}).get("2026-12-02", {}).get("jd2") is True,
-              "예주 할 일: 홈에서 누르면 오늘 체크가 켜짐")
-        check(((js1.get("yeju") or {}).get("dailyDone") or {}).get("2026-12-01", {}).get("jd2") is True,
-              "예주 할 일: 다른 날짜 체크는 건드리지 않음")
-        check(jpage.locator('#viewHome .yejucard .ytodo.on', has_text="피아노 연습 30분").count() == 1,
-              "예주 할 일: 누르면 바로 체크된 모양")
-        jpage.locator('#viewHome .yejucard .ytodo', has_text="일기 쓰기").click()
-        jpage.wait_for_timeout(350)
+        # 완료 표시 모양이 할 일 탭과 같음(같은 .chk — 크기·모서리·색)
+        def chk_shape(sel):
+            return jpage.evaluate("""(sel) => {
+              const b = document.querySelector(sel);
+              if (!b) return null;
+              const cs = getComputedStyle(b);
+              return { w: cs.width, h: cs.height, radius: cs.borderTopLeftRadius,
+                       border: cs.borderTopWidth, font: cs.fontSize };
+            }""", sel)
+
+        # 홈에서 체크를 누르면 오늘 체크(todoDone[오늘])가 바뀜
+        jpage.locator('#viewHome .yejucard .mrow', has_text="피아노 연습 30분").locator(".chk").click()
+        jpage.wait_for_timeout(400)
         js2 = read_state(jpage)
-        check(((js2.get("yeju") or {}).get("dailyDone") or {}).get("2026-12-02", {}).get("jd1") is False,
-              "예주 할 일: 다시 누르면 오늘 체크가 꺼짐")
-        check(len((js2.get("todos") or [])) == 0, "예주 할 일: 할 일(S.todos) 데이터는 만들지 않음")
+        check(((js2.get("todoDone") or {}).get("2026-12-02") or {}).get("todo-daily-jd2") is True,
+              "예주 할 일: 홈에서 누르면 오늘 체크가 켜짐")
+        check(((js2.get("todoDone") or {}).get("2026-12-01") or {}).get("todo-daily-jd2") is True,
+              "예주 할 일: 다른 날짜 체크는 건드리지 않음")
+        check(jpage.locator('#viewHome .yejucard .mrow.done', has_text="피아노 연습 30분").count() == 1,
+              "예주 할 일: 누르면 바로 완료 모양")
+        home_shape = chk_shape('#viewHome .yejucard .mrow.done .chk')
 
-        # 예주 탭 > 매일 도 같은 데이터 — 거기서 눌러도 홈에 그대로
-        open_tab(jpage, "yeju")
-        jpage.click('[data-act="yeju-tab"][data-key="daily"]')
+        # 할 일 탭 예주 카드 — 같은 체크, 거기서 눌러도 홈이 함께 바뀜
+        open_tab(jpage, "todos")
         jpage.wait_for_timeout(300)
-        check(jpage.locator('#viewYeju .checkrow.done', has_text="피아노 연습 30분").count() == 1,
-              "예주 할 일: 예주 탭 매일에도 같은 체크")
-        jpage.locator('#viewYeju .checkrow', has_text="일기 쓰기").locator(".chk").click()
-        jpage.wait_for_timeout(350)
+        check(jpage.locator('#viewTodos .ownercard.yeju .checkrow.done', has_text="피아노 연습 30분").count() == 1,
+              "예주 할 일: 할 일 탭 예주 카드에도 같은 체크")
+        tab_shape = chk_shape('#viewTodos .ownercard.yeju .checkrow.done .chk')
+        check(home_shape is not None and home_shape == tab_shape,
+              "예주 할 일: 완료 체크 모양이 할 일 탭과 같음 (%s / %s)"
+              % (json.dumps(home_shape, ensure_ascii=False), json.dumps(tab_shape, ensure_ascii=False)))
+        jpage.locator('#viewTodos .ownercard.yeju .checkrow', has_text="일기 쓰기").locator(".chk").click()
+        jpage.wait_for_timeout(400)
+        check(jpage.locator('#viewTodos .ownercard.yeju .checkrow.done', has_text="일기 쓰기").count() == 0,
+              "예주 할 일: 할 일 탭에서 끄면 그 탭도 미완료")
         open_tab(jpage, "home")
         jpage.wait_for_timeout(250)
-        check(jpage.locator('#viewHome .yejucard .ytodo.on', has_text="일기 쓰기").count() == 1,
-              "예주 할 일: 예주 탭에서 켜면 홈에도 반영")
+        check(jpage.locator('#viewHome .yejucard .mrow', has_text="일기 쓰기").locator(".chk.on").count() == 0,
+              "예주 할 일: 할 일 탭에서 끄면 홈도 바로 미완료")
+
+        # 시간표 탭 ‘할 일’ — 같은 목록·같은 체크, 추가도 여기서
+        open_tab(jpage, "yeju")
+        jpage.wait_for_timeout(250)
+        jsub = [" ".join(t.split()) for t in jpage.locator("#viewYeju .subnav button").all_inner_texts()]
+        check(jsub == ["시간표", "학원", "숙제", "할 일", "준비물"],
+              "예주 탭: 하위 탭 ‘매일’이 ‘할 일’로 바뀜 (%s)" % " / ".join(jsub))
+        jpage.click('[data-act="yeju-tab"][data-key="todo"]')
+        jpage.wait_for_timeout(300)
+        yrows = jpage.evaluate("""() => Array.from(document.querySelectorAll('#viewYeju .todolistcard .checkrow')).map((r) => ({
+            id: r.querySelector('.chk').dataset.id,
+            text: (r.querySelector('.txt').firstChild || {textContent: ''}).textContent.trim(),
+            act: r.querySelector('.chk').dataset.act,
+            on: r.querySelector('.chk').classList.contains('on') }))""")
+        check([r["id"] for r in yrows] == ["todo-daily-jd1", "todo-daily-jd2"],
+              "예주 탭 할 일: 할 일 탭과 같은 목록·순서")
+        check(all(r["act"] == "toggle-todo" for r in yrows) and [r["on"] for r in yrows] == [False, True],
+              "예주 탭 할 일: 같은 toggle-todo·같은 체크 표시")
+        check(jpage.locator('#viewYeju [data-act="daily-next"], #viewYeju [data-act="daily-prev"],'
+                           ' #viewYeju form[data-form="add-daily"], #viewYeju .dailyedit').count() == 0,
+              "예주 탭 할 일: 옛 날짜 넘김·매일 추가 폼·글자 고치기는 없앰")
+        jpage.locator('#viewYeju .checkrow', has_text="일기 쓰기").locator(".chk").click()
+        jpage.wait_for_timeout(400)
+        check(jpage.locator('#viewYeju .checkrow.done', has_text="일기 쓰기").count() == 1,
+              "예주 탭 할 일: 여기서 누르면 바로 체크")
+        open_tab(jpage, "home")
+        jpage.wait_for_timeout(250)
+        check(jpage.locator('#viewHome .yejucard .mrow.done', has_text="일기 쓰기").count() == 1,
+              "예주 할 일: 예주 탭에서 켜면 홈에도 바로 반영")
+
+        # ‘+ 할 일 추가’ — 담당자 예주로 열리고, 추가하면 세 화면 모두에
+        open_tab(jpage, "yeju")
+        jpage.click('[data-act="yeju-tab"][data-key="todo"]')
+        jpage.wait_for_timeout(250)
+        jpage.click('#viewYeju [data-act="open-todo-add"][data-owner="yeju"]')
+        jpage.wait_for_selector("#modal:not([hidden])")
+        check(jpage.input_value('#modal input[name="owner"]') == "yeju",
+              "예주 탭 할 일: 추가 창 담당자 기본값이 예주")
+        jpage.fill('#modal input[name="text"]', "수학 익힘 채점")
+        jpage.click('#modal button[type="submit"]')
+        jpage.wait_for_timeout(400)
+        check(jpage.locator('#viewYeju .checkrow', has_text="수학 익힘 채점").count() == 1,
+              "예주 탭 할 일: 추가한 할 일이 보임")
+        open_tab(jpage, "home")
+        jpage.wait_for_timeout(250)
+        check(jpage.locator('#viewHome .yejucard .mrow', has_text="수학 익힘 채점").count() == 1,
+              "예주 할 일: 예주 탭에서 추가한 할 일이 홈에도")
+        open_tab(jpage, "todos")
+        jpage.wait_for_timeout(250)
+        check(jpage.locator('#viewTodos .ownercard.yeju .checkrow', has_text="수학 익힘 채점").count() == 1,
+              "예주 할 일: 할 일 탭 예주 카드에도")
         if args.shots == "1":
+            open_tab(jpage, "home")
+            jpage.wait_for_timeout(250)
             shot = os.path.join(OUT, "family_home_yeju_todo_390.png")
             jpage.locator("#viewHome .yejucard").screenshot(path=shot)
             print("스크린샷:", shot)
-            jpage.screenshot(path=os.path.join(OUT, "family_home_yeju_todo_page_390.png"), full_page=True)
 
-        # ④ 매일 목록이 비면 할 일 줄 자체가 없음
+        # 지운 항목은 다시 열어도 살아나지 않음(마이그레이션 반복 방지)
         jpage.evaluate("""() => {
           const st = JSON.parse(localStorage.getItem('dj-family-v1') || '{}');
-          st.yeju = st.yeju || {};
-          st.yeju.daily = [];
+          st.todos = (st.todos || []).filter((x) => x.id !== 'todo-daily-jd2');
           localStorage.setItem('dj-family-v1', JSON.stringify(st));
         }""")
+        jpage.evaluate("() => { try { history.replaceState(null, '', '#home'); } catch (e) {} }")
+        jpage.reload(wait_until="load")
+        jpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        jpage.wait_for_timeout(700)
+        check(jpage.locator('#viewHome .yejucard .mrow', has_text="피아노 연습 30분").count() == 0,
+              "예주 할 일: 지운 항목은 다시 열어도 살아나지 않음")
+
+        # 예주 할 일이 하나도 없으면 할 일 줄 자체가 없음
+        jpage.evaluate("""() => {
+          const st = JSON.parse(localStorage.getItem('dj-family-v1') || '{}');
+          st.todos = (st.todos || []).filter((x) => x.owner !== 'yeju');
+          localStorage.setItem('dj-family-v1', JSON.stringify(st));
+        }""")
+        jpage.evaluate("() => { try { history.replaceState(null, '', '#home'); } catch (e) {} }")
         jpage.reload(wait_until="load")
         jpage.wait_for_selector("#viewHome .dash", timeout=15000)
         jpage.wait_for_timeout(700)
         jempty = jpage.evaluate("""() => {
           const c = document.querySelector('#viewHome .yejucard');
-          return { row: c.querySelectorAll('.ytorow').length, todo: c.querySelectorAll('.ytodo').length,
+          return { row: c.querySelectorAll('.ytorow').length, todo: c.querySelectorAll('.ytorow .mrow').length,
                    labels: Array.from(c.querySelectorAll('.yejubox > .yrow .k')).map((e) => e.textContent.trim()) };
         }""")
         check(jempty["row"] == 0 and jempty["todo"] == 0, "예주 할 일: 목록이 비면 줄 없음")
@@ -1902,49 +2045,42 @@ def main():
         page.locator("#viewYeju .checkrow", has_text="익힘책 42쪽").locator(".chk").click()
         page.wait_for_timeout(200)
 
-        page.click('[data-act="yeju-tab"][data-key="daily"]')
-        page.wait_for_timeout(200)
+        # ---- 할 일(옛 ‘매일’) — 할 일 탭·홈 예주 오늘과 같은 목록·같은 체크 ----
+        page.click('[data-act="yeju-tab"][data-key="todo"]')
+        page.wait_for_timeout(250)
+        check(page.locator("#viewYeju .todolistcard .checkrow").count() >= 1,
+              "예주 탭 할 일: 할 일 탭과 같은 목록 (%d줄)" % page.locator("#viewYeju .todolistcard .checkrow").count())
+        n_sub = page.locator("#viewYeju .todolistcard .checkrow").count()
         page.locator("#viewYeju .checkrow").first.locator(".chk").click()
-        page.wait_for_timeout(200)
-        check(page.locator("#viewYeju .checkrow.done").count() == 1, "예주: 매일 할 일 체크")
-        page.click('[data-act="daily-next"]')
-        page.wait_for_timeout(200)
-        check(page.locator("#viewYeju .checkrow.done").count() == 0, "예주: 날짜가 바뀌면 체크 새로 시작")
-        page.click('[data-act="daily-prev"]')
-        page.wait_for_timeout(200)
-        check(page.locator("#viewYeju .checkrow.done").count() == 1, "예주: 이전 날짜 체크 유지")
-
-        # ---- 매일: 글자를 누르면 내용 고치기 (id·체크 그대로) ----
-        daily_first = page.locator("#viewYeju .dailyedit").first
-        check(daily_first.count() == 1, "예주: 매일 항목 글자가 고치기 버튼")
-        daily_id = daily_first.get_attribute("data-id")
-        daily_old = page.evaluate("() => { const b = document.querySelector('#viewYeju .dailyedit'); return b ? b.childNodes[0].textContent.trim() : ''; }")
-        daily_first.click()
-        page.wait_for_selector("#modal:not([hidden])")
-        check(page.input_value('#modal input[name="text"]') == daily_old,
-              "예주: 수정 창에 기존 글자가 들어 있음 (%s)" % daily_old)
-        if args.shots == "1":
-            page.wait_for_timeout(400)
-            page.screenshot(path=os.path.join(OUT, "family_daily_edit_390.png"))
-            print("스크린샷:", os.path.join(OUT, "family_daily_edit_390.png"))
-        page.fill('#modal input[name="text"]', "일기 쓰고 가방 싸기")
-        page.click('#modal button[type="submit"]')
-        page.wait_for_timeout(400)
-        check(page.locator("#viewYeju .checkrow", has_text="일기 쓰고 가방 싸기").count() == 1,
-              "예주: 매일 항목 내용 수정 반영")
-        fixed = page.locator("#viewYeju .dailyedit", has_text="일기 쓰고 가방 싸기")
-        check(fixed.get_attribute("data-id") == daily_id, "예주: 수정해도 항목 id 그대로 (%s)" % daily_id)
-        check(page.locator("#viewYeju .checkrow.done", has_text="일기 쓰고 가방 싸기").count() == 1,
-              "예주: 수정해도 체크 표시 유지")
-        check(page.locator("#viewYeju .checkrow", has_text=daily_old).count() == 0,
-              "예주: 예전 글자는 남지 않음")
-        page.click('[data-act="daily-next"]')
+        page.wait_for_timeout(300)
+        check(page.locator("#viewYeju .checkrow.done").count() == 1, "예주 탭 할 일: 체크")
+        open_tab(page, "home")
         page.wait_for_timeout(250)
-        check(page.locator("#viewYeju .checkrow", has_text="일기 쓰고 가방 싸기").count() == 1,
-              "예주: 다른 날짜에도 바뀐 글자")
-        page.click('[data-act="daily-prev"]')
+        check(page.locator("#viewHome .yejucard .mrow.done").count() == 1,
+              "예주 탭 할 일: 체크가 홈 예주 오늘에도 그대로")
+        open_tab(page, "todos")
         page.wait_for_timeout(250)
-
+        check(page.locator("#viewTodos .ownercard.yeju .checkrow.done").count() == 1,
+              "예주 탭 할 일: 할 일 탭에도 그대로")
+        check(page.locator("#viewTodos .ownercard.yeju .checkrow").count() == n_sub,
+              "예주 탭 할 일: 세 화면이 한 데이터(S.todos) — 줄 수가 같음 (%d/%d)"
+              % (page.locator("#viewTodos .ownercard.yeju .checkrow").count(), n_sub))
+        # 예주 탭에서 지우면 할 일 탭·홈에서도 사라짐
+        open_tab(page, "yeju")
+        page.click('[data-act="yeju-tab"][data-key="todo"]')
+        page.wait_for_timeout(250)
+        gone_text = page.evaluate("""() => { const r = document.querySelector('#viewYeju .todolistcard .checkrow');
+          return r ? (r.querySelector('.txt').firstChild || {textContent: ''}).textContent.trim() : ''; }""")
+        page.locator("#viewYeju .checkrow").first.locator(".xbtn").click()
+        page.wait_for_timeout(300)
+        check(page.locator("#viewYeju .todolistcard .checkrow").count() == n_sub - 1, "예주 탭 할 일: ✕ 로 지움")
+        open_tab(page, "todos")
+        page.wait_for_timeout(250)
+        check(page.locator("#viewTodos .ownercard.yeju .checkrow", has_text=gone_text).count() == 0,
+              "예주 탭 할 일: 지운 것은 할 일 탭에서도 사라짐 (%s)" % gone_text)
+        open_tab(page, "yeju")
+        page.click('[data-act="yeju-tab"][data-key="todo"]')
+        page.wait_for_timeout(200)
         page.click('[data-act="yeju-tab"][data-key="supply"]')
         page.wait_for_timeout(200)
         page.fill('form[data-form="add-extra"] input[name="text"]', "우산")
@@ -2325,7 +2461,7 @@ def main():
         add_todo(rpage, "월요일 영수증", "mon")
         add_todo(rpage, "은행 들르기")
         rstate = read_state(rpage)
-        ritems = {x.get("text"): x for x in (rstate.get("todos") or [])}
+        ritems = {x.get("text"): x for x in (rstate.get("todos") or []) if x.get("owner") == "park"}
         check(len(ritems) == 4, "할 일 반복: 4건 저장 (%d건)" % len(ritems))
         check(ritems.get("매일 약 먹기", {}).get("repeat") == "daily"
               and ritems.get("매일 약 먹기", {}).get("date") == "",
@@ -2601,7 +2737,8 @@ def main():
         lstate = read_state(lpage)
         lold1 = [x for x in lstate["todos"] if x["id"] == "old1"][0]
         check(lold1.get("done") is True, "예전 할 일: 체크는 done 필드에 저장(예전 그대로)")
-        check(all(x.get("repeat") == "" for x in lstate["todos"]), "예전 할 일: repeat 은 한 번('')으로 채워짐")
+        check(all(x.get("repeat") == "" for x in lstate["todos"] if str(x.get("id", "")).startswith("old")),
+              "예전 할 일: repeat 은 한 번('')으로 채워짐")
         check(len(lstate.get("todoDone") or {}) == 0, "예전 할 일: 날짜별 체크는 쓰지 않음")
         check(len(lerrors) == 0, "예전 할 일: 콘솔 오류 0건"
               + ("" if not lerrors else " → " + json.dumps(lerrors[:3], ensure_ascii=False)))

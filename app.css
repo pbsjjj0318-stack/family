@@ -680,6 +680,11 @@ body.dayopen{overflow:hidden}
 .ownertype button[data-owner="mom"].on{background:var(--mom-bg);border-color:var(--mom);color:var(--mom)}
 .ownertype button[data-owner="yeju"].on{background:var(--yeju-bg);border-color:var(--yeju);color:var(--yeju)}
 .ownertype button[data-owner="park"].on{background:var(--park-bg);border-color:var(--park);color:var(--park)}
+/* 할 일 ‘언제’ 고르기 — 한 번·매일 줄, 요일 줄 */
+.repeattype{margin-bottom:8px}
+.daytype{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.daytype button{flex:none;padding:10px 0;font-size:15.5px}
+.mrow .badge{font-size:12px;padding:2px 7px;flex:0 0 auto}
 .switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 2px}
 .switchrow .swtext{font-size:17px;font-weight:700}
 .modalactions{display:flex;gap:9px;margin-top:6px}
@@ -779,6 +784,10 @@ body.dayopen{overflow:hidden}
 .acrow .ac_time{width:96px;flex:0 0 96px;text-align:center;font-weight:800}
 .acrow .ac_text{flex:1;min-width:0}
 .acrow .ac_del{flex:0 0 auto}
+/* 교시 시간 수정 — 줄마다 ‘1교시’ 라벨 + 시간 칸 */
+.prow{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.prow .plabel{flex:0 0 60px;font-size:15px;font-weight:800;color:var(--muted);text-align:right}
+.prow .ac_time{flex:1;min-width:0;text-align:center;font-weight:800}
 .hjcheck{
   margin-top:18px;width:100%;max-width:340px;min-height:56px;border-radius:16px;
   border:2px solid var(--blue-line);background:#fff;color:var(--blue);font-size:20px;font-weight:800;

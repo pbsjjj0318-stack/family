@@ -687,6 +687,24 @@ def run_album_checks(browser, url, photo_paths, today, yesterday):
     mock.bad_token = False
 
 
+def add_todo(page, text, repeat=""):
+    """홈 구성원 카드에서 할 일을 하나 추가합니다. repeat: '' 한 번, 'daily' 매일, 'mon'~'sun' 요일."""
+    page.click('#viewHome [data-act="open-todo-add"][data-owner="park"]')
+    page.wait_for_selector("#modal:not([hidden])")
+    page.fill('#modal input[name="text"]', text)
+    if repeat:
+        page.click('#modal [data-repeat="%s"]' % repeat)
+        page.wait_for_timeout(150)
+    page.click('#modal button[type="submit"]')
+    page.wait_for_timeout(300)
+
+
+def read_state(page, wait=800):
+    """저장은 350ms 미뤄서 되므로 조금 기다린 뒤 저장값을 읽습니다."""
+    page.wait_for_timeout(wait)
+    return page.evaluate("() => JSON.parse(localStorage.getItem('dj-family-v1') || '{}')")
+
+
 def seed_demo(page, today, d2, d4):
     """태블릿 스크린샷용 예시 내용(그 브라우저 저장소에만 들어감)."""
     state = {
@@ -1383,6 +1401,68 @@ def main():
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(300)
 
+        # ---- 교시 시간 수정 (편집 → 저장 → 학교 탭 표시) ----
+        check(page.locator('#viewYeju .periodcard [data-act="edit-periods"]').count() == 1,
+              "교시 시간: 카드에 편집 버튼")
+        pers_before = page.evaluate("() => ((JSON.parse(localStorage.getItem('dj-family-v1')||'{}').yeju)||{}).periods || []")
+        check(len(pers_before) == 6, "교시 시간: 처음 6교시 (%d)" % len(pers_before))
+        page.click('[data-act="edit-periods"]')
+        page.wait_for_selector("#modal:not([hidden])")
+        check(page.locator("#modalTitle").inner_text().strip() == "교시 시간 수정",
+              "교시 시간: 창 제목이 ‘교시 시간 수정’")
+        check(page.locator('#modal .prow').count() == 6, "교시 시간: 지금 값이 6줄")
+        check(page.locator('#modal .prow .plabel').first.inner_text().strip() == "1교시",
+              "교시 시간: 줄마다 ‘1교시’ 라벨")
+        check(page.input_value('#modal .prow:nth-child(1) .ac_time') == pers_before[0],
+              "교시 시간: 지금 값이 채워져 있음 (%s)" % pers_before[0])
+        # 숫자만 쳐도 콜론이 들어가는지 (학원 시간 칸과 같은 방식)
+        pfirst = page.locator('#modal .prow:nth-child(1) .ac_time')
+        pfirst.fill("")
+        pfirst.press_sequentially("610", delay=40)
+        page.wait_for_timeout(120)
+        check(page.input_value('#modal .prow:nth-child(1) .ac_time') == "6:10",
+              "교시 시간: 숫자만 쳐도 콜론 자동 입력 (%s)" % page.input_value('#modal .prow:nth-child(1) .ac_time'))
+        pers_new = ["6:10~6:50", "7:00~7:40", "8:00~8:40", "9:00~9:40", "10:00~10:40", "11:00~11:40"]
+        for i, v in enumerate(pers_new):
+            page.locator('#modal .prow .ac_time').nth(i).fill(v)
+        if args.shots == "1":
+            page.wait_for_timeout(250)
+            page.screenshot(path=os.path.join(OUT, "family_periods_edit_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_periods_edit_390.png"))
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(350)
+        check(page.locator("#modal").is_hidden(), "교시 시간: 저장하면 창이 닫힘")
+        pers_saved = read_state(page, 900).get("yeju", {}).get("periods") or []
+        check(pers_saved == pers_new, "교시 시간: 저장값 반영 (%s)" % " / ".join(pers_saved))
+        pers_shown = [x.strip() for x in page.locator("#viewYeju .periods").inner_text().split("\n") if x.strip()]
+        check(pers_shown == [(str(i + 1) + "교시 " + v) for i, v in enumerate(pers_new)],
+              "교시 시간: 학교 탭에 바로 반영 (%s)" % " / ".join(pers_shown))
+        # 빈 칸은 그 교시가 없는 것으로 보고 걸러 냄
+        page.click('[data-act="edit-periods"]')
+        page.wait_for_selector("#modal:not([hidden])")
+        page.locator('#modal .prow .ac_time').nth(2).fill("")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(350)
+        pers_blank = read_state(page, 900).get("yeju", {}).get("periods") or []
+        check(pers_blank == [pers_new[0], pers_new[1], pers_new[3], pers_new[4], pers_new[5]],
+              "교시 시간: 빈 칸은 빼고 저장 (%s)" % " / ".join(pers_blank))
+        check(page.locator('#modal .prow').count() == 0, "교시 시간: 저장 뒤 창이 닫혀 있음")
+        # 모두 비우면 경고만 하고 저장하지 않음
+        pmessages = []
+        page.on("dialog", lambda d: pmessages.append(d.message))
+        page.click('[data-act="edit-periods"]')
+        page.wait_for_selector("#modal:not([hidden])")
+        for i in range(page.locator('#modal .prow .ac_time').count()):
+            page.locator('#modal .prow .ac_time').nth(i).fill("")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(350)
+        pers_after_empty = read_state(page, 900).get("yeju", {}).get("periods") or []
+        check(any("교시" in m for m in pmessages), "교시 시간: 모두 비우면 경고")
+        check(pers_after_empty == pers_blank, "교시 시간: 모두 비면 저장하지 않음")
+        check(page.locator("#modal").is_visible(), "교시 시간: 저장이 막혀 창이 열린 채")
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(200)
+
         page.click('[data-act="yeju-tab"][data-key="academy"]')
         page.wait_for_timeout(200)
         check(page.locator("#viewYeju", has_text="리딩리더 영어").count() == 1, "예주: 학원·차량 표시")
@@ -1856,6 +1936,166 @@ def main():
         check(len(mstate2.get("notices") or []) == 2, "옛 메모 이관: 새로고침해도 다시 옮기지 않음")
         check(len(merrors) == 0, "옛 메모 이관: 콘솔 오류 0건" + ("" if not merrors else " → " + json.dumps(merrors[:3], ensure_ascii=False)))
         mctx.close()
+
+        # ============ 할 일 반복 — 매일 · 요일별 (수요일 2026-12-02 로 고정) ============
+        rctx = clock_ctx(browser, "2026-12-02T09:00:00+09:00")
+        rpage = rctx.new_page()
+        rerrors = []
+        rpage.on("console", lambda m: rerrors.append(m.text) if m.type == "error" else None)
+        rpage.on("pageerror", lambda e: rerrors.append("pageerror: " + str(e)))
+        rpage.on("dialog", lambda d: d.accept())
+        rpage.goto(url, wait_until="load")
+        rpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        rpage.wait_for_timeout(600)
+
+        # 추가 창의 ‘언제’ 고르기 — 한 번·매일·일~토
+        rpage.click('#viewHome [data-act="open-todo-add"][data-owner="park"]')
+        rpage.wait_for_selector("#modal:not([hidden])")
+        check(rpage.locator('#modal .repeattype [data-repeat]').count() == 2, "할 일 반복: 창에 ‘한 번·매일’")
+        check(rpage.locator('#modal .daytype [data-repeat]').count() == 7, "할 일 반복: 창에 일~토 7개")
+        check(rpage.locator('#modal [data-datefield]').is_visible(), "할 일 반복: ‘한 번’이면 날짜 칸 보임")
+        rpage.click('#modal .repeattype [data-repeat="daily"]')
+        rpage.wait_for_timeout(150)
+        check(not rpage.locator('#modal [data-datefield]').is_visible(), "할 일 반복: ‘매일’이면 날짜 칸 숡김")
+        check(rpage.input_value('#modal input[name="repeat"]') == "daily", "할 일 반복: 숨은 값 daily")
+        check(rpage.input_value('#modal input[name="date"]') == "", "할 일 반복: 날짜 값 비움")
+        rpage.fill('#modal input[name="text"]', "매일 약 먹기")
+        if args.shots == "1":
+            rpage.wait_for_timeout(300)
+            rpage.screenshot(path=os.path.join(OUT, "family_todo_repeat_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_todo_repeat_390.png"))
+        rpage.click('#modal .daytype [data-repeat="wed"]')
+        rpage.wait_for_timeout(150)
+        check(rpage.input_value('#modal input[name="repeat"]') == "wed", "할 일 반복: 요일을 고르면 숨은 값 wed")
+        check("on" in (rpage.get_attribute('#modal .daytype [data-repeat="wed"]', 'class') or ''),
+              "할 일 반복: 고른 요일 버튼 강조")
+        check("on" not in (rpage.get_attribute('#modal .repeattype [data-repeat="daily"]', 'class') or ''),
+              "할 일 반복: 고른 버튼 하나만 강조")
+        rpage.click('#modal .repeattype [data-repeat=""]')
+        rpage.wait_for_timeout(150)
+        check(rpage.locator('#modal [data-datefield]').is_visible(), "할 일 반복: ‘한 번’으로 돌리면 날짜 칸 다시 보임")
+        rpage.keyboard.press("Escape")
+        rpage.wait_for_timeout(200)
+
+        add_todo(rpage, "매일 약 먹기", "daily")
+        add_todo(rpage, "수요일 체육복", "wed")
+        add_todo(rpage, "월요일 영수증", "mon")
+        add_todo(rpage, "은행 들르기")
+        rstate = read_state(rpage)
+        ritems = {x.get("text"): x for x in (rstate.get("todos") or [])}
+        check(len(ritems) == 4, "할 일 반복: 4건 저장 (%d건)" % len(ritems))
+        check(ritems.get("매일 약 먹기", {}).get("repeat") == "daily"
+              and ritems.get("매일 약 먹기", {}).get("date") == "",
+              "할 일 반복: 매일 항목은 repeat=daily·날짜 없음")
+        check(ritems.get("수요일 체육복", {}).get("repeat") == "wed", "할 일 반복: 요일 항목은 repeat=wed")
+        check(ritems.get("은행 들르기", {}).get("repeat") == ""
+              and ritems.get("은행 들르기", {}).get("date") == "2026-12-02",
+              "할 일 반복: 한 번 항목은 예전 그대로(repeat '', 오늘 날짜)")
+
+        # ① 매일 항목은 수요일에 보임 · ② 요일 항목은 지정한 요일에만
+        rcard = rpage.locator("#viewHome .mcard")
+        rtext = rcard.inner_text()
+        check("매일 약 먹기" in rtext, "할 일 반복: 수요일에 매일 항목 보임")
+        check("수요일 체육복" in rtext, "할 일 반복: 수요일에 수요일 항목 보임")
+        check("월요일 영수증" not in rtext, "할 일 반복: 수요일엔 월요일 항목 안 보임")
+        check(rcard.locator('.mrow', has_text="매일 약 먹기").locator(".badge").inner_text().strip() == "매일",
+              "할 일 반복: ‘매일’ 배지")
+        check(rcard.locator('.mrow', has_text="수요일 체육복").locator(".badge").inner_text().strip() == "수",
+              "할 일 반복: ‘수’ 요일 배지")
+        if args.shots == "1":
+            rcard.screenshot(path=os.path.join(OUT, "family_todo_repeat_list_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_todo_repeat_list_390.png"))
+
+        open_tab(rpage, "todos")
+        rpage.wait_for_timeout(300)
+        check(rpage.locator('#viewTodos .checkrow', has_text="매일 약 먹기").locator(".when").inner_text().strip() == "매일",
+              "할 일 반복: 할 일 탭에 ‘매일’ 표시")
+        check(rpage.locator('#viewTodos .checkrow', has_text="수요일 체육복").locator(".when").inner_text().strip() == "수요일마다",
+              "할 일 반복: 할 일 탭에 ‘수요일마다’ 표시")
+        check(rpage.locator('#viewTodos .checkrow', has_text="월요일 영수증").count() == 0,
+              "할 일 반복: 할 일 탭에서도 수요일엔 월요일 항목 없음")
+        check(rpage.locator('#viewTodos .checkrow', has_text="은행 들르기").locator(".when").inner_text().strip() == "오늘까지",
+              "할 일 반복: 한 번 항목은 ‘오늘까지’ 그대로")
+
+        # ③ 매일 항목 체크 — 날짜별로 남기고, 날짜가 바뀌면 풀림
+        open_tab(rpage, "home")
+        rpage.wait_for_timeout(300)
+        rpage.locator('#viewHome .mcard .mrow', has_text="매일 약 먹기").locator(".chk").click()
+        rpage.wait_for_timeout(350)
+        check(rpage.locator('#viewHome .mcard .mrow.done', has_text="매일 약 먹기").count() == 1,
+              "할 일 반복: 매일 항목 체크하면 완료 표시")
+        rstate2 = read_state(rpage)
+        rdaily = [x for x in rstate2["todos"] if x["text"] == "매일 약 먹기"][0]
+        rdone = (rstate2.get("todoDone") or {}).get("2026-12-02") or {}
+        check(rdone.get(rdaily["id"]) is True, "할 일 반복: 날짜별 체크(2026-12-02)에 남김")
+        check(rdaily.get("done") is False, "할 일 반복: 매일 항목의 done 은 건드리지 않음")
+
+        rctx.add_init_script("window.__fixed = new Date('2026-12-03T09:00:00+09:00').getTime();")
+        rpage.reload(wait_until="load")
+        rpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        rpage.wait_for_timeout(700)
+        rtext2 = rpage.locator("#viewHome .mcard").inner_text()
+        check("매일 약 먹기" in rtext2, "할 일 반복: 목요일에도 매일 항목 보임")
+        check(rpage.locator('#viewHome .mcard .mrow.done', has_text="매일 약 먹기").count() == 0,
+              "할 일 반복: 날짜가 바뀌면 체크가 풀려 있음")
+        check(rpage.locator('#viewHome .mcard .mrow', has_text="매일 약 먹기").locator(".chk.on").count() == 0,
+              "할 일 반복: 체크 표시도 꺼져 있음")
+        check("수요일 체육복" not in rtext2, "할 일 반복: 목요일엔 수요일 항목 안 보임")
+        check("은행 들르기" in rtext2, "할 일 반복: 한 번 항목은 그대로 보임")
+        rstate3 = read_state(rpage, 300)
+        check(((rstate3.get("todoDone") or {}).get("2026-12-02") or {}).get(rdaily["id"]) is True,
+              "할 일 반복: 지난 날짜의 체크는 남아 있음")
+
+        rctx.add_init_script("window.__fixed = new Date('2026-12-07T09:00:00+09:00').getTime();")
+        rpage.reload(wait_until="load")
+        rpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        rpage.wait_for_timeout(700)
+        rtext3 = rpage.locator("#viewHome .mcard").inner_text()
+        check("월요일 영수증" in rtext3, "할 일 반복: 월요일엔 월요일 항목 보임")
+        check("수요일 체육복" not in rtext3, "할 일 반복: 월요일엔 수요일 항목 안 보임")
+        check(rpage.locator('#viewHome .mcard .mrow', has_text="월요일 영수증").locator(".badge").inner_text().strip() == "월",
+              "할 일 반복: 월요일 항목에 ‘월’ 배지")
+        check(len(rerrors) == 0, "할 일 반복: 콘솔 오류 0건"
+              + ("" if not rerrors else " → " + json.dumps(rerrors[:3], ensure_ascii=False)))
+        rctx.close()
+
+        # ============ 예전 할 일(repeat 없음) 그대로 ============
+        lctx = clock_ctx(browser, "2026-12-02T09:00:00+09:00")
+        lpage = lctx.new_page()
+        lerrors = []
+        lpage.on("console", lambda m: lerrors.append(m.text) if m.type == "error" else None)
+        lpage.on("pageerror", lambda e: lerrors.append("pageerror: " + str(e)))
+        lpage.on("dialog", lambda d: d.accept())
+        lpage.goto(url, wait_until="load")
+        lpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        lpage.evaluate("""() => {
+          localStorage.setItem('dj-family-v1', JSON.stringify({ v: 1, todos: [
+            { id: 'old1', text: '은행 들르기', date: '2026-12-02', owner: 'park', done: false },
+            { id: 'old2', text: '지난 일', date: '2026-11-20', owner: 'park', done: true },
+            { id: 'old3', text: '오늘 한 일', date: '2026-12-02', owner: 'park', done: true },
+            { id: 'old4', text: '기한 지난 미완료', date: '2026-11-01', owner: 'park', done: false }
+          ] }));
+        }""")
+        lpage.reload(wait_until="load")
+        lpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        lpage.wait_for_timeout(700)
+        ltext = lpage.locator("#viewHome .mcard").inner_text()
+        check("은행 들르기" in ltext, "예전 할 일: 안 한 것은 그대로 보임")
+        check("지난 일" not in ltext, "예전 할 일: 완료·지난 날짜는 감춤(예전 규칙)")
+        check(lpage.locator('#viewHome .mcard .mrow.done', has_text="오늘 한 일").count() == 1,
+              "예전 할 일: 완료 표시 유지")
+        check("기한 지난 미완료" in ltext, "예전 할 일: 기한 지났어도 안 했으면 보임(예전 규칙)")
+        check(lpage.locator('#viewHome .mcard .mrow .badge').count() == 0, "예전 할 일: 반복 배지 없음")
+        lpage.locator('#viewHome .mcard .mrow', has_text="은행 들르기").locator(".chk").click()
+        lpage.wait_for_timeout(350)
+        lstate = read_state(lpage)
+        lold1 = [x for x in lstate["todos"] if x["id"] == "old1"][0]
+        check(lold1.get("done") is True, "예전 할 일: 체크는 done 필드에 저장(예전 그대로)")
+        check(all(x.get("repeat") == "" for x in lstate["todos"]), "예전 할 일: repeat 은 한 번('')으로 채워짐")
+        check(len(lstate.get("todoDone") or {}) == 0, "예전 할 일: 날짜별 체크는 쓰지 않음")
+        check(len(lerrors) == 0, "예전 할 일: 콘솔 오류 0건"
+              + ("" if not lerrors else " → " + json.dumps(lerrors[:3], ensure_ascii=False)))
+        lctx.close()
 
         # ============ 예주 오늘 타임스케줄 (시각을 화요일 16:40으로 고정) ============
         yctx = clock_ctx(browser, "2026-12-01T16:40:00+09:00")

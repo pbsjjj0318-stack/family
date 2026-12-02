@@ -1108,20 +1108,14 @@ def main():
         page.fill('#modal input[name="text"]', "예주 학원비")
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(300)
-        check("미리보기" in page.locator("#viewHome .mcard.park .mseccount").first.inner_text(),
-              "구성원 카드: ‘N건 · 2건 미리보기 ▾’ 표시")
-        shown = page.locator("#viewHome .mcard.park .mrow").count()
-        check(shown <= 4, "구성원 카드: 접힌 상태에서는 미리보기만 (%d줄)" % shown)
-        page.click('#viewHome .mcard.park [data-act="toggle-mcard"]')
-        page.wait_for_timeout(250)
+        check("모두 3건" in page.locator("#viewHome .mcard.park .mseccount").first.inner_text(),
+              "구성원 카드: 할 일을 접지 않고 전부 펼쳐 보여 줌(은행 들르기 포함 3건)")
+        check(page.locator("#viewHome .mcard.park .mrow:not(.notice)").count() == 3,
+              "구성원 카드: 할 일 3건이 모두 한 번에 보임")
         check(page.locator("#viewHome .mcard.park .mrow", has_text="예주 학원비").count() == 1,
-              "구성원 카드: 펼치면 숨은 항목까지 보임")
-        check("접기" in page.locator("#viewHome .mcard.park .mseccount").first.inner_text(),
-              "구성원 카드: 펼친 상태는 ‘접기 ▴’")
-        page.click('#viewHome .mcard.park [data-act="toggle-mcard"]')
-        page.wait_for_timeout(250)
-        check("미리보기" in page.locator("#viewHome .mcard.park .mseccount").first.inner_text(),
-              "구성원 카드: 다시 접기")
+              "구성원 카드: 두 번째 할 일도 바로 보임")
+        check(page.locator('#viewHome .mcard.park [data-act="toggle-mcard"]').count() == 0,
+              "구성원 카드: 접기 버튼 없음")
 
         # 탭을 바꾼 뒤 할 일을 더해도 그 사람 탭이 그대로
         page.click("#viewHome .mtab.mom")
@@ -1238,12 +1232,9 @@ def main():
             page.click('#modal button[type="submit"]')
             page.wait_for_timeout(250)
         yeju_card = page.locator("#viewHome .mcard.yeju")
-        check(yeju_card.locator(".mrow.notice").count() == 2, "전달사항: 3건 중 2건만 미리 보기(%d줄)"
+        check(yeju_card.locator(".mrow.notice").count() == 3, "전달사항: 접지 않고 3건 모두 보임(%d줄)"
               % yeju_card.locator(".mrow.notice").count())
-        check(yeju_card.locator('[data-act="notice-more"]').count() == 1, "전달사항: 더 보기 버튼")
-        yeju_card.locator('[data-act="notice-more"]').click()
-        page.wait_for_timeout(250)
-        check(page.locator("#viewHome .mcard.yeju .mrow.notice").count() == 3, "전달사항: 더 보기로 3건 모두")
+        check(yeju_card.locator('[data-act="notice-more"]').count() == 0, "전달사항: 더 보기 버튼 없음")
 
         page.locator("#viewHome .mcard.yeju .mrow.notice", has_text="현장학습 동의서 제출").locator(".chk").click()
         page.wait_for_timeout(250)

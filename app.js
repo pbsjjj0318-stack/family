@@ -782,24 +782,17 @@ function memberCardHtml(key) {
   const m = MEMBERS[key];
   const list = ownerTodos(key);
   const left = list.filter((x) => !x.done).length;
-  const expanded = !!ui.expanded[key];
-  const shown = expanded ? list : list.slice(0, 2);
-  const rows = shown.length ? shown.map(todoLineHtml).join('') : '<p class="mempty">남은 할 일 없음</p>';
-  const moreText = expanded ? '접기 ▴' : Math.min(2, list.length) + '건 미리보기 ▾';
+  /* 할 일·전달사항은 접지 않고 항상 전부 펼쳐서 보여 줍니다. */
+  const rows = list.length ? list.map(todoLineHtml).join('') : '<p class="mempty">남은 할 일 없음</p>';
 
   /* 💬 전달사항 — 이 사람에게 남긴 말. 사람마다 따로 쌓입니다. */
   const notices = ownerNotices(key);
   const nleft = notices.filter((n) => !n.done).length;
   const ncount = !notices.length ? '0건'
     : (nleft ? '남은 ' + nleft + '건' : notices.length + '건 모두 확인');
-  const nopen = !!ui.noticeOpen[key];
-  const nshown = nopen ? notices : notices.slice(0, 2);
-  const noticeRows = nshown.length
-    ? nshown.map(noticeLineHtml).join('')
+  const noticeRows = notices.length
+    ? notices.map(noticeLineHtml).join('')
     : '<p class="mempty">남긴 전달사항 없음</p>';
-  const noticeMore = notices.length > 2
-    ? `<button type="button" class="notice-more" data-act="notice-more" data-owner="${key}">${nopen ? '접기 ▴' : (notices.length - 2) + '건 더 보기 ▾'}</button>`
-    : '';
 
   return `<article class="mcard ${key}" data-owner="${key}">
     <div class="mtabs" role="tablist" aria-label="가족 구성원">
@@ -807,10 +800,10 @@ function memberCardHtml(key) {
     </div>
     <div class="mbody">
       <div class="msect">
-        <button type="button" class="msechead" data-act="toggle-mcard" data-owner="${key}" aria-expanded="${expanded ? 'true' : 'false'}">
+        <div class="msechead">
           <span class="mseclabel">✅ 할 일</span>
-          <span class="mseccount">${list.length ? left + '건 남음 · ' + moreText : '0건'}</span>
-        </button>
+          <span class="mseccount">${list.length ? left + '건 남음 · 모두 ' + list.length + '건' : '0건'}</span>
+        </div>
         ${rows}
       </div>
       <div class="mdivider"></div>
@@ -820,7 +813,6 @@ function memberCardHtml(key) {
           <span class="mseccount">${ncount}</span>
         </div>
         ${noticeRows}
-        ${noticeMore}
       </div>
       <div class="mfoot">
         <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button>
@@ -1130,7 +1122,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v23 · app.css v25 · hanja.js v2 · words.js v1 · 캐시 dj-family-v29</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v24 · app.css v26 · hanja.js v2 · words.js v1 · 캐시 dj-family-v30</span></div>
     </section>
     ${albumHtml}
     <section class="card">

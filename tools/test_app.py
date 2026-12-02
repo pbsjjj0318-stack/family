@@ -1594,7 +1594,12 @@ def main():
         page.fill('#modal input[name="vehicle"]', acad_orig_veh)
         restore_rows = [tuple(p.split(' ', 1)) if ' ' in p and p.split(' ', 1)[0].replace(':','').replace('~','').isdigit() else ('', p) for p in acad_orig_plan.split(' / ') if p.strip()]
         page.click('#modal .acrow .ac_del')
-        for _ in restore_rows:
+        # 고친 3줄을 다 지워 한 줄만 남기고 비운 뒤, 원래 줄을 다시 채웁니다.
+        while page.locator('#modal .acrow').count() > 1:
+            page.locator('#modal .acrow .ac_del').first.click()
+        page.fill('#modal .acrow .ac_time', '')
+        page.fill('#modal .acrow .ac_text', '')
+        for _ in range(len(restore_rows) - 1):
             page.click('[data-act="add-academy-row"]')
         rows3 = page.locator('#modal .acrow')
         for i, (t, x) in enumerate(restore_rows):
@@ -1606,7 +1611,7 @@ def main():
               "학원 편집: 확인 뒤 원래 시간표로 되돌리기")
 
         # ===== 14) 하단 탭 =====
-        want_tabs = ["홈", "한자", "앨범", "할 일", "더보기"] if album_on else ["홈", "한자", "할 일", "더보기"]
+        want_tabs = ["홈", "한자", "영어", "앨범", "할 일", "더보기"] if album_on else ["홈", "한자", "영어", "할 일", "더보기"]
         check(page.locator("#tabbar button:visible").count() == len(want_tabs), "폰: 하단 탭 %d개" % len(want_tabs))
         visible_labels = page.evaluate("""() => Array.from(document.querySelectorAll('#tabbar button'))
             .filter((b) => !b.hidden).map((b) => b.querySelector('.tl').textContent)""")
@@ -1953,8 +1958,8 @@ def main():
 
         check(tpage.locator("#sidebar").is_visible(), "태블릿: 왼쪽 세로 메뉴 표시")
         check(not tpage.locator("#tabbar").is_visible(), "태블릿: 하단 탭은 숨김")
-        want_nav = (["홈", "한자", "앨범", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"] if album_on
-                    else ["홈", "한자", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"])
+        want_nav = (["홈", "한자", "영어", "앨범", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"] if album_on
+                    else ["홈", "한자", "영어", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"])
         check(tpage.locator("#sidebar [data-tab]:visible").count() == len(want_nav),
               "태블릿: 메뉴 %d개(설정 포함)" % len(want_nav))
         nav_labels = [t.strip() for t in tpage.evaluate("""() => Array.from(document.querySelectorAll('#sidebar [data-tab]'))

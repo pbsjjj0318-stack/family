@@ -790,3 +790,54 @@ body.dayopen{overflow:hidden}
   align-self:center;font-size:15.5px;font-weight:700;color:var(--muted);
   background:#f1f4f9;border-radius:999px;padding:3px 10px;
 }
+
+/* ===================== 영어 (매일 한 단어) ===================== */
+.engwrap{display:flex;flex-direction:column;gap:12px}
+.engtoday{font-size:17px;font-weight:800;color:var(--muted);margin:2px 2px 0}
+.engcard{
+  margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:18px 16px 20px;background:linear-gradient(180deg,#ffffff 0%,#f7fbff 100%);
+}
+.englabel{align-self:flex-start;font-size:14.5px;font-weight:800;color:var(--blue);background:var(--blue-bg);border-radius:999px;padding:4px 11px}
+.engword{
+  font-family:'Jua',"Segoe UI","Helvetica Neue",Arial,sans-serif;
+  font-size:clamp(44px,14.5vw,74px);line-height:1.12;margin:14px 0 8px;color:#0b1220;
+  letter-spacing:-1px;word-break:break-word;
+}
+.engread{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:26px;font-weight:800;letter-spacing:-.4px}
+.engdot{color:var(--soft);font-size:19px}
+.engsay{font-size:20px;font-weight:800;color:var(--muted)}
+.engipa{margin-top:4px;font-size:15.5px;font-weight:700;color:var(--soft);letter-spacing:.2px}
+.engexbox{
+  margin-top:16px;width:100%;background:var(--blue-bg);border:1px solid var(--blue-line);
+  border-radius:16px;padding:13px 15px;
+}
+.engex{margin:0;font-size:19px;font-weight:800;color:#14213a;line-height:1.45;word-break:break-word}
+.engexko{margin:6px 0 0;font-size:15.5px;font-weight:700;color:var(--muted);line-height:1.45}
+.engcheck{
+  margin-top:18px;width:100%;max-width:340px;min-height:56px;border-radius:16px;
+  border:2px solid var(--blue-line);background:#fff;color:var(--blue);font-size:20px;font-weight:800;
+}
+.engcheck.on{background:var(--green-bg);border-color:#8ee0bf;color:var(--green)}
+.engweekcard{margin:0}
+.englist{list-style:none;margin:6px 0 0;padding:0}
+.engrow{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid #f1f4fa;border-radius:12px}
+.engrow:last-child{border-bottom:0}
+.engday{
+  flex:0 0 30px;text-align:center;font-size:15px;font-weight:800;
+  color:var(--muted);background:#f2f6fd;border-radius:9px;padding:4px 0;
+}
+.engminiword{
+  flex:1 1 auto;min-width:0;font-family:'Jua',"Segoe UI",Arial,sans-serif;font-size:20px;
+  font-weight:800;color:#0b1220;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.engminimean{
+  flex:0 1 auto;max-width:46%;font-size:15px;font-weight:700;color:var(--muted);text-align:right;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.engminicheck{flex:0 0 auto;width:22px;text-align:center;color:var(--green);font-weight:900;font-size:16px}
+.engrow.today{background:var(--blue-bg)}
+.engrow.today .engday{background:var(--blue);color:#fff}
+.engrow.today .engminimean{color:#33415a;font-weight:800}
+.engrow.done .engminiword{color:var(--soft)}
+.engrow.done .engminimean{color:var(--soft)}

@@ -83,6 +83,9 @@ export function seedState() {
     letters: [],
 
     /* 사람별 전달사항 — 홈 구성원 카드의 ‘💬 전달사항’ (owner: park|mom|yeju) */
-    notices: []
+    notices: [],
+
+    /* 영어 — 날짜별 '외웠어요' 표시 { '2026-12-02': true } (저장된 값이 없으면 app.js 가 채웁니다) */
+    engDone: {}
   };
 }

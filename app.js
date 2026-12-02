@@ -1,6 +1,7 @@
 import { FamilyStore } from './store.js?v=1';
 import { seedState } from './seed.js?v=1';
 import { HANJA } from './hanja.js?v=2';
+import { WORDS } from './words.js?v=1';
 import { PhotoStore } from './photos.js?v=2';
 import { DrivePhotoStore, readDriveConfig } from './drive.js?v=1';
 import {
@@ -36,15 +37,16 @@ const FEATURES = { album: false, events: false };
 if (typeof window !== 'undefined') window.FAMILY_FEATURES = FEATURES;
 
 /* 화면 목록 */
-const TABS = ['home', 'hanja', 'events', 'todos', 'letters', 'weather', 'yeju', 'album', 'memo', 'settings', 'more'];
+const TABS = ['home', 'hanja', 'english', 'events', 'todos', 'letters', 'weather', 'yeju', 'album', 'memo', 'settings', 'more'];
 const VIEW_IDS = {
-  home: 'viewHome', hanja: 'viewHanja', events: 'viewEvents', todos: 'viewTodos', letters: 'viewLetters',
-  weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum', memo: 'viewMemo',
+  home: 'viewHome', hanja: 'viewHanja', english: 'viewEnglish', events: 'viewEvents', todos: 'viewTodos',
+  letters: 'viewLetters', weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum', memo: 'viewMemo',
   settings: 'viewSettings', more: 'viewMore'
 };
 const TAB_SUB = {
   home: '오늘 가족 보드',
   hanja: '매일 한 자씩 익히는 한자',
+  english: '매일 한 단어씩 외우는 영어',
   events: '생일 · 기념일 · 가족 행사',
   todos: '누가 무엇을 할까',
   letters: '예주 학교 가정통신문',
@@ -164,6 +166,8 @@ function withDefaults(raw) {
   if (!Array.isArray(st.events)) st.events = [];
   /* 한자 — 날짜별 '외웠어요' 표시 { '2026-12-02': true } */
   if (!st.hanjaDone || typeof st.hanjaDone !== 'object' || Array.isArray(st.hanjaDone)) st.hanjaDone = {};
+  /* 영어 — 날짜별 '외웠어요' 표시 { '2026-12-02': true } (없던 저장값도 여기서 채워집니다) */
+  if (!st.engDone || typeof st.engDone !== 'object' || Array.isArray(st.engDone)) st.engDone = {};
 
   /* 할 일에 담당자를 붙입니다. 예전에 저장한 항목(담당자 없음)은 아빠로 옮깁니다. */
   st.todos = st.todos.map((x) => Object.assign({ owner: 'park', date: '', done: false }, x || {}));
@@ -265,6 +269,7 @@ function render() {
   const painters = {
     home: renderHome,
     hanja: renderHanja,
+    english: renderEnglish,
     events: renderEvents,
     todos: renderTodos,
     letters: renderLetters,
@@ -1127,11 +1132,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v21 · app.css v23 · hanja.js v2 · 캐시 dj-family-v27</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v22 · app.css v24 · hanja.js v2 · words.js v1 · 캐시 dj-family-v28</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·날씨·구성원 카드를 한눈에 보고, 한자는 아래 ‘한자’ 메뉴에서 매일 한 자씩 봐요. 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이에요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·날씨·구성원 카드를 한눈에 보고, 한자는 ‘한자’ 메뉴에서 매일 한 자씩, 영어는 ‘영어’ 메뉴에서 매일 한 단어씩 봐요. 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이에요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1406,6 +1411,81 @@ function renderHanja() {
         <ul class="hjlist">${rows.join('')}</ul>
       </section>
       <p class="footnote">날짜가 바뀌면 다음 한자로 넘어가요. 지금 ${HANJA.length}자가 준비되어 있고, 끝까지 보면 다시 처음부터 복습합니다. 매일 한 자씩 익혀 보세요.</p>
+    </div>`;
+}
+
+/* ===================== 영어 (매일 한 단어) =====================
+   한자 탭과 같은 방식입니다.
+   · 하루에 한 단어씩, 기준일로부터 지난 날 수로 오늘의 단어를 정합니다(무작위 아님).
+   · 날짜가 바뀌면 다음 단어로 넘어갑니다 — boot() 의 30초 날짜 확인이 화면을 다시 그립니다.
+   · '외웠어요' 표시는 S.engDone 에 날짜별로 남고, store 가 이 기기(localStorage)에 저장합니다. */
+
+const ENG_BASE = new Date(2026, 11, 2);  /* 2026-12-02(오늘)가 목록 첫 단어(apple)입니다. */
+
+function engIndexOf(date) {
+  const n = WORDS.length;
+  if (!n) return 0;
+  const days = diffDays(date, ENG_BASE);
+  return ((days % n) + n) % n;
+}
+
+function engFor(date) {
+  return WORDS[engIndexOf(date)] || WORDS[0] || { en: '', say: '', ipa: '', ko: '', ex: '', exKo: '' };
+}
+
+function engDoneMap() {
+  if (!S.engDone || typeof S.engDone !== 'object' || Array.isArray(S.engDone)) S.engDone = {};
+  return S.engDone;
+}
+
+function engIsDone(day) {
+  return !!engDoneMap()[day];
+}
+
+function renderEnglish() {
+  const today = startOfDay(new Date());
+  const tKey = ymd(today);
+  const item = engFor(today);
+  const done = engIsDone(tKey);
+
+  /* 이번 주 월~일 — 오늘 것을 강조합니다. */
+  const back = today.getDay() === 0 ? 6 : today.getDay() - 1;
+  const monday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - back);
+  const sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+  const rows = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+    const w = engFor(d);
+    const key = ymd(d);
+    const isToday = key === tKey;
+    const isDone = engIsDone(key);
+    rows.push(`<li class="engrow${isToday ? ' today' : ''}${isDone ? ' done' : ''}">
+      <span class="engday">${WEEK[d.getDay()]}</span>
+      <span class="engminiword">${esc(w.en)}</span>
+      <span class="engminimean">${esc(w.ko)}</span>
+      <span class="engminicheck" aria-hidden="true">${isDone ? '✓' : ''}</span>
+    </li>`);
+  }
+
+  document.getElementById('viewEnglish').innerHTML = `
+    <div class="engwrap">
+      <div class="engtoday">${fmtMonthDayWeek(today)}</div>
+      <section class="card engcard">
+        <div class="englabel">오늘의 영어 단어</div>
+        <div class="engword" role="img" aria-label="${esc(item.en)}, ${esc(item.say)}, ${esc(item.ko)}">${esc(item.en)}</div>
+        <div class="engread"><b>${esc(item.ko)}</b><span class="engdot" aria-hidden="true">·</span><span class="engsay">${esc(item.say)}</span></div>
+        <div class="engipa">${esc(item.ipa)}</div>
+        <div class="engexbox">
+          <p class="engex">${esc(item.ex)}</p>
+          <p class="engexko">${esc(item.exKo)}</p>
+        </div>
+        <button type="button" class="engcheck${done ? ' on' : ''}" data-act="eng-check" data-date="${tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 오늘 외웠어요' : '외웠어요'}</button>
+      </section>
+      <section class="card engweekcard">
+        <div class="dhead"><h2 class="dtitle">🔤 이번 주 영어 단어</h2><span class="dcount">${fmtMonthDay(monday)} ~ ${fmtMonthDay(sunday)}</span></div>
+        <ul class="englist">${rows.join('')}</ul>
+      </section>
+      <p class="footnote">날짜가 바뀌면 다음 단어로 넘어가요. 지금 ${WORDS.length}단어가 준비되어 있고, 끝까지 보면 다시 처음부터 복습합니다. 매일 한 단어씩 외워 보세요.</p>
     </div>`;
 }
 
@@ -2193,7 +2273,7 @@ function openAcademyModal(day) {
           <div class="acrow">
             <input type="text" class="ac_time" value="${esc(t)}" placeholder="시간" inputmode="numeric" enterkeyhint="next">
             <input type="text" class="ac_text" value="${esc(x)}" placeholder="내용 (예: 플라톤 독서토론)" enterkeyhint="next">
-            <button type="button" class="xbtn ac_del" aria-label="줄 삭제">✕</button>
+            <button type="button" class="xbtn ac_del" data-act="del-academy-row" aria-label="줄 삭제">✕</button>
           </div>`).join('')}
         </div>
         <button type="button" class="btn sm ghost" data-act="add-academy-row" style="margin-top:8px">+ 항목 추가</button>
@@ -2350,10 +2430,26 @@ document.addEventListener('click', async (e) => {
         div.className = 'acrow';
         div.innerHTML = `<input type="text" class="ac_time" placeholder="시간" inputmode="numeric" enterkeyhint="next">`
           + `<input type="text" class="ac_text" placeholder="내용 (예: 플라톤 독서토론)" enterkeyhint="next">`
-          + `<button type="button" class="xbtn ac_del" aria-label="줄 삭제">✕</button>`;
+          + `<button type="button" class="xbtn ac_del" data-act="del-academy-row" aria-label="줄 삭제">✕</button>`;
         wrap.appendChild(div);
         div.querySelector('.ac_time').focus();
       }
+      break;
+    }
+    case 'del-academy-row': {
+      /* 학원 일정 한 줄 지우기 — 마지막 한 줄은 지우지 않고 비웁니다(입력 칸이 하나는 남아야 합니다). */
+      const wrap = document.getElementById('acrows');
+      const row = el.closest('.acrow');
+      if (!wrap || !row) break;
+      if (wrap.querySelectorAll('.acrow').length > 1) {
+        row.remove();
+        break;
+      }
+      const t = row.querySelector('.ac_time');
+      const x = row.querySelector('.ac_text');
+      if (t) t.value = '';
+      if (x) x.value = '';
+      if (t) t.focus();
       break;
     }
     case 'refresh': {
@@ -2497,6 +2593,15 @@ document.addEventListener('click', async (e) => {
     case 'hanja-check': {
       const day = el.dataset.date || todayYmd();
       const map = hanjaDoneMap();
+      if (map[day]) delete map[day]; else map[day] = true;
+      commit();
+      break;
+    }
+
+    /* 영어 */
+    case 'eng-check': {
+      const day = el.dataset.date || todayYmd();
+      const map = engDoneMap();
       if (map[day]) delete map[day]; else map[day] = true;
       commit();
       break;

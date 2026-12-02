@@ -1368,14 +1368,21 @@ def main():
         check(page.locator("#modalTitle").inner_text().strip() == acad_label + " 학원 수정",
               "학원 편집: 제목이 ‘%s 학원 수정’" % acad_label)
         check(page.locator('#modal input[name="vehicle"]').count() == 1
-              and page.locator('#modal textarea[name="plan"]').count() == 1,
-              "학원 편집: 차량 시간·학원 일정 두 칸")
-        check("시간표" in page.locator('#modal textarea[name="plan"] ~ .hint').inner_text(),
+              and page.locator('#modal .acrow').count() >= 1,
+              "학원 편집: 차량 시간·학원 일정 줄 편집")
+        check("시간표" in page.locator('#modal form').inner_text(),
               "학원 편집: 홈 ‘예주 오늘’ 시간표 연동 안내")
         acad_orig_veh = page.input_value('#modal input[name="vehicle"]')
-        acad_orig_plan = page.input_value('#modal textarea[name="plan"]')
+        acad_orig_plan = page.locator('#viewYeju .academyday[data-day="%s"] .plan' % acad_day).inner_text().strip()
+        # 새 줄 편집 방식: 기존 줄을 지우고 3줄을 채운다
+        page.click('#modal .acrow .ac_del')
+        for t, x in [("3:10", "테스트독서 302동"), ("4:20~5:10", "테스트영어"), ("5:30~", "테스트수학")]:
+            page.click('[data-act="add-academy-row"]')
+        rows = page.locator('#modal .acrow')
+        for i, (t, x) in enumerate([("3:10", "테스트독서 302동"), ("4:20~5:10", "테스트영어"), ("5:30~", "테스트수학")]):
+            rows.nth(i).locator(".ac_time").fill(t)
+            rows.nth(i).locator(".ac_text").fill(x)
         page.fill('#modal input[name="vehicle"]', "2:45")
-        page.fill('#modal textarea[name="plan"]', acad_new_plan)
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(350)
         check(page.locator("#modal").is_hidden(), "학원 편집: 저장하면 창이 닫힘")
@@ -1405,9 +1412,12 @@ def main():
         page.click('[data-act="edit-academy"][data-day="%s"]' % other_day)
         page.wait_for_selector("#modal:not([hidden])")
         other_orig_veh = page.input_value('#modal input[name="vehicle"]')
-        other_orig_plan = page.input_value('#modal textarea[name="plan"]')
+        other_orig_plan = page.locator('#viewYeju .academyday[data-day="%s"] .plan' % other_day).inner_text().strip()
         page.fill('#modal input[name="vehicle"]', "")
-        page.fill('#modal textarea[name="plan"]', "")
+        while page.locator('#modal .acrow').count() > 1:
+            page.locator('#modal .acrow .ac_del').first.click()
+        page.fill('#modal .acrow .ac_time', "")
+        page.fill('#modal .acrow .ac_text', "")
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(350)
         check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % other_day).inner_text().strip() == "비어 있음",
@@ -1417,7 +1427,16 @@ def main():
         page.click('[data-act="edit-academy"][data-day="%s"]' % other_day)
         page.wait_for_selector("#modal:not([hidden])")
         page.fill('#modal input[name="vehicle"]', other_orig_veh)
-        page.fill('#modal textarea[name="plan"]', other_orig_plan)
+        # 원래 일정을 줄로 되돌린다
+        orig_rows = [(p.split(' ', 1)[0], p.split(' ', 1)[1] if ' ' in p else '') for p in other_orig_plan.split(' / ') if p.strip()]
+        while page.locator('#modal .acrow').count() < len(orig_rows):
+            page.click('[data-act="add-academy-row"]')
+        while page.locator('#modal .acrow').count() > len(orig_rows):
+            page.locator('#modal .acrow .ac_del').last.click()
+        rows2 = page.locator('#modal .acrow')
+        for i, (t, x) in enumerate(orig_rows):
+            rows2.nth(i).locator(".ac_time").fill(t)
+            rows2.nth(i).locator(".ac_text").fill(x)
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(300)
         check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % other_day).inner_text().strip() == other_orig_plan,
@@ -1573,7 +1592,14 @@ def main():
         page.click('[data-act="edit-academy"][data-day="%s"]' % acad_day)
         page.wait_for_selector("#modal:not([hidden])")
         page.fill('#modal input[name="vehicle"]', acad_orig_veh)
-        page.fill('#modal textarea[name="plan"]', acad_orig_plan)
+        restore_rows = [tuple(p.split(' ', 1)) if ' ' in p and p.split(' ', 1)[0].replace(':','').replace('~','').isdigit() else ('', p) for p in acad_orig_plan.split(' / ') if p.strip()]
+        page.click('#modal .acrow .ac_del')
+        for _ in restore_rows:
+            page.click('[data-act="add-academy-row"]')
+        rows3 = page.locator('#modal .acrow')
+        for i, (t, x) in enumerate(restore_rows):
+            rows3.nth(i).locator(".ac_time").fill(t)
+            rows3.nth(i).locator(".ac_text").fill(x)
         page.click('#modal button[type="submit"]')
         page.wait_for_timeout(300)
         check(page.locator('#viewYeju .academyday[data-day="%s"] .plan' % acad_day).inner_text().strip() == acad_orig_plan,

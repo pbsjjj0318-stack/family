@@ -20,7 +20,8 @@ const WHO = { park: '병수', mom: '엄마', yeju: '예주' };
 const MEMBERS = {
   park: { key: 'park', name: '박병수', role: '아빠', emoji: '🐻' },
   mom: { key: 'mom', name: '정진주', role: '엄마', emoji: '🐰' },
-  yeju: { key: 'yeju', name: '박예주', role: '예주', emoji: '🐥' }
+  yeju: { key: 'yeju', name: '박예주', role: '예주', emoji: '🐥' },
+  all: { key: 'all', name: '가족 전체', role: '전체', emoji: '👨‍👩‍👧' }
 };
 const MEMBER_KEYS = ['park', 'mom', 'yeju'];
 
@@ -713,7 +714,7 @@ function upcomingLinesHtml(limit) {
 function ownerTodos(owner) {
   const t = todayYmd();
   return S.todos
-    .filter((x) => (x.owner || 'park') === owner)
+    .filter((x) => (x.owner || 'park') === owner || x.owner === 'all')
     .filter((x) => !x.done || String(x.date || '') >= t)
     .sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0) || String(a.date || '').localeCompare(String(b.date || '')));
 }
@@ -1126,7 +1127,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v19 · app.css v21 · hanja.js v2 · 캐시 dj-family-v25</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v21 · app.css v23 · hanja.js v2 · 캐시 dj-family-v27</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -2173,22 +2174,35 @@ function openAcademyModal(day) {
   const a = (S.yeju.academy || []).find((x) => x.day === day);
   const vehicle = a && a.vehicle ? a.vehicle : '';
   const plan = a && a.plan ? a.plan : '';
+  /* 기존 저장 형식('시간 내용 / 시간 내용')을 줄로 나눠 편하게 고칠 수 있게 합니다. */
+  const rows = plan.split('/').map((s) => s.trim()).filter(Boolean).map((s) => {
+    const m = s.match(/^\s*(\d{1,2}(?::\d{2})?(?:\s*~\s*\d{0,2}(?::\d{2})?)?)\s+(.*)$/);
+    return m ? [m[1].replace(/\s+/g, ''), m[2]] : ['', s];
+  });
+  if (!rows.length) rows.push(['', '']);
   openModal(DAY_LABEL[day] + ' 학원 수정', `
     <form data-form="save-academy" data-day="${day}" autocomplete="off">
       <div class="field">
         <div class="label">차량 시간</div>
-        <input type="text" name="vehicle" value="${esc(vehicle)}" placeholder="예: 2:40" enterkeyhint="next">
+        <input type="text" name="vehicle" value="${esc(vehicle)}" placeholder="예: 2:40">
         <p class="hint">학원 차를 타는 시간이에요. 없으면 비워 두세요.</p>
       </div>
       <div class="field">
         <div class="label">학원 일정</div>
-        <textarea name="plan" placeholder="3:00 플라톤 독서토론 305동 / 4:30~5:30 리딩리더 영어 / 5:40~ 수학">${esc(plan)}</textarea>
-        <p class="hint">‘시간 내용 / 시간 내용’처럼 /로 나눠 적으면 홈의 ‘예주 오늘’ 시간표에 시간 순서대로 뜹니다. 한 칸만 비워도 되고, 둘 다 비우면 그 요일은 비어 있음이 됩니다.</p>
+        <div id="acrows">${rows.map(([t, x]) => `
+          <div class="acrow">
+            <input type="text" class="ac_time" value="${esc(t)}" placeholder="시간" inputmode="numeric" enterkeyhint="next">
+            <input type="text" class="ac_text" value="${esc(x)}" placeholder="내용 (예: 플라톤 독서토론)" enterkeyhint="next">
+            <button type="button" class="xbtn ac_del" aria-label="줄 삭제">✕</button>
+          </div>`).join('')}
+        </div>
+        <button type="button" class="btn sm ghost" data-act="add-academy-row" style="margin-top:8px">+ 항목 추가</button>
+        <p class="hint">시간과 내용 칸을 나눠 적고 '+ 항목 추가'로 줄을 더하면 홈의 '예주 오늘' 시간표에 시간 순서대로 뜹니다.</p>
       </div>
       <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
     </form>`);
-  const input = document.querySelector('#modal input[name="vehicle"]');
-  if (input) setTimeout(() => input.focus(), 60);
+  const first = document.querySelector('#modal .ac_time');
+  if (first) setTimeout(() => first.focus(), 60);
 }
 
 function openBaseSupplyModal(day) {
@@ -2208,7 +2222,7 @@ function openBaseSupplyModal(day) {
 
 function openTodoModal(owner) {
   const who = MEMBERS[owner] ? owner : 'park';
-  const buttons = MEMBER_KEYS.map((k) => {
+  const buttons = MEMBER_KEYS.concat(['all']).map((k) => {
     const m = MEMBERS[k];
     return `<button type="button" data-act="pick-owner" data-owner="${k}" class="${who === k ? 'on' : ''}">${m.emoji} ${esc(m.role)}</button>`;
   }).join('');
@@ -2294,6 +2308,23 @@ function openModal(title, bodyHtml) {
   document.getElementById('modal').hidden = false;
   document.body.style.overflow = 'hidden';
 }
+/* 모달 안에서 키보드의 엔터(오른쪽 화살표)를 누르면 다음 칸으로 넘어갑니다. */
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const modal = document.getElementById('modal');
+  if (!modal) return;
+  const inputs = [...modal.querySelectorAll('input:not([type="hidden"]), textarea')]
+    .filter((x) => x.offsetParent !== null);
+  const i = inputs.indexOf(e.target);
+  if (i < 0) return;
+  e.preventDefault();
+  if (i + 1 < inputs.length) inputs[i + 1].focus();
+  else {
+    const form = modal.querySelector('form');
+    if (form) form.requestSubmit();
+  }
+});
+
 function closeModal() {
   document.getElementById('modal').hidden = true;
   document.getElementById('modalBody').innerHTML = '';
@@ -2312,6 +2343,19 @@ document.addEventListener('click', async (e) => {
     case 'modal-close':
       closeModal();
       break;
+    case 'add-academy-row': {
+      const wrap = document.getElementById('acrows');
+      if (wrap) {
+        const div = document.createElement('div');
+        div.className = 'acrow';
+        div.innerHTML = `<input type="text" class="ac_time" placeholder="시간" inputmode="numeric" enterkeyhint="next">`
+          + `<input type="text" class="ac_text" placeholder="내용 (예: 플라톤 독서토론)" enterkeyhint="next">`
+          + `<button type="button" class="xbtn ac_del" aria-label="줄 삭제">✕</button>`;
+        wrap.appendChild(div);
+        div.querySelector('.ac_time').focus();
+      }
+      break;
+    }
     case 'refresh': {
       await refreshPhotos();
       loadWeather(true);
@@ -2795,8 +2839,15 @@ document.addEventListener('submit', async (e) => {
     case 'save-academy': {
       const day = form.dataset.day;
       const vehicle = String(data.get('vehicle') || '').trim();
-      const plan = String(data.get('plan') || '').replace(/\r/g, '')
-        .split('\n').map((s) => s.trim()).filter(Boolean).join(' / ');
+      const modal = document.getElementById('modal') || document;
+      const plan = [...modal.querySelectorAll('.acrow')].map((r) => {
+        const t = (r.querySelector('.ac_time') || {}).value || '';
+        const x = (r.querySelector('.ac_text') || {}).value || '';
+        const tt = String(t).trim();
+        const xx = String(x).trim();
+        if (!tt && !xx) return '';
+        return tt ? `${tt} ${xx}`.trim() : xx;
+      }).filter(Boolean).join(' / ');
       S.yeju.academy = S.yeju.academy || [];
       const i = S.yeju.academy.findIndex((x) => x.day === day);
       if (!vehicle && !plan) {

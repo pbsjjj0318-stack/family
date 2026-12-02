@@ -296,7 +296,7 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .authorbar button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 0;font-size:15.5px;font-weight:800;color:var(--muted)}
 .authorbar button.on{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
 
-/* 하단 탭 (5개) */
+/* 하단 탭 (홈·시간표·한자·영어·근무표·할 일·채팅 일곱 개) */
 .tabbar{
   position:fixed;left:0;right:0;bottom:0;z-index:30;
   display:flex;background:rgba(255,255,255,.98);
@@ -312,6 +312,12 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .tabbar button .tl{font-size:12.5px;letter-spacing:-.4px;white-space:nowrap}
 .tabbar button.active{color:var(--blue)}
 .tabbar button.active .ti{filter:none;opacity:1}
+/* 폰 폭에서 일곱 칸 — 글자·아이콘을 조금 줄이고 좌우 여백을 좁혀 답답하지 않게 */
+@media (max-width:430px){
+  .tabbar{padding-left:2px;padding-right:2px}
+  .tabbar button .ti{font-size:19px}
+  .tabbar button .tl{font-size:11.5px;letter-spacing:-.5px}
+}
 
 /* ===== 홈 대시보드 ===== */
 .dash{display:flex;flex-direction:column;gap:2px}
@@ -915,3 +921,67 @@ body.dayopen{overflow:hidden}
 .engrow.done .engminimean{color:#f3b1ab}
 .engrow.today .engminimean{color:#e5372e}
 .engspeak{display:inline-block;margin-left:8px;padding:3px 10px;border:0;border-radius:999px;background:#eef3ff;color:#2b4bd7;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+
+/* ===================== 가족 채팅 ===================== */
+.chatlock{display:flex;flex-direction:column;gap:12px}
+.chatnote{
+  margin:0 2px 9px;color:#8a5a08;background:var(--amber-bg);border:1px solid #f0d9a8;
+  border-radius:12px;padding:8px 11px;font-size:14px;font-weight:700;line-height:1.5;
+}
+.chatlist{display:flex;flex-direction:column;gap:12px;padding:2px 2px var(--chatpad,150px)}
+.chatempty{margin:34px 8px;text-align:center;color:var(--soft);font-size:16.5px;font-weight:700;line-height:1.7}
+.chatday{
+  align-self:center;background:rgba(37,99,235,.10);color:#2f4d78;border-radius:999px;
+  padding:4px 13px;font-size:13px;font-weight:800;letter-spacing:-.2px;
+}
+.msg{display:flex;align-items:flex-end;gap:7px;min-width:0}
+.msg.me{justify-content:flex-end}
+.mava{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:#eef1f6;border:1px solid var(--line);
+}
+.msg.park .mava{background:var(--park-bg);border-color:#cfe0ff}
+.msg.mom .mava{background:var(--mom-bg);border-color:#f7d3e6}
+.msg.yeju .mava{background:var(--yeju-bg);border-color:#cdeccb}
+.mcol{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:calc(100% - 44px)}
+.mname{margin-left:3px;font-size:13px;font-weight:800;color:var(--muted)}
+.msg.park .mname{color:var(--park)}
+.msg.mom .mname{color:var(--mom)}
+.msg.yeju .mname{color:var(--yeju)}
+.mrow{display:flex;align-items:flex-end;gap:6px;min-width:0}
+.bubble{
+  background:#fff;border:1px solid var(--line);border-radius:16px;border-bottom-left-radius:6px;
+  padding:9px 13px;font-size:16.5px;line-height:1.45;color:var(--txt);max-width:100%;
+  white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 4px rgba(16,40,80,.05);
+}
+.msg.me .bubble{
+  background:var(--blue);border-color:var(--blue);color:#fff;
+  border-bottom-left-radius:16px;border-bottom-right-radius:6px;
+  box-shadow:0 2px 8px rgba(37,99,235,.18);
+}
+.mtime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--soft);white-space:nowrap;padding-bottom:3px}
+/* 입력줄 — 폰에서는 하단 탭 바로 위에 붙어 있습니다 */
+.chatbar{
+  position:fixed;left:0;right:0;bottom:var(--chath,63px);z-index:25;
+  display:flex;align-items:flex-end;gap:8px;padding:8px 12px;
+  background:rgba(255,255,255,.97);border-top:1px solid var(--line);
+  backdrop-filter:saturate(180%) blur(10px);
+}
+.chatbar textarea{
+  flex:1 1 auto;min-width:0;height:46px;min-height:46px;max-height:118px;resize:none;overflow-y:auto;
+  border:1px solid var(--line);border-radius:14px;background:#f7faff;
+  padding:11px 13px;font-size:16.5px;line-height:1.4;color:var(--txt);
+}
+.chatbar textarea:focus{outline:none;border-color:var(--blue-line);background:#fff}
+.chatbtn{
+  flex:0 0 auto;height:46px;padding:0 16px;border:1px solid var(--blue);
+  border-radius:14px;background:var(--blue);color:#fff;font-size:16px;font-weight:800;
+}
+.chatbtn:disabled{opacity:.6}
+@media (min-width:900px){
+  .chatbar{position:sticky;bottom:0;left:auto;right:auto;margin-top:10px;border:1px solid var(--line);border-radius:16px}
+  .chatlist{padding-bottom:6px}
+  /* 넓은 화면에서는 읽기 좋은 폭으로 가운데 */
+  #viewChat .sectionhead,#viewChat #chatBody,#viewChat .chatbar,#viewChat .chatlock{max-width:760px;margin-left:auto;margin-right:auto}
+}

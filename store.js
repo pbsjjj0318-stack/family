@@ -6,6 +6,8 @@
    (파이어베이스 모드에서만 onAuth(cb) / signIn() / signOut() 이 쓰입니다.) */
 
 const LS_KEY = 'dj-family-v1';
+const CHAT_KEY = 'dj-family-chat-v1';   /* 미리보기 모드 채팅 — 이 기기에만 */
+const CHAT_MAX = 400;                   /* 문서가 너무 커지지 않게 남겨 두는 메시지 수 */
 const FB_VERSION = '10.12.2';
 
 export class FamilyStore {
@@ -19,6 +21,10 @@ export class FamilyStore {
     this._subscribers = new Set();
     this._authSubscribers = new Set();
     this._unsubSnapshot = null;
+    this._unsubChat = null;
+    this._chatRaw = {};
+    this._chatCbs = new Set();
+    this._chatStorageHandler = null;
     this._storageHandler = null;
     this._fb = null;
     this.authError = null;
@@ -191,8 +197,9 @@ export class FamilyStore {
     if (this.mode === 'firebase') {
       const { fsMod, db } = this._fb;
       const ref = fsMod.doc(db, 'families', this.familyId);
+      /* merge — 같은 문서의 다른 칸(chat: 가족 채팅)을 지우지 않습니다. */
       return fsMod
-        .setDoc(ref, { payload, updatedAt: fsMod.serverTimestamp() })
+        .setDoc(ref, { payload, updatedAt: fsMod.serverTimestamp() }, { merge: true })
         .catch((err) => console.warn('[family] 파이어베이스에 저장하지 못했습니다.', err));
     }
     try {
@@ -234,6 +241,129 @@ export class FamilyStore {
   _emit(state) {
     this._subscribers.forEach((cb) => {
       try { cb(state); } catch (err) { console.warn('[family] 화면 갱신 오류', err); }
+    });
+  }
+
+  /* ===================== 가족 채팅 =====================
+     채팅은 families/{familyId} 문서의 chat 칸에 메시지 하나씩 담습니다.
+     (Firestore 규칙이 이 문서 하나만 허용하고 있어 새 컬렉션을 만들지 않았습니다.
+      규칙을 바꾸지 않아도 바로 쓸 수 있습니다.)
+     - 메시지는 'chat.<메시지id>' 칸만 updateDoc 으로 써서, 둘이 거의 같이 보내도 서로 덮어쓰지 않습니다.
+     - 앱 상태 저장은 merge 로 써서(payload) 채팅을 지우지 않습니다.
+     - 미리보기 모드(파이어베이스 설정 없음)에서는 이 기기의 localStorage 에만 쌓입니다. */
+
+  chatSubscribe(cb) {
+    this._chatCbs.add(cb);
+    let stop = () => { this._chatCbs.delete(cb); };
+
+    if (this.mode === 'firebase') {
+      const { fsMod, db } = this._fb;
+      const ref = fsMod.doc(db, 'families', this.familyId);
+      if (this._unsubChat) { this._unsubChat(); this._unsubChat = null; }
+      this._unsubChat = fsMod.onSnapshot(ref, (snap) => {
+        const data = snap.exists() ? snap.data() : null;
+        this._chatRaw = (data && data.chat) || {};
+        this._emitChat(this._chatList(this._chatRaw));
+      }, (err) => {
+        console.warn('[family] 가족 채팅을 불러오지 못했습니다.', err);
+        this._emitChat(null, err);
+      });
+      const base = stop;
+      stop = () => {
+        base();
+        if (this._unsubChat) { this._unsubChat(); this._unsubChat = null; }
+      };
+      return stop;
+    }
+
+    /* 미리보기 모드 */
+    this._chatRaw = this._chatLocal();
+    Promise.resolve().then(() => this._emitChat(this._chatList(this._chatRaw)));
+    if (!this._chatStorageHandler && typeof window !== 'undefined') {
+      this._chatStorageHandler = (e) => {
+        if (e.key !== CHAT_KEY) return;
+        this._chatRaw = this._chatLocal();
+        this._emitChat(this._chatList(this._chatRaw));
+      };
+      window.addEventListener('storage', this._chatStorageHandler);
+    }
+    return stop;
+  }
+
+  async chatSend(msg) {
+    const text = String((msg && msg.text) || '').trim();
+    if (!text) return null;
+    const by = String((msg && msg.by) || '').trim();
+    const id = 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const ms = Date.now();
+
+    if (this.mode === 'firebase') {
+      const { fsMod, db } = this._fb;
+      const ref = fsMod.doc(db, 'families', this.familyId);
+      const item = { by, text, ms, at: fsMod.serverTimestamp() };
+      try {
+        await fsMod.updateDoc(ref, { ['chat.' + id]: item });
+      } catch (err) {
+        /* families 문서가 아직 없을 때만 — 만들어서 넣습니다. */
+        await fsMod.setDoc(ref, { chat: { [id]: item } }, { merge: true });
+      }
+      await this._pruneChat(fsMod, ref);
+      return id;
+    }
+
+    const all = this._chatLocal();
+    all[id] = { by, text, ms };
+    try {
+      localStorage.setItem(CHAT_KEY, JSON.stringify(all));
+    } catch (err) {
+      console.warn('[family] 채팅을 이 기기에 저장하지 못했습니다.', err);
+    }
+    this._chatRaw = all;
+    this._emitChat(this._chatList(all));
+    return id;
+  }
+
+  /* 오래된 메시지는 남겨 두는 수(CHAT_MAX)만큼만 남기고 지웁니다. */
+  async _pruneChat(fsMod, ref) {
+    const raw = this._chatRaw || {};
+    if (Object.keys(raw).length <= CHAT_MAX) return;
+    const list = this._chatList(raw);
+    const drop = list.slice(0, Math.max(0, list.length - (CHAT_MAX - 50)));
+    if (!drop.length) return;
+    const upd = {};
+    drop.forEach((m) => { upd['chat.' + m.id] = fsMod.deleteField(); });
+    try {
+      await fsMod.updateDoc(ref, upd);
+    } catch (err) {
+      console.warn('[family] 오래된 채팅을 정리하지 못했습니다.', err);
+    }
+  }
+
+  /* chat 칸(메시지 id → 메시지)을 보낸 순서대로 늘어놓습니다. */
+  _chatList(raw) {
+    if (!raw || typeof raw !== 'object') return [];
+    return Object.keys(raw).map((id) => {
+      const m = raw[id] || {};
+      const at = m.at;
+      const ms = (at && typeof at.toMillis === 'function') ? at.toMillis()
+        : (typeof m.ms === 'number' ? m.ms : 0);
+      return { id, by: String(m.by || ''), text: String(m.text || ''), ms };
+    }).filter((m) => m.text).sort((a, b) => (a.ms - b.ms) || String(a.id).localeCompare(String(b.id)));
+  }
+
+  _chatLocal() {
+    try {
+      const raw = localStorage.getItem(CHAT_KEY);
+      const obj = raw ? JSON.parse(raw) : {};
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  _emitChat(list, err) {
+    this._chatCbs.forEach((cb) => {
+      try { cb(list, err); } catch (e) { console.warn('[family] 채팅 화면 갱신 오류', e); }
     });
   }
 }

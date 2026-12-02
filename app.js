@@ -1,4 +1,4 @@
-import { FamilyStore } from './store.js?v=1';
+import { FamilyStore } from './store.js?v=4';
 import { seedState } from './seed.js?v=2';
 import { HANJA } from './hanja.js?v=2';
 import { WORDS } from './words.js?v=1';
@@ -39,11 +39,11 @@ const FEATURES = { album: false, events: false };
 if (typeof window !== 'undefined') window.FAMILY_FEATURES = FEATURES;
 
 /* 화면 목록 */
-const TABS = ['home', 'yeju', 'hanja', 'english', 'shift', 'events', 'todos', 'letters', 'weather', 'album', 'memo', 'settings', 'more'];
+const TABS = ['home', 'yeju', 'hanja', 'english', 'shift', 'events', 'todos', 'chat', 'letters', 'weather', 'album', 'memo', 'settings', 'more'];
 const VIEW_IDS = {
   home: 'viewHome', hanja: 'viewHanja', english: 'viewEnglish', shift: 'viewShift', events: 'viewEvents',
-  todos: 'viewTodos', letters: 'viewLetters', weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum',
-  memo: 'viewMemo', settings: 'viewSettings', more: 'viewMore'
+  todos: 'viewTodos', chat: 'viewChat', letters: 'viewLetters', weather: 'viewWeather', yeju: 'viewYeju',
+  album: 'viewAlbum', memo: 'viewMemo', settings: 'viewSettings', more: 'viewMore'
 };
 const TAB_SUB = {
   home: '오늘 가족 보드',
@@ -52,6 +52,7 @@ const TAB_SUB = {
   shift: '대진여객 내 배차 달력',
   events: '생일 · 기념일 · 가족 행사',
   todos: '누가 무엇을 할까',
+  chat: '가족 셋이 주고받는 이야기',
   letters: '예주 학교 가정통신문',
   weather: '양산 물금 날씨',
   yeju: '예주 학교 · 학원 · 숙제 · 준비물',
@@ -348,6 +349,7 @@ function render() {
     shift: renderShift,
     events: renderEvents,
     todos: renderTodos,
+    chat: renderChat,
     letters: renderLetters,
     weather: renderWeather,
     yeju: renderYeju,
@@ -1188,6 +1190,229 @@ function renderTodos() {
     </div>
     ${cards}
     <p class="footnote">할 일마다 담당자가 있습니다. 구성원 카드에서 바로 체크해도 여기에 함께 반영됩니다.</p>`;
+}
+
+/* ===================== 가족 채팅 ===================== */
+
+/* 로그인한 구글 계정 → 가족 구성원 (MEMBERS 의 key) */
+const CHAT_EMAILS = {
+  'pbsjjj0318@gmail.com': 'park',
+  'jungjinju0626@gmail.com': 'mom',
+  'lily10186587@gmail.com': 'yeju'
+};
+
+let CHAT = [];            /* 받은 메시지 (오래된 것부터) */
+let chatSeen = 0;         /* 지난번에 그린 메시지 수 — 새 메시지인지 가릴 때 */
+let chatStarted = false;
+let chatError = '';
+let chatSending = false;
+let chatBuilt = false;
+let chatPaintKey = '';    /* 목록을 다시 그릴 필요가 있는지 가리는 표 */
+
+/* 내가 누구인지 — 로그인 계정으로 정합니다. */
+function chatMeKey() {
+  if (store.mode !== 'firebase') return 'park';   /* 미리보기 모드 */
+  const u = store.user;
+  if (!u || !u.email) return '';
+  return CHAT_EMAILS[String(u.email).trim().toLowerCase()] || '';
+}
+
+function chatSignedIn() {
+  return store.mode !== 'firebase' || !!store.user;
+}
+
+function chatClock(d) {
+  const ampm = d.getHours() < 12 ? '오전' : '오후';
+  let h = d.getHours() % 12;
+  if (h === 0) h = 12;
+  return ampm + ' ' + h + ':' + String(d.getMinutes()).padStart(2, '0');
+}
+
+function chatDayLabel(d) {
+  const today = startOfDay(new Date());
+  const days = diffDays(startOfDay(d), today);
+  if (days === 0) return '오늘';
+  if (days === 1) return '어제';
+  return fmtMonthDayWeek(d);
+}
+
+function chatSkeletonHtml() {
+  return `
+    <div class="sectionhead"><h2>가족 채팅</h2><span class="count" id="chatCount"></span></div>
+    <div class="chatlock" id="chatLock" hidden>
+      <div class="empty">로그인하면 가족 셋이 함께 쓰는 채팅을 할 수 있어요.<br>허용된 구글 계정으로 들어와 주세요.</div>
+      <button type="button" class="btn primary block" data-act="chat-signin">구글 계정으로 들어가기</button>
+    </div>
+    <div id="chatBody">
+      <p class="chatnote" id="chatNote" hidden></p>
+      <div class="chatlist" id="chatList"></div>
+    </div>
+    <form class="chatbar" id="chatBar" data-form="chat-send" autocomplete="off">
+      <textarea id="chatInput" name="text" rows="1" maxlength="1000" placeholder="메시지를 적어 주세요" enterkeyhint="send" aria-label="메시지"></textarea>
+      <button type="submit" class="chatbtn">보내기</button>
+    </form>`;
+}
+
+function chatMessageHtml(m, meKey) {
+  const who = MEMBERS[m.by] || null;
+  const time = chatClock(new Date(m.ms || Date.now()));
+  if (m.by === meKey) {
+    return `<div class="msg me" data-id="${esc(m.id)}">
+      <div class="mtime">${esc(time)}</div>
+      <div class="bubble">${esc(m.text)}</div>
+    </div>`;
+  }
+  return `<div class="msg them ${who ? who.key : ''}" data-id="${esc(m.id)}">
+    <div class="mava" aria-hidden="true">${who ? who.emoji : '💬'}</div>
+    <div class="mcol">
+      <div class="mname">${esc(who ? who.role : '가족')}</div>
+      <div class="mrow"><div class="bubble">${esc(m.text)}</div><div class="mtime">${esc(time)}</div></div>
+    </div>
+  </div>`;
+}
+
+function chatListHtml() {
+  if (!CHAT.length) {
+    return '<p class="chatempty">아직 주고받은 이야기가 없어요.<br>첫 메시지를 남겨 보세요.</p>';
+  }
+  const meKey = chatMeKey();
+  const out = [];
+  let lastDay = '';
+  CHAT.forEach((m) => {
+    const day = ymd(new Date(m.ms || Date.now()));
+    if (day !== lastDay) {
+      out.push(`<div class="chatday">${esc(chatDayLabel(new Date(m.ms || Date.now())))}</div>`);
+      lastDay = day;
+    }
+    out.push(chatMessageHtml(m, meKey));
+  });
+  return out.join('');
+}
+
+function chatAtBottom() {
+  const doc = document.documentElement;
+  return (doc.scrollHeight - (window.scrollY + window.innerHeight)) < 180;
+}
+
+function chatScrollToEnd() {
+  window.requestAnimationFrame(() => {
+    try { window.scrollTo(0, document.documentElement.scrollHeight); } catch (err) { /* 무시 */ }
+  });
+}
+
+/* 보내기 칸 높이(한 줄~네 줄)와 하단 탭 높이에 맞춰 목록 아래 여백을 잡습니다. */
+function fitChatLayout() {
+  const bar = document.getElementById('chatBar');
+  const tb = document.getElementById('tabbar');
+  const root = document.documentElement;
+  if (tb) {
+    const th = Math.round(tb.getBoundingClientRect().height);
+    if (th > 0) root.style.setProperty('--chath', th + 'px');
+  }
+  if (bar) {
+    const bh = Math.round(bar.getBoundingClientRect().height);
+    root.style.setProperty('--chatpad', (bh + 20) + 'px');
+  }
+}
+
+function autoGrowChatInput() {
+  const input = document.getElementById('chatInput');
+  if (!input) return;
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 118) + 'px';
+  fitChatLayout();
+}
+
+function bindChatOnce() {
+  const input = document.getElementById('chatInput');
+  if (!input || input.dataset.bound) return;
+  input.dataset.bound = '1';
+  input.addEventListener('keydown', (e) => {
+    /* 한글 조합 중(자모를 고르는 중)의 Enter 는 전송하지 않습니다. */
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      const form = input.closest('form');
+      if (form && typeof form.requestSubmit === 'function') form.requestSubmit();
+    }
+  });
+  input.addEventListener('input', autoGrowChatInput);
+  window.addEventListener('resize', fitChatLayout);
+  window.addEventListener('orientationchange', () => setTimeout(fitChatLayout, 250));
+}
+
+function paintChat(scroll) {
+  const list = document.getElementById('chatList');
+  if (!list) return;
+  const signedIn = chatSignedIn();
+  const lock = document.getElementById('chatLock');
+  const body = document.getElementById('chatBody');
+  const bar = document.getElementById('chatBar');
+  const note = document.getElementById('chatNote');
+  const count = document.getElementById('chatCount');
+  if (lock) lock.hidden = signedIn;
+  if (body) body.hidden = !signedIn;
+  if (bar) bar.hidden = !signedIn;
+  if (count) count.textContent = signedIn && CHAT.length ? String(CHAT.length) : '';
+  if (note) {
+    if (chatError) {
+      note.hidden = false;
+      note.textContent = '채팅을 불러오지 못했어요. 잠시 뒤 다시 열어 보세요. (' + chatError + ')';
+    } else {
+      note.hidden = true;
+      note.textContent = '';
+    }
+  }
+  /* 목록은 바뀔 때만 다시 그립니다 — 다른 화면을 고치다가 채팅 화면이 흔들리지 않게. */
+  const paintKey = [signedIn, chatError, CHAT.length, CHAT.length ? CHAT[CHAT.length - 1].id : '', chatMeKey()].join('|');
+  if (paintKey !== chatPaintKey) {
+    list.innerHTML = chatListHtml();
+    chatPaintKey = paintKey;
+  }
+  fitChatLayout();
+  if (scroll && signedIn) chatScrollToEnd();}
+
+function renderChat() {
+  const el = document.getElementById('viewChat');
+  if (!el) return;
+  if (!chatBuilt) {
+    el.innerHTML = chatSkeletonHtml();
+    bindChatOnce();
+    chatBuilt = true;
+  }
+  paintChat(false);
+}
+
+/* 채팅 받기 시작 (로그인 뒤에 한 번) */
+function startChat() {
+  if (chatStarted) return;
+  chatStarted = true;
+  store.chatSubscribe((list, err) => {
+    if (err) {
+      chatError = (err && err.code) ? err.code : 'error';
+      CHAT = [];
+    } else {
+      chatError = '';
+      CHAT = Array.isArray(list) ? list : [];
+    }
+    const grew = CHAT.length > chatSeen;
+    const last = CHAT.length ? CHAT[CHAT.length - 1] : null;
+    const mine = !!(last && last.by === chatMeKey());
+    chatSeen = CHAT.length;
+    if (ui.tab === 'chat') paintChat(grew && (mine || chatAtBottom()));
+  });
+}
+
+async function sendChatMessage(text) {
+  const msg = String(text || '').trim();
+  if (!msg) return;
+  const me = chatMeKey();
+  if (!me) {
+    window.alert('로그인한 뒤에 메시지를 보낼 수 있어요.');
+    throw new Error('not-signed-in');
+  }
+  await store.chatSend({ by: me, text: msg });
+  chatScrollToEnd();
 }
 
 /* ===================== 가정통신문 ===================== */
@@ -2359,6 +2584,7 @@ function goTab(tab) {
   }
   window.scrollTo(0, 0);
   render();
+  if (tab === 'chat') chatScrollToEnd();
 }
 
 function shiftDate(field, delta) {
@@ -2760,6 +2986,13 @@ document.addEventListener('click', async (e) => {
     }
     case 'go-tab':
       goTab(el.dataset.tab);
+      break;
+    case 'chat-signin':
+      try {
+        await store.signIn();
+      } catch (err) {
+        window.alert('로그인이 끝나지 않았어요. 다시 눌러 주세요.');
+      }
       break;
     case 'go-yeju':
       ui.yejuTab = 'school';
@@ -3398,6 +3631,28 @@ document.addEventListener('submit', async (e) => {
       commit();
       break;
 
+    case 'chat-send': {
+      if (!text || chatSending) return;
+      chatSending = true;
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = '보내는 중'; }
+      try {
+        await sendChatMessage(text);
+        form.reset();
+        autoGrowChatInput();
+        const input = form.querySelector('textarea');
+        if (input) input.focus();
+      } catch (err) {
+        if (!(err && err.message === 'not-signed-in')) {
+          window.alert('메시지를 보내지 못했어요. ' + (err && err.message ? err.message : '다시 해 주세요.'));
+        }
+      } finally {
+        chatSending = false;
+        if (btn) { btn.disabled = false; btn.textContent = '보내기'; }
+      }
+      break;
+    }
+
     case 'add-note': {
       if (!text) return;
       S.memos.notes.push({ id: uid('note'), text, author: ui.author, at: new Date().toISOString() });
@@ -3612,6 +3867,7 @@ async function loadAndRender() {
     S = withDefaults(st);
     render();
   });
+  startChat();
   render();
 }
 

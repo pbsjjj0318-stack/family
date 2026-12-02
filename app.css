@@ -640,10 +640,10 @@ body.dayopen{overflow:hidden}
 .vnav[disabled]{opacity:0;pointer-events:none}
 
 /* 모달 (사진 크게 보기 위에도 뜨도록 viewer 보다 위) */
-.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end}
+.modal{position:fixed;inset:0;z-index:90;display:flex;align-items:flex-end;padding-bottom:var(--kb,0px)}
 .modalback{position:absolute;inset:0;background:rgba(11,18,32,.45)}
 .modalsheet{
-  position:relative;width:100%;max-height:92vh;overflow:auto;
+  position:relative;width:100%;max-height:calc(92vh - var(--kb,0px));overflow:auto;
   background:#fff;border-radius:22px 22px 0 0;
   padding:16px 18px calc(20px + env(safe-area-inset-bottom));
   box-shadow:0 -8px 30px rgba(11,18,32,.2);

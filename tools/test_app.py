@@ -299,6 +299,14 @@ class MockAlbum:
             self._reply(route, {"ok": False, "error": "모르는 요청입니다: " + act}, cb)
 
 
+def route_preview(ctx):
+    """검사는 파이어베이스 없이(미리보기 모드) 돌립니다 — 로그인 화면을 건너뛰기 위해 설정을 비워 줍니다."""
+    ctx.route("**/firebase-config.js", lambda route: route.fulfill(
+        status=200,
+        headers={"Content-Type": "application/javascript; charset=utf-8"},
+        body="window.FAMILY_CONFIG = { firebase: {}, familyId: 'main', allowedEmails: [] };"))
+
+
 def new_phone_ctx(browser, weather=True, baeccha=True):
     ctx = browser.new_context(
         viewport={"width": 390, "height": 844},
@@ -309,6 +317,7 @@ def new_phone_ctx(browser, weather=True, baeccha=True):
         timezone_id="Asia/Seoul",
         service_workers="block",
     )
+    route_preview(ctx)
     if weather:
         route_weather(ctx)
     if baeccha:
@@ -341,6 +350,7 @@ def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
         window.setInterval = function (fn, ms) { window.__intervals.push(ms); return realSI(fn, ms); };
       })();
     """ % fixed_iso)
+    route_preview(ctx)
     route_weather(ctx)
     route_baeccha(ctx)
     return ctx

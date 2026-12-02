@@ -1122,7 +1122,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v27 · app.css v28 · hanja.js v2 · words.js v1 · 캐시 dj-family-v32</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v28 · app.css v29 · hanja.js v2 · words.js v1 · 캐시 dj-family-v32</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -2278,7 +2278,7 @@ function openAcademyModal(day) {
         <div class="label">학원 일정</div>
         <div id="acrows">${rows.map(([t, x]) => `
           <div class="acrow">
-            <input type="text" class="ac_time" value="${esc(t)}" placeholder="시간" inputmode="numeric" enterkeyhint="next">
+            <input type="text" class="ac_time" value="${esc(t)}" placeholder="예: 2:40" inputmode="text" enterkeyhint="next">
             <input type="text" class="ac_text" value="${esc(x)}" placeholder="내용 (예: 플라톤 독서토론)" enterkeyhint="next">
             <button type="button" class="xbtn ac_del" data-act="del-academy-row" aria-label="줄 삭제">✕</button>
           </div>`).join('')}
@@ -2395,6 +2395,38 @@ function openModal(title, bodyHtml) {
   document.getElementById('modal').hidden = false;
   document.body.style.overflow = 'hidden';
 }
+/* 학원 시간 칸: 숫자만 넣으면 2:40 처럼 콜론을 자동으로 넣어 줍니다. */
+document.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el || !el.classList || !el.classList.contains('ac_time')) return;
+  const raw = el.value;
+  if (raw.indexOf(':') >= 0) return;
+  const d = raw.replace(/[^0-9]/g, '').slice(0, 4);
+  if (d.length < 3) {
+    if (d !== raw) el.value = d;
+    return;
+  }
+  const next = d.length === 3 ? d[0] + ':' + d.slice(1) : d.slice(0, 2) + ':' + d.slice(2);
+  if (next !== raw) el.value = next;
+});
+
+/* 모달 안 입력 칸: 자판이 올라와도 칸이 가려지지 않게 위로 올립니다. */
+if (window.visualViewport) {
+  const vv = window.visualViewport;
+  const fitKeyboard = () => {
+    const kb = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+    document.documentElement.style.setProperty('--kb', kb + 'px');
+  };
+  vv.addEventListener('resize', fitKeyboard);
+  vv.addEventListener('scroll', fitKeyboard);
+  fitKeyboard();
+}
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (!el || !el.closest || !el.closest('#modal .modalsheet')) return;
+  setTimeout(() => { try { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (err) { /* 무시 */ } }, 320);
+});
+
 /* 모달 안에서 키보드의 엔터(오른쪽 화살표)를 누르면 다음 칸으로 넘어갑니다. */
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return;
@@ -2435,7 +2467,7 @@ document.addEventListener('click', async (e) => {
       if (wrap) {
         const div = document.createElement('div');
         div.className = 'acrow';
-        div.innerHTML = `<input type="text" class="ac_time" placeholder="시간" inputmode="numeric" enterkeyhint="next">`
+        div.innerHTML = `<input type="text" class="ac_time" placeholder="예: 2:40" inputmode="text" enterkeyhint="next">`
           + `<input type="text" class="ac_text" placeholder="내용 (예: 플라톤 독서토론)" enterkeyhint="next">`
           + `<button type="button" class="xbtn ac_del" data-act="del-academy-row" aria-label="줄 삭제">✕</button>`;
         wrap.appendChild(div);

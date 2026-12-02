@@ -342,6 +342,7 @@ function render() {
     const el = document.getElementById(VIEW_IDS[k]);
     if (el) el.hidden = ui.tab !== k;
   }
+  updateChatBadge();
   const painters = {
     home: renderHome,
     hanja: renderHanja,
@@ -1209,6 +1210,217 @@ let chatSending = false;
 let chatBuilt = false;
 let chatPaintKey = '';    /* 목록을 다시 그릴 필요가 있는지 가리는 표 */
 
+/* ---- 새 채팅 알림 ----
+   어느 탭을 보고 있든 새 메시지를 알아채기 위해, 받은 메시지 id 를 기억해 두고
+   지난번에 없던 것 중 내가 보내지 않은 것만 '새 메시지'로 봅니다. */
+const CHAT_READ_KEY = 'dj-family-chat-read';   /* 이 기기에서 마지막으로 본 메시지 (ms|id) */
+let chatKnown = null;     /* 지난번 snapshot 까지 갖고 있던 메시지 id — 처음엔 null */
+let chatUnread = 0;       /* 아직 안 읽은 새 메시지 수 — 탭 빨간 점 */
+let chatToastTimer = null;
+
+/* 이 기기에서 마지막으로 본 메시지 시각(ms). 아직 없으면 0. */
+function chatReadMs() {
+  try {
+    const v = localStorage.getItem(CHAT_READ_KEY) || '';
+    const ms = Number(v.split('|')[0]);
+    return isFinite(ms) ? ms : 0;
+  } catch (err) {
+    return 0;
+  }
+}
+
+function chatSetRead(m) {
+  if (!m || !m.id) return;
+  const v = (m.ms || 0) + '|' + m.id;
+  try {
+    if (localStorage.getItem(CHAT_READ_KEY) !== v) localStorage.setItem(CHAT_READ_KEY, v);
+  } catch (err) { /* 이 기기에 저장하지 못해도 알림은 그대로 동작합니다. */ }
+}
+
+/* 채팅 탭 빨간 점 — 채팅 탭에 있으면 늘 꺼집니다. */
+function updateChatBadge() {
+  const on = chatUnread > 0 && ui.tab !== 'chat';
+  document.querySelectorAll('[data-chatbadge]').forEach((el) => { el.hidden = !on; });
+}
+
+function hideChatToast() {
+  const el = document.getElementById('chatToast');
+  if (chatToastTimer) { clearTimeout(chatToastTimer); chatToastTimer = null; }
+  if (el) el.hidden = true;
+}
+
+/* 화면 위쪽 알림 배너 — 약 6초 뒤에 저절로 사라집니다. */
+function showChatToast(m) {
+  const el = document.getElementById('chatToast');
+  if (!el || !m) return;
+  const who = MEMBERS[m.by] || null;
+  el.className = 'chattoast' + (who ? ' ' + who.key : '');
+  const ava = document.getElementById('chatToastAva');
+  const name = document.getElementById('chatToastName');
+  const time = document.getElementById('chatToastTime');
+  const text = document.getElementById('chatToastText');
+  if (ava) ava.textContent = who ? who.emoji : '💬';
+  if (name) name.textContent = who ? who.role : '가족';
+  if (time) time.textContent = chatClock(new Date(m.ms || Date.now()));
+  if (text) text.textContent = String(m.text || '').replace(/\s+/g, ' ').trim();
+  el.hidden = false;
+  /* 같은 배너를 다시 띄울 때도 올라오는 움직임이 보이게 */
+  el.style.animation = 'none';
+  void el.offsetWidth;
+  el.style.animation = '';
+  if (chatToastTimer) clearTimeout(chatToastTimer);
+  chatToastTimer = setTimeout(hideChatToast, 6000);
+}
+
+/* 빨간 점을 끄고 마지막으로 본 메시지를 기억합니다. */
+function markChatRead() {
+  chatUnread = 0;
+  chatSetRead(CHAT.length ? CHAT[CHAT.length - 1] : null);
+  updateChatBadge();
+}
+
+/* ---- 브라우저(폰) 알림 ---- */
+function notifySupported() {
+  return typeof Notification !== 'undefined' && !!Notification
+    && typeof Notification.requestPermission === 'function';
+}
+
+function notifyGranted() {
+  return notifySupported() && Notification.permission === 'granted';
+}
+
+/* 채팅 탭 머리말의 🔔 버튼 — 허용 상태에 맞춰 글자를 바꿉니다. */
+function paintChatNotifyBtn() {
+  const btn = document.getElementById('chatNotifyBtn');
+  if (!btn) return;
+  if (!notifySupported()) { btn.hidden = true; return; }
+  btn.hidden = false;
+  const p = Notification.permission;
+  btn.classList.toggle('on', p === 'granted');
+  btn.classList.toggle('off', p === 'denied');
+  if (p === 'granted') {
+    btn.textContent = '🔔 알림 켜짐';
+    btn.title = '새 메시지가 오면 폰 알림으로 알려 줍니다.';
+  } else if (p === 'denied') {
+    btn.textContent = '🔕 알림 꺼짐';
+    btn.title = '브라우저 설정에서 이 사이트의 알림을 허용해 주세요.';
+  } else {
+    btn.textContent = '🔔 알림 켜기';
+    btn.title = '폰 알림으로 새 메시지를 알려 줍니다.';
+  }
+}
+
+/* 서비스 워커가 준비될 때까지 잠깐만 기다립니다(없으면 기본 알림으로). */
+function swReady(waitMs) {
+  return new Promise((resolve) => {
+    if (!('serviceWorker' in navigator) || !navigator.serviceWorker.ready) { resolve(null); return; }
+    let done = false;
+    const finish = (reg) => { if (!done) { done = true; clearTimeout(timer); resolve(reg || null); } };
+    const timer = setTimeout(() => finish(null), waitMs || 1200);
+    navigator.serviceWorker.ready.then(finish).catch(() => finish(null));
+  });
+}
+
+/* 폰 알림 — 안드로이드 크롬(PWA)에서는 서비스 워커 알림을 우선 씁니다. */
+async function showChatSystemNote(m, titleText) {
+  if (!notifyGranted() || !m) return;
+  const who = MEMBERS[m.by] || null;
+  const title = titleText || ((who ? who.emoji + ' ' + who.role : '가족') + ' 새 메시지');
+  const flat = String(m.text || '').replace(/\s+/g, ' ').trim();
+  const opts = {
+    body: flat.length > 120 ? flat.slice(0, 117) + '…' : flat,
+    icon: 'icons/icon-192.png',
+    badge: 'icons/icon-192.png',
+    tag: 'family-chat',
+    data: { url: 'index.html#chat' }
+  };
+  try {
+    const reg = await swReady(1200);
+    if (reg && typeof reg.showNotification === 'function') {
+      await reg.showNotification(title, opts);
+      return;
+    }
+  } catch (err) { /* 서비스 워커 알림을 못 쓰면 아래 기본 알림으로 넘어갑니다. */ }
+  try {
+    new Notification(title, opts);   /* eslint-disable-line no-new */
+  } catch (err) { /* 알림을 띄우지 못해도 앱 화면은 그대로입니다. */ }
+}
+
+/* 채팅 탭의 🔔 버튼 — 알림 권한을 묻습니다. */
+async function askChatNotify() {
+  if (!notifySupported()) {
+    openModal('알림을 켤 수 없어요', `
+      <p class="hint" style="margin:0 2px 12px">이 브라우저는 앱 알림을 지원하지 않습니다.<br>폰에서 이 앱을 홈 화면에 추가해 열면 알림을 쓸 수 있어요.</p>
+      <div class="modalactions"><button type="button" class="btn ghost" data-act="modal-close">닫기</button></div>`);
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    openModal('알림이 막혀 있어요', `
+      <p class="hint" style="margin:0 2px 12px">브라우저가 이 사이트의 알림을 막아 두었습니다.<br>주소창 옆 자물쇠(또는 ⋮ 메뉴) → 사이트 설정 → 알림을 '허용'으로 바꾸면 켜집니다.<br>앱 안의 위쪽 배너와 채팅 탭 빨간 점은 그대로 동작해요.</p>
+      <div class="modalactions"><button type="button" class="btn ghost" data-act="modal-close">닫기</button></div>`);
+    return;
+  }
+  if (Notification.permission === 'granted') { paintChatNotifyBtn(); return; }
+  try {
+    await Notification.requestPermission();
+  } catch (err) { /* 물어보지 못해도 화면 상태만 다시 맞춥니다. */ }
+  paintChatNotifyBtn();
+  if (Notification.permission === 'granted') {
+    showChatSystemNote({ text: '이제 새 가족 메시지가 오면 여기로 알려 드립니다.' }, '🔔 예주 스케줄 알림');
+  }
+}
+
+/* 새 snapshot 이 올 때마다 — 어느 탭을 보고 있든 새 메시지를 가려 알림을 냅니다. */
+function noticeNewChat(failed) {
+  const meKey = chatMeKey();
+  const ids = new Set();
+  CHAT.forEach((m) => { if (m && m.id) ids.add(m.id); });
+  const prev = chatKnown;
+  chatKnown = ids;
+  paintChatNotifyBtn();
+  if (failed) {
+    /* 메시지를 못 불러온 순간에는 알림을 내지 않고, 다음에 불러올 때를 처음처럼 봅니다. */
+    chatKnown = null;
+    return;
+  }
+
+  const onChat = ui.tab === 'chat';
+
+  /* 앱을 열면서 이미 갖고 있던 메시지 — 알림도 배너도 없이 지나갑니다.
+     다만 이 기기에서 마지막으로 본 뒤에 온 메시지는 탭에 빨간 점으로 남겨 둡니다. */
+  if (!prev) {
+    const since = chatReadMs();
+    const unseen = (meKey && since) ? CHAT.filter((m) => m.ms > since && m.by !== meKey) : [];
+    chatUnread = onChat ? 0 : unseen.length;
+    if (onChat || !unseen.length) {
+      chatUnread = 0;
+      const last = CHAT.length ? CHAT[CHAT.length - 1] : null;
+      if (last) chatSetRead(last);
+    }
+    updateChatBadge();
+    return;
+  }
+
+  const fresh = meKey
+    ? CHAT.filter((m) => m.id && !prev.has(m.id) && m.text && m.by !== meKey)
+    : [];
+
+  if (onChat) {
+    /* 채팅 탭을 보고 있으면 읽은 것 — 빨간 점 없이 지나갑니다. */
+    chatUnread = 0;
+    if (!document.hidden) markChatRead(); else updateChatBadge();
+    if (document.hidden && fresh.length) showChatSystemNote(fresh[fresh.length - 1]);
+    return;
+  }
+
+  if (!fresh.length) { updateChatBadge(); return; }
+
+  chatUnread += fresh.length;
+  updateChatBadge();
+  showChatToast(fresh[fresh.length - 1]);
+  showChatSystemNote(fresh[fresh.length - 1]);
+}
+
 /* 내가 누구인지 — 로그인 계정으로 정합니다. */
 function chatMeKey() {
   if (store.mode !== 'firebase') return 'park';   /* 미리보기 모드 */
@@ -1238,7 +1450,10 @@ function chatDayLabel(d) {
 
 function chatSkeletonHtml() {
   return `
-    <div class="sectionhead"><h2>가족 채팅</h2><span class="count" id="chatCount"></span></div>
+    <div class="sectionhead">
+      <h2>가족 채팅</h2>
+      <div class="chatheadright"><span class="count" id="chatCount"></span><button type="button" class="chatnotify" id="chatNotifyBtn" data-act="chat-notify" hidden>🔔 알림 켜기</button></div>
+    </div>
     <div class="chatlock" id="chatLock" hidden>
       <div class="empty">로그인하면 가족 셋이 함께 쓰는 채팅을 할 수 있어요.<br>허용된 구글 계정으로 들어와 주세요.</div>
       <button type="button" class="btn primary block" data-act="chat-signin">구글 계정으로 들어가기</button>
@@ -1381,6 +1596,7 @@ function renderChat() {
     chatBuilt = true;
   }
   paintChat(false);
+  paintChatNotifyBtn();
 }
 
 /* 채팅 받기 시작 (로그인 뒤에 한 번) */
@@ -1400,6 +1616,8 @@ function startChat() {
     const mine = !!(last && last.by === chatMeKey());
     chatSeen = CHAT.length;
     if (ui.tab === 'chat') paintChat(grew && (mine || chatAtBottom()));
+    /* 어느 탭을 보고 있든 — 새 메시지면 위 배너·빨간 점·폰 알림 */
+    noticeNewChat(!!err);
   });
 }
 
@@ -1518,7 +1736,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v37 · app.css v37 · hanja.js v2 · words.js v1 · 캐시 dj-family-v43</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v39 · app.css v39 · store.js v4 · hanja.js v2 · words.js v1 · 캐시 dj-family-v45</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -2584,7 +2802,11 @@ function goTab(tab) {
   }
   window.scrollTo(0, 0);
   render();
-  if (tab === 'chat') chatScrollToEnd();
+  if (tab === 'chat') {
+    hideChatToast();
+    markChatRead();
+    chatScrollToEnd();
+  }
 }
 
 function shiftDate(field, delta) {
@@ -2993,6 +3215,12 @@ document.addEventListener('click', async (e) => {
       } catch (err) {
         window.alert('로그인이 끝나지 않았어요. 다시 눌러 주세요.');
       }
+      break;
+    case 'chat-notify':
+      await askChatNotify();
+      break;
+    case 'chat-toast-close':
+      hideChatToast();
       break;
     case 'go-yeju':
       ui.yejuTab = 'school';
@@ -3756,6 +3984,16 @@ document.getElementById('tabbar').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
   if (b) goTab(b.dataset.tab);
 });
+
+/* 화면 위 채팅 알림 배너 — 누르면 채팅 탭으로, ✕를 누르면 닫기 */
+const chatToastEl = document.getElementById('chatToast');
+if (chatToastEl) {
+  chatToastEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-act="chat-toast-close"]')) { hideChatToast(); return; }
+    hideChatToast();
+    goTab('chat');
+  });
+}
 
 /* 넓은 화면의 왼쪽 세로 메뉴 */
 const sidebarEl = document.getElementById('sidebar');

@@ -2244,8 +2244,8 @@ def main():
               "학원 편집: 확인 뒤 원래 시간표로 되돌리기")
 
         # ===== 14) 하단 탭 =====
-        want_tabs = (["홈", "시간표", "한자", "영어", "근무표", "앨범", "할 일"] if album_on
-                     else ["홈", "시간표", "한자", "영어", "근무표", "할 일"])
+        want_tabs = (["홈", "시간표", "한자", "영어", "근무표", "앨범", "할 일", "채팅"] if album_on
+                     else ["홈", "시간표", "한자", "영어", "근무표", "할 일", "채팅"])
         check(page.locator("#tabbar button:visible").count() == len(want_tabs), "폰: 하단 탭 %d개" % len(want_tabs))
         visible_labels = page.evaluate("""() => Array.from(document.querySelectorAll('#tabbar button'))
             .filter((b) => !b.hidden).map((b) => b.querySelector('.tl').textContent)""")
@@ -2972,8 +2972,8 @@ def main():
 
         check(tpage.locator("#sidebar").is_visible(), "태블릿: 왼쪽 세로 메뉴 표시")
         check(not tpage.locator("#tabbar").is_visible(), "태블릿: 하단 탭은 숨김")
-        want_nav = (["홈", "한자", "영어", "근무표", "앨범", "할 일", "가정통신문", "날씨", "시간표", "메모", "설정"] if album_on
-                    else ["홈", "한자", "영어", "근무표", "할 일", "가정통신문", "날씨", "시간표", "메모", "설정"])
+        want_nav = (["홈", "한자", "영어", "근무표", "앨범", "할 일", "채팅", "가정통신문", "날씨", "시간표", "메모", "설정"] if album_on
+                    else ["홈", "한자", "영어", "근무표", "할 일", "채팅", "가정통신문", "날씨", "시간표", "메모", "설정"])
         check(tpage.locator("#sidebar [data-tab]:visible").count() == len(want_nav),
               "태블릿: 메뉴 %d개(설정 포함)" % len(want_nav))
         nav_labels = [t.strip() for t in tpage.evaluate("""() => Array.from(document.querySelectorAll('#sidebar [data-tab]'))

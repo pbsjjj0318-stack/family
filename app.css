@@ -956,9 +956,9 @@ body.dayopen{overflow:hidden}
   white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 4px rgba(16,40,80,.05);
 }
 .msg.me .bubble{
-  background:var(--blue);border-color:var(--blue);color:#fff;
+  background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a;
   border-bottom-left-radius:16px;border-bottom-right-radius:6px;
-  box-shadow:0 2px 8px rgba(37,99,235,.18);
+  box-shadow:0 1px 4px rgba(37,99,235,.10);
 }
 .mtime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--soft);white-space:nowrap;padding-bottom:3px}
 /* 입력줄 — 폰에서는 하단 탭 바로 위에 붙어 있습니다 */
@@ -984,4 +984,83 @@ body.dayopen{overflow:hidden}
   .chatlist{padding-bottom:6px}
   /* 넓은 화면에서는 읽기 좋은 폭으로 가운데 */
   #viewChat .sectionhead,#viewChat #chatBody,#viewChat .chatbar,#viewChat .chatlock{max-width:760px;margin-left:auto;margin-right:auto}
+}
+
+/* ===================== 새 채팅 알림 =====================
+   1) 화면 위쪽 알림 배너(.chattoast) — 채팅 탭이 아닐 때 새 메시지가 오면
+   2) 채팅 탭 빨간 점(.chatbadge) — 안 읽은 메시지가 있을 때
+   3) 채팅 탭의 알림 허용 버튼(.chatnotify) */
+
+/* 아이콘 위에 점을 얹기 위한 자리 */
+.tiwrap,.sbiwrap{position:relative;display:inline-flex;align-items:center;justify-content:center}
+.chatbadge{
+  position:absolute;top:-2px;right:-7px;width:11px;height:11px;border-radius:50%;
+  background:#e5372e;border:2px solid #fff;box-shadow:0 1px 4px rgba(229,55,46,.55);
+  animation:chatdotpulse 1.8s ease-in-out infinite;
+}
+.chatbadge[hidden]{display:none}
+@keyframes chatdotpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){.chatbadge{animation:none}}
+
+/* 위쪽 알림 배너 */
+.chattoast{
+  position:fixed;z-index:40;
+  top:calc(8px + env(safe-area-inset-top));left:12px;right:12px;
+  max-width:460px;margin:0 auto;
+  display:flex;align-items:flex-start;gap:10px;
+  background:rgba(255,255,255,.98);
+  border:1px solid var(--blue-line);border-left:5px solid var(--blue);
+  border-radius:16px;padding:10px 10px 10px 12px;
+  box-shadow:0 10px 26px rgba(16,40,80,.20),0 2px 6px rgba(16,40,80,.10);
+  backdrop-filter:saturate(180%) blur(10px);
+  cursor:pointer;
+  animation:chattoastin .26s cubic-bezier(.2,.9,.3,1.2);
+}
+.chattoast[hidden]{display:none}
+.chattoast.park{border-left-color:var(--park)}
+.chattoast.mom{border-left-color:var(--mom)}
+.chattoast.yeju{border-left-color:var(--yeju)}
+@keyframes chattoastin{from{opacity:0;transform:translateY(-14px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.chattoast{animation:none}}
+.ctava{
+  flex:0 0 auto;width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:19px;
+  background:#eef1f6;border:1px solid var(--line);
+}
+.chattoast.park .ctava{background:var(--park-bg);border-color:#cfe0ff}
+.chattoast.mom .ctava{background:var(--mom-bg);border-color:#f7d3e6}
+.chattoast.yeju .ctava{background:var(--yeju-bg);border-color:#cdeccb}
+.ctbody{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:1px}
+.cthead{display:flex;align-items:baseline;gap:7px;min-width:0}
+.ctname{font-size:14.5px;font-weight:800;color:var(--blue);letter-spacing:-.2px;white-space:nowrap}
+.chattoast.park .ctname{color:var(--park)}
+.chattoast.mom .ctname{color:var(--mom)}
+.chattoast.yeju .ctname{color:var(--yeju)}
+.cttime{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
+.cttext{
+  font-size:15.5px;font-weight:700;color:var(--txt);line-height:1.35;letter-spacing:-.2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.ctclose{
+  flex:0 0 auto;width:28px;height:28px;border:0;border-radius:50%;
+  background:#f1f5fb;color:#64748b;font-size:13px;font-weight:800;line-height:1;
+  display:flex;align-items:center;justify-content:center;padding:0;
+}
+.ctclose:active{background:#e2e8f2}
+
+/* 채팅 탭 머리말 — 메시지 수 + 알림 허용 버튼 */
+.chatheadright{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.chatheadright .count{margin-left:0}
+.chatnotify{
+  flex:0 0 auto;border:1px solid var(--blue-line);background:#fff;color:var(--blue);
+  border-radius:999px;padding:5px 11px;font:inherit;font-size:13px;font-weight:800;
+  line-height:1.25;letter-spacing:-.3px;white-space:nowrap;
+}
+.chatnotify:active{background:var(--blue-bg)}
+.chatnotify.on{background:var(--blue-bg);border-color:#a9c4fb;color:var(--blue-d)}
+.chatnotify.off{background:#f4f6fa;border-color:#e2e8f2;color:#8b97a9}
+.chatnotify[hidden]{display:none}
+/* 가정통신문 등 다른 화면의 머리말 폭을 건드리지 않게 */
+@media (max-width:360px){
+  .chatnotify{font-size:12.5px;padding:5px 9px}
 }

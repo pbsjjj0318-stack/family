@@ -72,7 +72,13 @@ export class FamilyStore {
         : fsMod.getFirestore(app);
       this._fb = { appMod, authMod, fsMod, app, auth, db };
       /* 리디렉션 로그인으로 돌아온 경우 결과를 받아 둡니다. */
-      try { await authMod.getRedirectResult(auth); } catch (e) { /* 무시 */ }
+      try {
+        await authMod.getRedirectResult(auth);
+      } catch (e) {
+        this.redirectError = (e && e.code) ? e.code : String(e);
+        this.authError = this.redirectError;
+        console.warn('[family] 리디렉션 로그인 오류', this.redirectError, e);
+      }
       this.mode = 'firebase';
       this.ready = true;
       return { mode: 'firebase' };
@@ -102,32 +108,17 @@ export class FamilyStore {
     if (this.mode !== 'firebase') return null;
     const { authMod, auth } = this._fb;
     const provider = new authMod.GoogleAuthProvider();
-    /* 폰(안드로이드·아이폰)에서는 팝업이 막히므로 리디렉션 방식으로 로그인합니다. */
-    const touch = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
     try {
-      if (touch) {
-        await authMod.signInWithRedirect(auth, provider);
-        return null;
-      }
       const result = await authMod.signInWithPopup(auth, provider);
       return result.user;
     } catch (err) {
       const code = err && err.code ? err.code : '';
-      const fallback = code === 'auth/popup-blocked'
-        || code === 'auth/popup-closed-by-user'
-        || code === 'auth/cancelled-popup-request'
-        || code === 'auth/operation-not-supported-in-this-environment'
-        || code === 'auth/web-storage-unsupported';
-      if (fallback) {
-        try {
-          await authMod.signInWithRedirect(auth, provider);
-          return null;
-        } catch (err2) {
-          this.authError = err2 && err2.code ? err2.code : String(err2);
-          throw err2;
-        }
-      }
       this.authError = code || String(err);
+      /* 팝업이 막힌 경우에만 리디렉션으로 넘어갑니다. */
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        await authMod.signInWithRedirect(auth, provider);
+        return null;
+      }
       throw err;
     }
   }

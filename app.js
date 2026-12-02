@@ -1122,7 +1122,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v26 · app.css v28 · hanja.js v2 · words.js v1 · 캐시 dj-family-v32</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v27 · app.css v28 · hanja.js v2 · words.js v1 · 캐시 dj-family-v32</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -3204,6 +3204,9 @@ function showGate(kind, email) {
   if (kind === 'signin') {
     title.textContent = '예주 가족';
     text.textContent = '가족 셋이 함께 보는 앱입니다. 허용된 구글 계정으로 들어와 주세요.';
+    if (store.redirectError) {
+      text.textContent = '구글 로그인에서 돌아오지 못했어요. (' + store.redirectError + ')';
+    }
     btn.hidden = false;
     btn.textContent = '구글 계정으로 들어가기';
     btn.onclick = async () => {

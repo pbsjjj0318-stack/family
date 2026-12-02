@@ -1126,7 +1126,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v18 · app.css v21 · hanja.js v2 · 캐시 dj-family-v24</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v19 · app.css v21 · hanja.js v2 · 캐시 dj-family-v25</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1383,7 +1383,7 @@ function renderHanja() {
     rows.push(`<li class="hjrow${isToday ? ' today' : ''}${isDone ? ' done' : ''}">
       <span class="hjday">${WEEK[d.getDay()]}</span>
       <span class="hjminichar" aria-hidden="true">${esc(h.han)}</span>
-      <span class="hjminimean">${esc(h.mean)} ${esc(h.eum)}</span>
+      <span class="hjminimean">${esc(h.mean)} <b class="hjred">${esc(h.eum)}</b></span>
       <span class="hjminicheck" aria-hidden="true">${isDone ? '✓' : ''}</span>
     </li>`);
   }

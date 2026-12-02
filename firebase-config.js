@@ -16,12 +16,12 @@
  */
 window.FAMILY_CONFIG = {
   firebase: {
-    apiKey: '',
-    authDomain: '',
-    projectId: '',
-    storageBucket: '',
-    messagingSenderId: '',
-    appId: ''
+    apiKey: 'AIzaSyDRZSA1Jx5XVyE_ZYJs5ZO0y9qyrR3c-XY',
+    authDomain: 'famaily-app.firebaseapp.com',
+    projectId: 'famaily-app',
+    storageBucket: 'famaily-app.firebasestorage.app',
+    messagingSenderId: '384872248553',
+    appId: '1:384872248553:web:49c1f1756177968f53ac78'
   },
 
   // 문서 하나에 전체 상태를 담습니다: families/{familyId}

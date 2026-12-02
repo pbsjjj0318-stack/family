@@ -88,6 +88,7 @@ const ui = {
   dailyDate: null,
   supplyDate: null,
   author: 'park',
+  memoOwner: 'park',     /* 메모 화면 ‘전달 사항’에서 고른 받는 사람 */
   member: 'park',       /* 구성원 카드에서 고른 사람 (기본: 박병수) */
   dayStamp: null,
   photoIndex: -1,
@@ -176,10 +177,16 @@ function withDefaults(raw) {
   /* 가정통신문 보관함 (새 기능) */
   if (!Array.isArray(st.letters)) st.letters = [];
   st.letters = st.letters.map((l) => {
-    const item = Object.assign({ id: uid('lt'), title: '', date: '', owner: 'yeju', photoId: '', createdAt: '' }, l || {});
+    const item = Object.assign({ id: uid('lt'), title: '', date: '', owner: 'yeju', photoId: '', photoIds: [], createdAt: '' }, l || {});
     if (!MEMBERS[item.owner]) item.owner = 'yeju';
     if (!Array.isArray(item.items)) item.items = [];
     item.items = item.items.map((it) => Object.assign({ id: uid('li'), text: '', done: false }, it || {}));
+    /* 사진 — 예전 항목은 photoId 한 장, 2026-12-02 부터는 photoIds 여러 장. 둘 다 읽습니다. */
+    const ids = (Array.isArray(item.photoIds) ? item.photoIds : [])
+      .map((x) => String(x || '')).filter(Boolean);
+    if (item.photoId && ids.indexOf(item.photoId) < 0) ids.unshift(item.photoId);
+    item.photoIds = ids;
+    item.photoId = ids[0] || '';
     return item;
   });
   /* 사람별 전달사항 — 홈 구성원 카드의 ‘💬 전달사항’ */
@@ -196,6 +203,24 @@ function withDefaults(raw) {
   });
   if (!Array.isArray(st.memos.shopping)) st.memos.shopping = [];
   if (!Array.isArray(st.memos.notes)) st.memos.notes = [];
+
+  /* 메모의 ‘전달 사항’(작성자별 글)을 홈 구성원 카드의 전달사항(st.notices) 하나로 합칩니다.
+     남은 메모 글이 있을 때만 한 번 옮기고 notes 를 비우므로, 다음부터는 다시 옮기지 않습니다. */
+  if (st.memos.notes.length) {
+    st.memos.notes.slice().reverse().forEach((n) => {
+      if (!n || !String(n.text || '').trim()) return;
+      const id = 'notice-mig-' + String(n.id || uid('note'));
+      if (st.notices.some((x) => x.id === id)) return;
+      st.notices.push({
+        id,
+        owner: MEMBERS[n.author] ? n.author : 'park',
+        text: String(n.text).trim(),
+        done: !!n.done,
+        createdAt: n.at || ''
+      });
+    });
+    st.memos.notes = [];
+  }
   return st;
 }
 
@@ -1041,15 +1066,28 @@ function isLetterPhoto(p) {
   return String(p.name || p.caption || '').indexOf('가정통신문_') === 0;
 }
 
+function letterPhotoIds(letter) {
+  const ids = (Array.isArray(letter.photoIds) ? letter.photoIds.slice() : [])
+    .map((x) => String(x || '')).filter(Boolean);
+  if (letter.photoId && ids.indexOf(letter.photoId) < 0) ids.push(letter.photoId);
+  return ids;
+}
+
+/* 가정통신문 사진 — 한 장이면 예전처럼 한 칸, 여러 장이면 2~3열 썸네일. */
 function letterPhotoHtml(letter) {
-  if (!letter.photoId) return '';
-  const p = PHOTOS.find((x) => x.id === letter.photoId);
-  if (!p) return '<p class="mempty">사진을 불러오는 중…</p>';
-  const src = thumbSrc(p);
-  const inner = src
-    ? `<img src="${esc(src)}" alt="${esc(letter.title || '가정통신문')}">`
-    : '<span class="phloading">사진 불러오는 중</span>';
-  return `<button type="button" class="letterthumb" data-act="open-photo" data-id="${esc(p.id)}"${src ? '' : ` data-photo="${esc(p.id)}"`} aria-label="가정통신문 사진 크게 보기">${inner}</button>`;
+  const ids = letterPhotoIds(letter);
+  if (!ids.length) return '';
+  const cols = ids.length === 1 ? 'n1' : (ids.length === 2 ? 'n2' : 'n3');
+  const thumbs = ids.map((id, i) => {
+    const p = PHOTOS.find((x) => x.id === id);
+    const label = (letter.title || '가정통신문') + (ids.length > 1 ? ' ' + (i + 1) + '장' : '');
+    const src = p ? thumbSrc(p) : '';
+    const inner = src
+      ? `<img src="${esc(src)}" alt="${esc(label)}">`
+      : '<span class="phloading">사진 불러오는 중</span>';
+    return `<button type="button" class="letterthumb" data-act="open-photo" data-id="${esc(id)}"${src ? '' : ` data-photo="${esc(id)}"`} aria-label="${esc(label)} 크게 보기">${inner}</button>`;
+  }).join('');
+  return `<div class="letterthumbs ${cols}">${thumbs}</div>`;
 }
 
 function letterCardHtml(l) {
@@ -1122,11 +1160,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v28 · app.css v29 · hanja.js v2 · words.js v1 · 캐시 dj-family-v32</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v29 · app.css v30 · hanja.js v2 · words.js v1 · 캐시 dj-family-v35</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·날씨·구성원 카드를 한눈에 보고, 한자는 ‘한자’ 메뉴에서 매일 한 자씩, 영어는 ‘영어’ 메뉴에서 매일 한 단어씩 봐요. 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이에요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·날씨·구성원 카드를 한눈에 보고, 한자는 ‘한자’ 메뉴에서 매일 한 자씩, 영어는 ‘영어’ 메뉴에서 매일 한 단어씩 봐요. 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1666,7 +1704,7 @@ function yejuDailyHtml() {
     ? items.map((it) => `
       <div class="checkrow${done[it.id] ? ' done' : ''}">
         <button type="button" class="chk${done[it.id] ? ' on' : ''}" data-act="toggle-daily" data-id="${esc(it.id)}" aria-pressed="${done[it.id] ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
-        <span class="txt">${esc(it.text)}</span>
+        <button type="button" class="txt dailyedit" data-act="edit-daily-item" data-id="${esc(it.id)}" aria-label="내용 고치기">${esc(it.text)}<svg class="editpencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>
         <button type="button" class="xbtn" data-act="del-daily-item" data-id="${esc(it.id)}" aria-label="목록에서 빼기">✕</button>
       </div>`).join('')
     : '<div class="empty">매일 하는 일을 하나 넣어 두세요.<br>넣은 항목은 날짜마다 새로 체크합니다.</div>';
@@ -1678,7 +1716,7 @@ function yejuDailyHtml() {
       <input type="text" name="text" placeholder="매일 할 일 추가 (예: 일기 쓰기)" enterkeyhint="done">
       <button type="submit" class="btn primary">추가</button>
     </form>
-    <p class="footnote">날짜가 바뀌면 체크가 새로 시작됩니다. ✕는 그 항목을 목록에서 뺍니다.</p>`;
+    <p class="footnote">날짜가 바뀌면 체크가 새로 시작됩니다. 글자를 누르면 내용을 고칠 수 있고, ✕는 그 항목을 목록에서 뺍니다.</p>`;
 }
 
 function yejuSupplyHtml() {
@@ -1726,6 +1764,23 @@ function yejuSupplyHtml() {
     <p class="footnote">기본 준비물은 요일마다 정해 두고, 그날만 필요한 것은 ‘추가’로 넣습니다. 체크는 날짜별로 따로 남습니다.</p>`;
 }
 
+function memoNoticeRowHtml(n) {
+  const owner = MEMBERS[n.owner] ? n.owner : 'park';
+  const m = MEMBERS[owner];
+  return `<div class="note${n.done ? ' done' : ''}">
+    <div class="notehead">
+      <span class="who ${esc(owner)}">${esc(WHO[owner] || m.name)}</span>
+      <span class="when">${esc(fmtTime(n.createdAt))}</span>
+      <span style="flex:1"></span>
+      <button type="button" class="xbtn" data-act="del-notice" data-id="${esc(n.id)}" aria-label="전달사항 삭제">✕</button>
+    </div>
+    <div class="mrow notice">
+      <button type="button" class="chk chk-sm ${esc(owner)}${n.done ? ' on' : ''}" data-act="toggle-notice" data-id="${esc(n.id)}" aria-pressed="${n.done ? 'true' : 'false'}" aria-label="확인 표시">✓</button>
+      <span class="txt">${esc(n.text)}</span>
+    </div>
+  </div>`;
+}
+
 function renderMemo() {
   const shop = S.memos.shopping;
   const doneCount = shop.filter((x) => x.done).length;
@@ -1738,22 +1793,16 @@ function renderMemo() {
       </div>`).join('')
     : '<div class="empty">장볼 것이 없어요.<br>필요한 것을 적어 두세요.</div>';
 
-  const notes = S.memos.notes.slice().reverse();
-  const noteRows = notes.length
-    ? notes.map((n) => `
-      <div class="note">
-        <div class="notehead">
-          <span class="who ${esc(n.author || 'park')}">${esc(WHO[n.author] || n.author || '가족')}</span>
-          <span class="when">${esc(fmtTime(n.at))}</span>
-          <span style="flex:1"></span>
-          <button type="button" class="xbtn" data-act="del-note" data-id="${esc(n.id)}" aria-label="삭제">✕</button>
-        </div>
-        <p class="notetext">${esc(n.text)}</p>
-      </div>`).join('')
-    : '<div class="empty">아직 남긴 말이 없어요.<br>“우유 사 와” 같은 짧은 전달 사항을 남겨 보세요.</div>';
+  /* 전달 사항 — 홈 구성원 카드와 같은 데이터(S.notices)입니다. */
+  const notices = (S.notices || []).slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)
+    || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  const noticeRows = notices.length
+    ? notices.map(memoNoticeRowHtml).join('')
+    : '<div class="empty">아직 남긴 말이 없어요.<br>“우유 사 와” 같은 짧은 전달사항을 남겨 보세요.</div>';
 
-  const authorBar = ['park', 'mom', 'yeju'].map((k) =>
-    `<button type="button" class="${ui.author === k ? 'on' : ''}" data-act="pick-author" data-who="${k}">${WHO[k]}</button>`).join('');
+  const pickOwner = MEMBERS[ui.memoOwner] ? ui.memoOwner : 'park';
+  const ownerBar = MEMBER_KEYS.map((k) =>
+    `<button type="button" class="${pickOwner === k ? 'on' : ''}" data-act="pick-owner" data-owner="${k}">${MEMBERS[k].emoji} ${esc(MEMBERS[k].role)}</button>`).join('');
 
   document.getElementById('viewMemo').innerHTML = `
     <div class="sectionhead"><h2>장보기 목록</h2>
@@ -1766,15 +1815,16 @@ function renderMemo() {
     </form>
 
     <div class="sectionhead" style="margin-top:26px"><h2>전달 사항</h2></div>
-    <form data-form="add-note" class="card" autocomplete="off">
-      <div class="authorbar">${authorBar}</div>
+    <form data-form="add-notice" class="card" autocomplete="off">
+      <div class="label noticepick">누구에게</div>
+      <div class="typerow ownertype noticetype">${ownerBar}<input type="hidden" name="owner" value="${pickOwner}"></div>
       <textarea name="text" placeholder="가족에게 남길 말 (예: 오늘 저녁 7시에 도착해요)"></textarea>
       <div class="addrow">
         <button type="submit" class="btn primary block">남기기</button>
       </div>
     </form>
-    <div class="card pad0">${noteRows}</div>
-    <p class="footnote">글을 남길 때 누가 쓰는지 골라 주세요. 가족이 함께 보면 이름이 함께 뜹니다.</p>`;
+    <div class="card pad0">${noticeRows}</div>
+    <p class="footnote">받는 사람을 골라 남기면 그 사람 홈 카드의 💬 전달사항에 그대로 뜹니다. 체크·삭제는 어느 화면에서 해도 함께 바뀌어요.</p>`;
 }
 
 /* ===================== 앨범 ===================== */
@@ -2358,6 +2408,24 @@ function openNoticeModal(owner) {
   if (input) setTimeout(() => input.focus(), 60);
 }
 
+/* ---- 매일 할 일 고치기 (글자만 바꿈 — id 는 그대로라 날짜별 체크가 유지됩니다) ---- */
+
+function openDailyEditModal(id) {
+  const it = (S.yeju.daily || []).find((x) => x.id === id);
+  if (!it) return;
+  openModal('매일 할 일 고치기', `
+    <form data-form="save-daily" data-id="${esc(it.id)}" autocomplete="off">
+      <div class="field">
+        <div class="label">내용</div>
+        <input type="text" name="text" value="${esc(it.text)}" enterkeyhint="done">
+        <p class="hint">이미 체크해 둔 날짜의 표시는 그대로 남습니다.</p>
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
+    </form>`);
+  const input = document.querySelector('#modal input[name="text"]');
+  if (input) setTimeout(() => { input.focus(); input.select(); }, 60);
+}
+
 /* ---- 가정통신문 추가 ---- */
 
 function openLetterModal() {
@@ -2378,8 +2446,8 @@ function openLetterModal() {
       </div>
       <div class="field">
         <div class="label">사진 (선택)</div>
-        <input type="file" name="photo" accept="image/*">
-        <p class="hint">종이 가정통신문을 찍어 두면 나중에 다시 볼 수 있어요. 사진은 앨범과 같은 곳에 저장됩니다.</p>
+        <input type="file" name="photo" accept="image/*" multiple>
+        <p class="hint">사진 여러 장을 한 번에 고를 수 있어요. 종이 가정통신문을 찍어 두면 나중에 다시 볼 수 있어요. 사진은 앨범과 같은 곳에 저장됩니다.</p>
       </div>
       <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
     </form>`);
@@ -2595,6 +2663,7 @@ document.addEventListener('click', async (e) => {
       const hidden = form.querySelector('[name="owner"]');
       if (hidden) hidden.value = el.dataset.owner;
       form.querySelectorAll('.ownertype [data-owner]').forEach((b) => b.classList.toggle('on', b === el));
+      if (form.closest('#viewMemo')) ui.memoOwner = el.dataset.owner;
       break;
     }
     case 'yeju-tab':
@@ -2736,6 +2805,9 @@ document.addEventListener('click', async (e) => {
       }
       break;
     }
+    case 'edit-daily-item':
+      openDailyEditModal(id);
+      break;
     case 'toggle-base': {
       const t = ui.supplyDate || todayYmd();
       const key = 'b:' + el.dataset.name;
@@ -2903,14 +2975,16 @@ document.addEventListener('submit', async (e) => {
         .map((s) => ({ id: uid('li'), text: s, done: false }));
       const btn = form.querySelector('button[type="submit"]');
       if (btn) { btn.disabled = true; btn.textContent = '저장 중…'; }
-      let photoId = '';
-      let photoFailed = '';
+      /* 사진은 고른 장수만큼 모두 저장합니다(여러 장 선택). */
+      const photoIds = [];
+      let failedCount = 0;
+      const failedNames = [];
       const input = form.querySelector('input[name="photo"]');
-      const file = input && input.files && input.files[0] ? input.files[0] : null;
-      if (file) {
+      const files = input && input.files ? Array.from(input.files) : [];
+      for (let i = 0; i < files.length; i += 1) {
         try {
-          const small = await shrinkImage(file);
-          photoId = await album.save({
+          const small = await shrinkImage(files[i]);
+          const pid = await album.save({
             date,
             caption: '가정통신문_' + title,
             kind: 'letter',
@@ -2922,24 +2996,33 @@ document.addEventListener('submit', async (e) => {
             h: small.h,
             bytes: small.blob.size
           });
-          await refreshPhotos();
+          photoIds.push(pid);
         } catch (err) {
           console.warn('[family] 가정통신문 사진을 저장하지 못했습니다.', err);
-          photoFailed = err && err.message ? err.message : '사진을 저장하지 못했습니다.';
+          failedCount += 1;
+          failedNames.push(files[i].name || '사진');
         }
+        if (btn && files.length > 1) btn.textContent = '사진 저장 중… ' + (i + 1) + '/' + files.length;
+      }
+      if (photoIds.length) {
+        try { await refreshPhotos(); } catch (err) { /* 사진 목록은 다음에 다시 읽습니다. */ }
       }
       S.letters.push({
         id: uid('letter'),
         title,
         date,
         owner: 'yeju',
-        photoId,
+        photoId: photoIds[0] || '',
+        photoIds,
         items,
         createdAt: new Date().toISOString()
       });
       closeModal();
       commit();
-      if (photoFailed) window.alert('사진은 저장하지 못했어요. ' + photoFailed);
+      if (failedCount) {
+        window.alert(files.length + '장 중 ' + failedCount + '장은 저장하지 못했어요.'
+          + (failedNames.length ? ' (' + failedNames.join(', ') + ')' : ''));
+      }
       break;
     }
 
@@ -3054,6 +3137,16 @@ document.addEventListener('submit', async (e) => {
       form.reset();
       commit();
       break;
+
+    case 'save-daily': {
+      const it = (S.yeju.daily || []).find((x) => x.id === form.dataset.id);
+      if (!it) { closeModal(); return; }
+      if (!text) { window.alert('내용을 적어 주세요.'); return; }
+      it.text = text;
+      closeModal();
+      commit();
+      break;
+    }
 
     case 'add-extra': {
       if (!text) return;
@@ -3277,6 +3370,8 @@ async function loadAndRender() {
     console.warn('[family] 저장된 내용을 불러오지 못했습니다.', err);
   }
   S = withDefaults(raw);
+  /* 메모의 옛 ‘전달 사항’을 홈 전달사항으로 옮겼다면 그 결과를 바로 저장합니다(한 번만). */
+  if (raw && raw.memos && Array.isArray(raw.memos.notes) && raw.memos.notes.length) store.save(S);
   if (!ui.dailyDate) ui.dailyDate = todayYmd();
   if (!ui.supplyDate) ui.supplyDate = todayYmd();
   store.subscribe((st) => {

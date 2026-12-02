@@ -70,6 +70,10 @@ def main():
         ctx = b.new_context(viewport={"width": 390, "height": 844},
                             device_scale_factor=2, is_mobile=True, has_touch=True,
                             locale="ko-KR", timezone_id="Asia/Seoul")
+        # 로그인 화면을 건너뛰도록 검사에서만 파이어베이스 설정을 비웁니다(미리보기 모드).
+        ctx.route("**/firebase-config.js", lambda route: route.fulfill(
+            status=200, headers={"Content-Type": "application/javascript; charset=utf-8"},
+            body="window.FAMILY_CONFIG = { firebase: {}, familyId: 'main', allowedEmails: [] };"))
         page = ctx.new_page()
         page.on("console", lambda m: errors.append("%s: %s" % (m.type, m.text)) if m.type in ("error", "warning") else None)
         page.on("pageerror", lambda e: errors.append("pageerror: %s" % e))
@@ -206,6 +210,9 @@ def main():
 
         # 태블릿(1024) — 왼쪽 메뉴에서 영어 탭
         ctx2 = b.new_context(viewport={"width": 1024, "height": 768}, locale="ko-KR", timezone_id="Asia/Seoul")
+        ctx2.route("**/firebase-config.js", lambda route: route.fulfill(
+            status=200, headers={"Content-Type": "application/javascript; charset=utf-8"},
+            body="window.FAMILY_CONFIG = { firebase: {}, familyId: 'main', allowedEmails: [] };"))
         page2 = ctx2.new_page()
         page2.on("console", lambda m: errors.append("%s: %s" % (m.type, m.text)) if m.type in ("error", "warning") else None)
         page2.on("pageerror", lambda e: errors.append("pageerror: %s" % e))

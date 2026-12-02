@@ -112,6 +112,10 @@ input,select,textarea{font-family:inherit}
 .checkrow:last-child{border-bottom:0}
 .checkrow .txt{flex:1;min-width:0;font-size:18px;font-weight:600;line-height:1.35;word-break:break-word}
 .checkrow.done .txt{color:var(--soft);text-decoration:line-through;font-weight:600}
+/* 예주 > 매일: 글자를 누르면 내용 고치기 — 아주 약한 연필 표시만 */
+.dailyedit{display:flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;margin:0;text-align:left;font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dailyedit:active{opacity:.6}
+.dailyedit .editpencil{flex:0 0 auto;width:11px;height:11px;fill:none;stroke:#c9d3e2;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .chk{
   flex:0 0 auto;width:29px;height:29px;border-radius:10px;
   border:2px solid #c9d3e4;background:#fff;color:#fff;
@@ -261,6 +265,16 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .who.yeju{background:var(--green-bg);color:var(--green)}
 .when{color:var(--soft);font-size:14px;font-weight:700}
 .notetext{margin:7px 0 0;font-size:17.5px;font-weight:600;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+/* 메모의 전달 사항 — 홈 구성원 카드와 같은 데이터를 받는 사람 이름 배지와 함께 */
+.note .mrow{padding:0;margin:2px 0 0;align-items:flex-start}
+.note .mrow .txt{font-size:17px;line-height:1.5}
+.note.done .mrow .txt{color:var(--soft);text-decoration:line-through}
+.note .chk.park.on{background:var(--park);border-color:var(--park)}
+.note .chk.mom.on{background:var(--mom);border-color:var(--mom)}
+.note .chk.yeju.on{background:var(--yeju);border-color:var(--yeju)}
+.noticepick{display:block;font-size:15px;font-weight:800;color:var(--muted);margin:0 2px 7px}
+.noticetype{margin-bottom:10px}
+.noticetype button[data-owner="park"].on{background:var(--park-bg);border-color:var(--park);color:var(--park)}
 .authorbar{display:flex;gap:7px;margin-bottom:9px}
 .authorbar button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 0;font-size:15.5px;font-weight:800;color:var(--muted)}
 .authorbar button.on{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
@@ -553,6 +567,13 @@ body.dayopen{overflow:hidden}
 }
 .letterthumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 .letterthumb .phloading{display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;color:#9fb0c9;font-size:13px;font-weight:700}
+/* 여러 장 — 2~3열 썸네일 */
+.letterthumbs{display:grid;gap:7px;margin:0 0 10px}
+.letterthumbs.n1{grid-template-columns:1fr;max-width:170px}
+.letterthumbs.n2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:280px}
+.letterthumbs.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.letterthumbs .letterthumb{width:100%;max-width:none;margin:0}
+.letterthumbs.n3 .letterthumb .phloading{font-size:11.5px}
 .litems{list-style:none;margin:0;padding:0}
 .litem{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #f2f6fb;font-size:17px;font-weight:600}
 .litem:last-child{border-bottom:0}

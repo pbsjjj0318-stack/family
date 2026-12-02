@@ -178,6 +178,15 @@ def ba_items(ds):
 
 
 
+def academy_rows(plan):
+    """openAcademyModal 과 같은 규칙으로 저장된 plan 을 (시간, 내용) 줄로 나뉘니다."""
+    out = []
+    for s in [x.strip() for x in str(plan or '').split('/') if x.strip()]:
+        m = re.match(r'^\s*(\d{1,2}(?::\d{2})?(?:\s*~\s*\d{0,2}(?::\d{2})?)?)\s+(.*)$', s)
+        out.append((m.group(1).replace(' ', ''), m.group(2)) if m else ('', s))
+    return out
+
+
 class MockAlbum:
     """앱스 스크립트 웹 앱 가짜 서버(앨범 스위치를 켰을 때만 씀).
     - GET  : callback 이 오면 JSONP(스크립트), 아니면 JSON 으로 응답
@@ -1156,17 +1165,23 @@ def main():
               "가정통신문: 빈 상태 안내")
         page.click('[data-act="open-letter-add"]')
         page.wait_for_selector("#modal:not([hidden])")
+        check(page.locator('#modal input[name="photo"]').get_attribute("multiple") is not None,
+              "가정통신문: 사진 파일 선택이 여러 장(multiple)")
+        check("여러 장" in page.locator('#modal input[name="photo"]').evaluate("el => el.closest('.field').innerText"),
+              "가정통신문: ‘여러 장을 한 번에’ 안내")
         page.fill('#modal input[name="title"]', "12월 현장학습 안내")
         page.fill('#modal textarea[name="items"]', "현장학습 동의서\n도시락\n물")
-        page.set_input_files('#modal input[name="photo"]', [photo_paths[0]])
+        page.set_input_files('#modal input[name="photo"]', photo_paths)
         page.click('#modal button[type="submit"]')
-        page.wait_for_selector("#viewLetters .lcard", timeout=30000)
-        page.wait_for_timeout(600)
+        page.wait_for_selector("#viewLetters .lcard", timeout=60000)
+        page.wait_for_timeout(800)
         check(page.locator("#viewLetters .lcard").count() == 1, "가정통신문: 사진과 함께 추가")
         check(page.locator("#viewLetters .ltitle", has_text="12월 현장학습 안내").count() == 1, "가정통신문: 제목 표시")
         check(page.locator("#viewLetters .litem").count() == 3, "가정통신문: 챙길 것 3줄")
         page.wait_for_selector("#viewLetters .letterthumb img", timeout=30000)
-        check(page.locator("#viewLetters .letterthumb img").count() == 1, "가정통신문: 사진 썸네일")
+        page.wait_for_function("() => document.querySelectorAll('#viewLetters .letterthumb img').length === 2", timeout=30000)
+        check(page.locator("#viewLetters .letterthumb").count() == 2, "가정통신문: 고른 사진 2장이 모두 썸네일")
+        check(page.locator("#viewLetters .letterthumbs.n2").count() == 1, "가정통신문: 여러 장은 2열 썸네일")
 
         rows = page.evaluate("""() => new Promise((resolve) => {
           const req = indexedDB.open('dj-family-photos', 1);
@@ -1182,11 +1197,23 @@ def main():
           req.onerror = () => resolve([]);
         })""")
         letter_rows = [r for r in rows if r["kind"] == "letter"]
-        check(len(letter_rows) == 1, "가정통신문 사진: 별도 종류(kind=letter)로 저장")
-        check(bool(letter_rows) and letter_rows[0]["caption"].startswith("가정통신문_"),
+        check(len(letter_rows) == 2, "가정통신문 사진: 2장 모두 별도 종류(kind=letter)로 저장 (%d장)" % len(letter_rows))
+        check(bool(letter_rows) and all(r["caption"].startswith("가정통신문_") for r in letter_rows),
               "가정통신문 사진: 설명이 ‘가정통신문_…’")
-        check(bool(letter_rows) and max(letter_rows[0]["w"], letter_rows[0]["h"]) == 1080,
-              "가정통신문 사진: 긴 변 1080px 로 축소")
+        check(bool(letter_rows) and all(max(r["w"], r["h"]) == 1080 for r in letter_rows),
+              "가정통신문 사진: 모두 긴 변 1080px 로 축소")
+        letter_ids = page.evaluate("""() => {
+            const st = JSON.parse(localStorage.getItem('dj-family-v1') || '{}');
+            const l = (st.letters || [])[0] || {};
+            return { ids: l.photoIds || [], first: l.photoId || '' };
+        }""")
+        check(len(letter_ids["ids"]) == 2 and len(set(letter_ids["ids"])) == 2,
+              "가정통신문: photoIds 에 2장 기록")
+        check(letter_ids["first"] == letter_ids["ids"][0], "가정통신문: 예전 항목용 photoId 도 함께 남김")
+
+        if args.shots == "1":
+            page.screenshot(path=os.path.join(OUT, "family_letter_multi_390.png"), full_page=True)
+            print("스크린샷:", os.path.join(OUT, "family_letter_multi_390.png"))
 
         page.locator("#viewLetters .litem", has_text="도시락").locator(".chk").click()
         page.wait_for_timeout(250)
@@ -1431,7 +1458,7 @@ def main():
         page.wait_for_selector("#modal:not([hidden])")
         page.fill('#modal input[name="vehicle"]', other_orig_veh)
         # 원래 일정을 줄로 되돌린다
-        orig_rows = [(p.split(' ', 1)[0], p.split(' ', 1)[1] if ' ' in p else '') for p in other_orig_plan.split(' / ') if p.strip()]
+        orig_rows = academy_rows(other_orig_plan)
         while page.locator('#modal .acrow').count() < len(orig_rows):
             page.click('[data-act="add-academy-row"]')
         while page.locator('#modal .acrow').count() > len(orig_rows):
@@ -1476,6 +1503,37 @@ def main():
         page.wait_for_timeout(200)
         check(page.locator("#viewYeju .checkrow.done").count() == 1, "예주: 이전 날짜 체크 유지")
 
+        # ---- 매일: 글자를 누르면 내용 고치기 (id·체크 그대로) ----
+        daily_first = page.locator("#viewYeju .dailyedit").first
+        check(daily_first.count() == 1, "예주: 매일 항목 글자가 고치기 버튼")
+        daily_id = daily_first.get_attribute("data-id")
+        daily_old = page.evaluate("() => { const b = document.querySelector('#viewYeju .dailyedit'); return b ? b.childNodes[0].textContent.trim() : ''; }")
+        daily_first.click()
+        page.wait_for_selector("#modal:not([hidden])")
+        check(page.input_value('#modal input[name="text"]') == daily_old,
+              "예주: 수정 창에 기존 글자가 들어 있음 (%s)" % daily_old)
+        if args.shots == "1":
+            page.wait_for_timeout(400)
+            page.screenshot(path=os.path.join(OUT, "family_daily_edit_390.png"))
+            print("스크린샷:", os.path.join(OUT, "family_daily_edit_390.png"))
+        page.fill('#modal input[name="text"]', "일기 쓰고 가방 싸기")
+        page.click('#modal button[type="submit"]')
+        page.wait_for_timeout(400)
+        check(page.locator("#viewYeju .checkrow", has_text="일기 쓰고 가방 싸기").count() == 1,
+              "예주: 매일 항목 내용 수정 반영")
+        fixed = page.locator("#viewYeju .dailyedit", has_text="일기 쓰고 가방 싸기")
+        check(fixed.get_attribute("data-id") == daily_id, "예주: 수정해도 항목 id 그대로 (%s)" % daily_id)
+        check(page.locator("#viewYeju .checkrow.done", has_text="일기 쓰고 가방 싸기").count() == 1,
+              "예주: 수정해도 체크 표시 유지")
+        check(page.locator("#viewYeju .checkrow", has_text=daily_old).count() == 0,
+              "예주: 예전 글자는 남지 않음")
+        page.click('[data-act="daily-next"]')
+        page.wait_for_timeout(250)
+        check(page.locator("#viewYeju .checkrow", has_text="일기 쓰고 가방 싸기").count() == 1,
+              "예주: 다른 날짜에도 바뀐 글자")
+        page.click('[data-act="daily-prev"]')
+        page.wait_for_timeout(250)
+
         page.click('[data-act="yeju-tab"][data-key="supply"]')
         page.wait_for_timeout(200)
         page.fill('form[data-form="add-extra"] input[name="text"]', "우산")
@@ -1508,12 +1566,31 @@ def main():
         page.wait_for_timeout(300)
         check(page.locator("#viewMemo .checkrow", has_text="계란").count() == 0, "메모: 완료 항목 지우기")
 
-        page.click('[data-act="pick-author"][data-who="mom"]')
-        page.fill('form[data-form="add-note"] textarea[name="text"]', "저녁 7시에 도착해요")
-        page.click('form[data-form="add-note"] button[type="submit"]')
+        # 메모의 ‘전달 사항’은 홈 구성원 카드와 같은 데이터 — 받는 사람을 고른다.
+        page.click('#viewMemo [data-act="pick-owner"][data-owner="mom"]')
+        page.fill('form[data-form="add-notice"] textarea[name="text"]', "저녁 7시에 도착해요")
+        page.click('form[data-form="add-notice"] button[type="submit"]')
         page.wait_for_timeout(300)
-        check(page.locator("#viewMemo .note", has_text="저녁 7시에 도착해요").count() == 1, "메모: 전달 사항 남기기")
-        check(page.locator("#viewMemo .note .who", has_text="엄마").count() == 1, "메모: 작성자 표시")
+        memo_row = page.locator("#viewMemo .note", has_text="저녁 7시에 도착해요")
+        check(memo_row.count() == 1, "메모: 전달 사항 남기기")
+        check(memo_row.locator(".who").inner_text().strip() == "엄마", "메모: 받는 사람 배지(엄마)")
+        check(memo_row.locator(".chk").count() == 1, "메모: 목록에 확인 체크")
+        check(page.locator('#viewMemo .authorbar').count() == 0, "메모: 작성자 고르기(authorbar) 없음")
+        if args.shots == "1":
+            page.screenshot(path=os.path.join(OUT, "family_memo_notice_390.png"), full_page=True)
+            print("스크린샷:", os.path.join(OUT, "family_memo_notice_390.png"))
+
+        # 메모에서 남긴 글이 홈 엄마 카드에 그대로 뜨고, 홈에서 체크하면 메모에도 바뀐다.
+        open_tab(page, "home")
+        page.click("#viewHome .mtab.mom")
+        page.wait_for_timeout(300)
+        check(page.locator("#viewHome .mcard.mom .mrow.notice", has_text="저녁 7시에 도착해요").count() == 1,
+              "메모 → 홈 엄마 카드에 같은 전달사항")
+        page.locator("#viewHome .mcard.mom .mrow.notice", has_text="저녁 7시에 도착해요").locator(".chk").click()
+        page.wait_for_timeout(300)
+        open_tab(page, "memo")
+        check(page.locator("#viewMemo .note.done", has_text="저녁 7시에 도착해요").count() == 1,
+              "홈에서 확인 체크 → 메모 목록에도 완료 표시")
 
         page.fill('form[data-form="add-shop"] input[name="text"]', "지울 것")
         page.click('form[data-form="add-shop"] button[type="submit"]')
@@ -1522,12 +1599,14 @@ def main():
         page.wait_for_timeout(300)
         check(page.locator("#viewMemo .checkrow", has_text="지울 것").count() == 0, "메모: 장보기 삭제")
 
-        page.fill('form[data-form="add-note"] textarea[name="text"]', "지울 글")
-        page.click('form[data-form="add-note"] button[type="submit"]')
+        page.fill('form[data-form="add-notice"] textarea[name="text"]', "지울 글")
+        page.click('form[data-form="add-notice"] button[type="submit"]')
         page.wait_for_timeout(300)
         page.locator("#viewMemo .note", has_text="지울 글").locator(".xbtn").click()
         page.wait_for_timeout(300)
         check(page.locator("#viewMemo .note", has_text="지울 글").count() == 0, "메모: 전달 사항 삭제")
+        check(page.locator("#viewMemo .note", has_text="저녁 7시에 도착해요").count() == 1,
+              "메모: 다른 전달사항은 그대로")
 
         # ===== 11) 설정 =====
         open_tab(page, "settings")
@@ -1595,7 +1674,7 @@ def main():
         page.click('[data-act="edit-academy"][data-day="%s"]' % acad_day)
         page.wait_for_selector("#modal:not([hidden])")
         page.fill('#modal input[name="vehicle"]', acad_orig_veh)
-        restore_rows = [tuple(p.split(' ', 1)) if ' ' in p and p.split(' ', 1)[0].replace(':','').replace('~','').isdigit() else ('', p) for p in acad_orig_plan.split(' / ') if p.strip()]
+        restore_rows = academy_rows(acad_orig_plan)
         page.click('#modal .acrow .ac_del')
         # 고친 3줄을 다 지워 한 줄만 남기고 비운 뒤, 원래 줄을 다시 채웁니다.
         while page.locator('#modal .acrow').count() > 1:
@@ -1733,6 +1812,50 @@ def main():
 
         check(len(errors) == 0, "폰: 콘솔 오류 0건" + ("" if not errors else " → " + json.dumps(errors[:5], ensure_ascii=False)))
         ctx.close()
+
+        # ============ 옛 메모 전달사항 이관 (한 번만) ============
+        mctx = new_phone_ctx(browser)
+        mpage = mctx.new_page()
+        merrors = []
+        mpage.on("console", lambda m: merrors.append(m.text) if m.type == "error" else None)
+        mpage.on("pageerror", lambda e: merrors.append("pageerror: " + str(e)))
+        mpage.on("dialog", lambda d: d.accept())
+        mpage.goto(url, wait_until="load")
+        mpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        mpage.evaluate("""() => {
+          const st = JSON.parse(localStorage.getItem('dj-family-v1') || '{}') || {};
+          st.memos = st.memos || {};
+          st.memos.shopping = [];
+          st.notices = [];
+          st.memos.notes = [
+            { id: 'old1', text: '엄마한테 우유 사 오라고', author: 'mom', at: '2026-11-30T10:00:00.000Z' },
+            { id: 'old2', text: '예주 준비물 챙기기', author: 'yeju', at: '2026-11-30T11:00:00.000Z', done: true },
+            { id: 'old3', text: '   ', author: 'park', at: '2026-11-30T12:00:00.000Z' }
+          ];
+          localStorage.setItem('dj-family-v1', JSON.stringify(st));
+        }""")
+        mpage.reload(wait_until="load")
+        mpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        mpage.wait_for_timeout(900)
+        mstate = mpage.evaluate("() => JSON.parse(localStorage.getItem('dj-family-v1') || '{}')")
+        mnotices = mstate.get("notices") or []
+        check(len(mnotices) == 2, "옛 메모 이관: 빈 글을 뺀 유효한 2건만 (현재 %d건)" % len(mnotices))
+        check((mstate.get("memos") or {}).get("notes") == [], "옛 메모 이관: memos.notes 를 비움")
+        check(sorted(n.get("owner") for n in mnotices) == ["mom", "yeju"],
+              "옛 메모 이관: 작성자 → 받는 사람(엄마·예주)")
+        yeju_mig = [n for n in mnotices if n.get("owner") == "yeju"]
+        check(bool(yeju_mig) and yeju_mig[0].get("done") is True, "옛 메모 이관: 확인(done) 유지")
+        mpage.click("#viewHome .mtab.mom")
+        mpage.wait_for_timeout(300)
+        check(mpage.locator("#viewHome .mcard.mom .mrow.notice", has_text="엄마한테 우유 사 오라고").count() == 1,
+              "옛 메모 이관: 홈 엄마 카드에 표시")
+        mpage.reload(wait_until="load")
+        mpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        mpage.wait_for_timeout(900)
+        mstate2 = mpage.evaluate("() => JSON.parse(localStorage.getItem('dj-family-v1') || '{}')")
+        check(len(mstate2.get("notices") or []) == 2, "옛 메모 이관: 새로고침해도 다시 옮기지 않음")
+        check(len(merrors) == 0, "옛 메모 이관: 콘솔 오류 0건" + ("" if not merrors else " → " + json.dumps(merrors[:3], ensure_ascii=False)))
+        mctx.close()
 
         # ============ 예주 오늘 타임스케줄 (시각을 화요일 16:40으로 고정) ============
         yctx = clock_ctx(browser, "2026-12-01T16:40:00+09:00")
@@ -1950,6 +2073,7 @@ def main():
         )
         route_weather(tctx)
         route_baeccha(tctx)
+        route_preview(tctx)
         tpage = tctx.new_page()
         terrors = []
         tpage.on("console", lambda m: terrors.append(m.text) if m.type == "error" else None)

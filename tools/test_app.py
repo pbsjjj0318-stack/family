@@ -366,15 +366,13 @@ def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
 
 
 def open_tab(page, tab):
-    """폰: 하단 탭 중 있으면 그 탭, 나머지는 더보기에서(날씨·설정은 메뉴에서 뺐으므로 URL로 엽니다)."""
-    if tab in ("home", "hanja", "album", "todos"):
+    """폰: 하단 탭(홈·시간표·한자·영어·근무표·할 일)에 있으면 그 탭,
+    나머지(가정통신문·날씨·메모·설정·더보기)는 하단에 없으므로 goTab 으로 엽니다."""
+    bar_tabs = ("home", "yeju", "hanja", "english", "shift", "todos", "album")
+    if tab in bar_tabs and page.locator('#tabbar button[data-tab="%s"]:visible' % tab).count():
         page.click('#tabbar button[data-tab="%s"]' % tab)
-    elif tab in ("weather", "settings"):
-        page.evaluate("(t) => window.goTab && window.goTab(t) || (location.hash = '#' + t)", tab)
     else:
-        page.click('#tabbar button[data-tab="more"]')
-        page.wait_for_selector("#viewMore .moreitem")
-        page.click('#viewMore .moreitem[data-tab="%s"]' % tab)
+        page.evaluate("(t) => window.goTab ? window.goTab(t) : (location.hash = '#' + t)", tab)
     page.wait_for_timeout(250)
 
 
@@ -789,8 +787,8 @@ def main():
         bar = page.locator("#previewBar")
         check(bar.is_visible() and "미리보기 모드" in bar.inner_text(), "미리보기 모드 띠 표시")
 
-        # ===== 2) 홈 대시보드 뼈대 =====
-        check(page.locator("#viewHome .calcard").count() == 1, "홈: 달력 카드")
+        # ===== 2) 홈 대시보드 뼈대 (배차 달력은 근무표 탭으로 옮김) =====
+        check(page.locator("#viewHome .calcard").count() == 0, "홈: 달력 카드는 빠짐(근무표 탭으로 이동)")
         check(page.locator("#viewHome .evcard").count() == 1 and not page.locator("#viewHome .evcard").is_visible(),
               "홈: 일정 카드는 꺼 둠(코드는 남기고 숨김)")
         check(page.locator("#viewHome .wxcard").count() == 1, "홈: 날씨 카드")
@@ -852,14 +850,14 @@ def main():
         check(ytodo["beforeTl"] is not False, "홈: 할 일 줄은 학원 타임라인보다 위")
 
         wxy = page.locator("#viewHome .wxcard").bounding_box()["y"]
-        caly = page.locator("#viewHome .calcard").bounding_box()["y"]
-        check(wxy < caly,
-              "홈(폰): 날씨 카드가 달력보다 위 (날씨 y=%.0f < 달력 y=%.0f)" % (wxy, caly))
+        mcy = page.locator("#viewHome .mcard").bounding_box()["y"]
+        check(wxy < mcy,
+              "홈(폰): 날씨 카드가 맨 위 (날씨 y=%.0f < 구성원 카드 y=%.0f)" % (wxy, mcy))
         # ===== 2-3) 구성원 카드: 한 장에 사람 탭 3개 =====
         check(page.locator("#viewHome .mcard").count() == 1, "홈: 구성원 카드는 한 장")
         tabs = page.locator("#viewHome .mtab")
         tab_texts = [" ".join(t.split()) for t in tabs.all_inner_texts()]
-        check(tabs.count() == 3 and [t.split(" ")[0] for t in tab_texts] == ["🐻", "🐰", "🐥"],
+        check(tabs.count() == 3 and [t.split(" ")[0] for t in tab_texts] == ["🐲", "🐵", "🐥"],
               "구성원 탭: 3개 (%s)" % " / ".join(tab_texts))
         check(all(n in t for n, t in zip(["박병수", "정진주", "박예주"], tab_texts)), "구성원 탭: 이름 표시")
         check(all(n in t for n, t in zip(["아빠", "엄마", "예주"], tab_texts)), "구성원 탭: 역할 표시")
@@ -918,7 +916,10 @@ def main():
         page.click("#viewHome .mtab.park")
         page.wait_for_timeout(250)
 
-        # ===== 3) 배차 달력 (배차조회 앱 달력을 그대로) =====
+        # ===== 3) 근무표 탭 = 배차 달력 (배차조회 앱 달력을 그대로) =====
+        open_tab(page, "shift")
+        check(page.locator(".tabbar button[data-tab='shift'][aria-label], .tabbar button[data-tab='shift']").count() == 1,
+              "폰: 하단 탭에 근무표")
         page.wait_for_selector("#calCard .cald.am", timeout=20000)   # 배차표 JSON 을 받아 칸을 칠함
         check(page.locator("#calCard .calhead .caltitle").inner_text().strip() == this_month_title,
               "달력: 이번 달 제목(%s)" % this_month_title)
@@ -940,7 +941,8 @@ def main():
             ds = "%s-%02d" % (prefix, day_no)
             exp[ds] = ba_expected(ds)
         cal_cells = page.evaluate("""() => Array.from(document.querySelectorAll('#calCard .cald')).map((b) => ({
-            date: b.dataset.date, cls: b.className, bg: getComputedStyle(b).backgroundColor }))""")
+            date: b.dataset.date, cls: b.className, bg: getComputedStyle(b).backgroundColor,
+            color: getComputedStyle(b.querySelector('.dn')).color }))""")
         check(len(cal_cells) == last_day, "달력: 이번 달 날짜 %d칸" % last_day)
         want_cls = {"am": "am", "pm": "pm", "off": "off", "noname": "noname", "notable": None}
         wrong = []
@@ -956,14 +958,21 @@ def main():
             check(False, "달력: 날짜별 색이 배차표와 어긋남 → %s" % str(wrong[:4]))
         else:
             check(True, "달력: 날짜마다 오전·오후·휴무 색이 실제 배차표와 일치 (%d칸)" % len(cal_cells))
-        want_bg = {"am": "rgb(220, 252, 231)", "pm": "rgb(219, 234, 254)", "off": "rgb(254, 226, 226)"}
+        want_bg = {"am": "rgb(37, 99, 235)", "pm": "rgb(220, 38, 38)"}
         seen_bg = {}
+        seen_fg = {}
         for c in cal_cells:
             k = want_cls[exp.get(c["date"], "notable")]
             if k and k not in seen_bg:
                 seen_bg[k] = c["bg"]
+                seen_fg[k] = c["color"]
         check(all(seen_bg.get(k) == v for k, v in want_bg.items() if k in seen_bg),
-              "달력: 오전 연두(#dcfce7)·오후 파랑(#dbeafe)·휴무 빨강(#fee2e2) (%s)" % seen_bg)
+              "달력: 오전 파란 바탕(#2563eb)·오후 빨간 바탕(#dc2626) (%s)" % seen_bg)
+        if "off" in seen_fg:
+            check(seen_bg["off"] == "rgba(0, 0, 0, 0)" and seen_fg["off"] == "rgb(185, 28, 28)",
+                  "달력: 휴무는 바탕 없이 진한 빨간 글자 (%s / %s)" % (seen_bg["off"], seen_fg["off"]))
+        check(all(seen_fg.get(k) == "rgb(255, 255, 255)" for k in ("am", "pm") if k in seen_fg),
+              "달력: 오전·오후 칸 숫자는 흰 글자 (%s)" % seen_fg)
         white = [c["bg"] for c in cal_cells if exp.get(c["date"]) == "notable"]
         if white:
             check(white[0] == "rgb(255, 255, 255)", "달력: 표 없는 날은 흰 바탕 (%s)" % white[0])
@@ -981,8 +990,9 @@ def main():
         sel = page.locator("#calCard .cald.on")
         check(sel.count() == 1 and sel.get_attribute("data-date") == today, "달력: 처음엔 오늘 날짜가 선택됨")
         sel_shadow = page.evaluate("() => getComputedStyle(document.querySelector('#calCard .cald.on')).boxShadow")
-        check("2.5px" in sel_shadow and "rgb(29, 78, 216)" in sel_shadow and sel_shadow.count("inset") == 1,
-              "달력: 고른 날짜는 파란 테두리 하나로만 (%s)" % sel_shadow)
+        check("2.5px" in sel_shadow and "4.5px" in sel_shadow and "rgb(29, 78, 216)" in sel_shadow
+              and sel_shadow.count("inset") == 2,
+              "달력: 고른 날짜는 테두리 두 겹으로 표시 (%s)" % sel_shadow)
         check(want_cls[exp.get(today)] is None or want_cls[exp.get(today)] in (sel.get_attribute("class") or ""),
               "달력: 고른 날짜도 교대 색은 그대로")
 
@@ -1030,7 +1040,7 @@ def main():
             check(pop_body.locator(".dpill-am" if it0["shift"] == "am" else ".dpill-pm").count() >= 1,
                   "팝업: 오전/오후 배지")
             check(pop_body.locator(".dcard.am, .dcard.pm, .dcard.today.am, .dcard.today.pm").count() == 1,
-                  "팝업: 그 날 교대 색 카드(오전 연두·오후 파랑)")
+                  "팝업: 그 날 교대 색 카드(오전 파랑·오후 빨강)")
         page.click("#dayPopupClose")
         page.wait_for_timeout(250)
         check(page.locator("#dayPopup").is_hidden(), "팝업: × 버튼으로 닫힘")
@@ -1071,6 +1081,7 @@ def main():
             page.wait_for_timeout(200)
 
         # ===== 4) 날씨 (가짜 응답) — 홈 카드는 간결하게 =====
+        open_tab(page, "home")
         page.wait_for_selector("#viewHome .wxcard .wxnow", timeout=15000)
         check(page.locator("#viewHome .wxdeg").inner_text().strip() == "13°", "홈 날씨: 기온 표시")
         hw = page.locator("#viewHome .wxcard")
@@ -1213,13 +1224,12 @@ def main():
         page.click("#viewHome .mtab.park")
         page.wait_for_timeout(250)
 
-        # ===== 7) 가정통신문 (더보기 탭은 그대로) =====
-        page.click('#tabbar button[data-tab="more"]')
-        page.wait_for_selector("#viewMore .moreitem")
-        check(page.locator('#viewMore .moreitem[data-tab="letters"]', has_text="가정통신문").count() == 1,
-              "더보기: 가정통신문 탭 그대로 유지")
-        page.click('#viewMore .moreitem[data-tab="letters"]')
-        page.wait_for_timeout(250)
+        # ===== 7) 가정통신문 (하단 탭에는 없고 넓은 화면 왼쪽 메뉴에서 엽니다) =====
+        check(page.locator('#tabbar button[data-tab="more"]').count() == 0, "폰: 하단 탭에서 더보기 버튼을 뺌")
+        check(page.locator('#sidebar button[data-tab="letters"]').count() == 1,
+              "넓은 화면 메뉴: 가정통신문 항목 유지")
+        open_tab(page, "letters")
+        page.wait_for_selector("#viewLetters .sectionhead")
         check(page.locator("#viewLetters .empty", has_text="아직 가정통신문이 없어요").count() == 1,
               "가정통신문: 빈 상태 안내")
         page.click('[data-act="open-letter-add"]')
@@ -1398,11 +1408,20 @@ def main():
         jw = jpage.evaluate("""() => {
           const b = document.querySelector('#viewHome .yejucard .ytodo');
           const t = b.querySelector('.ytxt');
+          const cs = getComputedStyle(b);
+          const chk = b.querySelector('.ychk');
+          const plain = document.querySelector('#viewHome .yejucard .yejubox .yrow:not(.ytorow) .v');
           return { h: b.getBoundingClientRect().height, clip: getComputedStyle(t).textOverflow,
+                   white: getComputedStyle(t).whiteSpace, fs: parseFloat(cs.fontSize),
+                   fw: cs.fontWeight, chkW: chk.getBoundingClientRect().width,
+                   plainFs: plain ? parseFloat(getComputedStyle(plain).fontSize) : 0,
                    card: document.querySelector('#viewHome .yejucard').getBoundingClientRect().width,
                    over: b.scrollWidth > b.clientWidth };
         }""")
-        check(jw["clip"] == "ellipsis", "예주 할 일: 길면 말줌임(ellipsis)")
+        check(jw["fs"] >= 17 and int(jw["fw"]) >= 700 and jw["chkW"] >= 20,
+              "예주 할 일: 글씨 %spx·굵기 %s·체크 %spx 로 크게 (%s)" % (jw["fs"], jw["fw"], jw["chkW"], jw["white"]))
+        check(jw["plainFs"] == 17, "예주 할 일: 다른 줄(준비물·숙제) 글씨는 그대로 (%spx)" % jw["plainFs"])
+        check(jw["clip"] == "clip" and jw["white"] == "normal", "예주 할 일: 긴 글은 말줌임 대신 줄바꿈")
         check(not jw["over"], "예주 할 일: 390px 카드 안에서 넘치지 않음")
 
         # ⑤ 홈에서 체크를 누르면 오늘 날짜(dailyDone[오늘])가 바뀜
@@ -1613,8 +1632,8 @@ def main():
         check(page.locator("#viewHanja .hjcheck").get_attribute("aria-pressed") == "false",
               "한자: 다시 누르면 체크 해제")
 
-        open_tab(page, "home")
-        check(page.locator("#viewHome .calcell, #viewHome .caldot").count() == 0,
+        open_tab(page, "shift")
+        check(page.locator("#viewShift .calcell, #viewShift .caldot").count() == 0,
               "달력: 가족 일정 점은 칸에 찍지 않음(배차 색만)")
         if page.locator('#calCard .cald[data-date="2026-12-15"]').count():
             page.click('#calCard .cald[data-date="2026-12-15"]')
@@ -1623,10 +1642,11 @@ def main():
             check(page.locator("#dayPopupBody").inner_text().strip() != "", "팝업: 배차 내용 표시")
             page.keyboard.press("Escape")
             page.wait_for_timeout(200)
+        open_tab(page, "home")
         yrow_n = page.locator("#viewHome .yejubox .yrow").count()
         check(yrow_n == 3, "홈: 예주 오늘 요약(준비물·숙제·할 일 %d줄)" % yrow_n)
 
-        # ===== 9) 예주 (더보기 → 예주) =====
+        # ===== 9) 시간표 (예주 탭) =====
         open_tab(page, "yeju")
         page.wait_for_selector("#viewYeju .subnav")
         check(page.locator("#viewYeju .daycard").count() == 5, "예주: 시간표 5일 표시")
@@ -2020,7 +2040,8 @@ def main():
               "학원 편집: 확인 뒤 원래 시간표로 되돌리기")
 
         # ===== 14) 하단 탭 =====
-        want_tabs = ["홈", "한자", "영어", "앨범", "할 일", "더보기"] if album_on else ["홈", "한자", "영어", "할 일", "더보기"]
+        want_tabs = (["홈", "시간표", "한자", "영어", "근무표", "앨범", "할 일"] if album_on
+                     else ["홈", "시간표", "한자", "영어", "근무표", "할 일"])
         check(page.locator("#tabbar button:visible").count() == len(want_tabs), "폰: 하단 탭 %d개" % len(want_tabs))
         visible_labels = page.evaluate("""() => Array.from(document.querySelectorAll('#tabbar button'))
             .filter((b) => !b.hidden).map((b) => b.querySelector('.tl').textContent)""")
@@ -2055,6 +2076,8 @@ def main():
         route_baeccha(bctx, fail=True)
         bpage = bctx.new_page()
         bpage.goto(url, wait_until="load")
+        bpage.wait_for_selector("#viewHome .dash", timeout=15000)
+        open_tab(bpage, "shift")
         bpage.wait_for_selector("#calCard .cald", timeout=15000)
         bpage.wait_for_timeout(1500)
         check(bpage.locator("#calCard .calhead .caltitle").inner_text().strip() == this_month_title,
@@ -2115,6 +2138,8 @@ def main():
             print("스크린샷:", os.path.join(OUT, "family_member_notice_only_390.png"))
             page.screenshot(path=os.path.join(OUT, "family_v2_phone_390.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_phone_390.png"))
+            open_tab(page, "shift")
+            page.wait_for_timeout(500)
             page.screenshot(path=os.path.join(OUT, "family_cal_phone_390.png"), full_page=True)
             print("스크린샷:", os.path.join(OUT, "family_cal_phone_390.png"))
             pop_day = ([ds for ds in sorted(exp) if exp[ds] == "am"] or sorted(exp))[0]
@@ -2575,8 +2600,8 @@ def main():
 
         check(tpage.locator("#sidebar").is_visible(), "태블릿: 왼쪽 세로 메뉴 표시")
         check(not tpage.locator("#tabbar").is_visible(), "태블릿: 하단 탭은 숨김")
-        want_nav = (["홈", "한자", "영어", "앨범", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"] if album_on
-                    else ["홈", "한자", "영어", "할 일", "가정통신문", "날씨", "예주", "메모", "설정"])
+        want_nav = (["홈", "한자", "영어", "근무표", "앨범", "할 일", "가정통신문", "날씨", "시간표", "메모", "설정"] if album_on
+                    else ["홈", "한자", "영어", "근무표", "할 일", "가정통신문", "날씨", "시간표", "메모", "설정"])
         check(tpage.locator("#sidebar [data-tab]:visible").count() == len(want_nav),
               "태블릿: 메뉴 %d개(설정 포함)" % len(want_nav))
         nav_labels = [t.strip() for t in tpage.evaluate("""() => Array.from(document.querySelectorAll('#sidebar [data-tab]'))
@@ -2589,10 +2614,11 @@ def main():
           return { cal: r('#viewHome .calcard'), ev: r('#viewHome .evcard'), wx: r('#viewHome .wxcard'), members: cards,
                    sidebar: r('#sidebar') };
         }""")
-        check(boxes["cal"]["x"] < boxes["wx"]["x"] and abs(boxes["cal"]["y"] - boxes["wx"]["y"]) < 6,
-              "태블릿: 일정 카드가 빠져 달력과 날씨가 나란히")
+        check(boxes["cal"] is None, "태블릿: 홈에 달력 카드가 없음(근무표 탭으로 이동)")
         check(boxes["ev"]["w"] == 0 and boxes["ev"]["h"] == 0,
               "태블릿: 일정 카드는 자리를 차지하지 않음")
+        check(boxes["wx"] is not None and boxes["wx"]["x"] > boxes["sidebar"]["w"],
+              "태블릿: 홈에는 날씨 카드가 자리를 잡음")
         check(len(boxes["members"]) == 1, "태블릿: 구성원 카드는 한 장")
         tab_x = tpage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .mtab'))
             .map((b) => b.getBoundingClientRect().x)""")
@@ -2614,11 +2640,15 @@ def main():
         tpage.click('#sidebar [data-tab="home"]')
         tpage.wait_for_timeout(400)
 
-        title = tpage.locator("#viewHome .calhead .caltitle").inner_text().strip()
-        tpage.click('#viewHome [data-act="cal-next"]')
+        tpage.click('#sidebar [data-tab="shift"]')
+        tpage.wait_for_selector("#viewShift #calCard .cald", timeout=15000)
+        check(tpage.locator("#viewShift .calhead .caltitle").inner_text().strip() == this_month_title,
+              "태블릿: 근무표 탭에 이번 달 달력")
+        title = tpage.locator("#viewShift .calhead .caltitle").inner_text().strip()
+        tpage.click('#viewShift [data-act="cal-next"]')
         tpage.wait_for_timeout(250)
-        check(tpage.locator("#viewHome .calhead .caltitle").inner_text().strip() != title, "태블릿: 달력 다음 달")
-        tpage.click('#viewHome [data-act="cal-today"]')
+        check(tpage.locator("#viewShift .calhead .caltitle").inner_text().strip() != title, "태블릿: 근무표 달력 다음 달")
+        tpage.click('#viewShift [data-act="cal-today"]')
         tpage.wait_for_timeout(250)
 
         tpage.click('#sidebar [data-tab="weather"]')
@@ -2636,6 +2666,8 @@ def main():
         if args.shots == "1":
             tpage.screenshot(path=os.path.join(OUT, "family_v2_tablet_1024.png"))
             print("스크린샷:", os.path.join(OUT, "family_v2_tablet_1024.png"))
+            tpage.click('#sidebar [data-tab="shift"]')
+            tpage.wait_for_timeout(500)
             tpage.screenshot(path=os.path.join(OUT, "family_cal_tablet_1024.png"))
             print("스크린샷:", os.path.join(OUT, "family_cal_tablet_1024.png"))
             tpage.click('#sidebar [data-tab="letters"]')

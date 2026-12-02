@@ -194,6 +194,11 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .ytodo.on .ychk{background:var(--yeju);border-color:var(--yeju);color:#fff}
 .ytodo .ytxt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ytodo.on .ytxt{color:var(--soft);text-decoration:line-through}
+/* 홈 ‘예주 오늘’ 카드의 할 일만 글씨를 키웁니다(2026-12-02 요청 — 다른 카드는 그대로) */
+.ytorow .ytodos{gap:7px}
+.ytorow .ytodo{font-size:18px;font-weight:800;line-height:1.45;gap:10px;padding:5px 0;color:#16233c}
+.ytorow .ytodo .ychk{flex:0 0 22px;width:22px;height:22px;border-radius:7px;border-width:2px;font-size:14px;font-weight:900}
+.ytorow .ytodo .ytxt{white-space:normal;overflow:visible;text-overflow:clip;letter-spacing:-.2px}
 
 /* 예주 오늘 — 시간순 타임스케줄 */
 .ytlwrap{margin-top:8px;padding-top:8px;border-top:1px solid #f1f4fa}
@@ -340,29 +345,35 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
   color:#43506a;font-size:15.5px;font-weight:800;font-variant-numeric:tabular-nums;
 }
 .cald .dn{position:relative;z-index:1;line-height:1.15}
-.cald.am{background:#dcfce7;color:#1c2b45;font-weight:900;box-shadow:inset 0 0 0 1px #86efac}
-.cald.pm{background:#dbeafe;color:#1c2b45;font-weight:900;box-shadow:inset 0 0 0 1px #93c5fd}
-.cald.off,.cald.noname{background:#fee2e2;color:#1c2b45;font-weight:900;box-shadow:inset 0 0 0 1px #fca5a5}
+/* 2026-12-02 색 변경 — 오전 파란 바탕 · 오후 빨간 바탕 · 휴무는 바탕 없이 진한 빨간 글자 */
+.cald.am{background:#2563eb;color:#fff;font-weight:900;box-shadow:inset 0 0 0 1px #1d4ed8}
+.cald.pm{background:#dc2626;color:#fff;font-weight:900;box-shadow:inset 0 0 0 1px #b91c1c}
+.cald.off,.cald.noname{background:transparent;color:#b91c1c;font-weight:900;box-shadow:none;letter-spacing:-.2px}
 /* 오늘 — 선택테두리와 헷갈리지 않게 아주 옅은 파란 바탕 + 작은 '오늘' 글자 */
-.cald.today{background-image:linear-gradient(rgba(29,78,216,.10),rgba(29,78,216,.10))}
+.cald.today{background-image:linear-gradient(rgba(29,78,216,.10),rgba(29,78,216,.10));padding-top:11px}
+.cald.am.today,.cald.pm.today{background-image:linear-gradient(rgba(0,0,0,.14),rgba(0,0,0,.14))}
 .cald.today::before{
-  content:'오늘';position:absolute;left:0;right:0;top:3px;text-align:center;
-  font-size:9px;line-height:9px;font-weight:900;color:#1d4ed8;letter-spacing:-.2px;opacity:.95;
+  content:'오늘';position:absolute;left:0;right:0;top:1px;text-align:center;
+  font-size:8.5px;line-height:8.5px;font-weight:900;color:#1d4ed8;letter-spacing:-.2px;opacity:.95;
   text-shadow:0 0 2px rgba(255,255,255,.95);
 }
-/* 고른 날짜 — 교대 색은 그대로 둔 채 파란 테두리 하나로만 */
+/* 파란·빨간 바탕 위에서는 '오늘'을 흰 글자로 */
+.cald.am.today::before,.cald.pm.today::before{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* 고른 날짜 — 교대 색은 그대로 둔 채 흰 테두리 + 파란 테두리 두 겹으로 (파란·빨간 칸에서도 보이게) */
 .cald.on,
 .cald.today.on,.cald.am.on,.cald.pm.on,.cald.off.on,.cald.noname.on{
-  box-shadow:inset 0 0 0 2.5px #1d4ed8;
+  box-shadow:inset 0 0 0 2.5px #fff, inset 0 0 0 4.5px #1d4ed8;
 }
 .cald:focus{outline:none}
 .cald:focus-visible:not(.on){outline:2px solid rgba(29,78,216,.6);outline-offset:1px;border-radius:10px}
 .callegend{display:flex;align-items:center;justify-content:center;gap:13px;margin-top:9px;color:#5b6577;font-size:12.5px;font-weight:800}
 .callegend .lg{display:inline-flex;align-items:center;gap:4px}
 .callegend .sw{display:inline-block;width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(20,35,60,.14)}
-.callegend .sw.am{background:#86efac}
-.callegend .sw.pm{background:#93c5fd}
-.callegend .sw.off{background:#fca5a5}
+.callegend .sw.am{background:#2563eb}
+.callegend .sw.pm{background:#dc2626}
+.callegend .sw.off{background:#fff;box-shadow:inset 0 0 0 1.5px #b91c1c}
+.callegend .lg.off{color:#b91c1c;font-weight:900}
+.calfoot-legend{margin:2px 2px 0;text-align:center;color:var(--soft);font-size:13.5px;font-weight:700}
 .calfoot{margin-top:7px;color:var(--soft);font-size:12.5px;font-weight:700;text-align:center}
 .calfoot.err{color:#b91c1c}
 
@@ -402,9 +413,9 @@ body.dayopen{overflow:hidden}
 .dcard.today .dpill-today{font-size:14.5px;padding:4px 12px;box-shadow:0 1px 4px rgba(29,78,216,.35)}
 .dpill-seq{background:#e8eefb;color:#1d4ed8;border:1px solid #cfdcf5}
 .dpill-am{background:#dbeafe;color:#1d4ed8}
-.dpill-pm{background:#ffedd5;color:#c2410c}
+.dpill-pm{background:#fee2e2;color:#b91c1c}
 .dcard.today .dpill-am{background:#1d4ed8;color:#fff}
-.dcard.today .dpill-pm{background:#ea580c;color:#fff}
+.dcard.today .dpill-pm{background:#dc2626;color:#fff}
 .dpill-off{background:#dc2626;color:#fff;font-size:15.5px;padding:4px 13px;font-weight:900;box-shadow:0 2px 6px rgba(220,38,38,.28);letter-spacing:.3px}
 .dcard.dempty{background:#f7f9fc;border-style:dashed;box-shadow:none}
 .dcard.doffcard{background:#fff5f5;border:1.5px solid #fecaca;border-left:5px solid #dc2626}
@@ -425,9 +436,11 @@ body.dayopen{overflow:hidden}
 .dcard.today .dtrips .dtr b{background:#1d4ed8;color:#fff;border-color:#1d4ed8;font-weight:900}
 .dtr b{font-weight:900;color:#1d4ed8;background:#dfe8fd;border:1px solid #c2d3f8;border-radius:7px;padding:1px 4px;font-size:.56em;margin-right:4px;letter-spacing:-.2px;white-space:nowrap}
 .ditem+.ditem{margin-top:12px;padding-top:12px;border-top:1px dashed #d8e2f5}
-.dcard.am{background:#f3fbe8;border-color:#d3eab6;border-left:5px solid #86c33a;padding-left:12px}
-.dcard.pm{background:linear-gradient(180deg,#eaf3ff 0%,#dbe9ff 100%);border-color:#9fbdf2;border-left:5px solid var(--blue);padding-left:12px}
-.dcard.today.am{background:linear-gradient(180deg,#f3fce8 0%,#e4f6cf 100%);border-color:#b9e08c;border-left:7px solid #7cb62f;box-shadow:0 4px 16px rgba(101,163,13,.20),0 0 0 2px rgba(101,163,13,.08)}
+/* 팝업 카드 교대 색도 달력과 같은 계열 — 오전 파랑 · 오후 빨강 */
+.dcard.am{background:#f2f7ff;border-color:#bfd3f6;border-left:5px solid #2563eb;padding-left:12px}
+.dcard.pm{background:#fff5f5;border-color:#f7c6c6;border-left:5px solid #dc2626;padding-left:12px}
+.dcard.today.am{background:linear-gradient(180deg,#eaf3ff 0%,#dbe9ff 100%);border-color:#9fbdf2;border-left:7px solid #2563eb;box-shadow:0 4px 16px rgba(37,99,235,.20),0 0 0 2px rgba(37,99,235,.08)}
+.dcard.today.pm{background:linear-gradient(180deg,#fff1f1 0%,#ffe0e0 100%);border-color:#f5b5b5;border-left:7px solid #dc2626;box-shadow:0 4px 16px rgba(220,38,38,.18),0 0 0 2px rgba(220,38,38,.08)}
 .ditem.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dbig{display:none;margin-top:9px;grid-template-columns:1fr 1fr;gap:8px}
 .ditem.open .dtrips{display:none}
@@ -751,8 +764,7 @@ body.dayopen{overflow:hidden}
   .sub{font-size:15px;margin-top:2px}
   .view{padding:6px 22px 30px}
 
-  .dash-top{grid-template-columns:1.12fr 1fr .96fr;grid-template-areas:"cal ev wx";gap:12px}
-  .dash-top > .calcard{grid-area:cal}
+  .dash-top{grid-template-columns:1fr 1fr;grid-template-areas:"ev wx";gap:12px}
   .dash-top > .evcard{grid-area:ev}
   .dash-top > .wxcard{grid-area:wx}
   .dash-top > .wxcard .wxgrid{grid-template-columns:repeat(2,1fr)}
@@ -766,7 +778,7 @@ body.dayopen{overflow:hidden}
 }
 
 @media (min-width:1180px){
-  .dash-top{grid-template-columns:1.18fr 1fr 1fr;grid-template-areas:"cal ev wx";gap:14px}
+  .dash-top{grid-template-columns:1fr 1fr;grid-template-areas:"ev wx";gap:14px}
   .dash-top > .wxcard .wxdeg{font-size:41px}
   .evlist{max-height:320px}
   .sidebar{flex:0 0 208px;width:208px}
@@ -821,12 +833,12 @@ body.dayopen{overflow:hidden}
 .hjrow.today .hjminimean{color:var(--txt);font-weight:800}
 .hjrow.done .hjminimean{color:var(--soft)}
 
-/* 홈: 일정 카드를 꺼 두었을 때(FEATURES.events=false) 달력·날씨 두 칸으로 */
+/* 홈: 일정 카드를 꺼 두었고 달력도 근무표 탭으로 옮겨(FEATURES.events=false) 날씨 한 칸만 */
 @media (min-width:900px){
-  .dash-top.no-ev{grid-template-columns:1.12fr .96fr;grid-template-areas:"cal wx"}
+  .dash-top.no-ev{grid-template-columns:minmax(0,460px);grid-template-areas:"wx"}
 }
 @media (min-width:1180px){
-  .dash-top.no-ev{grid-template-columns:1.18fr 1fr;grid-template-areas:"cal wx"}
+  .dash-top.no-ev{grid-template-columns:minmax(0,520px);grid-template-areas:"wx"}
 }
 .hjread .hjsame{
   align-self:center;font-size:15.5px;font-weight:700;color:var(--muted);

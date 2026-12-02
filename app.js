@@ -19,8 +19,8 @@ const WHO = { park: '병수', mom: '엄마', yeju: '예주' };
 
 /* 가족 구성원 — 카드 색은 사람마다 다릅니다(테두리·이름 점·체크박스). */
 const MEMBERS = {
-  park: { key: 'park', name: '박병수', role: '아빠', emoji: '🐻' },
-  mom: { key: 'mom', name: '정진주', role: '엄마', emoji: '🐰' },
+  park: { key: 'park', name: '박병수', role: '아빠', emoji: '🐲' },
+  mom: { key: 'mom', name: '정진주', role: '엄마', emoji: '🐵' },
   yeju: { key: 'yeju', name: '박예주', role: '예주', emoji: '🐥' },
   all: { key: 'all', name: '가족 전체', role: '전체', emoji: '👨‍👩‍👧' }
 };
@@ -37,16 +37,17 @@ const FEATURES = { album: false, events: false };
 if (typeof window !== 'undefined') window.FAMILY_FEATURES = FEATURES;
 
 /* 화면 목록 */
-const TABS = ['home', 'hanja', 'english', 'events', 'todos', 'letters', 'weather', 'yeju', 'album', 'memo', 'settings', 'more'];
+const TABS = ['home', 'yeju', 'hanja', 'english', 'shift', 'events', 'todos', 'letters', 'weather', 'album', 'memo', 'settings', 'more'];
 const VIEW_IDS = {
-  home: 'viewHome', hanja: 'viewHanja', english: 'viewEnglish', events: 'viewEvents', todos: 'viewTodos',
-  letters: 'viewLetters', weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum', memo: 'viewMemo',
-  settings: 'viewSettings', more: 'viewMore'
+  home: 'viewHome', hanja: 'viewHanja', english: 'viewEnglish', shift: 'viewShift', events: 'viewEvents',
+  todos: 'viewTodos', letters: 'viewLetters', weather: 'viewWeather', yeju: 'viewYeju', album: 'viewAlbum',
+  memo: 'viewMemo', settings: 'viewSettings', more: 'viewMore'
 };
 const TAB_SUB = {
   home: '오늘 가족 보드',
   hanja: '매일 한 자씩 익히는 한자',
   english: '매일 한 단어씩 외우는 영어',
+  shift: '대진여객 내 배차 달력',
   events: '생일 · 기념일 · 가족 행사',
   todos: '누가 무엇을 할까',
   letters: '예주 학교 가정통신문',
@@ -57,8 +58,9 @@ const TAB_SUB = {
   settings: '앱 설정과 연결',
   more: '다른 화면으로 가기'
 };
-/* 폰 하단 탭은 5개 — 나머지는 ‘더보기’ 안에 있습니다. */
-const MORE_GROUP = ['letters', 'yeju', 'memo'];
+/* 폰 하단 탭 여섯 — 홈 · 시간표 · 한자 · 영어 · 근무표 · 할 일.
+   나머지 화면(가정통신문·날씨·메모·설정)은 넓은 화면의 왼쪽 메뉴에서 엽니다. */
+const MORE_GROUP = [];
 
 const store = new FamilyStore(window.FAMILY_CONFIG || {});
 
@@ -286,7 +288,7 @@ function render() {
   const now = new Date();
   document.getElementById('topToday').textContent = fmtMonthDayWeek(now);
   document.getElementById('topSub').textContent = TAB_SUB[ui.tab] || '';
-  /* 폰 하단 탭은 5칸(앨범을 끄면 4칸)이라 ‘더보기’ 안의 화면은 더보기를 켜 둡니다. */
+  /* 폰 하단 탭은 여섯 칸이고, 하단에 없는 화면(가정통신문·날씨·메모·설정)은 넓은 화면의 메뉴에서 엽니다. */
   document.querySelectorAll('#sidebar [data-tab]').forEach((b) => {
     b.classList.toggle('active', b.dataset.tab === ui.tab);
   });
@@ -302,6 +304,7 @@ function render() {
     home: renderHome,
     hanja: renderHanja,
     english: renderEnglish,
+    shift: renderShift,
     events: renderEvents,
     todos: renderTodos,
     letters: renderLetters,
@@ -327,7 +330,6 @@ function renderHome() {
   document.getElementById('viewHome').innerHTML = `
     <div class="dash">
       <div class="dash-top${FEATURES.events ? '' : ' no-ev'}">
-        <section class="card dashcard calcard" id="calCard">${calendarHtml()}</section>
         <section class="card dashcard evcard"${FEATURES.events ? '' : ' hidden'}>
           <div class="dhead">
             <h2 class="dtitle">📅 일정</h2>
@@ -348,6 +350,15 @@ function renderHome() {
         : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
     </div>`;
   loadWeather();
+}
+
+/* ===== 근무표 탭 — 대진여객 배차 달력을 홈에서 이리로 옮겼습니다(2026-12-02 요청). ===== */
+function renderShift() {
+  document.getElementById('viewShift').innerHTML = `
+    <div class="dash">
+      <section class="card dashcard calcard" id="calCard">${calendarHtml()}</section>
+      <p class="calfoot-legend">날짜를 누르면 그 날 내 배차를 볼 수 있어요.</p>
+    </div>`;
   baLoadMonth(calMonthKey());
 }
 
@@ -365,10 +376,11 @@ function calDate() {
   return ui.calDate;
 }
 
-/* ===== 배차 달력 =====
+/* ===== 근무표용 배차 달력 (2026-12-02 홈에서 근무표 탭으로 이동) =====
    대진여객 배차조회 앱(https://pbsjjj0318-stack.github.io/baeccha/)의 달력을 그대로 가져왔습니다.
    · 기준 기사님은 박병수 님 한 분으로 고정입니다.
-   · 색: 오전 연두(#dcfce7) · 오후 파랑(#dbeafe) · 휴무·표에 이름 없음 빨강(#fee2e2) · 표 없는 날 흰 바탕
+   · 색(2026-12-02 변경): 오전 파란 바탕(#2563eb) · 오후 빨간 바탕(#dc2626) ·
+     휴무는 바탕 없이 날짜 숫자만 진한 빨간색(#b91c1c) · 표 없는 날 흰 바탕
    · 가족 일정은 달력 칸에 섞지 않습니다 — 오른쪽 일정 카드와 일정 탭 목록에만 둡니다.
    · 배차 자료는 배차조회 앱이 배포하는 공개 JSON을 그대로 읽습니다.
        목록  https://pbsjjj0318-stack.github.io/baeccha/data/index.json
@@ -545,7 +557,7 @@ function baLoadMonth(ym) {
 }
 
 function baRepaintCalendar() {
-  if (ui.tab !== 'home') return;
+  if (ui.tab !== 'shift') return;
   const box = document.getElementById('calCard');
   if (box) box.innerHTML = calendarHtml();
   if (baPopupDate) baRenderDayPopup();
@@ -591,7 +603,7 @@ function calendarHtml() {
     <div class="callegend">
       <span class="lg"><i class="sw am"></i>오전</span>
       <span class="lg"><i class="sw pm"></i>오후</span>
-      <span class="lg"><i class="sw off"></i>휴무</span>
+      <span class="lg off"><i class="sw off"></i>휴무</span>
     </div>
     ${BA.indexState === 'error' ? '<div class="calfoot err">배차표를 불러오지 못했어요. 잠시 뒤 ↻로 다시 불러와 주세요.</div>' : ''}`;
 }
@@ -1185,8 +1197,9 @@ function renderLetters() {
 function renderMore() {
   const items = [
     ['letters', '📄', '가정통신문', '예주 학교 가정통신문과 챙길 것'],
-    ['yeju', '🎒', '예주', '학교 시간표 · 학원 · 숙제 · 준비물'],
-    ['memo', '📝', '메모', '장보기 목록과 전달 사항']
+    ['weather', '☁️', '날씨', '양산 물금 날씨'],
+    ['memo', '📝', '메모', '장보기 목록과 전달 사항'],
+    ['settings', '⚙️', '설정', '앱 설정과 연결']
   ];
   document.getElementById('viewMore').innerHTML = `
     <div class="sectionhead"><h2>더보기</h2></div>
@@ -1211,11 +1224,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v31 · app.css v32 · hanja.js v2 · words.js v1 · 캐시 dj-family-v37</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v32 · app.css v33 · hanja.js v2 · words.js v1 · 캐시 dj-family-v38</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">홈에서 달력·날씨·구성원 카드를 한눈에 보고, 한자는 ‘한자’ 메뉴에서 매일 한 자씩, 영어는 ‘영어’ 메뉴에서 매일 한 단어씩 봐요. 가정통신문·예주·메모는 더보기에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(💬 전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물을 봐요. 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;

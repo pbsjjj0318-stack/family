@@ -88,7 +88,8 @@ def main():
               "왼쪽 메뉴에 '영어' 버튼")
         labels = page.evaluate("() => [...document.querySelectorAll('.tabbar button[data-tab]')].filter(b=>!b.hidden).map(b=>b.querySelector('.tl').textContent.trim())")
         print("하단 탭 순서:", labels)
-        check(labels[:3] == ["홈", "한자", "영어"], "하단 탭 순서: 홈 · 한자 · 영어 …")
+        check(labels[:3] == ["홈", "시간표", "한자"], "하단 탭 순서: 홈 · 시간표 · 한자 …")
+        check("영어" in labels and "근무표" in labels, "하단 탭에 영어·근무표 (%s)" % "·".join(labels))
         check(page.locator(".tabbar button[data-tab='english'] .ti").inner_text().strip() == "🔤",
               "영어 탭 아이콘 🔤")
 

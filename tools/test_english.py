@@ -145,6 +145,40 @@ def main():
         check(len(set(r["word"] for r in info["rows"])) == 7, "이번 주 7단어 모두 다름")
         check(all(r["mean"] for r in info["rows"]), "이번 주 목록에 뜻 표시")
         check("200단어" in info["foot"], "안내문 200단어 (%s)" % info["foot"])
+        # ---- 영어 글씨체: 초등 교과서식 Andika (한글은 Jua 그대로) ----
+        try:
+            page.wait_for_function("document.fonts.check('16px Andika')", timeout=15000)
+        except Exception:
+            pass
+        fonts = page.evaluate("""() => {
+          const norm = (el) => el ? getComputedStyle(el).fontFamily : '';
+          const first = (el) => norm(el).split(',')[0].trim().replace(/['"]/g, '');
+          const w = document.querySelector('#viewEnglish .engword');
+          const loaded = (fam) => { let n = 0; document.fonts.forEach((f) => {
+            if (f.family.replace(/['"]/g, '') === fam && f.status === 'loaded') n += 1; }); return n; };
+          return {
+            word: first(w), wordList: norm(w),
+            mini: first(document.querySelector('#viewEnglish .engminiword')),
+            ko: first(document.querySelector('#viewEnglish .engread b')),
+            ex: first(document.querySelector('#viewEnglish .engex')),
+            link: (document.querySelector('link[href*="fonts.googleapis.com/css2"]') || {}).href || '',
+            andika: loaded('Andika'), jua: loaded('Jua'),
+            over: w ? w.scrollWidth > w.clientWidth + 1 : true,
+            h: w ? w.getBoundingClientRect().height : 0
+          };
+        }""")
+        check(fonts["word"] == "Andika", "영어 단어 글씨체: Andika (%s)" % fonts["word"])
+        check("Jua" in fonts["wordList"], "영어 단어 글씨체: 뒤에 Jua 대비 (%s)" % fonts["wordList"])
+        check(fonts["mini"] == "Andika", "이번 주 목록 글씨체도 Andika (%s)" % fonts["mini"])
+        check(fonts["andika"] > 0, "Andika 웹폰트가 실제로 로드됨 (%d조각)" % fonts["andika"])
+        check(fonts["jua"] > 0, "Jua 웹폰트도 그대로 로드됨 (%d조각)" % fonts["jua"])
+        check("Jua" in fonts["link"] and "Andika" in fonts["link"] and "display=swap" in fonts["link"],
+              "폰트 링크에 Jua·Andika 함께, display=swap")
+        check(fonts["ko"] == "Jua" and fonts["ex"] == "Jua",
+              "한글 뜻·예문 글씨는 Jua 그대로 (%s / %s)" % (fonts["ko"], fonts["ex"]))
+        check(not fonts["over"], "390px에서 영어 단어가 잘리지 않음")
+        page.screenshot(path=os.path.join(OUT, "family_english_font_390.png"), full_page=True)
+        print("스크린샷:", os.path.join(OUT, "family_english_font_390.png"))
         page.screenshot(path=os.path.join(OUT, "family_english_390.png"), full_page=True)
 
         # '외웠어요' 체크 → localStorage 저장 → 새로고침해도 유지
@@ -206,6 +240,23 @@ def main():
         page.wait_for_selector("#viewHanja .hjcard")
         page.wait_for_timeout(300)
         check(page.locator("#viewHanja .hjchar").inner_text().strip() == "一", "한자 탭 그대로 (一)")
+
+        # 폰트를 못 받아도(오프라인) 글자가 보이는지 — Jua 로 떨어짐
+        off = ctx.new_page()
+        off.route("**/fonts.googleapis.com/**", lambda r: r.abort())
+        off.route("**/fonts.gstatic.com/**", lambda r: r.abort())
+        off.goto(base + "index.html", wait_until="load")
+        off.wait_for_timeout(900)
+        off.click(".tabbar [data-tab='english']")
+        off.wait_for_selector("#viewEnglish .engword", timeout=15000)
+        off.wait_for_timeout(300)
+        offinfo = off.evaluate("""() => { const w = document.querySelector('#viewEnglish .engword');
+          return { text: w.textContent.trim(), w: w.getBoundingClientRect().width,
+                   h: w.getBoundingClientRect().height, fam: getComputedStyle(w).fontFamily }; }""")
+        check(offinfo["text"] == "apple" and offinfo["w"] > 20 and offinfo["h"] > 20,
+              "폰트를 못 받아도 영어 단어가 보임 (%.0f×%.0fpx)" % (offinfo["w"], offinfo["h"]))
+        check("Jua" in offinfo["fam"], "폰트 실패 시 Jua 로 떨어짐 (%s)" % offinfo["fam"])
+        off.close()
         ctx.close()
 
         # 태블릿(1024) — 왼쪽 메뉴에서 영어 탭

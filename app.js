@@ -818,10 +818,15 @@ function ownerNotices(owner) {
       || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
 }
 
+/* 전달사항 글자 — 누르면 고치기 창이 열립니다(예주 탭 ‘매일’과 같은 방식, 작은 연필 표시). */
+function noticeTextBtnHtml(n) {
+  return `<button type="button" class="txt dailyedit noticeedit" data-act="edit-notice" data-id="${esc(n.id)}" aria-label="내용 고치기"><span class="ntxt">${esc(n.text)}</span><svg class="editpencil" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button>`;
+}
+
 function noticeLineHtml(n) {
   return `<div class="mrow notice${n.done ? ' done' : ''}">
     <button type="button" class="chk chk-sm${n.done ? ' on' : ''}" data-act="toggle-notice" data-id="${esc(n.id)}" aria-pressed="${n.done ? 'true' : 'false'}" aria-label="확인 표시">✓</button>
-    <span class="txt">${esc(n.text)}</span>
+    ${noticeTextBtnHtml(n)}
     <button type="button" class="xbtn" data-act="del-notice" data-id="${esc(n.id)}" aria-label="전달사항 삭제">✕</button>
   </div>`;
 }
@@ -851,13 +856,9 @@ function memberTabHtml(key) {
 }
 
 function memberCardHtml(key) {
-  const m = MEMBERS[key];
-  const list = ownerTodos(key);
-  const left = list.filter((x) => !todoIsDone(x)).length;
-  /* 할 일·전달사항은 접지 않고 항상 전부 펼쳐서 보여 줍니다. */
-  const rows = list.length ? list.map(todoLineHtml).join('') : '<p class="mempty">남은 할 일 없음</p>';
+  /* 💬 전달사항만 — 이 사람에게 남긴 말. 사람마다 따로 쌓입니다.
+     할 일(S.todos)은 이 카드에서 빼고 할 일 탭에서만 보여 줍니다. */
 
-  /* 💬 전달사항 — 이 사람에게 남긴 말. 사람마다 따로 쌓입니다. */
   const notices = ownerNotices(key);
   const nleft = notices.filter((n) => !n.done).length;
   const ncount = !notices.length ? '0건'
@@ -873,21 +874,12 @@ function memberCardHtml(key) {
     <div class="mbody">
       <div class="msect">
         <div class="msechead">
-          <span class="mseclabel">✅ 할 일</span>
-          <span class="mseccount">${list.length ? left + '건 남음 · 모두 ' + list.length + '건' : '0건'}</span>
-        </div>
-        ${rows}
-      </div>
-      <div class="mdivider"></div>
-      <div class="msect">
-        <div class="msechead">
           <span class="mseclabel">💬 전달사항</span>
           <span class="mseccount">${ncount}</span>
         </div>
         ${noticeRows}
       </div>
       <div class="mfoot">
-        <button type="button" class="link" data-act="open-todo-add" data-owner="${key}">+ 할 일 추가</button>
         <button type="button" class="link" data-act="open-notice-add" data-owner="${key}">+ 전달사항 추가</button>
       </div>
     </div>
@@ -898,10 +890,19 @@ function yejuTodayBodyHtml() {
   const t = todayYmd();
   const y = yejuToday(t);
   const tl = yejuTimelineHtml(t, yejuNowMinutes());
+  /* 할 일 — 예주 탭 '매일' 목록(S.yeju.daily)을 오늘 날짜 체크로 보여 줍니다.
+     누르면 예주 탭과 같은 toggle-daily — data-day 로 오늘 날짜를 박아 둡니다. */
+  const daily = Array.isArray(S.yeju.daily) ? S.yeju.daily : [];
+  const ddone = (S.yeju.dailyDone && S.yeju.dailyDone[t]) || {};
+  const dailyRow = daily.length ? `
+      <div class="yrow ytorow"><span class="k">할 일</span><span class="v"><span class="ytodos">${daily.map((it) => {
+        const on = !!ddone[it.id];
+        return `<button type="button" class="ytodo${on ? ' on' : ''}" data-act="toggle-daily" data-id="${esc(it.id)}" data-day="${t}" aria-pressed="${on ? 'true' : 'false'}" aria-label="완료 표시"><span class="ychk" aria-hidden="true">✓</span><span class="ytxt">${esc(it.text)}</span></button>`;
+      }).join('')}</span></span></div>` : '';
   return `
     <div class="yejubox">
       <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
-      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>
+      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>${dailyRow}
     </div>
     ${tl || `<div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>`}`;
 }
@@ -1210,7 +1211,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v30 · app.css v31 · hanja.js v2 · words.js v1 · 캐시 dj-family-v36</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v31 · app.css v32 · hanja.js v2 · words.js v1 · 캐시 dj-family-v37</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1833,7 +1834,7 @@ function memoNoticeRowHtml(n) {
     </div>
     <div class="mrow notice">
       <button type="button" class="chk chk-sm ${esc(owner)}${n.done ? ' on' : ''}" data-act="toggle-notice" data-id="${esc(n.id)}" aria-pressed="${n.done ? 'true' : 'false'}" aria-label="확인 표시">✓</button>
-      <span class="txt">${esc(n.text)}</span>
+      ${noticeTextBtnHtml(n)}
     </div>
   </div>`;
 }
@@ -2532,6 +2533,25 @@ function openDailyEditModal(id) {
   if (input) setTimeout(() => { input.focus(); input.select(); }, 60);
 }
 
+/* ---- 전달사항 고치기 (글자만 — 받는 사람·확인 표시·남긴 시각은 그대로) ---- */
+
+function openNoticeEditModal(id) {
+  const n = (S.notices || []).find((x) => x.id === id);
+  if (!n) return;
+  const owner = MEMBERS[n.owner] ? n.owner : 'park';
+  openModal('전달사항 고치기', `
+    <form data-form="save-notice" data-id="${esc(n.id)}" autocomplete="off">
+      <div class="field">
+        <div class="label">${esc(MEMBERS[owner].emoji + ' ' + MEMBERS[owner].name)}에게 남긴 전달사항</div>
+        <textarea name="text" rows="3" placeholder="전달사항 내용">${esc(n.text)}</textarea>
+        <p class="hint">받는 사람과 확인 표시는 그대로 남습니다.</p>
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
+    </form>`);
+  const ta = document.querySelector('#modal textarea[name="text"]');
+  if (ta) setTimeout(() => { ta.focus(); ta.select(); }, 60);
+}
+
 /* ---- 가정통신문 추가 ---- */
 
 function openLetterModal() {
@@ -2739,6 +2759,9 @@ document.addEventListener('click', async (e) => {
     case 'toggle-notice':
       toggleNotice(id);
       break;
+    case 'edit-notice':
+      openNoticeEditModal(id);
+      break;
     case 'del-notice': {
       const n = (S.notices || []).find((x) => x.id === id);
       if (!n) break;
@@ -2920,7 +2943,8 @@ document.addEventListener('click', async (e) => {
       render();
       break;
     case 'toggle-daily': {
-      const t = ui.dailyDate || todayYmd();
+      /* 홈의 예주 오늘 카드는 data-day 로 오늘 날짜를 지정합니다(예주 탭은 보던 날짜). */
+      const t = el.dataset.day || ui.dailyDate || todayYmd();
       S.yeju.dailyDone[t] = S.yeju.dailyDone[t] || {};
       S.yeju.dailyDone[t][id] = !S.yeju.dailyDone[t][id];
       commit();
@@ -3286,6 +3310,16 @@ document.addEventListener('submit', async (e) => {
       if (!it) { closeModal(); return; }
       if (!text) { window.alert('내용을 적어 주세요.'); return; }
       it.text = text;
+      closeModal();
+      commit();
+      break;
+    }
+
+    case 'save-notice': {
+      const n = (S.notices || []).find((x) => x.id === form.dataset.id);
+      if (!n) { closeModal(); return; }
+      if (!text) { window.alert('전달사항을 적어 주세요.'); return; }
+      n.text = text;
       closeModal();
       commit();
       break;

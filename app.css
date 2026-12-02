@@ -841,3 +841,14 @@ body.dayopen{overflow:hidden}
 .engrow.today .engminimean{color:#33415a;font-weight:800}
 .engrow.done .engminiword{color:var(--soft)}
 .engrow.done .engminimean{color:var(--soft)}
+
+/* 목록 줄 클릭 — 그날 단어·한자를 크게 보기 */
+.engpickbtn,.hjpickbtn{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:0;margin:0;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.engrow:has(.engpickbtn[aria-pressed="true"]),.hjrow:has(.hjpickbtn[aria-pressed="true"]){background:var(--blue-bg);outline:2px solid var(--blue)}
+.engrow:has(.engpickbtn[aria-pressed="true"]) .engday,.hjrow:has(.hjpickbtn[aria-pressed="true"]) .hjday{background:var(--blue);color:#fff}
+.engback,.hjback{margin-top:8px;background:#f2f6fd;color:#33415a}
+/* 영어: 한글 뜻 빨간색 강조 */
+.engread b,.engminimean{color:#e5372e}
+.engrow.done .engminimean{color:#f3b1ab}
+.engrow.today .engminimean{color:#e5372e}
+.engspeak{display:inline-block;margin-left:8px;padding:3px 10px;border:0;border-radius:999px;background:#eef3ff;color:#2b4bd7;font:inherit;font-size:14px;font-weight:800;cursor:pointer}

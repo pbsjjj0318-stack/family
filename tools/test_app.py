@@ -347,9 +347,11 @@ def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
 
 
 def open_tab(page, tab):
-    """폰: 하단 탭 중 있으면 그 탭, 나머지(가정통신문·날씨·예주·메모·설정)는 더보기에서."""
+    """폰: 하단 탭 중 있으면 그 탭, 나머지는 더보기에서(날씨·설정은 메뉴에서 뺐으므로 URL로 엽니다)."""
     if tab in ("home", "hanja", "album", "todos"):
         page.click('#tabbar button[data-tab="%s"]' % tab)
+    elif tab in ("weather", "settings"):
+        page.evaluate("(t) => window.goTab && window.goTab(t) || (location.hash = '#' + t)", tab)
     else:
         page.click('#tabbar button[data-tab="more"]')
         page.wait_for_selector("#viewMore .moreitem")

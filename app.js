@@ -58,7 +58,7 @@ const TAB_SUB = {
   more: '다른 화면으로 가기'
 };
 /* 폰 하단 탭은 5개 — 나머지는 ‘더보기’ 안에 있습니다. */
-const MORE_GROUP = ['letters', 'weather', 'yeju', 'memo', 'settings'];
+const MORE_GROUP = ['letters', 'yeju', 'memo'];
 
 const store = new FamilyStore(window.FAMILY_CONFIG || {});
 
@@ -1104,10 +1104,8 @@ function renderLetters() {
 function renderMore() {
   const items = [
     ['letters', '📄', '가정통신문', '예주 학교 가정통신문과 챙길 것'],
-    ['weather', '☁️', '날씨', '양산 물금 오늘·내일 날씨'],
     ['yeju', '🎒', '예주', '학교 시간표 · 학원 · 숙제 · 준비물'],
-    ['memo', '📝', '메모', '장보기 목록과 전달 사항'],
-    ['settings', '⚙️', '설정', '저장 방식과 앱 정보']
+    ['memo', '📝', '메모', '장보기 목록과 전달 사항']
   ];
   document.getElementById('viewMore').innerHTML = `
     <div class="sectionhead"><h2>더보기</h2></div>
@@ -1132,7 +1130,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v22 · app.css v24 · hanja.js v2 · words.js v1 · 캐시 dj-family-v28</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v23 · app.css v25 · hanja.js v2 · words.js v1 · 캐시 dj-family-v29</span></div>
     </section>
     ${albumHtml}
     <section class="card">
@@ -1372,8 +1370,10 @@ function hjWordHtml(word, eum) {
 function renderHanja() {
   const today = startOfDay(new Date());
   const tKey = ymd(today);
-  const item = hanjaFor(today);
-  const done = hanjaIsDone(tKey);
+  const item = hanjaFor(ui.hanjaPick ? parseYmd(ui.hanjaPick) : today);
+  const picked = ui.hanjaPick && ui.hanjaPick !== tKey;
+  const done = hanjaIsDone(ui.hanjaPick || tKey);
+  const pickDate = ui.hanjaPick ? parseYmd(ui.hanjaPick) : today;
 
   /* 이번 주 월~일 — 오늘 것을 강조합니다. */
   const back = today.getDay() === 0 ? 6 : today.getDay() - 1;
@@ -1387,10 +1387,12 @@ function renderHanja() {
     const isToday = key === tKey;
     const isDone = hanjaIsDone(key);
     rows.push(`<li class="hjrow${isToday ? ' today' : ''}${isDone ? ' done' : ''}">
+      <button type="button" class="hjpickbtn" data-act="hanja-pick" data-date="${key}" aria-pressed="${ui.hanjaPick === key ? 'true' : 'false'}">
       <span class="hjday">${WEEK[d.getDay()]}</span>
       <span class="hjminichar" aria-hidden="true">${esc(h.han)}</span>
       <span class="hjminimean">${esc(h.mean)} <b class="hjred">${esc(h.eum)}</b></span>
       <span class="hjminicheck" aria-hidden="true">${isDone ? '✓' : ''}</span>
+      </button>
     </li>`);
   }
 
@@ -1398,13 +1400,13 @@ function renderHanja() {
     <div class="hjwrap">
       <div class="hjtoday">${fmtMonthDayWeek(today)}</div>
       <section class="card hjcard">
-        <div class="hjlabel">오늘의 한자</div>
+        <div class="hjlabel">${picked ? fmtMonthDayWeek(pickDate) + '의 한자' : '오늘의 한자'}</div>
         <div class="hjchar" role="img" aria-label="${esc(item.mean)} ${esc(item.eum)}">${esc(item.han)}</div>
         <div class="hjread">${item.mean === item.eum
           ? `<b class="hjred">${esc(item.mean)}</b><span class="hjsame">음과 뜻이 같아요</span>`
           : `<b>${esc(item.mean)}</b><span class="hjdot" aria-hidden="true">·</span><b class="hjred">${esc(item.eum)}</b>`}</div>
         <div class="hjwords">${item.words.map((w) => `<span class="hjword">${hjWordHtml(w, item.eum)}</span>`).join('')}</div>
-        <button type="button" class="hjcheck${done ? ' on' : ''}" data-act="hanja-check" data-date="${tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 오늘 외웠어요' : '외웠어요'}</button>
+        <button type="button" class="hjcheck${done ? ' on' : ''}" data-act="hanja-check" data-date="${ui.hanjaPick || tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 외웠어요' : '외웠어요'}</button>${picked ? '\n        <button type="button" class="hjcheck hjback" data-act="hanja-pick" data-date="">오늘 한자로 돌아가기</button>' : ''}
       </section>
       <section class="card hjweekcard">
         <div class="dhead"><h2 class="dtitle">📖 이번 주 한자</h2><span class="dcount">${fmtMonthDay(monday)} ~ ${fmtMonthDay(sunday)}</span></div>
@@ -1442,11 +1444,22 @@ function engIsDone(day) {
   return !!engDoneMap()[day];
 }
 
+function engExHtml(item) {
+  const ex = String(item.ex || '');
+  const w = String(item.en || '').trim();
+  if (!w) return esc(ex);
+  const m = new RegExp('\\b' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(e?s|es|ed|ing)?\\b', 'i').exec(ex);
+  if (!m) return esc(ex);
+  return esc(ex.slice(0, m.index)) + '<b class="hjred">' + esc(m[0]) + '</b>' + esc(ex.slice(m.index + m[0].length));
+}
+
 function renderEnglish() {
   const today = startOfDay(new Date());
   const tKey = ymd(today);
-  const item = engFor(today);
-  const done = engIsDone(tKey);
+  const item = engFor(ui.engPick ? parseYmd(ui.engPick) : today);
+  const picked = ui.engPick && ui.engPick !== tKey;
+  const done = engIsDone(ui.engPick || tKey);
+  const pickDate = ui.engPick ? parseYmd(ui.engPick) : today;
 
   /* 이번 주 월~일 — 오늘 것을 강조합니다. */
   const back = today.getDay() === 0 ? 6 : today.getDay() - 1;
@@ -1460,10 +1473,12 @@ function renderEnglish() {
     const isToday = key === tKey;
     const isDone = engIsDone(key);
     rows.push(`<li class="engrow${isToday ? ' today' : ''}${isDone ? ' done' : ''}">
+      <button type="button" class="engpickbtn" data-act="eng-pick" data-date="${key}" aria-pressed="${ui.engPick === key ? 'true' : 'false'}">
       <span class="engday">${WEEK[d.getDay()]}</span>
       <span class="engminiword">${esc(w.en)}</span>
       <span class="engminimean">${esc(w.ko)}</span>
       <span class="engminicheck" aria-hidden="true">${isDone ? '✓' : ''}</span>
+      </button>
     </li>`);
   }
 
@@ -1471,15 +1486,15 @@ function renderEnglish() {
     <div class="engwrap">
       <div class="engtoday">${fmtMonthDayWeek(today)}</div>
       <section class="card engcard">
-        <div class="englabel">오늘의 영어 단어</div>
+        <div class="englabel">${picked ? fmtMonthDayWeek(pickDate) + '의 영어 단어' : '오늘의 영어 단어'}</div>
         <div class="engword" role="img" aria-label="${esc(item.en)}, ${esc(item.say)}, ${esc(item.ko)}">${esc(item.en)}</div>
         <div class="engread"><b>${esc(item.ko)}</b><span class="engdot" aria-hidden="true">·</span><span class="engsay">${esc(item.say)}</span></div>
         <div class="engipa">${esc(item.ipa)}</div>
         <div class="engexbox">
-          <p class="engex">${esc(item.ex)}</p>
+          <p class="engex">${engExHtml(item)} <button type="button" class="engspeak" data-act="eng-speak" data-text="${esc(item.ex)}" aria-label="영어 발음 듣기">🔊 듣기</button></p>
           <p class="engexko">${esc(item.exKo)}</p>
         </div>
-        <button type="button" class="engcheck${done ? ' on' : ''}" data-act="eng-check" data-date="${tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 오늘 외웠어요' : '외웠어요'}</button>
+        <button type="button" class="engcheck${done ? ' on' : ''}" data-act="eng-check" data-date="${ui.engPick || tKey}" aria-pressed="${done ? 'true' : 'false'}">${done ? '✓ 외웠어요' : '외웠어요'}</button>${picked ? '\n        <button type="button" class="engcheck engback" data-act="eng-pick" data-date="">오늘 단어로 돌아가기</button>' : ''}
       </section>
       <section class="card engweekcard">
         <div class="dhead"><h2 class="dtitle">🔤 이번 주 영어 단어</h2><span class="dcount">${fmtMonthDay(monday)} ~ ${fmtMonthDay(sunday)}</span></div>
@@ -2599,6 +2614,25 @@ document.addEventListener('click', async (e) => {
     }
 
     /* 영어 */
+    case 'hanja-pick':
+      ui.hanjaPick = el.dataset.date || '';
+      render();
+      break;
+    case 'eng-speak': {
+      const txt = el.dataset.text || '';
+      if (txt && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        const u = new window.SpeechSynthesisUtterance(txt);
+        u.lang = 'en-US';
+        u.rate = 0.9;
+        window.speechSynthesis.speak(u);
+      }
+      break;
+    }
+    case 'eng-pick':
+      ui.engPick = el.dataset.date || '';
+      render();
+      break;
     case 'eng-check': {
       const day = el.dataset.date || todayYmd();
       const map = engDoneMap();

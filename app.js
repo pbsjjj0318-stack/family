@@ -1809,11 +1809,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v41 · app.css v41 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v47</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v42 · app.css v42 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v48</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고(‘예주 오늘’의 준비물·숙제 줄을 누르면 오늘 목록이 떠서 거기서 바로 체크할 수 있어요), 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱을 열 때마다 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고(‘예주 오늘’의 준비물·숙제 줄을 누르면 오늘 목록이 떠서 거기서 바로 체크할 수 있어요), 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱이 켜져 있는 동안 2분에 한 번씩 위치가 새로 올라가 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1843,14 +1843,14 @@ function yejuToday(t) {
 }
 
 /* ===================== 예주 오늘 — 위치 연동 =====================
-   예주 폰에서 앱을 열 때마다 그 폰의 위치가 families/main 의 yejuLoc 칸에 남습니다.
+   예주 폰에서 앱이 켜져 있는 동안 2분에 한 번씩 그 폰의 위치가 families/main 의 yejuLoc 칸에 남습니다.
    '예주 오늘' 진행바는 그 위치가 등록한 장소(집·학교·학원…)의 반경 안이면 그 장소의 일정 자리에 🐥 를 맞추고,
    위치가 없거나 2시간 넘게 묵었거나 반경 밖이면 지금처럼 시간표 시간으로 움직입니다(2026-12-03 요청). */
 
 const YEJU_PLACE_NAMES = ['집', '학교', '책나무채움', '리딩리더 영어', '바이올린', '플라톤 독서토론', '수학'];
 const YEJU_PLACE_RADIUS = 150;               /* 장소 기본 반경(미터) */
 const YEJU_LOC_FRESH_MS = 2 * 3600 * 1000;   /* 이만큼 지난 위치는 쓰지 않고 시간표로 돌아갑니다 */
-const YEJU_LOC_AUTO_GAP_MS = 5 * 60 * 1000;  /* 자동 위치 확인은 5분에 한 번만 */
+const YEJU_LOC_AUTO_GAP_MS = 2 * 60 * 1000;  /* 자동 위치 확인은 2분에 한 번만 */
 
 function yejuPlaces() {
   if (!S || !S.yeju || !Array.isArray(S.yeju.places)) return [];
@@ -1949,7 +1949,7 @@ function locPanelStatus() {
   const loc = locPanelPoint();
   const hit = yejuLocPlace();
   if (!loc) {
-    return { tone: 'none', main: '아직 위치를 받지 못했어요', sub: '예주 폰에서 앱을 열면 위치가 올라와요.' };
+    return { tone: 'none', main: '아직 위치를 받지 못했어요', sub: '예주 폰에서 앱을 켜 두면 2분에 한 번씩 위치가 올라와요.' };
   }
   const when = chatClock(new Date(loc.at));
   if (Date.now() - loc.at > YEJU_LOC_FRESH_MS) {
@@ -2080,7 +2080,7 @@ function locPanelHtml() {
       <button type="button" class="btn primary sm" data-act="place-add">📍 현재 위치로 장소 추가</button>
       <button type="button" class="btn ghost sm" data-act="loc-reload">🔄 새로고침</button>
     </div>
-    <p class="hint">예주 폰에서 앱을 열 때마다 그 폰의 위치가 올라와요. 앱 화면이 꺼져 있으면 백그라운드 위치 추적은 되지 않아요.</p>
+    <p class="hint">예주 폰에서 앱이 켜져 있는 동안 2분에 한 번씩 그 폰의 위치가 새로 올라와요. 앱 화면이 꺼져 있으면 백그라운드 위치 추적은 되지 않아요.</p>
     <p class="hint">예주 폰 마지막 위치 보고: ${loc ? chatClock(new Date(loc.at)) + (loc.accuracy ? ' (오차 약 ' + Math.round(loc.accuracy) + 'm)' : '') : '아직 없음'}</p>
     ${chatMeKey() === 'yeju' ? '<button type="button" class="btn soft block" data-act="loc-send" style="margin-top:10px">📡 내 위치도 보내기</button>' : ''}`;
 }
@@ -4806,6 +4806,10 @@ async function boot() {
 
   // 1분마다 예주 오늘 타임라인의 진행 막대·현재 시각을 새로 그립니다(모달이 열려 있으면 건너뜀).
   setInterval(refreshYejuTimelines, 60000);
+  // 앱이 화면에 보이는 동안 1분마다 위치를 올릴 때인지 봅니다 — 실제 위치 요청은 2분에 한 번(예주 계정만, 실패해도 조용히).
+  setInterval(() => {
+    if (document.visibilityState === 'visible') maybeReportYejuLocation();
+  }, 60000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       refreshYejuTimelines();

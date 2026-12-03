@@ -1809,7 +1809,7 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v42 · app.css v42 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v48</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v43 · app.css v45 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v51</span></div>
     </section>
     ${albumHtml}
     <section class="card">

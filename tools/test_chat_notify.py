@@ -11,7 +11,7 @@
   5) 폰 알림(Notification) 호출 — 제목·내용이 맞는지, 채팅 탭을 볼 때는 부르지 않는지
   6) 알림 허용 버튼 글자 (허용 전 / 허용됨 / 차단됨)
   7) 일곱 탭 전환 + 콘솔 오류 0건
-  8) sw.js 등록(문법 확인)과 캐시 이름 dj-family-v48
+  8) sw.js 등록(문법 확인)과 캐시 이름(sw.js 에 적힌 값)
   9) 말풍선 읽음/안읽음 숫자 — 보낸 사람을 뺀 나머지 두 사람 중 안 읽은 수(2·1), 읽으면 줄고 사라짐
 
 스크린샷: downloads/family_chat_notify_390.png (배너 + 빨간 점)
@@ -20,6 +20,7 @@
 import http.server
 import json
 import os
+import re
 import socketserver
 import threading
 
@@ -254,7 +255,10 @@ def main():
             return keys.join(',') || 'no-cache';
           } catch (err) { return 'error:' + err.message; }
         }""")
-        check("dj-family-v48" in str(sw_ok), "8-b sw.js 등록·캐시 dj-family-v48 (%s)" % sw_ok)
+        # 캐시 이름은 sw.js 에 적힌 값과 같은지로 확인합니다(버전을 올릴 때마다 테스트를 고치지 않도록).
+        sw_js = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
+        cache_name = "dj-family-v" + (re.search(r"dj-family-v(\d+)", sw_js) or [None, ""])[1]
+        check(cache_name in str(sw_ok), "8-b sw.js 등록·캐시 %s (%s)" % (cache_name, sw_ok))
 
         ctx.close()
 

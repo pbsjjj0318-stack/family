@@ -9,7 +9,7 @@
   3) 병수(아빠) 계정에서는 주기 호출이 있어도 위치를 올리지 않는다
   4) 앱이 hidden 이면 올리지 않고, 다시 보이면 올린다
   5) 60초 setInterval 이 한 번만 등록된다(중복 등록 없음)
-  6) 설정 화면 '쓰는 법'·버전 문구가 새 동작·버전(v42 / 캐시 dj-family-v48)과 맞는다
+  6) 설정 화면 '쓰는 법'·버전 문구가 새 동작·index.html·sw.js 의 버전과 맞는다
   7) 콘솔 오류 0건
 
 가짜 시계(window.__now)와 setInterval 가속(최대 500ms)으로 시간을 앞당겨 확인합니다.
@@ -17,6 +17,7 @@
 import http.server
 import json
 import os
+import re
 import socketserver
 import threading
 
@@ -279,8 +280,13 @@ def main():
         check("앱이 켜져 있는 동안 2분에 한 번씩 위치가 새로 올라가" in settext,
               "8-a 설정 '쓰는 법'이 2분마다 갱신을 알린다")
         check("앱을 열 때마다" not in settext, "8-b 옛 '앱을 열 때마다' 문구는 남아 있지 않다")
-        check("app.js v42" in settext and "캐시 dj-family-v48" in settext,
-              "8-c 설정의 버전 문구 v42 · 캐시 dj-family-v48")
+        # 버전 문구는 index.html·sw.js 에 적힌 값과 같은지로 확인합니다(버전을 올릴 때마다 테스트를 고치지 않도록).
+        index_html = open(os.path.join(HERE, "index.html"), encoding="utf-8").read()
+        sw_js = open(os.path.join(HERE, "sw.js"), encoding="utf-8").read()
+        app_v = (re.search(r"app\.js\?v=(\d+)", index_html) or [None, ""])[1]
+        cache_v = (re.search(r"dj-family-v(\d+)", sw_js) or [None, ""])[1]
+        check(("app.js v" + app_v) in settext and ("캐시 dj-family-v" + cache_v) in settext,
+              "8-c 설정의 버전 문구(app.js v%s · 캐시 dj-family-v%s)" % (app_v, cache_v))
         ctx5.close()
 
         b.close()

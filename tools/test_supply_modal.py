@@ -317,9 +317,13 @@ def main():
         check("다 챙겼어요" in sp["text"], "3-j 닫은 뒤 카드 문구도 다시 계산됨 (%s)" % sp["text"])
 
         # ================= C. 시간표 탭과 같은 데이터 =================
-        open_tab(page, "yeju")
-        page.click('[data-act="yeju-tab"][data-key="supply"]')
-        page.wait_for_timeout(300)
+        page.click("#viewHome .yejucard [data-act='open-supply-list']")
+        page.wait_for_selector("#modal:not([hidden]) .smhead", timeout=6000)
+        page.click("#modal [data-act='go-yeju-supply']")
+        page.wait_for_timeout(450)
+        check(page.evaluate("() => document.getElementById('modal').hidden")
+              and page.inner_text("#viewYeju .subnav button.on").strip() == "준비물",
+              "4-0 창의 '시간표 탭에서 편집'이 준비물 탭으로 옮겨 준다")
         tab_rows = page.evaluate("""() => Array.from(document.querySelectorAll('#viewYeju .checkrow')).map((r) => ({
           text: r.querySelector('.txt').innerText.trim(), done: r.classList.contains('done'),
           name: r.querySelector('.chk').dataset.name || '', id: r.querySelector('.chk').dataset.id || ''

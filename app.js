@@ -1,4 +1,4 @@
-import { FamilyStore } from './store.js?v=4';
+import { FamilyStore } from './store.js?v=5';
 import { seedState } from './seed.js?v=2';
 import { HANJA } from './hanja.js?v=2';
 import { WORDS } from './words.js?v=1';
@@ -87,6 +87,8 @@ const photoUrls = [];
 let viewerUrl = '';
 
 let S = null;
+let CHAT_READ = {};      /* 사람별 마지막으로 읽은 메시지 시각 { park: ms, mom: ms, yeju: ms } */
+let YEJU_LOC = null;     /* 예주 폰의 마지막 위치 { lat, lng, accuracy, at } (families/main 의 yejuLoc) */
 const ui = {
   tab: 'home',
   yejuTab: 'school',
@@ -252,6 +254,22 @@ function withDefaults(raw) {
   ['school', 'periods', 'academy', 'homework', 'daily', 'dailyDone', 'supplyBase', 'supplyDone', 'supplyExtra'].forEach((k) => {
     if (st.yeju[k] == null) st.yeju[k] = d.yeju[k];
   });
+
+  /* 예주 오늘 진행바 위치 연동 — 등록한 장소 { id, name, lat, lng, radius } (반경 기본 150m) */
+  if (!Array.isArray(st.yeju.places)) st.yeju.places = [];
+  st.yeju.places = st.yeju.places.map((p) => {
+    const r = Number(p && p.radius);
+    return {
+      id: String((p && p.id) || uid('pl')),
+      name: String((p && p.name) || '').trim(),
+      addr: String((p && p.addr) || '').trim(),
+      lat: Number(p && p.lat),
+      lng: Number(p && p.lng),
+      radius: r > 0 ? r : YEJU_PLACE_RADIUS,
+      createdAt: String((p && p.createdAt) || ''),
+      updatedAt: String((p && p.updatedAt) || '')
+    };
+  }).filter((p) => p.name && isFinite(p.lat) && isFinite(p.lng));
   if (!Array.isArray(st.memos.shopping)) st.memos.shopping = [];
   if (!Array.isArray(st.memos.notes)) st.memos.notes = [];
 
@@ -995,7 +1013,10 @@ function yejuTodayCardHtml() {
   return `<section class="card dashcard yejucard">
     <div class="dhead">
       <h2 class="dtitle">🎒 예주 오늘</h2>
-      <button type="button" class="link" data-act="go-yeju">열기 ›</button>
+      <span class="yheadright">
+        <button type="button" class="link" data-act="open-loc-panel">📍 위치 확인</button>
+        <button type="button" class="link" data-act="go-yeju">열기 ›</button>
+      </span>
     </div>
     ${yejuTodayBodyHtml()}
   </section>`;
@@ -1218,6 +1239,32 @@ let chatKnown = null;     /* 지난번 snapshot 까지 갖고 있던 메시지 i
 let chatUnread = 0;       /* 아직 안 읽은 새 메시지 수 — 탭 빨간 점 */
 let chatToastTimer = null;
 
+/* ---- 읽음/안읽음 표시 ----
+   families/main 의 chatRead: { park: ms, mom: ms, yeju: ms } — 사람마다 마지막으로 읽은 메시지 시각.
+   카톡처럼 보낸 사람을 뺀 나머지 두 사람 중 아직 안 읽은 사람 수(1~2)를 말풍선 옆에 보여 줍니다.
+   이 기능을 넣기 전부터 있던 메시지에는 숫자를 붙이지 않습니다(밑줄 시각 이후 메시지만). */
+const CHAT_READ_BASE_MS = Date.parse('2026-12-03T09:00:00+09:00');
+
+function chatUnreadCount(m) {
+  const ms = Number(m && m.ms) || 0;
+  if (!ms || ms < CHAT_READ_BASE_MS) return 0;
+  const by = String((m && m.by) || '');
+  return MEMBER_KEYS.filter((k) => k !== by && (Number(CHAT_READ[k]) || 0) < ms).length;
+}
+
+function chatReadSig() {
+  return MEMBER_KEYS.map((k) => Number(CHAT_READ[k]) || 0).join(',');
+}
+
+/* 내가 여기까지 읽었음을 남깁니다 — 이미 그 시각까지 읽었으면 쓰지 않습니다. */
+function chatReadMarkMine(ms) {
+  const me = chatMeKey();
+  const t = Number(ms) || 0;
+  if (!me || !t) return;
+  if ((Number(CHAT_READ[me]) || 0) >= t) return;
+  store.chatReadSet(me, t);
+}
+
 /* 이 기기에서 마지막으로 본 메시지 시각(ms). 아직 없으면 0. */
 function chatReadMs() {
   try {
@@ -1272,11 +1319,13 @@ function showChatToast(m) {
   chatToastTimer = setTimeout(hideChatToast, 6000);
 }
 
-/* 빨간 점을 끄고 마지막으로 본 메시지를 기억합니다. */
+/* 빨간 점을 끄고 마지막으로 본 메시지를 기억합니다. (사람별 읽음 시각도 함께 올립니다) */
 function markChatRead() {
   chatUnread = 0;
-  chatSetRead(CHAT.length ? CHAT[CHAT.length - 1] : null);
+  const last = CHAT.length ? CHAT[CHAT.length - 1] : null;
+  chatSetRead(last);
   updateChatBadge();
+  if (last) chatReadMarkMine(last.ms);
 }
 
 /* ---- 브라우저(폰) 알림 ---- */
@@ -1396,6 +1445,7 @@ function noticeNewChat(failed) {
       chatUnread = 0;
       const last = CHAT.length ? CHAT[CHAT.length - 1] : null;
       if (last) chatSetRead(last);
+      if (last && onChat) chatReadMarkMine(last.ms);
     }
     updateChatBadge();
     return;
@@ -1421,9 +1471,15 @@ function noticeNewChat(failed) {
   showChatSystemNote(fresh[fresh.length - 1]);
 }
 
-/* 내가 누구인지 — 로그인 계정으로 정합니다. */
+/* 내가 누구인지 — 로그인 계정으로 정합니다.
+   미리보기 모드(로그인 없음)에서는 이 기기에서 마지막으로 고른 사람(없으면 아빠 park)입니다.
+   예주 폰에 로그인하기 전에도 예주 화면(내 위치도 보내기 등)을 미리 볼 수 있게 합니다. */
 function chatMeKey() {
-  if (store.mode !== 'firebase') return 'park';   /* 미리보기 모드 */
+  if (store.mode !== 'firebase') {
+    let pick = '';
+    try { pick = String(localStorage.getItem('dj-family-me') || ''); } catch (err) { pick = ''; }
+    return MEMBER_KEYS.indexOf(pick) >= 0 ? pick : 'park';
+  }
   const u = store.user;
   if (!u || !u.email) return '';
   return CHAT_EMAILS[String(u.email).trim().toLowerCase()] || '';
@@ -1471,9 +1527,11 @@ function chatSkeletonHtml() {
 function chatMessageHtml(m, meKey) {
   const who = MEMBERS[m.by] || null;
   const time = chatClock(new Date(m.ms || Date.now()));
+  const un = chatUnreadCount(m);
+  const unread = un ? `<span class="munread" title="안 읽은 사람 ${un}명">${un}</span>` : '';
   if (m.by === meKey) {
     return `<div class="msg me" data-id="${esc(m.id)}">
-      <div class="mtime">${esc(time)}</div>
+      <div class="mstamp">${unread}<span class="mtime">${esc(time)}</span></div>
       <div class="bubble">${esc(m.text)}</div>
     </div>`;
   }
@@ -1481,7 +1539,7 @@ function chatMessageHtml(m, meKey) {
     <div class="mava" aria-hidden="true">${who ? who.emoji : '💬'}</div>
     <div class="mcol">
       <div class="mname">${esc(who ? who.role : '가족')}</div>
-      <div class="mrow"><div class="bubble">${esc(m.text)}</div><div class="mtime">${esc(time)}</div></div>
+      <div class="mrow"><div class="bubble">${esc(m.text)}</div><div class="mstamp">${unread}<span class="mtime">${esc(time)}</span></div></div>
     </div>
   </div>`;
 }
@@ -1579,7 +1637,7 @@ function paintChat(scroll) {
     }
   }
   /* 목록은 바뀔 때만 다시 그립니다 — 다른 화면을 고치다가 채팅 화면이 흔들리지 않게. */
-  const paintKey = [signedIn, chatError, CHAT.length, CHAT.length ? CHAT[CHAT.length - 1].id : '', chatMeKey()].join('|');
+  const paintKey = [signedIn, chatError, CHAT.length, CHAT.length ? CHAT[CHAT.length - 1].id : '', chatMeKey(), chatReadSig()].join('|');
   if (paintKey !== chatPaintKey) {
     list.innerHTML = chatListHtml();
     chatPaintKey = paintKey;
@@ -1619,6 +1677,19 @@ function startChat() {
     /* 어느 탭을 보고 있든 — 새 메시지면 위 배너·빨간 점·폰 알림 */
     noticeNewChat(!!err);
   });
+}
+
+/* 채팅 읽음 시각(chatRead)과 예주 폰 위치(yejuLoc)를 로그인 뒤에 한 번 받아 둡니다. */
+function startFamilySync() {
+  store.chatReadSubscribe((map) => {
+    CHAT_READ = map || {};
+    if (ui.tab === 'chat') paintChat(false);
+  });
+  store.yejuLocSubscribe((loc) => {
+    YEJU_LOC = loc;
+    refreshYejuTimelines();
+  });
+  maybeReportYejuLocation();
 }
 
 async function sendChatMessage(text) {
@@ -1736,11 +1807,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v39 · app.css v39 · store.js v4 · hanja.js v2 · words.js v1 · 캐시 dj-family-v45</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v40 · app.css v40 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v46</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목).</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱을 열 때마다 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -1767,6 +1838,302 @@ function yejuToday(t) {
     ? acaBits.join(' · ')
     : (key === 'sun' ? '오늘은 일요일이라 학교·학원 없어요' : '학원 일정이 없어요');
   return { supply, homework, academy };
+}
+
+/* ===================== 예주 오늘 — 위치 연동 =====================
+   예주 폰에서 앱을 열 때마다 그 폰의 위치가 families/main 의 yejuLoc 칸에 남습니다.
+   '예주 오늘' 진행바는 그 위치가 등록한 장소(집·학교·학원…)의 반경 안이면 그 장소의 일정 자리에 🐥 를 맞추고,
+   위치가 없거나 2시간 넘게 묵었거나 반경 밖이면 지금처럼 시간표 시간으로 움직입니다(2026-12-03 요청). */
+
+const YEJU_PLACE_NAMES = ['집', '학교', '책나무채움', '리딩리더 영어', '바이올린', '플라톤 독서토론', '수학'];
+const YEJU_PLACE_RADIUS = 150;               /* 장소 기본 반경(미터) */
+const YEJU_LOC_FRESH_MS = 2 * 3600 * 1000;   /* 이만큼 지난 위치는 쓰지 않고 시간표로 돌아갑니다 */
+const YEJU_LOC_AUTO_GAP_MS = 5 * 60 * 1000;  /* 자동 위치 확인은 5분에 한 번만 */
+
+function yejuPlaces() {
+  if (!S || !S.yeju || !Array.isArray(S.yeju.places)) return [];
+  return S.yeju.places.filter((p) => p && p.name && isFinite(Number(p.lat)) && isFinite(Number(p.lng)));
+}
+
+/* 두 좌표 사이 거리(미터) — 하버사인 */
+function haversineM(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const rad = (v) => (Number(v) * Math.PI) / 180;
+  const dLat = rad(lat2 - lat1);
+  const dLng = rad(lng2 - lng1);
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+    + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/* 지금 위치(최근 2시간 이내)에서 반경 안에 들어온 가장 가까운 장소 */
+function yejuLocPlace() {
+  const loc = YEJU_LOC;
+  if (!loc || !isFinite(Number(loc.lat)) || !isFinite(Number(loc.lng))) return null;
+  const at = Number(loc.at) || 0;
+  if (!at || Date.now() - at > YEJU_LOC_FRESH_MS) return null;
+  let best = null;
+  yejuPlaces().forEach((p) => {
+    const d = haversineM(Number(loc.lat), Number(loc.lng), Number(p.lat), Number(p.lng));
+    const r = Number(p.radius) > 0 ? Number(p.radius) : YEJU_PLACE_RADIUS;
+    if (d <= r && (!best || d < best.dist)) best = { place: p, dist: d };
+  });
+  if (!best) return null;
+  return { place: best.place, dist: best.dist, at, lat: Number(loc.lat), lng: Number(loc.lng) };
+}
+
+/* 장소 이름이 일정 이름에 들어 있으면 그 일정 — 예) '리딩리더 영어' → '리딩리더 영어', '책나무채움' → '책나무채움 2층' */
+function ytlPlaceIndex(name, list) {
+  const key = String(name || '').replace(/\s+/g, '').toLowerCase();
+  if (!key) return -1;
+  return list.findIndex((it) => String(it.label || '').replace(/\s+/g, '').toLowerCase().indexOf(key) >= 0);
+}
+
+/* 위치를 받아 옵니다. 권한이 없거나 지원하지 않으면 거절(reject)합니다. */
+function geolocate() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation || typeof navigator.geolocation.getCurrentPosition !== 'function') {
+      reject(new Error('unsupported'));
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const c = (pos && pos.coords) || {};
+        resolve({ lat: Number(c.latitude), lng: Number(c.longitude), accuracy: Number(c.accuracy) || 0 });
+      },
+      (err) => reject(err || new Error('unavailable')),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+    );
+  });
+}
+
+let yejuLocBusy = false;
+let yejuLocAutoAt = 0;
+
+/* 지금 위치를 예주 위치로 남깁니다. quiet 면 실패해도 말하지 않습니다(자동 보고용). */
+async function reportYejuLocation(quiet) {
+  if (yejuLocBusy) return false;
+  yejuLocBusy = true;
+  try {
+    const pos = await geolocate();
+    await store.yejuLocSet({ lat: pos.lat, lng: pos.lng, accuracy: pos.accuracy, at: Date.now() });
+    return true;
+  } catch (err) {
+    if (!quiet) window.alert('위치를 받지 못했어요. 폰의 위치 권한을 확인한 뒤 다시 눌러 주세요.');
+    return false;
+  } finally {
+    yejuLocBusy = false;
+  }
+}
+
+/* 예주 계정으로 앱을 열었을 때만 — 조용히 위치를 올립니다(권한이 없으면 아무 말 없이 넘어감). */
+function maybeReportYejuLocation() {
+  if (chatMeKey() !== 'yeju') return;
+  if (Date.now() - yejuLocAutoAt < YEJU_LOC_AUTO_GAP_MS) return;
+  yejuLocAutoAt = Date.now();
+  reportYejuLocation(true);
+}
+
+/* 지금 위치를 지도에 찍을 좌표 — 있으면 2시간이 지났어도 '마지막 위치'로 보여 줍니다. */
+function locPanelPoint() {
+  const loc = YEJU_LOC;
+  const at = Number(loc && loc.at) || 0;
+  if (!loc || !at || !isFinite(Number(loc.lat)) || !isFinite(Number(loc.lng))) return null;
+  return { lat: Number(loc.lat), lng: Number(loc.lng), at, accuracy: Number(loc.accuracy) || 0 };
+}
+
+/* 위치 확인 패널의 맨 위 한 줄 — 지금 어디인지 / 언제 받은 위치인지 */
+function locPanelStatus() {
+  const loc = locPanelPoint();
+  const hit = yejuLocPlace();
+  if (!loc) {
+    return { tone: 'none', main: '아직 위치를 받지 못했어요', sub: '예주 폰에서 앱을 열면 위치가 올라와요.' };
+  }
+  const when = chatClock(new Date(loc.at));
+  if (Date.now() - loc.at > YEJU_LOC_FRESH_MS) {
+    return { tone: 'stale', main: when + '에 확인된 위치', sub: '2시간이 지나 진행바는 시간표 기준으로 움직여요.' };
+  }
+  if (hit) {
+    return { tone: 'ok', main: '지금 ' + hit.place.name + ' 근처', sub: when + ' 확인 · 약 ' + Math.round(hit.dist) + 'm' };
+  }
+  return { tone: 'far', main: '최근 위치 확인 안 됨', sub: when + '에 받은 위치가 등록한 장소 반경 밖이에요.' };
+}
+
+/* ---- 무료 OpenStreetMap 지도 (Leaflet, 키 없음) ----
+   패널을 열 때만 불러오고, 못 불러오면 지도 자리에 안내만 남겨 패널이 깨지지 않습니다. */
+const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+let leafletLoading = null;
+let locMapObj = null;
+
+function loadLeaflet() {
+  if (window.L) return Promise.resolve(true);
+  if (leafletLoading) return leafletLoading;
+  leafletLoading = new Promise((resolve) => {
+    let done = false;
+    const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = LEAFLET_CSS;
+    document.head.appendChild(css);
+    const s = document.createElement('script');
+    s.src = LEAFLET_JS;
+    s.async = true;
+    s.onload = () => finish(!!window.L);
+    s.onerror = () => finish(false);
+    document.head.appendChild(s);
+    setTimeout(() => finish(!!window.L), 7000);
+  }).then((ok) => {
+    if (!ok) leafletLoading = null;   /* 다음에 열 때 한 번 더 시도 */
+    return ok;
+  });
+  return leafletLoading;
+}
+
+function destroyLocMap() {
+  if (!locMapObj) return;
+  try { locMapObj.remove(); } catch (err) { /* 무시 */ }
+  locMapObj = null;
+}
+
+async function paintLocMap() {
+  const box = document.getElementById('locMap');
+  if (!box) return;
+  const loc = locPanelPoint();
+  if (!loc) return;                    /* 위치가 없으면 안내 문구 그대로 */
+  const ok = await loadLeaflet();
+  const el = document.getElementById('locMap');
+  if (!el) return;                     /* 기다리는 사이 패널이 닫힘 */
+  if (!ok) {
+    el.innerHTML = '<span class="locmapfail">지도를 불러오지 못했어요. 아래 등록한 장소를 봐 주세요.</span>';
+    return;
+  }
+  destroyLocMap();
+  el.innerHTML = '';
+  const L = window.L;
+  const map = L.map(el, {
+    zoomControl: true, attributionControl: true, scrollWheelZoom: false,
+    dragging: true, doubleClickZoom: false, boxZoom: false, keyboard: false,
+    zoomAnimation: false, fadeAnimation: false,
+    minZoom: 15, maxZoom: 17
+  }).setView([loc.lat, loc.lng], 15);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    minZoom: 15, maxZoom: 17, fadeAnimation: false,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>'
+  }).addTo(map);
+  yejuPlaces().forEach((p) => {
+    L.circleMarker([Number(p.lat), Number(p.lng)], {
+      radius: 5, color: '#ffffff', weight: 2, fillColor: '#9aa7bb', fillOpacity: 1
+    }).addTo(map).bindTooltip(p.name, { direction: 'top' });
+  });
+  /* 예주 지금 — 진행바와 같은 🐥 로 표시(이미지 파일 없이 divIcon) */
+  L.marker([loc.lat, loc.lng], {
+    keyboard: false,
+    icon: L.divIcon({
+      className: 'locpinwrap',
+      html: '<span class="locpin">🐥</span>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 17]
+    })
+  }).addTo(map).bindTooltip('예주 지금', { direction: 'top' });
+  locMapObj = map;
+  setTimeout(() => { try { map.invalidateSize(); } catch (err) { /* 무시 */ } }, 80);
+}
+
+function fmtPlaceDay(iso) {
+  const d = new Date(String(iso || ''));
+  if (!iso || isNaN(d.getTime())) return '';
+  return fmtMonthDay(d);
+}
+
+/* 📍 위치 확인 — 예주 오늘 카드에서 여는 패널 (하단 탭은 늘리지 않습니다) */
+function locPanelHtml() {
+  const st = locPanelStatus();
+  const loc = locPanelPoint();
+  const stale = st.tone === 'stale';
+  const places = yejuPlaces();
+  const rows = places.length ? places.map((p) => `
+      <div class="plrow" data-place="${esc(p.id)}">
+        <div class="plmain">
+          <b>${esc(p.name)}</b>
+          <span class="plmeta">반경 ${Math.round(p.radius)}m${p.addr ? ' · ' + esc(p.addr) : ''}</span>
+          <span class="plmeta">${p.createdAt ? '등록 ' + fmtPlaceDay(p.createdAt) + ' · ' : ''}${Number(p.lat).toFixed(5)}, ${Number(p.lng).toFixed(5)}</span>
+        </div>
+        <button type="button" class="btn sm ghost" data-act="place-edit" data-id="${esc(p.id)}">수정</button>
+        <button type="button" class="xbtn" data-act="place-del" data-id="${esc(p.id)}" aria-label="${esc(p.name)} 장소 삭제">✕</button>
+      </div>`).join('')
+    : '<p class="hint">아직 등록한 장소가 없어요. 예주가 자주 가는 곳을 한 번씩 저장해 두세요.</p>';
+  const mapHtml = loc
+    ? `<div class="locmapwrap${stale ? ' stale' : ''}"><div class="locmap" id="locMap" role="img" aria-label="예주 마지막 위치 지도"></div>${stale ? `<span class="locmapwhen">${chatClock(new Date(loc.at))} 기준</span>` : ''}</div>`
+    : '<div class="locmap empty" id="locMap">아직 위치를 받지 못했어요</div>';
+  return `
+    <div class="locstat ${st.tone}">
+      <b>${esc(st.main)}</b>
+      <span>${esc(st.sub)}</span>
+    </div>
+    ${mapHtml}
+    <div class="loclisthead"><span class="k">등록한 장소</span><span class="n">${places.length}곳</span></div>
+    <div class="pllist">${rows}</div>
+    <div class="locactions">
+      <button type="button" class="btn primary sm" data-act="place-add">📍 현재 위치로 장소 추가</button>
+      <button type="button" class="btn ghost sm" data-act="loc-reload">🔄 새로고침</button>
+    </div>
+    <p class="hint">예주 폰에서 앱을 열 때마다 그 폰의 위치가 올라와요. 앱 화면이 꺼져 있으면 백그라운드 위치 추적은 되지 않아요.</p>
+    <p class="hint">예주 폰 마지막 위치 보고: ${loc ? chatClock(new Date(loc.at)) + (loc.accuracy ? ' (오차 약 ' + Math.round(loc.accuracy) + 'm)' : '') : '아직 없음'}</p>
+    ${chatMeKey() === 'yeju' ? '<button type="button" class="btn soft block" data-act="loc-send" style="margin-top:10px">📡 내 위치도 보내기</button>' : ''}`;
+}
+
+function openLocPanel() {
+  openModal('📍 위치 확인', locPanelHtml());
+  paintLocMap();
+}
+
+/* 📍 장소 추가 — 지금 서 있는 자리를 그대로 저장합니다. */
+function openPlaceAddModal() {
+  const chips = YEJU_PLACE_NAMES
+    .map((n) => `<button type="button" class="plchip" data-act="place-name" data-name="${esc(n)}">${esc(n)}</button>`).join('');
+  openModal('📍 장소 추가', `
+    <p class="hint">지금 계신 곳의 위치를 그대로 저장해요. 예주가 자주 가는 곳(집·학교·학원)에서 눌러 주세요.</p>
+    <form data-form="save-place" autocomplete="off">
+      <div class="plchips">${chips}</div>
+      <div class="field">
+        <div class="label">장소 이름</div>
+        <input type="text" id="placeName" name="name" placeholder="예: 리딩리더 영어" autocomplete="off" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">주소 (선택)</div>
+        <input type="text" name="addr" placeholder="예: 양산시 물금읍 …" autocomplete="off" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">반경(미터)</div>
+        <input type="text" name="radius" value="${YEJU_PLACE_RADIUS}" inputmode="numeric" enterkeyhint="done" aria-label="반경(미터)">
+        <p class="hint">이 거리 안에 있으면 그 장소에 있는 것으로 봐요.</p>
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">📍 현재 위치로 저장</button></div>
+    </form>`);
+}
+
+/* 📍 장소 수정 — 이름·주소·반경을 고치고, 좌표는 '지금 위치로' 버튼으로 바꿉니다. */
+function openPlaceEditModal(id) {
+  const p = yejuPlaces().find((x) => x.id === id);
+  if (!p) { openLocPanel(); return; }
+  openModal('📍 장소 수정', `
+    <form data-form="edit-place" data-id="${esc(p.id)}" autocomplete="off">
+      <div class="field">
+        <div class="label">장소 이름</div>
+        <input type="text" name="name" value="${esc(p.name)}" autocomplete="off" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">주소 (선택)</div>
+        <input type="text" name="addr" value="${esc(p.addr || '')}" placeholder="예: 양산시 물금읍 …" autocomplete="off" enterkeyhint="next">
+      </div>
+      <div class="field">
+        <div class="label">반경(미터)</div>
+        <input type="text" name="radius" value="${Math.round(p.radius)}" inputmode="numeric" enterkeyhint="done" aria-label="반경(미터)">
+      </div>
+      <div class="modalactions"><button type="submit" class="btn primary">저장</button></div>
+    </form>
+    <button type="button" class="btn soft block" data-act="place-replace" data-id="${esc(p.id)}" style="margin-top:10px">📍 지금 위치로 좌표 바꾸기</button>`);
 }
 
 /* ===================== 예주 오늘 타임스케줄 ===================== */
@@ -1867,20 +2234,40 @@ function yejuTimelineHtml(t, nowMin) {
   const done = list.filter((it) => it.state === 'done').length;
   const left = total - done;
 
-  /* 진행률은 항목 개수가 아니라 시간으로 잰다 — 첫 일정 시작 ~ 마지막 일정 끝 사이에서 지금이 어디쯤인지. */
+  /* 진행률은 항목 개수가 아니라 시간으로 잰다 — 첫 일정 시작 ~ 마지막 일정 끝 사이에서 지금이 어디쯤인지.
+     예주 폰 위치가 등록한 장소 반경 안이면 그 장소의 일정 자리로 🐥 를 맞춘다(위치 우선). */
   const winStart = list[0].start;
   const winEnd = list.reduce((mx, it) => Math.max(mx, it.effEnd), winStart + 30);
   const span = winEnd - winStart;
-  let pct = span > 0 ? Math.round(((nowMin - winStart) / span) * 100) : 100;
+  const timePct = span > 0 ? Math.round(((nowMin - winStart) / span) * 100) : 100;
+  const locHit = yejuLocPlace();
+  let pct = timePct;
+  let locRow = -1;
+  if (locHit) {
+    locRow = ytlPlaceIndex(locHit.place.name, list);
+    if (locRow >= 0) {
+      /* 그 일정의 한가운데 = ‘지금 이 일정에 있음’ */
+      const it = list[locRow];
+      pct = Math.round((((it.start + it.effEnd) / 2) - winStart) / span * 100);
+    } else if (nowMin < winStart) {
+      pct = 0;                  /* 집·학교 등 첫 일정 전 */
+    } else if (nowMin >= winEnd) {
+      pct = 100;                /* 모든 일정이 지난 뒤 */
+    } else {
+      pct = timePct;            /* 일정 사이 — 시간표 위치를 그대로 */
+    }
+  }
   pct = Math.max(0, Math.min(100, pct));
   const markLeft = Math.min(99.4, Math.max(0.6, pct));
 
   let stateText;
-  if (nowMin < winStart) stateText = '첫 일정까지 ' + ytlDur(winStart - nowMin);
+  if (locHit) stateText = '📍 위치 기준 · ' + done + '/' + total + ' 완료';
+  else if (nowMin < winStart) stateText = '첫 일정까지 ' + ytlDur(winStart - nowMin);
   else if (nowMin >= winEnd) stateText = '오늘 일정 완료';
   else stateText = '진행률 ' + pct + '% · ' + done + '/' + total + ' 완료';
 
-  const rows = list.map((it) => {
+  const rows = list.map((it, i) => {
+    const isLoc = i === locRow;
     const time = it.end != null ? ytlClock(it.start) + '~' + ytlClock(it.end)
       : (it.open ? ytlClock(it.start) + '~' : ytlClock(it.start));
     let badge = '';
@@ -1896,12 +2283,12 @@ function yejuTimelineHtml(t, nowMin) {
       badge = '<span class="ybadge next">다음</span>';
       meta = `<span class="ymeta next">${ytlDur(it.start - nowMin)} 뒤</span>`;
     }
-    return `<li class="ytli ${it.state}">
+    return `<li class="ytli ${it.state}${isLoc ? ' loc' : ''}">
       <span class="ydot" aria-hidden="true">${it.state === 'done' ? '✓' : ''}</span>
       <span class="ybody">
         <span class="yline">
           <span class="ytime">${time}</span>
-          <span class="ymain">${esc(it.label)}${badge}</span>
+          <span class="ymain">${esc(it.label)}${badge}${isLoc ? '<span class="ybadge loc">📍 지금 여기</span>' : ''}</span>
         </span>
         ${mini}${meta}
       </span>
@@ -1915,6 +2302,7 @@ function yejuTimelineHtml(t, nowMin) {
         <span class="ypnow">지금 ${ytlClock(nowMin)}</span>
         <span class="ypstate">${stateText}</span>
       </div>
+      ${locHit ? `<div class="yploc" data-yploc>📍 ${esc(locHit.place.name)} · ${chatClock(new Date(locHit.at))} 확인</div>` : ''}
       <div class="yptrack" role="progressbar" aria-label="예주 오늘 일정 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}">
         <span class="ypfill" style="width:${pct}%"></span>
         <span class="ypmark" style="left:${markLeft}%"><img class="ypface" src="icons/yeju-face.jpg?v=2" alt="" width="30" height="30"></span>
@@ -2165,7 +2553,10 @@ function renderYeju() {
   /* 옛 주소(#yeju 에서 ‘매일’ 탭을 보던 상태)는 ‘할 일’ 탭으로 보냅니다. */
   if (ui.yejuTab === 'daily') ui.yejuTab = 'todo';
   let html = `<section class="card yejucard ytodaycard">
-      <div class="dhead"><h2 class="dtitle">🎒 예주 오늘</h2><span class="ytodaydate">${fmtMonthDay(new Date())}</span></div>
+      <div class="dhead"><h2 class="dtitle">🎒 예주 오늘</h2>
+        <span class="yheadright"><span class="ytodaydate">${fmtMonthDay(new Date())}</span>
+          <button type="button" class="link" data-act="open-loc-panel">📍 위치 확인</button></span>
+      </div>
       ${yejuTodayBodyHtml()}
     </section>`;
   html += '<div class="subnav">' + tabs.map(([k, label]) =>
@@ -3099,6 +3490,7 @@ function openLetterModal() {
 /* ===================== 모달 ===================== */
 
 function openModal(title, bodyHtml) {
+  destroyLocMap();
   document.getElementById('modalTitle').textContent = title;
   document.getElementById('modalBody').innerHTML = bodyHtml;
   document.getElementById('modal').hidden = false;
@@ -3154,9 +3546,12 @@ document.addEventListener('keydown', (e) => {
 });
 
 function closeModal() {
+  destroyLocMap();
   document.getElementById('modal').hidden = true;
   document.getElementById('modalBody').innerHTML = '';
   document.body.style.overflow = '';
+  /* 모달을 열어 둔 동안 멈춰 둔 진행바 갱신을 다시 */
+  refreshYejuTimelines();
 }
 
 /* ===================== 이벤트 처리 ===================== */
@@ -3226,6 +3621,59 @@ document.addEventListener('click', async (e) => {
       ui.yejuTab = 'school';
       goTab('yeju');
       break;
+    case 'open-loc-panel':
+      openLocPanel();
+      break;
+    case 'place-add':
+      openPlaceAddModal();
+      break;
+    case 'place-edit':
+      openPlaceEditModal(el.dataset.id);
+      break;
+    case 'place-name': {
+      const input = document.getElementById('placeName');
+      if (input) { input.value = el.dataset.name || ''; input.focus(); }
+      break;
+    }
+    case 'place-del': {
+      const id = el.dataset.id;
+      const p = yejuPlaces().find((x) => x.id === id);
+      if (!p) break;
+      if (!window.confirm('‘' + p.name + '’ 장소를 지울까요?')) break;
+      S.yeju.places = yejuPlaces().filter((x) => x.id !== id);
+      commit();
+      openLocPanel();
+      break;
+    }
+    case 'place-replace': {
+      const id = el.dataset.id;
+      const p = yejuPlaces().find((x) => x.id === id);
+      if (!p || el.disabled) break;
+      el.disabled = true;
+      try {
+        const pos = await geolocate();
+        const target = yejuPlaces().find((x) => x.id === id);
+        if (target) {
+          target.lat = pos.lat;
+          target.lng = pos.lng;
+          target.updatedAt = new Date().toISOString();
+        }
+        commit();
+        openLocPanel();
+      } catch (err) {
+        window.alert('위치를 받지 못했어요. 폰의 위치 권한을 확인해 주세요.');
+      }
+      el.disabled = false;
+      break;
+    }
+    case 'loc-reload':
+      openLocPanel();
+      break;
+    case 'loc-send': {
+      const ok = await reportYejuLocation(false);
+      if (ok) openLocPanel();
+      break;
+    }
     case 'go-album':
       goTab('album');
       break;
@@ -3761,6 +4209,58 @@ document.addEventListener('submit', async (e) => {
       break;
     }
 
+    case 'save-place': {
+      const name = String(data.get('name') || '').trim();
+      if (!name) { window.alert('장소 이름을 골라 주세요.'); return; }
+      const radiusRaw = Number(data.get('radius'));
+      const radius = Math.max(40, Math.min(2000, isFinite(radiusRaw) && radiusRaw > 0 ? radiusRaw : YEJU_PLACE_RADIUS));
+      const addr = String(data.get('addr') || '').trim();
+      const btn = form.querySelector('button[type="submit"]');
+      if (btn) { btn.disabled = true; btn.textContent = '위치 확인 중…'; }
+      try {
+        const pos = await geolocate();
+        const places = yejuPlaces();
+        const same = places.find((p) => p.name === name);
+        const nowIso = new Date().toISOString();
+        if (same) {
+          same.lat = pos.lat;
+          same.lng = pos.lng;
+          same.radius = radius;
+          same.addr = addr;
+          same.updatedAt = nowIso;
+        } else {
+          places.push({
+            id: uid('pl'), name, addr, lat: pos.lat, lng: pos.lng, radius,
+            createdAt: nowIso, updatedAt: nowIso
+          });
+        }
+        S.yeju.places = places;
+        closeModal();
+        commit();
+        openLocPanel();
+      } catch (err) {
+        window.alert('위치를 받지 못했어요. 폰의 위치 권한을 확인한 뒤 다시 눌러 주세요.');
+        if (btn) { btn.disabled = false; btn.textContent = '📍 현재 위치로 저장'; }
+      }
+      break;
+    }
+
+    case 'edit-place': {
+      const p = yejuPlaces().find((x) => x.id === form.dataset.id);
+      if (!p) { closeModal(); openLocPanel(); return; }
+      const name = String(data.get('name') || '').trim();
+      if (!name) { window.alert('장소 이름을 적어 주세요.'); return; }
+      const radiusRaw = Number(data.get('radius'));
+      p.name = name;
+      p.addr = String(data.get('addr') || '').trim();
+      p.radius = Math.max(40, Math.min(2000, isFinite(radiusRaw) && radiusRaw > 0 ? radiusRaw : YEJU_PLACE_RADIUS));
+      p.updatedAt = new Date().toISOString();
+      closeModal();
+      commit();
+      openLocPanel();
+      break;
+    }
+
     case 'save-school': {
       const day = form.dataset.day;
       const raw = String(data.get('subjects') || '');
@@ -4106,6 +4606,7 @@ async function loadAndRender() {
     render();
   });
   startChat();
+  startFamilySync();
   render();
 }
 
@@ -4169,7 +4670,10 @@ async function boot() {
   // 1분마다 예주 오늘 타임라인의 진행 막대·현재 시각을 새로 그립니다(모달이 열려 있으면 건너뜀).
   setInterval(refreshYejuTimelines, 60000);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refreshYejuTimelines();
+    if (document.visibilityState === 'visible') {
+      refreshYejuTimelines();
+      maybeReportYejuLocation();
+    }
   });
 
   window.addEventListener('pagehide', () => store.flush());

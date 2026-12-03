@@ -11,9 +11,11 @@
   5) 폰 알림(Notification) 호출 — 제목·내용이 맞는지, 채팅 탭을 볼 때는 부르지 않는지
   6) 알림 허용 버튼 글자 (허용 전 / 허용됨 / 차단됨)
   7) 일곱 탭 전환 + 콘솔 오류 0건
-  8) sw.js 등록(문법 확인)과 캐시 이름 dj-family-v45
+  8) sw.js 등록(문법 확인)과 캐시 이름 dj-family-v46
+  9) 말풍선 읽음/안읽음 숫자 — 보낸 사람을 뺀 나머지 두 사람 중 안 읽은 수(2·1), 읽으면 줄고 사라짐
 
 스크린샷: downloads/family_chat_notify_390.png (배너 + 빨간 점)
+         downloads/family_chat_read_390.png (읽음 숫자 2·1)
 """
 import http.server
 import json
@@ -252,7 +254,7 @@ def main():
             return keys.join(',') || 'no-cache';
           } catch (err) { return 'error:' + err.message; }
         }""")
-        check("dj-family-v45" in str(sw_ok), "8-b sw.js 등록·캐시 dj-family-v45 (%s)" % sw_ok)
+        check("dj-family-v46" in str(sw_ok), "8-b sw.js 등록·캐시 dj-family-v46 (%s)" % sw_ok)
 
         ctx.close()
 
@@ -327,6 +329,80 @@ def main():
         n4 = p4.evaluate("() => window.__notes || []")
         check(any("예주 스케줄 알림" in n["title"] for n in n4), "12-d 켜면 확인 알림을 한 번 띄운다 (%r)" % (n4[-1]["title"] if n4 else None))
         ctx4.close()
+
+        # ============ F. 읽음/안읽음 숫자 ============
+        ctx5 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2,
+                             is_mobile=True, has_touch=True, locale="ko-KR", timezone_id="Asia/Seoul")
+        ctx5.route("**/firebase-config.js", lambda r: r.fulfill(
+            status=200, headers={"Content-Type": "application/javascript; charset=utf-8"}, body=STUB_FB))
+        p5 = ctx5.new_page()
+        p5.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        p5.on("pageerror", lambda e: errors.append("pageerror5: " + str(e)))
+        pr5 = new_probe(ctx5, base)
+        now5 = int(time.time() * 1000)
+        # 30분 전까지는 엄마·예주가 읽은 것으로 두고, 그 뒤 메시지를 넣습니다.
+        pr5.evaluate("(v) => localStorage.setItem('dj-family-chatread-v1', JSON.stringify(v))",
+                     {"mom": now5 - 30 * 60000, "yeju": now5 - 30 * 60000})
+        pr5.evaluate(SEED_CHAT, [
+            {"id": "mread1", "by": "mom", "text": "저녁에 김치찌개 끓일게", "ms": now5 - 20 * 60000},
+        ])
+        p5.goto(base + "index.html#chat", wait_until="load")
+        p5.wait_for_selector("#viewChat .chatlist", timeout=20000)
+        p5.wait_for_timeout(900)
+
+        # 채팅 탭을 열면 내(park) 읽음 시각이 올라간다
+        readmap = p5.evaluate("() => JSON.parse(localStorage.getItem('dj-family-chatread-v1') || '{}')")
+        check(int(readmap.get("park") or 0) >= now5 - 20 * 60000,
+              "13-a 채팅 탭을 열면 내 읽음 시각이 남는다 (%s)" % readmap.get("park"))
+
+        # 내 말풍선 — 엄마·예주 둘 다 안 읽어 '2'
+        p5.fill("#chatInput", "다들 오늘 몇 시에 와?")
+        p5.press("#chatInput", "Enter")
+        p5.wait_for_timeout(900)
+
+        def unread_map(page):
+            return page.evaluate("""() => {
+              const out = {};
+              document.querySelectorAll('#chatList .msg').forEach((m) => {
+                if (m.dataset.id) out[m.dataset.id] = (m.querySelector('.munread') || {}).textContent || '';
+              });
+              return out;
+            }""")
+
+        u5 = unread_map(p5)
+        check(u5.get("mread1") == "1", "13-b 엄마가 보낸 글 — 아직 안 읽은 예주 1명 (%r)" % u5.get("mread1"))
+        mine_ids = p5.evaluate("""() => Array.from(document.querySelectorAll('#chatList .msg.me')).map(m => m.dataset.id)""")
+        check(bool(mine_ids) and all(u5.get(i) == "2" for i in mine_ids),
+              "13-c 내가 보낸 글 — 엄마·예주 둘 다 안 읽어 2 (%s)" % [u5.get(i) for i in mine_ids])
+        check(p5.locator("#chatList .munread").count() >= 2, "13-d 숫자가 말풍선 시각 위에 보인다")
+
+        p5.screenshot(path=os.path.join(OUT, "family_chat_read_390.png"))
+        print("스크린샷:", os.path.join(OUT, "family_chat_read_390.png"))
+
+        # 엄마가 읽으면 내 글의 숫자가 2 → 1 (브라우저의 지금 시각으로)
+        pr5.evaluate("""(who) => {
+          const K = 'dj-family-chatread-v1';
+          const m = JSON.parse(localStorage.getItem(K) || '{}');
+          m[who] = Date.now();
+          localStorage.setItem(K, JSON.stringify(m));
+        }""", "mom")
+        p5.wait_for_timeout(700)
+        u5 = unread_map(p5)
+        check(all(u5.get(i) == "1" for i in mine_ids), "13-e 엄마가 읽으면 2 → 1 (%s)" % [u5.get(i) for i in mine_ids])
+
+        # 예주까지 읽으면 숫자가 사라진다
+        pr5.evaluate("""(who) => {
+          const K = 'dj-family-chatread-v1';
+          const m = JSON.parse(localStorage.getItem(K) || '{}');
+          m[who] = Date.now();
+          localStorage.setItem(K, JSON.stringify(m));
+        }""", "yeju")
+        p5.wait_for_timeout(700)
+        u5 = unread_map(p5)
+        check(all(u5.get(i) == "" for i in mine_ids), "13-f 둘 다 읽으면 내 글의 숫자가 사라진다")
+        check(u5.get("mread1") == "", "13-g 엄마 글의 숫자도 사라진다 (예주가 읽음)")
+        check(p5.locator("#chatList .munread").count() == 0, "13-h 안 읽은 사람이 없으면 숫자를 그리지 않는다")
+        ctx5.close()
 
         b.close()
     httpd.shutdown()

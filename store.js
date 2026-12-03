@@ -8,6 +8,8 @@
 const LS_KEY = 'dj-family-v1';
 const CHAT_KEY = 'dj-family-chat-v1';   /* 미리보기 모드 채팅 — 이 기기에만 */
 const CHAT_MAX = 400;                   /* 문서가 너무 커지지 않게 남겨 두는 메시지 수 */
+const CHAT_READ_KEY = 'dj-family-chatread-v1';  /* 미리보기 모드 — 사람별 마지막으로 읽은 시각 { park: ms, ... } */
+const YEJU_LOC_KEY = 'dj-family-yeju-loc-v1';   /* 미리보기 모드 — 예주 폰 위치 { lat, lng, accuracy, at } */
 const FB_VERSION = '10.12.2';
 
 export class FamilyStore {
@@ -25,6 +27,10 @@ export class FamilyStore {
     this._chatRaw = {};
     this._chatCbs = new Set();
     this._chatStorageHandler = null;
+    this._chatReadRaw = {};
+    this._chatReadCbs = new Set();
+    this._yejuLoc = null;
+    this._locCbs = new Set();
     this._storageHandler = null;
     this._fb = null;
     this.authError = null;
@@ -263,7 +269,12 @@ export class FamilyStore {
       this._unsubChat = fsMod.onSnapshot(ref, (snap) => {
         const data = snap.exists() ? snap.data() : null;
         this._chatRaw = (data && data.chat) || {};
+        /* 같은 문서의 다른 칸 — 누가 어디까지 읽었는지(chatRead), 예주 폰의 마지막 위치(yejuLoc). */
+        this._chatReadRaw = (data && data.chatRead) || {};
+        this._yejuLoc = (data && data.yejuLoc) || null;
         this._emitChat(this._chatList(this._chatRaw));
+        this._emitChatRead();
+        this._emitYejuLoc();
       }, (err) => {
         console.warn('[family] 가족 채팅을 불러오지 못했습니다.', err);
         this._emitChat(null, err);
@@ -278,12 +289,26 @@ export class FamilyStore {
 
     /* 미리보기 모드 */
     this._chatRaw = this._chatLocal();
-    Promise.resolve().then(() => this._emitChat(this._chatList(this._chatRaw)));
+    this._chatReadRaw = this._chatReadLocal();
+    this._yejuLoc = this._yejuLocLocal();
+    Promise.resolve().then(() => {
+      this._emitChat(this._chatList(this._chatRaw));
+      this._emitChatRead();
+      this._emitYejuLoc();
+    });
     if (!this._chatStorageHandler && typeof window !== 'undefined') {
       this._chatStorageHandler = (e) => {
-        if (e.key !== CHAT_KEY) return;
-        this._chatRaw = this._chatLocal();
-        this._emitChat(this._chatList(this._chatRaw));
+        if (!e || !e.key) return;
+        if (e.key === CHAT_KEY) {
+          this._chatRaw = this._chatLocal();
+          this._emitChat(this._chatList(this._chatRaw));
+        } else if (e.key === CHAT_READ_KEY) {
+          this._chatReadRaw = this._chatReadLocal();
+          this._emitChatRead();
+        } else if (e.key === YEJU_LOC_KEY) {
+          this._yejuLoc = this._yejuLocLocal();
+          this._emitYejuLoc();
+        }
       };
       window.addEventListener('storage', this._chatStorageHandler);
     }
@@ -321,6 +346,141 @@ export class FamilyStore {
     this._chatRaw = all;
     this._emitChat(this._chatList(all));
     return id;
+  }
+
+  /* ---------- 읽음 표시 (chatRead) ----------
+     families/{familyId} 문서의 chatRead: { park: ms, mom: ms, yeju: ms } — 사람마다 마지막으로 읽은 메시지 시각.
+     내 칸만 updateDoc 으로 써서 여럿이 거의 같이 읽어도 서로 덮어쓰지 않습니다.
+     (앱 상태 저장은 payload 칸만 setDoc merge 라서 이 칸을 지우지 않습니다.)
+     미리보기 모드에서는 이 기기의 localStorage 에만 남습니다. */
+
+  chatReadGet() {
+    return Object.assign({}, this._chatReadRaw || {});
+  }
+
+  chatReadSubscribe(cb) {
+    this._chatReadCbs.add(cb);
+    Promise.resolve().then(() => {
+      try { cb(this.chatReadGet()); } catch (err) { /* 무시 */ }
+    });
+    return () => this._chatReadCbs.delete(cb);
+  }
+
+  _emitChatRead() {
+    const map = this.chatReadGet();
+    this._chatReadCbs.forEach((cb) => {
+      try { cb(map); } catch (err) { console.warn('[family] 읽음 표시를 갱신하지 못했습니다.', err); }
+    });
+  }
+
+  /* 이미 이 시각까지 읽었으면 쓰지 않습니다. */
+  async chatReadSet(key, ms) {
+    const k = String(key || '').trim();
+    const t = Number(ms);
+    if (!k || !isFinite(t) || t <= 0) return;
+    const cur = Number((this._chatReadRaw || {})[k]) || 0;
+    if (t <= cur) return;
+    this._chatReadRaw = Object.assign({}, this._chatReadRaw || {}, { [k]: t });
+    this._emitChatRead();
+
+    if (this.mode === 'firebase') {
+      const { fsMod, db } = this._fb;
+      const ref = fsMod.doc(db, 'families', this.familyId);
+      try {
+        await fsMod.updateDoc(ref, { ['chatRead.' + k]: t });
+      } catch (err) {
+        /* families 문서가 아직 없을 때만 — 만들어서 넣습니다. */
+        try {
+          await fsMod.setDoc(ref, { chatRead: { [k]: t } }, { merge: true });
+        } catch (err2) {
+          console.warn('[family] 읽은 시각을 저장하지 못했습니다.', err2);
+        }
+      }
+      return;
+    }
+
+    try {
+      localStorage.setItem(CHAT_READ_KEY, JSON.stringify(this._chatReadRaw));
+    } catch (err) {
+      console.warn('[family] 읽은 시각을 이 기기에 저장하지 못했습니다.', err);
+    }
+  }
+
+  _chatReadLocal() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(CHAT_READ_KEY) || '{}');
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  /* ---------- 예주 폰 위치 (yejuLoc) ----------
+     예주 계정으로 앱을 열 때마다 families/{familyId} 문서의 yejuLoc 칸에 마지막 위치를 남깁니다.
+     families 문서 하나에 담으므로 Firestore 규칙을 바꾸지 않아도 됩니다. */
+
+  yejuLocGet() {
+    return this._yejuLoc ? Object.assign({}, this._yejuLoc) : null;
+  }
+
+  yejuLocSubscribe(cb) {
+    this._locCbs.add(cb);
+    Promise.resolve().then(() => {
+      try { cb(this.yejuLocGet()); } catch (err) { /* 무시 */ }
+    });
+    return () => this._locCbs.delete(cb);
+  }
+
+  _emitYejuLoc() {
+    const loc = this.yejuLocGet();
+    this._locCbs.forEach((cb) => {
+      try { cb(loc); } catch (err) { console.warn('[family] 위치를 갱신하지 못했습니다.', err); }
+    });
+  }
+
+  async yejuLocSet(loc) {
+    const lat = Number(loc && loc.lat);
+    const lng = Number(loc && loc.lng);
+    if (!isFinite(lat) || !isFinite(lng)) return null;
+    const item = {
+      lat,
+      lng,
+      accuracy: Number(loc.accuracy) || 0,
+      at: Number(loc.at) || Date.now()
+    };
+    this._yejuLoc = item;
+    this._emitYejuLoc();
+
+    if (this.mode === 'firebase') {
+      const { fsMod, db } = this._fb;
+      const ref = fsMod.doc(db, 'families', this.familyId);
+      try {
+        await fsMod.updateDoc(ref, { yejuLoc: item });
+      } catch (err) {
+        try {
+          await fsMod.setDoc(ref, { yejuLoc: item }, { merge: true });
+        } catch (err2) {
+          console.warn('[family] 예주 위치를 저장하지 못했습니다.', err2);
+        }
+      }
+      return item;
+    }
+
+    try {
+      localStorage.setItem(YEJU_LOC_KEY, JSON.stringify(item));
+    } catch (err) {
+      console.warn('[family] 예주 위치를 이 기기에 저장하지 못했습니다.', err);
+    }
+    return item;
+  }
+
+  _yejuLocLocal() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(YEJU_LOC_KEY) || 'null');
+      return (obj && typeof obj === 'object' && isFinite(Number(obj.lat)) && isFinite(Number(obj.lng))) ? obj : null;
+    } catch (err) {
+      return null;
+    }
   }
 
   /* 오래된 메시지는 남겨 두는 수(CHAT_MAX)만큼만 남기고 지웁니다. */

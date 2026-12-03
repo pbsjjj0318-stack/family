@@ -219,12 +219,19 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .ymain{flex:1;min-width:0;font-size:16px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;word-break:break-word}
 .ybadge{font-size:12.5px;font-weight:800;color:#fff;background:var(--yeju);border-radius:999px;padding:1px 8px}
 .ybadge.next{background:var(--blue-bg);color:var(--blue)}
+.ybadge.loc{background:#14b8a6}
+/* 위치로 맞춘 일정 — 지금 예주가 있는 곳 */
+.ytli.loc .ydot{border-color:#14b8a6;box-shadow:0 0 0 3px rgba(20,184,166,.16)}
+.ytli.loc .ytime{background:#e6fbf4;color:#0f766e}
+.ytli.loc .ymain{color:#0f766e}
 
 /* 진행률 바 — 오늘 일정 전체 시간대 안에서 지금이 어디쯤인지 */
 .yprog{margin:2px 0 10px}
 .yphead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;flex-wrap:wrap}
 .ypnow{font-size:13.5px;font-weight:800;color:#fff;background:#0f172a;border-radius:999px;padding:2px 10px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ypstate{font-size:13.5px;font-weight:800;color:var(--yeju);text-align:right}
+/* 위치 확인 배지 — 시간표 추정이 아니라 실제 위치로 맞춘 때 */
+.yploc{display:inline-flex;align-items:center;gap:3px;margin:0 0 8px;font-size:12.5px;font-weight:800;color:#0f766e;background:#e6fbf4;border:1px solid #bfeee2;border-radius:999px;padding:2px 9px}
 .yptrack{position:relative;height:10px;border-radius:999px;background:#e8edf6;box-shadow:inset 0 1px 2px rgba(16,40,80,.08)}
 .ypfill{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,#3fa63f,#74ce72)}
 .ypmark{position:absolute;top:50%;width:30px;height:30px;margin-left:-15px;transform:translateY(-50%);border-radius:50%;background:#fff;border:2px solid #fff;box-shadow:0 1px 5px rgba(15,23,42,.3);overflow:hidden;z-index:2;box-sizing:border-box}
@@ -242,6 +249,44 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .ytli.next .ydot{border-color:var(--yeju);border-width:3px}
 .ytodaycard{margin-bottom:12px}
 .ytodaydate{font-size:14px;font-weight:800;color:var(--soft)}
+.yheadright{display:inline-flex;align-items:center;gap:9px;flex:0 0 auto}
+
+/* 📍 위치 설정 모달 */
+.modalsheet > .hint,#modalBody > .hint{margin:0 2px 12px;font-size:14.5px;color:var(--soft);font-weight:600;line-height:1.55}
+.pllist{display:flex;flex-direction:column;gap:6px;margin:4px 0 12px}
+.pllist .hint{margin:2px 2px 6px;font-size:14.5px;color:var(--soft);font-weight:600;line-height:1.55}
+#placeMsg{margin-top:9px!important}
+.plrow{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fbfdff}
+.plmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.plmain b{font-size:16px;font-weight:800}
+.plmeta{font-size:12.5px;font-weight:700;color:var(--soft);font-variant-numeric:tabular-nums}
+.plchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.plchip{border:1px solid var(--blue-line);background:var(--blue-bg);color:var(--blue);border-radius:999px;padding:6px 11px;font-size:14.5px;font-weight:800}
+.plchip:active{background:#dbeafe}
+
+/* 📍 위치 확인 패널 — 지금 상태 · 무료 OpenStreetMap 지도 · 등록 장소 */
+.locstat{display:flex;flex-direction:column;gap:2px;padding:11px 13px;border-radius:14px;background:#f4f7fc;border:1px solid var(--line);margin-bottom:11px}
+.locstat b{font-size:17px;font-weight:800}
+.locstat span{font-size:13.5px;font-weight:700;color:var(--soft);line-height:1.45}
+.locstat.ok{background:#e9fbf5;border-color:#bfeee2}
+.locstat.ok b{color:#0f766e}
+.locstat.stale{background:#fff7e6;border-color:#f3e0b5}
+.locstat.stale b{color:#8a5a08}
+.locstat.far b{color:var(--muted)}
+.locmapwrap{position:relative;margin:0 0 12px}
+.locmap{position:relative;height:180px;border-radius:16px;overflow:hidden;background:#eef2f8;border:1px solid var(--line)}
+.locmapwrap.stale .locmap{opacity:.55}
+.locmapwhen{position:absolute;right:8px;bottom:8px;z-index:600;background:rgba(15,23,42,.74);color:#fff;font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 9px}
+.locmap.empty{display:flex;align-items:center;justify-content:center;color:var(--soft);font-size:14.5px;font-weight:700;background:#f4f7fc}
+.locmapfail{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:0 18px;color:var(--soft);font-size:14px;font-weight:700;line-height:1.5}
+/* 지도 위 예주 지금 핀 (Leaflet divIcon) */
+.locpinwrap{background:none;border:0}
+.locpin{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:#fff;border:2px solid #16a34a;box-shadow:0 2px 8px rgba(15,23,42,.35);font-size:19px;line-height:1}
+.loclisthead{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 6px}
+.loclisthead .k{font-size:15px;font-weight:800;color:var(--muted)}
+.loclisthead .n{font-size:13px;font-weight:700;color:var(--soft)}
+.locactions{display:flex;gap:8px;margin:2px 0 10px}
+.locactions .btn{flex:1}
 
 /* 예주 하위 탭 */
 .subnav{display:flex;gap:6px;padding:2px 0 4px;margin:0 0 8px}
@@ -961,6 +1006,10 @@ body.dayopen{overflow:hidden}
   box-shadow:0 1px 4px rgba(37,99,235,.10);
 }
 .mtime{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--soft);white-space:nowrap;padding-bottom:3px}
+/* 읽음/안읽음 — 카톡처럼 안 읽은 사람 수(1·2)를 시각 위에 */
+.mstamp{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:0 0 auto}
+.mstamp .mtime{padding-bottom:0}
+.munread{font-size:11px;font-weight:900;line-height:15px;color:#8a5a08;background:#fff2c9;border:1px solid #f6dd9a;border-radius:999px;padding:0 5px;font-variant-numeric:tabular-nums}
 /* 입력줄 — 폰에서는 하단 탭 바로 위에 붙어 있습니다 */
 .chatbar{
   position:fixed;left:0;right:0;bottom:var(--chath,63px);z-index:25;

@@ -1001,10 +1001,12 @@ function yejuTodayBodyHtml() {
   const todos = ownerTodos('yeju');
   const todoRow = todos.length ? `
       <div class="yrow ytorow"><span class="k">할 일</span><span class="v"><span class="ytodos">${todos.map(todoLineHtml).join('')}</span></span></div>` : '';
+  /* 준비물·숙제 줄은 누르면 오늘 목록이 열리고 거기서 바로 체크할 수 있습니다(2026-12-03 요청).
+     목록·체크는 시간표 탭 준비물·숙제와 같은 데이터·같은 동작을 그대로 씁니다. */
   return `
     <div class="yejubox">
-      <div class="yrow"><span class="k">준비물</span><span class="v">${y.supply}</span></div>
-      <div class="yrow"><span class="k">숙제</span><span class="v">${y.homework}</span></div>${todoRow}
+      <div class="yrow"><span class="k">준비물</span><button type="button" class="v yopenbtn" data-act="open-supply-list" aria-label="오늘 준비물 목록 보기"><span class="ytxt">${y.supply}</span><span class="ygo" aria-hidden="true">›</span></button></div>
+      <div class="yrow"><span class="k">숙제</span><button type="button" class="v yopenbtn" data-act="open-hw-list" aria-label="오늘 숙제 목록 보기"><span class="ytxt">${y.homework}</span><span class="ygo" aria-hidden="true">›</span></button></div>${todoRow}
     </div>
     ${tl || `<div class="yrow"><span class="k">오늘 일정</span><span class="v">${y.academy}</span></div>`}`;
 }
@@ -1807,11 +1809,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v40 · app.css v40 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v46</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v41 · app.css v41 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v47</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고, 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱을 열 때마다 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고(‘예주 오늘’의 준비물·숙제 줄을 누르면 오늘 목록이 떠서 거기서 바로 체크할 수 있어요), 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱을 열 때마다 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -2692,6 +2694,114 @@ function yejuTodoTabHtml() {
     <div class="card pad0 todolistcard">${rows}</div>
     <button type="button" class="btn primary block" data-act="open-todo-add" data-owner="yeju" style="margin-top:10px">+ 할 일 추가</button>
     <p class="footnote">할 일 탭·홈 구성원 카드(예주)와 같은 목록입니다. 어디서 체크해도 함께 바뀝니다. ‘매일’은 어느 요일이든 늘 보이고, 날짜가 바뀌면 체크가 새로 시작됩니다.</p>`;
+}
+
+/* '예주 오늘'의 준비물 줄을 누르면 여는 오늘 준비물 목록.
+   줄 모양(.checkrow·.chk)·체크 동작(toggle-base·toggle-extra)은 시간표 탭 준비물과 똑같아서,
+   어디서 체크해도 같은 곳에 저장되고 함께 바뀝니다. */
+function openSupplyModal() {
+  const t = todayYmd();
+  /* 모달의 체크(toggle-base·toggle-extra)가 오늘 날짜에 남도록 맞춰 둡니다 */
+  ui.supplyDate = t;
+  openModal('오늘 준비물', supplyModalHtml(t));
+}
+
+function supplyModalHtml(t) {
+  const d = parseYmd(t);
+  const key = DAY_KEYS[d.getDay()];
+  const base = S.yeju.supplyBase[key] || [];
+  const extra = S.yeju.supplyExtra[t] || [];
+  const doneMap = S.yeju.supplyDone[t] || {};
+  const left = base.filter((x) => !doneMap['b:' + x]).length + extra.filter((x) => !x.done).length;
+  const total = base.length + extra.length;
+
+  const baseRows = base.map((name) => {
+    const on = !!doneMap['b:' + name];
+    return `
+        <div class="checkrow${on ? ' done' : ''}">
+          <button type="button" class="chk${on ? ' on' : ''}" data-act="toggle-base" data-name="${esc(name)}" aria-pressed="${on ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+          <span class="txt">${esc(name)}</span>
+          <span class="badge gray">기본</span>
+        </div>`;
+  }).join('');
+  const extraRows = extra.map((it) => `
+        <div class="checkrow${it.done ? ' done' : ''}">
+          <button type="button" class="chk${it.done ? ' on' : ''}" data-act="toggle-extra" data-id="${esc(it.id)}" aria-pressed="${it.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+          <span class="txt">${esc(it.text)}</span>
+        </div>`).join('');
+
+  const state = !total ? '오늘은 따로 없어요'
+    : (left ? `<em>${left}개</em> 아직 안 챙겼어요` : '다 챙겼어요 👍');
+
+  return `<div data-supply-modal="1" data-date="${esc(t)}">
+    <p class="smhead">${fmtMonthDayWeek(d)}<span class="smstate">${state}</span></p>
+    ${total
+    ? `<div class="card pad0 smlist">${baseRows}${extraRows}</div>`
+    : '<div class="empty">오늘은 따로 챙길 준비물이 없어요.</div>'}
+    <div class="modalactions"><button type="button" class="btn ghost block" data-act="go-yeju-supply">시간표 탭에서 편집</button></div>
+    <p class="footnote">체크는 시간표 탭 준비물과 같은 곳에 저장돼요. 어디서 눌러도 함께 바뀝니다.</p>
+  </div>`;
+}
+
+/* 모달 안에서 체크했을 때 목록을 다시 그립니다(모달은 그대로 열어 둡니다). */
+function refreshSupplyModal() {
+  const wrap = document.querySelector('#modalBody [data-supply-modal]');
+  if (!wrap) return;
+  document.getElementById('modalBody').innerHTML = supplyModalHtml(wrap.dataset.date);
+}
+
+/* '예주 오늘'의 숙제 줄을 누르면 여는 오늘 숙제 목록.
+   카드의 개수와 같은 기준(!done && due <= 오늘)으로 오늘·지난 숙제를 먼저 보여 주고,
+   그 아래에 다가오는 숙제를 마감일 순서로 보여 줍니다. 체크는 숙제 탭과 같은 toggle-hw 입니다. */
+function openHomeworkModal() {
+  ui.hwModalKeep = [];
+  openModal('오늘 숙제', homeworkModalHtml());
+}
+
+function homeworkRowHtml(h) {
+  const t = todayYmd();
+  const days = h.due ? diffDays(parseYmd(h.due), new Date()) : null;
+  const late = days != null && days < 0 && !h.done;
+  return `
+        <div class="checkrow${h.done ? ' done' : ''}">
+          <button type="button" class="chk${h.done ? ' on' : ''}" data-act="toggle-hw" data-id="${esc(h.id)}" aria-pressed="${h.done ? 'true' : 'false'}" aria-label="완료 표시">✓</button>
+          <span class="txt">
+            ${h.subject ? '<span class="badge family">' + esc(h.subject) + '</span> ' : ''}${esc(h.text)}
+            <span class="when" style="display:block;margin-top:4px">${h.due ? '마감 ' + fmtMonthDayWeek(parseYmd(h.due)) + (days != null ? ' · ' + (late ? '지남' : ddayText(days)) : '') : '마감일 없음'}</span>
+          </span>
+        </div>`;
+}
+
+function homeworkModalHtml() {
+  const t = todayYmd();
+  const byDue = (a, b) => String(a.due || '9999').localeCompare(String(b.due || '9999'));
+  const keep = ui.hwModalKeep || [];
+  /* 오늘·지난 숙제: 마감이 오늘까지인 것. 끝낸 것도 오늘 마감이거나 이 창에서 방금 체크한 것은 그대로 둡니다. */
+  const dueNow = S.yeju.homework.filter((h) => h.due && h.due <= t
+    && (!h.done || h.due === t || keep.indexOf(h.id) >= 0)).slice().sort(byDue);
+  const later = S.yeju.homework.filter((h) => (!h.done || keep.indexOf(h.id) >= 0) && (!h.due || h.due > t)).slice().sort(byDue);
+  const leftNow = S.yeju.homework.filter((h) => !h.done && h.due && h.due <= t).length;
+  const state = !dueNow.length ? '오늘은 따로 없어요'
+    : (leftNow ? `<em>${leftNow}개</em> 오늘까지예요` : '오늘까지는 다 했어요 👍');
+
+  const dueRows = dueNow.length
+    ? `<div class="card pad0 smlist">${dueNow.map(homeworkRowHtml).join('')}</div>`
+    : '<div class="empty">오늘까지 할 숙제 없어요.</div>';
+  const laterRows = later.length
+    ? `<div class="smgroup">다가오는 숙제</div><div class="card pad0 smlist">${later.map(homeworkRowHtml).join('')}</div>`
+    : '';
+
+  return `<div data-hw-modal="1">
+    <p class="smhead">${fmtMonthDayWeek(parseYmd(t))}<span class="smstate">${state}</span></p>
+    ${dueRows}${laterRows}
+    <div class="modalactions"><button type="button" class="btn ghost block" data-act="go-yeju-hw">숙제 탭에서 편집</button></div>
+    <p class="footnote">체크는 시간표 탭 숙제와 같은 곳에 저장돼요. 어디서 눌러도 함께 바뀝니다.</p>
+  </div>`;
+}
+
+function refreshHomeworkModal() {
+  if (!document.querySelector('#modalBody [data-hw-modal]')) return;
+  document.getElementById('modalBody').innerHTML = homeworkModalHtml();
 }
 
 function yejuSupplyHtml() {
@@ -3621,6 +3731,24 @@ document.addEventListener('click', async (e) => {
       ui.yejuTab = 'school';
       goTab('yeju');
       break;
+    case 'open-supply-list':
+      openSupplyModal();
+      break;
+    case 'open-hw-list':
+      openHomeworkModal();
+      break;
+    case 'go-yeju-hw':
+      /* 모달의 '숙제 탭에서 편집' — 숙제 탭으로 옮겨 줍니다 */
+      closeModal();
+      ui.yejuTab = 'homework';
+      goTab('yeju');
+      break;
+    case 'go-yeju-supply':
+      /* 모달의 '시간표 탭에서 편집' — 준비물 탭으로 옮겨 줍니다 */
+      closeModal();
+      ui.yejuTab = 'supply';
+      goTab('yeju');
+      break;
     case 'open-loc-panel':
       openLocPanel();
       break;
@@ -3918,7 +4046,15 @@ document.addEventListener('click', async (e) => {
       break;
     case 'toggle-hw': {
       const h = S.yeju.homework.find((x) => x.id === id);
-      if (h) { h.done = !h.done; commit(); }
+      if (h) {
+        h.done = !h.done;
+        /* 모달에서 방금 체크한 숙제는 그 창에서 줄이 사라지지 않게 잠시 남겨 둡니다 */
+        if (document.querySelector('#modalBody [data-hw-modal]')) {
+          ui.hwModalKeep = (ui.hwModalKeep || []).concat(h.done ? [h.id] : []);
+        }
+        commit();
+        refreshHomeworkModal();
+      }
       break;
     }
     case 'del-hw':
@@ -3941,12 +4077,13 @@ document.addEventListener('click', async (e) => {
       S.yeju.supplyDone[t] = S.yeju.supplyDone[t] || {};
       S.yeju.supplyDone[t][key] = !S.yeju.supplyDone[t][key];
       commit();
+      refreshSupplyModal();
       break;
     }
     case 'toggle-extra': {
       const t = ui.supplyDate || todayYmd();
       const it = (S.yeju.supplyExtra[t] || []).find((x) => x.id === id);
-      if (it) { it.done = !it.done; commit(); }
+      if (it) { it.done = !it.done; commit(); refreshSupplyModal(); }
       break;
     }
     case 'del-extra': {

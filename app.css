@@ -633,6 +633,10 @@ body.dayopen{overflow:hidden}
 .mfoot{padding:2px 15px 12px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .mfoot .link{font-size:14.5px;padding:4px 0}
 .mrow.notice .xbtn{width:26px;height:26px;border-radius:8px;font-size:13px;background:#f6f8fc}
+/* 구성원 카드의 전달사항 글씨 — 까만색 대신 눈에 띄는 색(--amber)으로 */
+.mrow.notice .ntxt{color:var(--amber);font-weight:700}
+.mrow.notice .noticeedit .editpencil{stroke:#d9a45f}
+.mrow.notice.done .ntxt{color:var(--soft);font-weight:600;text-decoration:line-through}
 .notice-more{background:none;border:0;padding:2px 0 6px;font-size:14px;font-weight:800;color:var(--blue)}
 .mcard.mom .notice-more{color:var(--mom)}
 .mcard.yeju .notice-more{color:var(--yeju)}

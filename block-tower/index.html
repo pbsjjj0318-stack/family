@@ -338,9 +338,9 @@
   //  hit    : 옆면 충돌 판정 폭(캐릭터 키 대비 비율, 작을수록 너그러움)
   //  grace  : 헛점프로 내려온 직후 부딪혀도 넘어가는 여유(초)
   var DIFFS = {
-    easy:   { id:'easy',   name:'쉬움',   spd0:0.16, spdMax:0.30, spdGrow:0.0035, air:1.05, hit:0.115, grace:0.32 },
-    normal: { id:'normal', name:'보통',   spd0:0.22, spdMax:0.44, spdGrow:0.0050, air:0.95, hit:0.130, grace:0.25 },
-    hard:   { id:'hard',   name:'어려움', spd0:0.30, spdMax:0.60, spdGrow:0.0080, air:0.78, hit:0.145, grace:0.18 }
+    easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, spdGrow:0.0050, air:0.90, hit:0.120, grace:0.24 },
+    normal: { id:'normal', name:'보통',   spd0:0.32, spdMax:0.58, spdGrow:0.0080, air:0.76, hit:0.135, grace:0.16 },
+    hard:   { id:'hard',   name:'어려움', spd0:0.44, spdMax:0.80, spdGrow:0.0120, air:0.62, hit:0.150, grace:0.10 }
   };
   var diffId = 'normal';
   function diff(){ return DIFFS[diffId] || DIFFS.normal; }

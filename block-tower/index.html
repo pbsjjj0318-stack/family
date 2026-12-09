@@ -220,6 +220,13 @@
   .bun-peek .bp-cap{font-size:11.5px;color:var(--ink-soft);font-weight:600;margin:0;text-align:center;line-height:1.35}
   .best-line.is-new{color:#e0668b;font-weight:700}
   @media (prefers-color-scheme: dark){.best-line.is-new{color:#ffa8c3}}
+  /* 레벨 단계 실패 안내 — 남은 기회 / 1레벨 복귀 */
+  .over-chance{font-size:12.5px;line-height:1.45;color:#b8622f}
+  .over-chance.is-back{font-size:13.5px;color:#e0668b;font-weight:700}
+  @media (prefers-color-scheme: dark){
+    .over-chance{color:#f3bd90}
+    .over-chance.is-back{color:#ffa8c3}
+  }
 
   .chars{
     display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 6px;
@@ -456,6 +463,7 @@
       </div>
       <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
       <p class="best-line" id="start-best">전체 최고 기록 0층</p>
+      <p class="best-line over-chance" id="start-chance" hidden></p>
       <div class="board">
         <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">상위 10명</span></div>
         <ol class="board-list" id="board-start"></ol>
@@ -475,6 +483,7 @@
       <p class="over-score"><b id="over-score">0</b>층 쌓았어요</p>
       <p class="best-line" id="over-cheer"></p>
       <p class="best-line" id="over-best">전체 최고 기록 0층</p>
+      <p class="best-line over-chance" id="over-chance" hidden></p>
       <p class="best-line over-mine" id="over-mine" hidden></p>
       <div class="board">
         <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">상위 10명</span></div>
@@ -516,6 +525,8 @@
   var overScore  = document.getElementById('over-score');
   var overTitle  = document.getElementById('over-title');
   var overCheer  = document.getElementById('over-cheer');
+  var overChance = document.getElementById('over-chance');
+  var startChance= document.getElementById('start-chance');
   var overEmoji  = document.getElementById('over-emoji');
   var hintEl     = document.getElementById('hint');
   var soundBtn   = document.getElementById('sound-btn');
@@ -544,6 +555,7 @@
   var NAME_KEY = KEY_PREFIX + 'player';          // 지금 이 폰으로 놀고 있는 사람의 별명
   var REC_PREFIX = KEY_PREFIX + 'rec.';           // 친구 기록 — 별명 하나에 키 하나
   var LV_PREFIX  = KEY_PREFIX + 'lv.';            // 도달한 시작 레벨 — 별명 하나에 키 하나
+  var FAIL_PREFIX = KEY_PREFIX + 'fail.';          // 레벨 단계 실패 횟수 — 별명 하나에 키 하나
   function migrateStorage(){
     try {
       var move = [], i;
@@ -954,11 +966,40 @@
     try { localStorage.setItem(lvKey(playerName), String(lv)); } catch(e){}
     updateStartBtn();
   }
+  // 5번 실패해 첫 레벨로 돌아갈 때 — 저장된 시작 레벨을 지워 1레벨부터 시작하게 한다
+  function clearStartLevel(){
+    try { localStorage.removeItem(lvKey(playerName)); } catch(e){}
+    updateStartBtn();
+  }
+  var FAIL_LIMIT = 5;          // 같은 레벨 단계에서 5번 실패하면 1레벨로
+  function failKey(n){ return FAIL_PREFIX + (n ? encodeURIComponent(n) : '_default'); }
+  // 그 레벨 단계에서 센 실패 횟수 — 저장된 단계와 다르면 0부터 센다
+  function loadFails(lv){
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(failKey(playerName)) || 'null'); } catch(e){ o = null; }
+    var n = o ? (parseInt(o.n, 10) || 0) : 0;
+    var l = o ? (parseInt(o.lv, 10) || 0) : 0;
+    if (l !== lv) return { lv: lv, n: 0 };
+    return { lv: lv, n: Math.max(0, Math.min(FAIL_LIMIT - 1, n)) };
+  }
+  function saveFails(lv, n){
+    try { localStorage.setItem(failKey(playerName), JSON.stringify({ lv: lv, n: n })); } catch(e){}
+  }
   function updateStartBtn(){
     var btn = document.getElementById('btn-start');
     if (!btn) return;
     var lv = loadStartLevel();
     btn.textContent = lv > 1 ? ('레벨 ' + lv + '부터 시작') : '놀이 시작';
+    if (startChance){
+      var left = (lv > 1) ? (FAIL_LIMIT - loadFails(lv).n) : 0;
+      if (lv > 1 && left < FAIL_LIMIT){
+        startChance.hidden = false;
+        startChance.textContent = '레벨 ' + lv + ' 도전 중 · 남은 기회 ' + left + '번';
+      } else {
+        startChance.hidden = true;
+        startChance.textContent = '';
+      }
+    }
   }
 
   // 저장된 기록을 전부 읽어 층수 높은 순으로 (별명별 키를 하나씩 흘는다)
@@ -1370,9 +1411,12 @@
     // 레벨이 오른 순간을 짧게 알려 주고 다음부터 그 레벨부터 시작할 수 있게 저장한다
     var lvNow = levelOf(S.level), lvPrev = levelOf(S.level - 1);
     if (lvNow !== lvPrev){
+      var failsBefore = loadFails(lvPrev).n;      // 다음 레벨로 오르면 실패 횟수는 바로 0으로
+      saveFails(lvNow, 0);
       saveStartLevel(lvNow);
       var dKind = dessertKindForLevel(lvNow);
       var lvLabel = (lvNow === 5) ? '랜덤 블록 등장' : (dKind ? dessertName(dKind) + ' 등장' : '');
+      if (failsBefore > 0) lvLabel = (lvLabel ? lvLabel + ' · ' : '') + '실패 기회 초기화';
       addText(cx, y - S.BH * 6.0,
               '레벨 ' + lvNow + '! ' + lvLabel,
               (lvNow === 5 || !dKind) ? '#e8618b' : '#d2762f');
@@ -1446,9 +1490,39 @@
     // 이번 층수를 내 별명의 기록으로 저장(이미 더 높은 기록이 있으면 그대로)
     var rec = playerName ? recordScore(playerName, S.level) : null;
 
+    // 레벨 단계 실패 — 레벨 2 이상에서 5번 실패하면 시작 레벨을 1로 되돌린다
+    var failLv = loadStartLevel();
+    var failN = 0, failBack = false;
+    if (failLv >= 2){
+      failN = loadFails(failLv).n + 1;
+      if (failN >= FAIL_LIMIT){
+        failBack = true;
+        failN = 0;
+        clearStartLevel();          // 저장된 시작 레벨을 지워 1레벨 1층부터
+        saveFails(1, 0);
+      } else {
+        saveFails(failLv, failN);
+      }
+    }
+
     setTimeout(function(){
       if (S.state !== 'over') return;
       overScore.textContent = String(S.level);
+      if (overChance){
+        if (failBack){
+          overChance.hidden = false;
+          overChance.classList.add('is-back');
+          overChance.textContent = '5번 실패해서 1레벨로 돌아가요! 다음 판은 1층부터 시작해요';
+        } else if (failLv >= 2){
+          overChance.hidden = false;
+          overChance.classList.remove('is-back');
+          overChance.textContent = '레벨 ' + failLv + ' · ' + failN + '번째 실패 · 남은 기회 ' + (FAIL_LIMIT - failN) + '번';
+        } else {
+          overChance.hidden = true;
+          overChance.classList.remove('is-back');
+          overChance.textContent = '';
+        }
+      }
       if (S.newBest){
         overTitle.textContent = '새 최고 기록이에요!';
         overEmoji.textContent = '🎉';

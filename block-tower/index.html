@@ -1051,7 +1051,7 @@
 
   function renderBoard(listEl, emptyEl){
     if (!listEl) return;
-    var all = readRecords();
+    var all = allRecords();
     var top = all.slice(0, 10);
     while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
     if (emptyEl) emptyEl.hidden = top.length > 0;
@@ -1079,6 +1079,143 @@
   function renderBoards(){
     renderBoard(boardStart, emptyStart);
     renderBoard(boardOver, emptyOver);
+  }
+
+  /* ---------------- 인터넷 순위표 ----------------
+     같은 파이어베이스 프로젝트(famaily-app)의 scores 모음에 별명별 최고 층수를 올려
+     친구 기록을 함께 본다. 미니앱에서는 앱 서버(api/scores)를 거쳐 읽고 쓰고,
+     공개 사본(GitHub Pages)에서는 아래 파이어베이스 주소를 바로 부른다.
+     서버가 없거나 보안 규칙이 아직 막고 있으면 아무 안내 없이 이 폰 기록만 보여 준다. */
+  var FS_BASE = 'https://firestore.googleapis.com/v1/projects/famaily-app/databases/(default)/documents/scores';
+  var srvList = [];          // 서버에서 받은 기록 [{n,s,d}]
+  var srvMode = '';          // '' 아직 모름 · 'api' 미니앱 서버 · 'direct' 파이어베이스 직접 · 'off'
+  var srvBusy = false, srvAt = 0;
+
+  // 한 번 부르고 JSON으로 받는다 — 늦으면 그만두고 실패로 넘긴다(안내 없이)
+  function getJSON(url, opt, ms){
+    return new Promise(function(resolve, reject){
+      var done = false, ctrl = null, timer = null;
+      function fin(ok, val){
+        if (done) return;
+        done = true;
+        if (timer){ clearTimeout(timer); timer = null; }
+        if (ok) resolve(val); else reject(val || new Error('fail'));
+      }
+      opt = opt || {};
+      if (typeof fetch !== 'function'){ fin(false, new Error('no fetch')); return; }
+      try { if (typeof AbortController !== 'undefined'){ ctrl = new AbortController(); opt.signal = ctrl.signal; } } catch(e){ ctrl = null; }
+      try { opt.cache = 'no-store'; } catch(e){}
+      timer = setTimeout(function(){
+        try { if (ctrl) ctrl.abort(); } catch(e){}
+        fin(false, new Error('timeout'));
+      }, ms || 6000);
+      fetch(url, opt).then(function(res){
+        if (!res || !res.ok){ fin(false, new Error('http ' + (res ? res.status : 0))); return null; }
+        return res.json().then(function(j){ fin(true, j); }, function(e){ fin(false, e); });
+      }, function(e){ fin(false, e); });
+    });
+  }
+
+  function srvDocId(n){ return encodeURIComponent(normName(n)); }
+
+  // 별명별 최고 층수 하나만 남긴다(같은 층수면 날짜가 이른 쪽)
+  function mergeBest(list){
+    var byName = {}, out = [], i;
+    for (i = 0; i < list.length; i++){
+      var o = list[i] || {};
+      var n = normName(o.n), s = parseInt(o.s, 10);
+      if (!n || !(s > 0)) continue;
+      var d = String(o.d || '');
+      var had = byName[n];
+      if (!had){ var rec = { n: n, s: s, d: d }; byName[n] = rec; out.push(rec); continue; }
+      if (s > had.s){ had.s = s; had.d = d; }
+      else if (s === had.s && d && (!had.d || d < had.d)){ had.d = d; }
+    }
+    return out;
+  }
+
+  // 이 폰 기록 + 서버 기록 → 층수 높은 순(동점이면 날짜 이른 순)
+  function allRecords(){
+    var all = mergeBest(readRecords().concat(srvList));
+    all.sort(function(a, b){
+      if (b.s !== a.s) return b.s - a.s;
+      return a.d < b.d ? -1 : (a.d > b.d ? 1 : 0);
+    });
+    return all;
+  }
+
+  // 파이어베이스 목록 응답 → [{n,s,d}] (규칙에 맞는 문서만)
+  function srvParse(json){
+    var out = [], docs = (json && json.documents) || [], i;
+    for (i = 0; i < docs.length; i++){
+      var f = (docs[i] && docs[i].fields) || {};
+      var n = normName(f.n && f.n.stringValue);
+      var s = parseInt(f.s && f.s.integerValue, 10);
+      if (!n || isNaN(s) || !(s > 0)) continue;
+      out.push({ n: n, s: s, d: (f.d && f.d.stringValue) || '' });
+    }
+    return out;
+  }
+
+  // 서버 목록 — 처음 한 번은 미니앱 서버가 있는지 보고, 없으면 파이어베이스로 바로
+  function srvReadList(){
+    if (srvMode === 'off') return Promise.resolve([]);
+    if (srvMode === 'api'){
+      return getJSON('api/scores', null, 6000).then(function(j){ return (j && j.scores) || []; });
+    }
+    if (srvMode === 'direct'){
+      return getJSON(FS_BASE + '?pageSize=300', null, 7000).then(srvParse);
+    }
+    return getJSON('api/scores', null, 5000).then(function(j){
+      srvMode = 'api';
+      return (j && j.scores) || [];
+    }, function(){
+      srvMode = 'direct';
+      return getJSON(FS_BASE + '?pageSize=300', null, 7000).then(srvParse);
+    });
+  }
+
+  // 서버 기록을 받아 순위표를 다시 그린다(실패하면 그대로 둔다)
+  function srvLoad(){
+    if (srvBusy) return;
+    srvBusy = true;
+    srvReadList().then(function(list){
+      srvBusy = false;
+      srvAt = Date.now();
+      if (list && list.length) srvList = mergeBest(srvList.concat(list));
+      renderBoards();
+    }, function(){
+      srvBusy = false;
+    });
+  }
+
+  // 내 기록을 서버에도 올린다 — 서버에 이미 더 높은 기록이 있으면 그대로 둔다
+  function srvSave(name, floors){
+    if (srvMode === 'off' || typeof fetch !== 'function') return;
+    var n = normName(name), s = Math.floor(floors);
+    if (!n || !(s > 0) || s >= 100000) return;
+    var rec = { n: n, s: s, d: todayStr() };
+    function send(){
+      if (srvMode === 'api'){
+        return getJSON('api/scores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(rec) }, 7000);
+      }
+      if (srvMode === 'direct'){
+        var body = { fields: { n: { stringValue: rec.n }, s: { integerValue: String(rec.s) }, d: { stringValue: rec.d } } };
+        return getJSON(FS_BASE + '/' + srvDocId(rec.n), { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) }, 7000);
+      }
+      return null;
+    }
+    var start = srvMode ? Promise.resolve() : srvReadList();
+    start.then(function(){
+      var had = null, i;
+      for (i = 0; i < srvList.length; i++){ if (srvList[i].n === n){ had = srvList[i]; break; } }
+      if (had && had.s >= s) return false;
+      return send();
+    }).then(function(sent){
+      if (sent === false) return;
+      srvList = mergeBest(srvList.concat([rec]));
+      renderBoards();
+    }, function(){});
   }
 
   // 시작 화면의 내 별명 칸 — 정해져 있으면 보여 주고, 아니면 인라인 입력을 띄운다
@@ -1491,7 +1628,9 @@
     updateHud();
 
     // 이번 층수를 내 별명의 기록으로 저장(이미 더 높은 기록이 있으면 그대로)
+    // → 이 폰에 먼저 저장하고, 서버(친구 순위)에도 같은 기록을 올린다
     var rec = playerName ? recordScore(playerName, S.level) : null;
+    if (playerName) srvSave(playerName, S.level);
 
     // 레벨 단계 실패 — 레벨 2 이상에서 5번 실패하면 시작 레벨을 1로 되돌린다
     var failLv = loadStartLevel();
@@ -1556,7 +1695,7 @@
 
       renderBoards();
       if (overMine){
-        var all = readRecords(), mine = null, rank = 0;
+        var all = allRecords(), mine = null, rank = 0;
         for (var bi = 0; bi < all.length; bi++){
           if (all[bi].n === playerName){ mine = all[bi]; rank = bi + 1; break; }
         }
@@ -4270,7 +4409,11 @@
 
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function(){ setTimeout(resize, 120); });
-  document.addEventListener('visibilitychange', function(){ last = 0; });
+  document.addEventListener('visibilitychange', function(){
+    last = 0;
+    // 다시 화면으로 돌아오면 친구 기록을 새로 받아 둔다(1분에 한 번까지만)
+    if (!document.hidden && Date.now() - srvAt > 60000) srvLoad();
+  });
 
   /* ---- 내 별명 ---- */
   if (whoForm) whoForm.addEventListener('submit', function(e){
@@ -4288,6 +4431,7 @@
   loadName();
   showWho();
   renderBoards();
+  srvLoad();                 // 친구 기록은 이 폰 기록을 먼저 그린 뒤에 받아 온다
   loadBest();
   loadChar();
   loadDiff();

@@ -1760,7 +1760,7 @@
     var sp = Math.max(0.05, m.speed);
     var edge = m.dir > 0 ? (m.x + m.w) : m.x;
     var d = m.dir > 0 ? (pet.u - edge) : (edge - pet.u);
-    return d <= 0 || (d / sp) > 0.55;
+    return d <= 0 || (d / sp) > 1.1;
   }
   function petBody(){
     var h = (pet.size || S.BH) * 0.72;
@@ -2027,7 +2027,10 @@
     if (p.squash > 0) p.squash = Math.max(0, p.squash - dt * 5.0);
     if (p.ring > 0)   p.ring   = Math.max(0, p.ring - dt * 2.0);
     // 방해물에 맞아 굳은 시간이 줄어든다 — 뛰던 점프는 그대로 마저 끝난다
-    if (p.stun > 0) p.stun = Math.max(0, p.stun - dt);
+    if (p.stun > 0){
+      p.stun = Math.max(0, p.stun - dt);
+      if (p.stun === 0) p.grace = Math.max(p.grace, 0.35);   // 풀리자마자 블록에 얻어맞지 않게 잠깐 여유
+    }
 
     // 발을 딛고 서야 할 자리(블록 중앙)로 살며시
     p.u += (p.uTarget - p.u) * (1 - Math.exp(-dt * 9));

@@ -1169,8 +1169,11 @@
     return getJSON('api/scores', null, 5000).then(function(j){
       srvMode = 'api';
       return (j && j.scores) || [];
-    }, function(){
-      srvMode = 'direct';
+    }, function(err){
+      // 404·405면 이 자리에 서버가 없다(공개 사본) — 그 뒤로는 파이어베이스로 바로 간다.
+      // 그 밖(서버가 잠깐 잔 때·시간 초과)이면 다음에 서버를 다시 본다.
+      var msg = String((err && err.message) || '');
+      srvMode = /http 40[45]/.test(msg) ? 'direct' : '';
       return getJSON(FS_BASE + '?pageSize=300', null, 7000).then(srvParse);
     });
   }
@@ -1186,6 +1189,7 @@
       renderBoards();
     }, function(){
       srvBusy = false;
+      srvAt = Date.now();
     });
   }
 

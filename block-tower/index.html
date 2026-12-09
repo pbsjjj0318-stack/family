@@ -1411,15 +1411,18 @@
     // 레벨이 오른 순간을 짧게 알려 주고 다음부터 그 레벨부터 시작할 수 있게 저장한다
     var lvNow = levelOf(S.level), lvPrev = levelOf(S.level - 1);
     if (lvNow !== lvPrev){
-      var failsBefore = loadFails(lvPrev).n;      // 다음 레벨로 오르면 실패 횟수는 바로 0으로
-      saveFails(lvNow, 0);
-      saveStartLevel(lvNow);
+      var prevStart = loadStartLevel();
+      var failsBefore = loadFails(Math.max(1, lvNow - 1)).n;   // 방금 마친 레벨 단계의 실패 횟수
+      if (lvNow > prevStart){                                   // 실제로 한 단계 올라섰을 때만
+        saveFails(lvNow, 0);                                    // 실패 횟수는 바로 0으로
+        saveStartLevel(lvNow);
+      }
       var dKind = dessertKindForLevel(lvNow);
       var lvLabel = (lvNow === 5) ? '랜덤 블록 등장' : (dKind ? dessertName(dKind) + ' 등장' : '');
-      if (failsBefore > 0) lvLabel = (lvLabel ? lvLabel + ' · ' : '') + '실패 기회 초기화';
       addText(cx, y - S.BH * 6.0,
               '레벨 ' + lvNow + '! ' + lvLabel,
               (lvNow === 5 || !dKind) ? '#e8618b' : '#d2762f');
+      if (failsBefore > 0) addText(cx, y - S.BH * 6.9, '실패 기회 초기화', '#3aa07a');
       burst(cx, y - S.BH * 0.5, true, true);
       sfx('level');
       S.flash = 1;

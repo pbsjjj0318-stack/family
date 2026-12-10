@@ -439,8 +439,8 @@
 <main id="stage">
   <canvas id="game" aria-label="블록타워 놀이 화면"></canvas>
 
-  <!-- 크리스마스 배경음악 — 게임을 시작하면 은은하게 흐른다(상단 소리 단추로 끄고 켠다) -->
-  <audio id="bgm" src="./bgm-christmas.mp3" preload="metadata" loop playsinline hidden></audio>
+  <!-- 크리스마스 배경음악 — 게임을 시작하면 네 곡이 번갈아 은은하게 흐른다(상단 소리 단추로 끄고 켠다) -->
+  <audio id="bgm" preload="none" playsinline hidden></audio>
 
   <div class="hud" id="hud">
     <div class="hud-left">
@@ -913,13 +913,33 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   /* ---------------- 배경음악 (크리스마스) ----------------
-     잔잔한 크리스마스 연주곡(bgm-christmas.mp3)을 게임을 시작할 때부터 은은하게 깔아 둔다.
+     잔잔한 크리스마스 연주곡 네 곡(bgm-xmas-1~4.mp3)을 한 곡씩 번갈아 튼다.
+     처음에는 아무 곡이나 하나, 한 곡이 끝나면 직전과 다른 곡을 골라 이어서 흐른다.
      폰 브라우저는 손으로 누른 뒤에야 소리를 내므로 startGame()(시작 단추·화면 탭)에서 재생을 건다. */
+  var BGM_TRACKS = [
+    './bgm-xmas-1.mp3',    // 포근한 피아노·오르골
+    './bgm-xmas-2.mp3',    // 오르골·첼로 느린 왈츠
+    './bgm-xmas-3.mp3',    // 어쿠스틱 기타·재즈 피아노
+    './bgm-xmas-4.mp3'     // 실로폰·벨 캐럴
+  ];
   var bgmEl = document.getElementById('bgm');
   var BGM_VOL = 0.22;                 // 효과음을 묻지 않을 만큼만 작게
   var bgmArmed = false;               // 게임이 시작되어 배경음악이 흘러야 하는 상태
   var bgmTimer = null;
+  var bgmIdx = -1;                    // 지금(또는 다음에) 흐를 곡 번호
   function bgmOn(){ return !!(HOLIDAY && HOLIDAY.id === 'christmas'); }
+  function bgmPick(){                 // 직전 곡은 빼고 고른다
+    var n = BGM_TRACKS.length;
+    if (n <= 1) return 0;
+    var i = Math.floor(Math.random() * (n - 1));        // 0 ~ n-2
+    if (bgmIdx >= 0 && i >= bgmIdx) i++;                // 빈 자리를 메꾸면 n가지 모두 같은 확률
+    return i;
+  }
+  function bgmNext(){
+    if (!bgmEl) return;
+    bgmIdx = bgmPick();
+    try { bgmEl.src = BGM_TRACKS[bgmIdx]; bgmEl.load(); } catch(e){}
+  }
   function bgmFadeTo(to, ms){
     if (!bgmEl) return;
     if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
@@ -935,14 +955,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function bgmPlay(){
     if (!bgmEl || !bgmArmed || !S.sound || !bgmOn() || document.hidden) return;
     if (!bgmEl.paused){ bgmFadeTo(BGM_VOL, 400); return; }       // 이미 흐르고 있으면 볼륨만 맞춘다
+    if (!bgmEl.getAttribute('src')) bgmNext();                    // 아직 고른 곡이 없으면 하나 골라 둔다
     try {
-      bgmEl.loop = true;
+      bgmEl.loop = false;                                        // 끝나면 다음 곡으로 넘어간다
       bgmEl.volume = 0;
       var p = bgmEl.play();
       if (p && p.catch) p.catch(function(){});                   // 자동재생이 막혀도 게임은 그대로
     } catch(e){ return; }
     bgmFadeTo(BGM_VOL, 2000);                                    // 2초에 걸쳐 서서히 올린다
   }
+  if (bgmEl) bgmEl.addEventListener('ended', function(){
+    bgmNext();               // 직전과 다른 곡으로 바꿔
+    bgmPlay();               // 소리가 켜져 있으면 이어서
+  });
   function bgmPause(){
     if (!bgmEl) return;
     if (bgmTimer){ clearInterval(bgmTimer); bgmTimer = null; }
@@ -4950,8 +4975,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   resize();
   reset('quiet');
   paintTitleIllo();
-  // 크리스마스 기간이면 시작 화면에 있는 동안 배경음악을 미리 받아 둔다(첫 단추에 바로 흐르도록)
-  if (bgmEl && bgmOn()){ try { bgmEl.preload = 'auto'; bgmEl.load(); } catch(e){} }
+  // 크리스마스 기간이면 시작 화면에 있는 동안 첫 곡을 미리 받아 둔다(시작 단추에 바로 흐르도록)
+  if (bgmEl && bgmOn()){ bgmNext(); try { bgmEl.preload = 'auto'; bgmEl.load(); } catch(e){} }
   S.state = 'ready';
   showHint(false);
   document.body.classList.add('panel-open');
@@ -5009,7 +5034,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     mission: function(){ return S.mission; },
     bgm: function(){
       if (!bgmEl) return null;
-      return { on: bgmOn(), armed: bgmArmed, paused: bgmEl.paused,
+      return { on: bgmOn(), armed: bgmArmed, paused: bgmEl.paused, idx: bgmIdx, tracks: BGM_TRACKS.length,
                volume: +Number(bgmEl.volume).toFixed(3), time: +Number(bgmEl.currentTime || 0).toFixed(2),
                ready: bgmEl.readyState, loop: !!bgmEl.loop, src: bgmEl.currentSrc || bgmEl.src };
     }

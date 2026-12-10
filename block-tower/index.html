@@ -4929,11 +4929,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   document.getElementById('btn-home').addEventListener('click', function(){ panelOver.hidden = true; panelStart.hidden = false; document.body.classList.add('panel-open'); S.state = 'ready'; reset('quiet'); showHint(false); bgmHush(); });
 
   soundBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
-  soundBtn.addEventListener('click', function(e){
-    e.stopPropagation();
+  function toggleSound(){
     S.sound = !S.sound;
     soundBtn.textContent = S.sound ? '🔊' : '🔇';
-    if (S.sound){ sfx('place'); bgmPlay(); } else { bgmPause(); }
+    if (S.sound){ sfx('place'); bgmPlay(); } else { bgmPause(); }   // 효과음과 배경음악을 함께 끄고 켠다
+  }
+  soundBtn.addEventListener('click', function(e){
+    e.stopPropagation();
+    toggleSound();
   });
 
   window.addEventListener('resize', resize);
@@ -5037,7 +5040,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return { on: bgmOn(), armed: bgmArmed, paused: bgmEl.paused, idx: bgmIdx, tracks: BGM_TRACKS.length,
                volume: +Number(bgmEl.volume).toFixed(3), time: +Number(bgmEl.currentTime || 0).toFixed(2),
                ready: bgmEl.readyState, loop: !!bgmEl.loop, src: bgmEl.currentSrc || bgmEl.src };
-    }
+    },
+    toggleSound: toggleSound
   };
 })();
 </script>

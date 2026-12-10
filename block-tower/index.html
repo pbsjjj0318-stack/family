@@ -238,10 +238,10 @@
   }
 
   .chars{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:0 0 6px;
+    display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 0 6px;
   }
   .char{
-    flex:0 0 calc(25% - 4px);width:calc(25% - 4px);box-sizing:border-box;
+    flex:0 0 calc(25% - 5px);width:calc(25% - 5px);box-sizing:border-box;
     min-width:0;border:0;background:rgba(255,255,255,.42);cursor:pointer;
     display:flex;flex-direction:column;align-items:center;gap:1px;
     padding:4px 2px 5px;border-radius:16px;
@@ -250,8 +250,9 @@
     box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.13);
     transition:background .15s ease, transform .12s ease, box-shadow .15s ease;
   }
-  .char .char-cv{display:block;pointer-events:none}
-  .char .nm{line-height:1.15;white-space:nowrap}
+  .char .char-cv{display:block;pointer-events:none;width:100% !important;height:auto !important;max-width:54px;aspect-ratio:1/1;margin:0 auto}
+  .char .nm{line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  @media (max-width:344px){ .char{font-size:10px} }
   /* 아직 못 여는 친구 — 잠금 표시 */
   .char.is-locked{background:rgba(255,255,255,.24);cursor:default;opacity:.9}
   .char.is-locked .char-cv{filter:grayscale(.9);opacity:.42}
@@ -2049,8 +2050,8 @@ var SPRITE_DATA = {
       if (goldenOn()){
         // 황금 10초 — 새 방해물은 안 나오고, 있던 것은 아래로 천천히 내려가 사라진다
         if (o.fade == null) o.fade = 1;
-        o.fade = Math.max(0, o.fade - dt * 0.6);
-        o.y += Math.min(o.vy, S.H * 0.4) * dt * 0.32;
+        o.fade = Math.max(0, o.fade - dt * 0.28);
+        o.y += Math.min(o.vy, S.H * 0.4) * dt * 0.5;
         if (o.fade <= 0){ S.obs.splice(i, 1); continue; }
         continue;
       }
@@ -4620,8 +4621,9 @@ var SPRITE_DATA = {
   function loadChar(){
     var v = null;
     try { v = localStorage.getItem(CHAR_KEY); } catch(e){ v = null; }
-    if (v && charById(v)) charId = v;
-    else if (v){ try { localStorage.setItem(CHAR_KEY, charId); } catch(e){} }
+    // 아직 못 여는 친구(황금 요정)는 저장돼 있어도 고른 채로 두지 않는다
+    if (v && charById(v) && !charLocked(charById(v))) charId = v;
+    else if (v && v !== charId){ try { localStorage.setItem(CHAR_KEY, charId); } catch(e){} }
     showChar();
   }
   panelStart.addEventListener('pointerdown', function(e){ e.stopPropagation(); });

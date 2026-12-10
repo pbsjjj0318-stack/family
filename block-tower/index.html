@@ -650,19 +650,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   //  air    : 한 번 뛰었을 때 허공에 머무는 시간(초)
   //  hit    : 옆면 충돌 판정 폭(캐릭터 키 대비 비율, 작을수록 너그러움)
   //  grace  : 헛점프로 내려온 직후 부딪혀도 넘어가는 여유(초)
-  //  obsGap : 레벨 2(51층~) 방해물이 날아오는 간격(초, 최소~최대)
-  //  obsFall: 방해물이 떨어지는 속도(화면 높이/초)
-  //  obsFreeze : 방해물에 맞았을 때 굳는 시간(초)
-  //  obsMax : 한 화면에 동시에 있을 수 있는 방해물 수
   //  starRate : 블록을 쌓을 때마다 보호막 별이 날아올 확률
   //  starShield : 별을 잡았을 때 보호막이 유지되는 시간(초)
   var DIFFS = {
     easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, spdGrow:0.0050, air:0.90, hit:0.120, grace:0.24,
-              obsGap:[4.8, 6.6], obsFall:0.62, obsFreeze:0.75, obsMax:2, starRate:0.20, starShield:5.0 },
+              starRate:0.20, starShield:5.0 },
     normal: { id:'normal', name:'보통',   spd0:0.32, spdMax:0.58, spdGrow:0.0080, air:0.76, hit:0.135, grace:0.16,
-              obsGap:[3.6, 5.4], obsFall:0.80, obsFreeze:0.90, obsMax:3, starRate:0.17, starShield:4.5 },
+              starRate:0.17, starShield:4.5 },
     hard:   { id:'hard',   name:'어려움', spd0:0.44, spdMax:0.80, spdGrow:0.0120, air:0.62, hit:0.150, grace:0.10,
-              obsGap:[2.8, 4.4], obsFall:0.95, obsFreeze:1.05, obsMax:3, starRate:0.14, starShield:4.0 }
+              starRate:0.14, starShield:4.0 }
   };
   var diffId = 'normal';
   function diff(){ return DIFFS[diffId] || DIFFS.normal; }
@@ -682,8 +678,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sound: true, hintDone: false,
     clouds: [], stars: [],
     overShown: false,
-    // 이번에 더한 요소들 — 방해물·보호막 별·날씨·미션
-    obs: [], obsTimer: 0, lastStunT: -10,
+    // 이번에 더한 요소들 — 보호막 별·날씨·미션
     star: null, starShield: 0, starCount: 0,
     mission: null,
     wx: null, wxP: []
@@ -701,9 +696,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     squash: 0, ring: 0,
     dance: 0, danceT: 0,
     blink: 0, blinkAt: 2.4,
-    size: 0, face: 1,
-    stun: 0,              // 방해물에 맞아 굳은 시간(초) — 이 동안은 점프가 안 된다
-    stunMax: 0
+    size: 0, face: 1
   };
 
   function petHome(){                    // 연출 없이 지금 탑 꼭대기로
@@ -715,13 +708,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.hopT = 0; pet.squash = 0; pet.ring = 0;
     pet.dance = 0; pet.danceT = 0;
     pet.size = 0; pet.face = 1;
-    pet.stun = 0; pet.stunMax = 0;
   }
 
   // 톡 누르면 폴짝 — 중력으로 올라갔다 내려오는 점프
   function petJumpStart(){
     if (S.state !== 'playing' || pet.jump) return false;
-    if (pet.stun > 0) return false;            // 방해물에 맞아 굳은 동안은 점프가 안 된다
     pet.jump = { t: 0, T: diff().air, h: S.BH * 1.58 };
     pet.arc = 0; pet.squash = 0;
     pet.face = 1;
@@ -905,9 +896,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       tone(196, 0.42, 'sine', 0.11, 0.10, 120);
     } else if (kind === 'grab'){
       tone(620, 0.04, 'sine', 0.07);
-    } else if (kind === 'stun'){
-      tone(300, 0.16, 'sine', 0.10, 0, 170);
-      tone(150, 0.22, 'triangle', 0.06, 0.03, 96);
     } else if (kind === 'thunder'){
       tone(88, 0.36, 'sine', 0.055, 0.10, 54);      // 낮고 짧은 우르릉 — 아주 작게
       tone(58, 0.5, 'sine', 0.04, 0.22);
@@ -1407,11 +1395,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.speedBoost = 0;
     S._lvShown = startLv;
 
-    // 방해물·별·날씨·미션
-    S.obs = []; S.obsTimer = 1.6;
+    // 별·날씨·미션
     S.star = null; S.starShield = 0; S.starCount = 0;
-    S.lastStunT = -10;
-    pet.stun = 0; pet.stunMax = 0;
     startWeather();
     startMission(Math.floor(startFloor / MISSION_SPAN));
     updateStarHud();
@@ -1695,7 +1680,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function fail(){
     S.state = 'over';
-    S.obs = [];
     if (S.mover){
       pushPiece(S.mover.x, S.mover.w, S.level + 1, S.mover.dir, S.mover.kind, S.mover.seed);
       S.mover = null;
@@ -1875,14 +1859,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function sx(u){ return (u - S.camX) * S.W; }   // 탑 좌표(화면폭 단위) → 화면 x
 
-  /* ================= 방해물 · 보호막 별 · 날씨 · 미션 ================= */
+  /* ================= 보호막 별 · 날씨 · 미션 ================= */
 
   /* ---------- 미션(도전 과제) ---------- */
   var MISSION_SPAN = 10;         // 10층마다 미션 하나
   var MISSION_SHIELD = 6;        // 미션 성공 보너스 — 보호막 6초
-  var OBS_FROM_FLOOR = 51;       // 레벨 2(51층)부터 방해물
   var MISSIONS = [
-    { id:'nohit',   label:'방해물 안 맞고', goal:10 },
     { id:'star',    label:'별 잡기',        goal:1  },
     { id:'gold',    label:'황금 블록 밟기', goal:1  },
     { id:'perfect', label:'완벽 3연속',     goal:3  }
@@ -1904,7 +1886,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       m = S.mission;
     }
     if (m.done || m.failed){ updateMissionHud(false); return; }
-    if (m.def.id === 'nohit')   m.prog = Math.max(0, Math.min(m.def.goal, S.level - m.floor0));
     if (m.def.id === 'perfect') m.prog = Math.max(m.prog, S.streak || 0);
     if (m.prog >= m.def.goal) missionClear();
     else updateMissionHud(false);
@@ -1914,16 +1895,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!m || m.done || m.failed || m.def.id !== 'gold') return;
     m.prog = Math.min(m.def.goal, m.prog + 1);
     if (m.prog >= m.def.goal) missionClear(); else updateMissionHud(true);
-  }
-  function missionHit(){                // 방해물에 맞았을 때
-    var m = S.mission;
-    if (!m || m.done || m.failed) return;
-    if (m.def.id === 'nohit'){
-      m.failed = true;
-      updateMissionHud(true);
-      var cx = sx(pet.u), y = blockTopY(S.level) - S.BH * 2.6;
-      addText(cx, y, '미션 실패…', '#a85065');
-    }
   }
   function missionClear(){
     var m = S.mission;
@@ -2028,121 +1999,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.strokeStyle = 'rgba(255,255,255,.85)';
     ctx.stroke();
     ctx.restore();
-  }
-
-  /* ---------- 방해물 (레벨 2 = 51층부터) ---------- */
-  function obstaclesOn(){ return (S.level + 1) >= OBS_FROM_FLOOR; }
-  function spawnObstacle(){
-    var d = diff();
-    var r = Math.max(8, S.W * 0.030);
-    var cx = sx(pet.u);
-    var x = cx + (Math.random() - 0.5) * S.W * 0.52;
-    x = Math.max(r + 8, Math.min(S.W - r - 8, x));
-    S.obs.push({
-      x: x, y: -r - 12, r: r,
-      vy: S.H * d.obsFall * (0.92 + Math.random() * 0.16),
-      ph: Math.random() * 6.28, t: 0
-    });
-    S.obsSpawned = (S.obsSpawned || 0) + 1;
-    S.obsTimer = d.obsGap[0] + Math.random() * (d.obsGap[1] - d.obsGap[0]);
-  }
-  function moverSafeToHit(){        // 블록이 곧 발밑에 닿을 때는 방해물을 보내지 않는다
-    var m = S.mover;
-    if (!m) return true;
-    var sp = Math.max(0.05, m.speed);
-    var edge = m.dir > 0 ? (m.x + m.w) : m.x;
-    var d = m.dir > 0 ? (pet.u - edge) : (edge - pet.u);
-    return d <= 0 || (d / sp) > 1.1;
-  }
-  function petBody(){
-    var h = (pet.size || S.BH) * 0.72;
-    var groundY = blockTopY(pet.k) + sinkAtLevel(pet.k);
-    return { x: sx(pet.u), y: groundY - pet.arc - h * 0.52, r: h * 0.36 };
-  }
-  function updateObstacles(dt){
-    var d = diff();
-    if (S.state === 'playing' && obstaclesOn() && !goldenOn()){
-      S.obsTimer -= dt;
-      if (S.obsTimer <= 0){
-        if (S.obs.length < d.obsMax && pet.stun <= 0 && (S.time - S.lastStunT) > 1.4 && moverSafeToHit()){
-          spawnObstacle();
-        } else {
-          S.obsTimer = 0.6;          // 잠시 미뤘다 다시 본다
-        }
-      }
-    }
-    var pb = petBody();
-    for (var i = S.obs.length - 1; i >= 0; i--){
-      var o = S.obs[i];
-      o.t += dt;
-      if (goldenOn()){
-        // 황금 축제 — 방해물이 완전히 멈춘다(그 자리에 그대로)
-        if (S.golden.fest) continue;
-        // 황금 10초 — 새 방해물은 안 나오고, 있던 것은 아래로 천천히 내려가 사라진다
-        if (o.fade == null) o.fade = 1;
-        o.fade = Math.max(0, o.fade - dt * 0.28);
-        o.y += Math.min(o.vy, S.H * 0.4) * dt * 0.5;
-        if (o.fade <= 0){ S.obs.splice(i, 1); continue; }
-        continue;
-      }
-      o.y += o.vy * dt;
-      var pull = Math.max(-70, Math.min(70, (pb.x - o.x) * 1.1));
-      o.x += (pull + Math.sin(S.time * 2.6 + o.ph) * 22) * dt;
-      if (o.y > S.H + o.r + 20 || o.x < -o.r - 46 || o.x > S.W + o.r + 46){ S.obs.splice(i, 1); continue; }
-      if (S.state !== 'playing') continue;
-      var dx = o.x - pb.x, dy = o.y - pb.y, rr = pb.r + o.r * 0.86;
-      if (dx * dx + dy * dy < rr * rr){
-        S.obs.splice(i, 1);
-        obstacleHit(o);
-      }
-    }
-  }
-  function obstacleHit(o){
-    var cx = o.x, cy = o.y;
-    if ((S.starShield || 0) > 0){
-      burst(cx, cy, true, false);
-      addText(cx, cy - 14, '보호막!', theme().stars ? '#bfe4ff' : '#2f7d9d');
-      sfx('place');
-      return;                       // 보호막이 막아 주고 방해물만 톡 사라진다
-    }
-    var fz = diff().obsFreeze;
-    pet.stun = fz;
-    pet.stunMax = fz;
-    S.lastStunT = S.time;
-    S.shake = Math.max(S.shake || 0, 4);
-    burst(cx, cy, false, false);
-    addText(cx, cy - 16, '얼음!', theme().stars ? '#bfe4ff' : '#3f7fbf');
-    sfx('stun');
-    missionHit();
-  }
-  function drawObstacles(){
-    for (var i = 0; i < S.obs.length; i++){
-      var o = S.obs[i], r = o.r;
-      var fa = (o.fade == null ? 1 : Math.max(0, o.fade));
-      ctx.save();
-      ctx.translate(o.x, o.y);
-      ctx.globalAlpha = 0.26 * fa;
-      ctx.fillStyle = '#8d7ab8';
-      ctx.beginPath();
-      ctx.moveTo(-r * 0.42, -r * 1.5);
-      ctx.quadraticCurveTo(0, -r * 2.7, r * 0.42, -r * 1.5);
-      ctx.quadraticCurveTo(0, -r * 1.12, -r * 0.42, -r * 1.5);
-      ctx.fill();
-      ctx.globalAlpha = fa;
-      var g = ctx.createRadialGradient(-r * 0.35, -r * 0.45, r * 0.14, 0, 0, r * 1.25);
-      g.addColorStop(0, '#f0e6ff');
-      g.addColorStop(0.55, '#c8b4e9');
-      g.addColorStop(1, '#9a84c8');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(74,58,96,.82)';
-      ctx.lineWidth = Math.max(1.1, r * 0.12);
-      ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(-r * 0.46, -r * 0.22); ctx.lineTo(-r * 0.14, -r * 0.05); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo( r * 0.46, -r * 0.22); ctx.lineTo( r * 0.14, -r * 0.05); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, r * 0.38, r * 0.28, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-      ctx.restore();
-    }
   }
 
   /* ---------- 날씨 — 눈 → 비 → 번개 순환 ---------- */
@@ -2329,11 +2185,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (p.grace > 0)  p.grace  = Math.max(0, p.grace - dt);
     if (p.squash > 0) p.squash = Math.max(0, p.squash - dt * 5.0);
     if (p.ring > 0)   p.ring   = Math.max(0, p.ring - dt * 2.0);
-    // 방해물에 맞아 굳은 시간이 줄어든다 — 뛰던 점프는 그대로 마저 끝난다
-    if (p.stun > 0){
-      p.stun = Math.max(0, p.stun - dt);
-      if (p.stun === 0) p.grace = Math.max(p.grace, 0.35);   // 풀리자마자 블록에 얻어맞지 않게 잠깐 여유
-    }
 
     // 발을 딛고 서야 할 자리(블록 중앙)로 살며시
     p.u += (p.uTarget - p.u) * (1 - Math.exp(-dt * 9));
@@ -2488,7 +2339,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 처음 안내
     if (S.state === 'playing' && S.level >= 2) dismissHint();
 
-    // 방해물·보호막 별·날씨
+    // 보호막 별·날씨
     if ((S.starShield || 0) > 0){
       S.starShield = Math.max(0, S.starShield - dt);
       updateStarHud();
@@ -2501,7 +2352,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         S.star = null;
       }
     }
-    updateObstacles(dt);
     updateWeather(dt);
     if (S.state === 'playing'){ if (elWx && elWx.hidden) updateWxHud(false); }
     else if (elWx && !elWx.hidden) updateWxHud(false);
@@ -2849,12 +2699,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     showGoldChip('황금', GOLDEN_TIME);
     sfx('best');
   }
-  // 황금 축제 — 사탕 20개마다. 황금 10초보다 길고, 방해물이 완전히 멈춘다
+  // 황금 축제 — 사탕 20개마다. 황금 10초보다 길다
   function startFestival(cx, cy){
     S.golden = { t: 0, max: FESTIVAL_TIME, fest: true };
     S.flash = Math.max(S.flash || 0, 0.9);
     addText(cx, cy - S.BH * 3.2, '황금 축제!', '#e09a10');
-    addText(cx, cy - S.BH * 4.3, '방해물이 멈추고 블록이 금빛이에요', '#c08a1e');
+    addText(cx, cy - S.BH * 4.3, '블록이 온통 금빛이에요', '#c08a1e');
     showGoldChip('황금 축제', FESTIVAL_TIME);
     burst(cx, cy - S.BH * 0.6, true, true);
     sfx('best');
@@ -4216,13 +4066,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     var fy = groundY - p.arc - hop;
-    // 굳은 동안에는 콩콩 뛰지 않고 제자리에서 조금 떨린다
-    if (p.stun > 0){
-      hop = 0; danceEnv = 0; tilt = 0;
-      swayX = Math.sin(S.time * 28) * h * 0.012;
-      fy = groundY - p.arc;
-      sq = 0;
-    }
     var scx = (1 + sq * 0.20 - stretch * 0.55) * p.face;
     var scy = 1 - sq * 0.24 + stretch;
 
@@ -4258,21 +4101,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1);
     drawHat(ctx, wig, C);
 
-    // 방해물에 맞아 굳은 동안 — 파란 테두리와 머리 위로 도는 별
-    if (p.stun > 0){
-      ctx.save();
-      ctx.strokeStyle = 'rgba(170,214,255,.75)';
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.ellipse(0, -62, 44, 58, 0, 0, Math.PI * 2);
-      ctx.stroke();
-      for (var si = 0; si < 3; si++){
-        var a2 = S.time * 6 + si * 2.09;
-        sparkleShape(Math.cos(a2) * 32, -128 + Math.sin(a2) * 9, 6.5, '#d8ecff');
-      }
-      ctx.restore();
-    }
-    ctx.restore();          // drawPet 처음의 save와 짝 — 뒤에 그리는 별·방해물이 캐릭터 좌표계를 물려받지 않게
+    ctx.restore();          // drawPet 처음의 save와 짝 — 뒤에 그리는 별이 캐릭터 좌표계를 물려받지 않게
   }
 
   // 고른 친구를 지금 좌표계(발밑 y=0, 키 130)에 그린다 — 게임 화면과 고르기 단추가 같이 쓴다
@@ -4775,7 +4604,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawPet();
     drawGift();
     drawStar();
-    drawObstacles();
     ctx.restore();
 
     drawSparks();
@@ -5094,7 +4922,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return true;
     },
     spawnStar: function(){ var b = S.blocks[S.level]; if (b) spawnStar(b); },
-    spawnObstacle: spawnObstacle,
     spawnGift: function(){ var b = S.blocks[S.level]; if (b) spawnGift(b, true); },
     spawnGiftKind: function(big){ var b = S.blocks[S.level]; if (b){ spawnGift(b, true); if (S.gift) S.gift.big = !!big; } },
     collectGift: collectGift,
@@ -5121,7 +4948,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     setWeather: setWeather,
     strike: strikeLightning,
     wxList: WX_LIST,
-    obsOn: obstaclesOn,
     mission: function(){ return S.mission; }
   };
 })();

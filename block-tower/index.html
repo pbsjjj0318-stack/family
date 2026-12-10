@@ -80,6 +80,7 @@
   }
   .lv-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16px;line-height:1;color:#c2703a}
   .lv-chip.pop{animation:lvPop .7s ease}
+  .block-chip.pop{animation:lvPop .7s ease}
   @keyframes lvPop{0%{transform:scale(1)}28%{transform:scale(1.24)}58%{transform:scale(.95)}100%{transform:scale(1)}}
   @media (max-width:340px){
     .block-chip{padding:5px 10px 5px 9px;font-size:11.5px}
@@ -452,7 +453,6 @@
 
   <div class="wx-strip" id="wx-strip">
     <div class="mission-chip" id="mission-chip" hidden><span class="mc-ico">🎯</span><span class="mc-t" id="mission-text">미션</span><b id="mission-prog"></b></div>
-    <span class="block-chip star" id="star-chip" hidden>⭐ <b id="star-num">0.0</b>s</span>
     <span class="block-chip gold-time" id="gold-chip" hidden>✨ <span id="gold-label">황금</span> <b id="gold-num">10</b>s</span>
     <div class="wx-chip" id="wx-chip" hidden><span class="wx-ico" id="wx-ico">❄</span><span id="wx-name">눈</span></div>
     <button id="sound-btn" class="icon-btn" type="button" aria-label="소리 켜고 끄기">🔊</button>
@@ -570,8 +570,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var elLvChip   = document.getElementById('lv-chip');
   var elShield   = document.getElementById('shield-chip');
   var elShieldN  = document.getElementById('shield-num');
-  var elStar     = document.getElementById('star-chip');
-  var elStarN    = document.getElementById('star-num');
   var elJelly    = document.getElementById('jelly-chip');
   var elJellyN   = document.getElementById('jelly-num');
   var elBoxN     = document.getElementById('box-num');
@@ -650,15 +648,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   //  air    : 한 번 뛰었을 때 허공에 머무는 시간(초)
   //  hit    : 옆면 충돌 판정 폭(캐릭터 키 대비 비율, 작을수록 너그러움)
   //  grace  : 헛점프로 내려온 직후 부딪혀도 넘어가는 여유(초)
-  //  starRate : 블록을 쌓을 때마다 보호막 별이 날아올 확률
-  //  starShield : 별을 잡았을 때 보호막이 유지되는 시간(초)
+  //  starRate : 블록을 쌓을 때마다 방어 별이 날아올 확률 — 잡으면 방어 +1
+  //  (방어는 최대 2번까지 모이고, 별 하나가 방어 한 번을 막아 준다)
+  var SHIELD_MAX = 2;           // 모을 수 있는 방어 최대 횟수
   var DIFFS = {
     easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, spdGrow:0.0050, air:0.90, hit:0.120, grace:0.24,
-              starRate:0.20, starShield:5.0 },
+              starRate:0.10 },
     normal: { id:'normal', name:'보통',   spd0:0.32, spdMax:0.58, spdGrow:0.0080, air:0.76, hit:0.135, grace:0.16,
-              starRate:0.17, starShield:4.5 },
+              starRate:0.08 },
     hard:   { id:'hard',   name:'어려움', spd0:0.44, spdMax:0.80, spdGrow:0.0120, air:0.62, hit:0.150, grace:0.10,
-              starRate:0.14, starShield:4.0 }
+              starRate:0.06 }
   };
   var diffId = 'normal';
   function diff(){ return DIFFS[diffId] || DIFFS.normal; }
@@ -678,8 +677,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sound: true, hintDone: false,
     clouds: [], stars: [],
     overShown: false,
-    // 이번에 더한 요소들 — 보호막 별·날씨·미션
-    star: null, starShield: 0, starCount: 0,
+    // 이번에 더한 요소들 — 방어 별·날씨·미션
+    star: null, starCount: 0,
     mission: null,
     wx: null, wxP: []
   };
@@ -1396,10 +1395,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S._lvShown = startLv;
 
     // 별·날씨·미션
-    S.star = null; S.starShield = 0; S.starCount = 0;
+    S.star = null; S.starCount = 0;
     startWeather();
     startMission(Math.floor(startFloor / MISSION_SPAN));
-    updateStarHud();
     updateMissionHud(false);
 
     petHome();
@@ -1432,11 +1430,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     };
   }
 
-  function updateShieldHud(){
+  function updateShieldHud(pop){
     if (!elShield) return;
     var n = S.shield || 0;
     elShield.hidden = n <= 0;
     elShieldN.textContent = String(n);
+    if (pop && n > 0){
+      elShield.classList.remove('pop');
+      void elShield.offsetWidth;
+      elShield.classList.add('pop');
+    }
+  }
+
+  // 방어를 n번 더한다 — 실제로 늘어난 횟수를 돌려준다(가득 찾을 때는 0)
+  function addShield(n){
+    var before = S.shield || 0;
+    S.shield = Math.min(SHIELD_MAX, before + (n || 1));
+    updateShieldHud(S.shield > before);
+    return S.shield - before;
   }
 
   function updateHud(){
@@ -1568,8 +1579,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       missionGold();
     }
     if (m.shield){
-      S.shield = Math.min(2, S.shield + 1);
-      updateShieldHud();
+      addShield(1);
       sfx('grab');
       burst(cx, y - S.BH * 0.5, true, true);
       addText(cx, y - S.BH * 4.7, '방어 +1', '#2f9d8a');
@@ -1594,10 +1604,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     updateHud();
 
-    // 미션 진행 — 10층마다 새 미션, 달성하면 보호막 보너스
+    // 미션 진행 — 10층마다 새 미션, 달성하면 방어 +1
     missionLand(perfect);
 
-    // 보호막 별 — 1층부터 가끔 날아온다(별 미션 중에는 조금 더 자주)
+    // 방어 별 — 1층부터 가끔 날아온다(별 미션 중에는 조금 더 자주)
     if (!S.star && S.state === 'playing'){
       var sRate = diff().starRate;
       if (S.mission && !S.mission.done && !S.mission.failed && S.mission.def.id === 'star') sRate = Math.min(0.55, sRate * 1.9);
@@ -1859,11 +1869,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function sx(u){ return (u - S.camX) * S.W; }   // 탑 좌표(화면폭 단위) → 화면 x
 
-  /* ================= 보호막 별 · 날씨 · 미션 ================= */
+  /* ================= 방어 별 · 날씨 · 미션 ================= */
 
   /* ---------- 미션(도전 과제) ---------- */
   var MISSION_SPAN = 10;         // 10층마다 미션 하나
-  var MISSION_SHIELD = 6;        // 미션 성공 보너스 — 보호막 6초
+  var MISSION_SHIELD_GAIN = 1;   // 미션 성공 보너스 — 방어 +1
   var MISSIONS = [
     { id:'star',    label:'별 잡기',        goal:1  },
     { id:'gold',    label:'황금 블록 밟기', goal:1  },
@@ -1901,15 +1911,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!m || m.done) return;
     m.done = true;
     m.prog = m.def.goal;
-    S.starShield = Math.max(S.starShield || 0, MISSION_SHIELD);
-    updateStarHud();
+    var mGain = addShield(MISSION_SHIELD_GAIN);
     updateMissionHud(true);
     var cx = sx(pet.u), y = blockTopY(S.level) - S.BH * 2.4;
-    addText(cx, y, '미션 성공! 보호막 ' + MISSION_SHIELD + '초', theme().stars ? '#ffe6a4' : '#c2703a');
+    var mText = '미션 성공! ' + (mGain ? '방어 +' + mGain : '방어 가득');
+    addText(cx, y, mText, theme().stars ? '#ffe6a4' : '#c2703a');
     burst(cx, y + S.BH * 0.6, true, true);
     sfx('level');
     S.flash = Math.max(S.flash || 0, 0.6);
-    S.banner = { text: '🎯 미션 성공! 보호막 ' + MISSION_SHIELD + '초', life: 0, max: 2.3, color: '#2f9d8a' };
+    S.banner = { text: '🎯 ' + mText, life: 0, max: 2.3, color: '#2f9d8a' };
   }
   function updateMissionHud(pop){
     if (!elMission) return;
@@ -1928,11 +1938,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   }
 
-  /* ---------- 보호막 별 ---------- */
+  /* ---------- 방어 별 ---------- */
   function starY(){
     var st = S.star;
     if (!st) return 0;
-    return blockTopY(st.k) - S.BH * (2.30 + 0.08 * Math.sin(S.time * 2.1 + st.ph));
+    // 캐릭터(모자까지 약 3블록) 머리 위로 떠서 가리지 않게
+    return blockTopY(st.k) - S.BH * (3.55 + 0.08 * Math.sin(S.time * 2.1 + st.ph));
   }
   function spawnStar(nb){
     if (S.star) return;
@@ -1944,25 +1955,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!st) return;
     var cx = sx(st.u), y = starY();
     S.star = null;
-    S.starShield = Math.max(S.starShield || 0, diff().starShield);
     S.starCount = (S.starCount || 0) + 1;
-    updateStarHud();
-    addText(cx, y - S.BH * 1.0, '보호막 ' + diff().starShield.toFixed(1) + '초', theme().stars ? '#ffe6a4' : '#b07a1e');
+    var gained = addShield(1);                     // 별 하나 = 방어 한 번(최대 2)
+    addText(cx, y - S.BH * 1.0, gained ? '방어 +1!' : '방어 가득!',
+            theme().stars ? '#ffe6a4' : '#b07a1e');
     burst(cx, y, true, true);
     sfx('grab');
+    S.flash = Math.max(S.flash || 0, gained ? 1 : 0.5);
+    pet.dance = gained ? 0.9 : 0.5; pet.danceT = 0;
     var m = S.mission;
     if (m && !m.done && !m.failed && m.def.id === 'star'){
       m.prog = Math.min(m.def.goal, m.prog + 1);
       if (m.prog >= m.def.goal) missionClear(); else updateMissionHud(true);
-    }
-  }
-  function updateStarHud(){
-    if (!elStar) return;
-    var s = Math.max(0, S.starShield || 0);
-    elStar.hidden = s <= 0.05;
-    if (elStarN){
-      var txt = s.toFixed(1);
-      if (elStarN.textContent !== txt) elStarN.textContent = txt;
     }
   }
   function drawStar(){
@@ -2203,7 +2207,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         p.arc = 4 * j.h * q * (1 - q);          // 포물선
         // 기념일 선물 받기 — 뛰어오른 순간 가까이에 있으면 받는다(종류별 크기에 맞춘 판정)
         if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) && p.arc > bh * 0.45) collectGift();
-        // 보호막 별 줍기 — 뛰어올라 별에 닿으면 잡힌다
+        // 방어 별 줍기 — 뛰어올라 별에 닿으면 잡힌다
         if (S.star && Math.abs(p.u - S.star.u) < 0.12 && p.arc > bh * 1.0) collectStar();
         // 내려오면서 새 블록 윗면 높이를 지나는 순간, 발밑에 블록이 있으면 착지!
         if (q > 0.5 && prevArc > bh && p.arc <= bh){
@@ -2339,11 +2343,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 처음 안내
     if (S.state === 'playing' && S.level >= 2) dismissHint();
 
-    // 보호막 별·날씨
-    if ((S.starShield || 0) > 0){
-      S.starShield = Math.max(0, S.starShield - dt);
-      updateStarHud();
-    }
+    // 방어 별·날씨
     if (S.star){
       S.star.t += dt;
       if (S.star.t >= S.star.max){
@@ -2750,11 +2750,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var big = !!g.big;
     var cx = sx(g.u), y = giftY();
     S.gift = null;
-    S.shield = Math.min(2, (S.shield || 0) + 1);
-    updateShieldHud();
+    var gained = addShield(1);
     sfx('level');
     burst(cx, y + S.BH * 0.3, true, true);
-    addText(cx, y - S.BH * 1.4, (big ? '큰 선물' : '사탕') + ' 획득! 방어 +1', big ? '#c02c46' : '#b0741c');
+    addText(cx, y - S.BH * 1.4, (big ? '큰 선물' : '사탕') + (gained ? ' 획득! 방어 +1' : ' 획득! 방어 가득'),
+            big ? '#c02c46' : '#b0741c');
     S.flash = 1;
     pet.dance = big ? 1.6 : 1.0; pet.danceT = 0;
 
@@ -4922,9 +4922,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return true;
     },
     spawnStar: function(){ var b = S.blocks[S.level]; if (b) spawnStar(b); },
+    collectStar: collectStar,
+    starInfo: function(){
+      var st = S.star;
+      return { active: !!st, shield: S.shield || 0, max: SHIELD_MAX, stars: S.starCount || 0,
+               x: st ? sx(st.u) : 0, y: st ? starY() : 0 };
+    },
     spawnGift: function(){ var b = S.blocks[S.level]; if (b) spawnGift(b, true); },
     spawnGiftKind: function(big){ var b = S.blocks[S.level]; if (b){ spawnGift(b, true); if (S.gift) S.gift.big = !!big; } },
     collectGift: collectGift,
+    landBlock: landBlock,
+    addShield: addShield,
     giftPos: function(){ var g = S.gift; if (!g) return null;
       return { x: sx(g.u), y: giftY(), big: !!g.big, w: S.W, bh: S.BH }; },
     giftInfo: function(){

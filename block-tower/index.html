@@ -360,7 +360,7 @@
   }
 
   /* ---------- panels ---------- */
-  #panel-start{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  #panel-start{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
   .panel{
     position:absolute;inset:0;z-index:10;
     display:flex;align-items:flex-start;justify-content:center;
@@ -617,6 +617,87 @@
     .panel-inner{padding:18px 18px 18px}
     .btn{padding:13px 18px;font-size:18px}
   }
+
+  /* ---------- 친구와 실시간 1대1 대결 ---------- */
+  .btn-live{
+    color:#fff;background:linear-gradient(180deg,#8f7dff,#6a58e0);
+    box-shadow:0 6px 0 #4f3fbe, 0 14px 22px rgba(94,74,210,.30);
+    margin-bottom:10px;font-size:18px;letter-spacing:-.3px;
+  }
+  .btn-live:active{transform:translateY(4px);box-shadow:0 2px 0 #4f3fbe, 0 6px 12px rgba(94,74,210,.28)}
+
+  /* 게임 중 — 상대방 현황 */
+  .live-strip{
+    position:absolute;left:18px;right:18px;top:calc(128px + env(safe-area-inset-top));
+    z-index:5;display:flex;justify-content:flex-start;pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .live-strip[hidden]{display:none}
+  body.panel-open .live-strip{opacity:0;transform:translateY(-8px)}
+  .live-chip{
+    display:inline-flex;align-items:center;gap:5px;min-width:0;max-width:100%;
+    padding:6px 12px;border-radius:999px;
+    background:linear-gradient(180deg,rgba(240,236,255,.95),rgba(219,212,255,.93));
+    box-shadow:0 4px 12px rgba(110,90,180,.22), inset 0 0 0 1px rgba(255,255,255,.7);
+    font-size:12.5px;font-weight:800;color:#4f3f8a;white-space:nowrap;
+  }
+  .live-chip .lc-nm{overflow:hidden;text-overflow:ellipsis;max-width:96px}
+  .live-chip .lc-n{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:15px;line-height:1;color:#5b45c4;margin-left:2px}
+  .live-chip .lc-st{font-weight:700;color:#7a68b8;font-size:11.5px}
+  .live-chip.done{background:linear-gradient(180deg,rgba(233,252,243,.96),rgba(206,242,225,.94))}
+  .live-chip.done .lc-n,.live-chip.done .lc-st{color:#2f9d7a}
+  @media (max-width:340px){
+    .live-strip{left:12px;right:12px;top:calc(136px + env(safe-area-inset-top))}
+    .live-chip{padding:5px 10px;font-size:11.5px}
+  }
+  @media (prefers-color-scheme: dark){
+    .live-chip{background:linear-gradient(180deg,rgba(58,48,96,.92),rgba(46,38,80,.9));color:#d6cdff;
+      box-shadow:0 4px 12px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08)}
+    .live-chip .lc-n{color:#b8a6ff}
+    .live-chip .lc-st{color:#a99ce0}
+    .live-chip.done{background:linear-gradient(180deg,rgba(30,62,50,.9),rgba(26,54,44,.88))}
+    .live-chip.done .lc-n,.live-chip.done .lc-st{color:#8ee0bd}
+  }
+
+  /* 방 코드 · 초대 링크 · 코드 입력 */
+  .lv-code{
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:46px;line-height:1;
+    letter-spacing:12px;color:#5b45c4;margin:0 0 10px;padding-left:12px;
+  }
+  .lv-link{
+    font-size:11.5px;line-height:1.45;color:var(--ink-soft);word-break:break-all;
+    background:rgba(255,255,255,.6);border-radius:12px;padding:8px 10px;margin:0 0 12px;
+    user-select:text;-webkit-user-select:text;
+  }
+  .lv-input{
+    display:block;width:100%;margin:0 0 14px;padding:14px 12px;border:0;border-radius:18px;text-align:center;
+    font-family:Jua,Pretendard,sans-serif;font-size:30px;letter-spacing:10px;color:var(--ink);
+    background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1.6px rgba(140,120,190,.22);
+    -webkit-appearance:none;appearance:none;
+  }
+  .lv-input::placeholder{color:rgba(125,111,146,.42);letter-spacing:8px}
+  .lv-note{font-size:12px;font-weight:600;color:var(--ink-soft);margin:8px 0 0;min-height:16px}
+  .lv-note.bad{color:#d9536f}
+  .live-res-detail{font-family:Jua,Pretendard,sans-serif;font-size:15px;color:var(--ink);margin:0 0 4px}
+  @media (prefers-color-scheme: dark){
+    .lv-code{color:#b8a6ff}
+    .lv-link{background:rgba(255,255,255,.08)}
+    .lv-input{background:rgba(255,255,255,.08);color:#f4effc}
+    .lv-note.bad{color:#ff9db0}
+  }
+
+  /* 3 · 2 · 1 · 시작! */
+  .live-count{
+    position:absolute;inset:0;z-index:44;display:flex;align-items:center;justify-content:center;
+    background:rgba(40,30,66,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+  }
+  .live-count[hidden]{display:none}
+  .live-count b{
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:120px;line-height:1;color:#fff;
+    text-shadow:0 10px 30px rgba(40,20,80,.45);
+  }
+  .live-count b.pop{animation:lcPop .42s cubic-bezier(.2,1.3,.4,1) both}
+  @keyframes lcPop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -653,6 +734,13 @@
     <div class="duel-chip" id="duel-chip">
       <span class="dc-top"><span class="dc-ico">🎯</span><span class="dc-t" id="duel-chip-text">목표</span><b class="dc-n" id="duel-chip-now">0</b></span>
       <span class="dc-bar"><i id="duel-chip-bar"></i></span>
+    </div>
+  </div>
+
+  <div class="live-strip" id="live-strip" hidden>
+    <div class="live-chip" id="live-chip">
+      <span>⚔️</span><span class="lc-nm" id="live-chip-nm">친구</span>
+      <b class="lc-n" id="live-chip-n">0</b><span class="lc-st" id="live-chip-st">(쌓는 중)</span>
     </div>
   </div>
 
@@ -743,7 +831,100 @@
 
   <div class="duel-toast" id="duel-toast" hidden></div>
 
+  <!-- 친구와 실시간 1대1 대결 — 방 만들기 / 코드로 들어가기 / 기다리기 / 3·2·1 / 결과 -->
+  <div class="duel-modal" id="live-menu" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-menu-t">
+      <div class="duel-card-ico">🤝</div>
+      <p class="duel-card-t" id="live-menu-t">친구와 실시간 대결</p>
+      <p class="duel-card-s">방을 만들면 4자리 코드가 나와요.<br>친구가 그 코드로 들어오면 함께 시작해요.</p>
+      <button id="lv-create-go" class="btn btn-primary" type="button">방 만들기</button>
+      <div class="duel-card-btns">
+        <button id="lv-join-go" class="btn btn-ghost" type="button">코드로 들어가기</button>
+        <button id="lv-menu-close" class="btn btn-ghost" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="duel-modal" id="live-new" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-new-t">
+      <div class="duel-card-ico">🧱</div>
+      <p class="duel-card-t" id="live-new-t">난이도를 고르세요</p>
+      <p class="duel-card-s">둘 다 같은 난이도로 겨뤄요</p>
+      <div class="diffs" id="lv-diffs" role="group" aria-label="대결 난이도 고르기">
+        <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">느긋해요</span></button>
+        <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">알맞게</span></button>
+        <button class="dif" type="button" data-diff="hard" aria-pressed="false"><span class="dif-nm">🔥 어려움</span><span class="dif-sub">빠르게</span></button>
+      </div>
+      <button id="lv-make" class="btn btn-primary" type="button">방 만들기</button>
+      <button id="lv-new-back" class="btn btn-ghost" type="button">뒤로</button>
+    </div>
+  </div>
+
+  <div class="duel-modal" id="live-wait" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-wait-t">
+      <div class="duel-card-ico">📣</div>
+      <p class="duel-card-t" id="live-wait-t">친구 기다리는 중...</p>
+      <p class="duel-card-s" id="live-wait-s">친구에게 이 코드를 알려 주세요</p>
+      <div class="lv-code" id="lv-code">0000</div>
+      <p class="lv-link" id="lv-link">https://pbsjjj0318-stack.github.io/family/block-tower/?duel=0000</p>
+      <button id="lv-copy-link" class="btn btn-primary" type="button">초대 링크 복사</button>
+      <div class="duel-card-btns">
+        <button id="lv-share" class="btn btn-ghost" type="button">공유하기</button>
+        <button id="lv-cancel" class="btn btn-ghost" type="button">그만두기</button>
+      </div>
+      <p class="lv-note" id="lv-wait-note"></p>
+    </div>
+  </div>
+
+  <div class="duel-modal" id="live-join" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-join-t">
+      <div class="duel-card-ico">🎟️</div>
+      <p class="duel-card-t" id="live-join-t">방 코드 4자리</p>
+      <p class="duel-card-s" id="live-join-s">친구가 알려 준 숫자를 넣어 주세요</p>
+      <form id="lv-join-form" autocomplete="off">
+        <input id="lv-join-input" class="lv-input" type="text" inputmode="numeric" maxlength="4" placeholder="0000" aria-label="방 코드" autocapitalize="off" spellcheck="false">
+      </form>
+      <button id="lv-join-ok" class="btn btn-primary" type="button">들어가기</button>
+      <button id="lv-join-close" class="btn btn-ghost" type="button">닫기</button>
+      <p class="lv-note" id="lv-join-note"></p>
+    </div>
+  </div>
+
+  <div class="duel-modal" id="live-accept" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-accept-t">
+      <div class="duel-card-ico">⚔️</div>
+      <p class="duel-card-t" id="live-accept-t">친구와 대결</p>
+      <p class="duel-card-s" id="live-accept-s">1층부터 함께 시작해요</p>
+      <button id="lv-accept-ok" class="btn btn-primary" type="button">대결 수락!</button>
+      <button id="lv-accept-no" class="btn btn-ghost" type="button">나가기</button>
+    </div>
+  </div>
+
+  <div class="live-count" id="live-count" hidden><b id="lc-num">3</b></div>
+
+  <div class="duel-modal" id="live-waitopp" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-waitopp-t">
+      <div class="duel-card-ico">⏳</div>
+      <p class="duel-card-t" id="live-waitopp-t">상대방 끝날 때까지<br>기다리는 중...</p>
+      <p class="duel-card-s" id="lv-waitopp-s">지금 친구 0층</p>
+      <button id="lv-waitopp-out" class="btn btn-ghost" type="button">포기하고 나가기</button>
+    </div>
+  </div>
+
+  <div class="duel-modal" id="live-result" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="lv-res-t">
+      <div class="duel-card-ico" id="lv-res-emoji">🏆</div>
+      <p class="duel-card-t" id="lv-res-t">이겼어요!</p>
+      <p class="live-res-detail" id="lv-res-s">나 0층 vs 친구 0층</p>
+      <p class="duel-card-s" id="lv-res-note"></p>
+      <button id="lv-again" class="btn btn-primary" type="button">🔄 한 판 더!</button>
+      <button id="lv-send" class="btn btn-ghost duel-send" type="button">결과 보내기</button>
+      <button id="lv-home" class="btn btn-ghost" type="button">처음으로</button>
+    </div>
+  </div>
+
   <div class="start-bar" id="start-bar">
+    <button id="btn-live" class="btn btn-live" type="button">🤝 친구와 실시간 대결</button>
     <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
   </div>
 </main>
@@ -866,6 +1047,40 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var duelCopyTa = document.getElementById('duel-copy-text');
   var duelCopyClose = document.getElementById('duel-copy-close');
   var duelToast  = document.getElementById('duel-toast');
+
+  /* 실시간 친구 대결 */
+  var liveStrip  = document.getElementById('live-strip');
+  var liveChip   = document.getElementById('live-chip');
+  var liveNm     = document.getElementById('live-chip-nm');
+  var liveN      = document.getElementById('live-chip-n');
+  var liveStTxt  = document.getElementById('live-chip-st');
+  var liveMenu   = document.getElementById('live-menu');
+  var liveNew    = document.getElementById('live-new');
+  var liveNewDiffs = document.getElementById('lv-diffs');
+  var liveWaitBox = document.getElementById('live-wait');
+  var liveWaitT  = document.getElementById('live-wait-t');
+  var liveWaitS  = document.getElementById('live-wait-s');
+  var liveCodeEl = document.getElementById('lv-code');
+  var liveLinkEl = document.getElementById('lv-link');
+  var liveWaitNote = document.getElementById('lv-wait-note');
+  var liveJoinBox = document.getElementById('live-join');
+  var liveJoinT  = document.getElementById('live-join-t');
+  var liveJoinS  = document.getElementById('live-join-s');
+  var liveJoinForm = document.getElementById('lv-join-form');
+  var liveJoinInput = document.getElementById('lv-join-input');
+  var liveJoinNote = document.getElementById('lv-join-note');
+  var liveAcceptBox = document.getElementById('live-accept');
+  var liveAcceptT = document.getElementById('live-accept-t');
+  var liveAcceptS = document.getElementById('live-accept-s');
+  var liveCountBox = document.getElementById('live-count');
+  var liveCountNum = document.getElementById('lc-num');
+  var liveWaitOpp = document.getElementById('live-waitopp');
+  var liveWaitOppS = document.getElementById('lv-waitopp-s');
+  var liveResult = document.getElementById('live-result');
+  var liveResEmoji = document.getElementById('lv-res-emoji');
+  var liveResT   = document.getElementById('lv-res-t');
+  var liveResS   = document.getElementById('lv-res-s');
+  var liveResNote = document.getElementById('lv-res-note');
   var elAbStrip  = document.getElementById('ab-strip');
   var elAbChip   = document.getElementById('ab-chip');
   var elAbIco    = document.getElementById('ab-ico');
@@ -995,6 +1210,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.jump = { t: 0, T: T, h: h };
     pet.arc = 0; pet.squash = 0;
     pet.face = 1;
+    if (hasAb('ascend')) dragonBreathe(false);        // 용 — 뛰어오를 때 입에서 불을 짧게 뿜는다
     if (high) abilPing('🎈 깡총! 아주 높이', '#e8618b');
     else if (hasAb('float') && !S.floatPinged){ S.floatPinged = true; abilPing('🌙 무중력 유영!', '#6f63cc'); }
     sfx('jump');
@@ -1859,6 +2075,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var out = [], docs = (json && json.documents) || [], i;
     for (i = 0; i < docs.length; i++){
       var f = (docs[i] && docs[i].fields) || {};
+      if (f.k && f.k.stringValue === 'duel') continue;      // 실시간 대결 방 문서는 순위표에서 뺀다
       var n = normName(f.n && f.n.stringValue);
       var s = parseInt(f.s && f.s.integerValue, 10);
       if (!n || isNaN(s) || !(s > 0)) continue;
@@ -1945,6 +2162,523 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (srvMode === 'direct'){ saveDirect(); }
   }
 
+  /* ---------------- 친구와 실시간 1대1 대결 ----------------
+     방 하나가 파이어베이스 scores 모음의 문서 하나(duel_<4자리 코드>)다.
+     (duels 모음은 보안 규칙이 막고 있어 scores 를 쓴다. 방 문서는 n 을 빈 글자,
+      s 를 1 로 두어 어떤 순위표에도 사람 기록으로 뜨지 않는다.)
+     두 사람은 자기 몫 칸만 updateMask 로 써서 서로의 값을 덮어쓰지 않는다.
+     미니앱에서는 앱 서버(api/duel)를 거치고, 공개 사본에서는 파이어베이스를 바로 부른다. */
+
+  var LIVE = {
+    on: false, role: '', code: '', doc: null, phase: '',
+    timer: 0, cdTimer: 0, cdEnd: 0,
+    sentSt: '', sentF: -1, sentAt: 0, myFinal: 0,
+    pendingCode: '', pendingDoc: null
+  };
+
+  function liveDocId(code){ return 'duel_' + code; }
+  function liveCodeOk(code){ return /^\d{4}$/.test(String(code || '')); }
+  function liveLink(code){ return 'https://pbsjjj0318-stack.github.io/family/block-tower/?duel=' + code; }
+  function liveDiffName(id){ return (DIFFS[id] || DIFFS.normal).name; }
+
+  // 자바스크립트 값 → 파이어베이스 값
+  function liveFsVal(v){
+    if (typeof v === 'number') return { integerValue: String(Math.round(v)) };
+    return { stringValue: String(v == null ? '' : v) };
+  }
+  // 문서의 fields → 평범한 값
+  function livePlain(fields){
+    var o = {}, k, f;
+    fields = fields || {};
+    for (k in fields){
+      if (!fields.hasOwnProperty(k)) continue;
+      f = fields[k] || {};
+      if (f.stringValue != null) o[k] = f.stringValue;
+      else if (f.integerValue != null) o[k] = parseInt(f.integerValue, 10) || 0;
+      else if (f.booleanValue != null) o[k] = !!f.booleanValue;
+    }
+    return o;
+  }
+
+  // 어느 길(미니앱 서버 / 파이어베이스 직접)로 갈지 먼저 알아 둔다
+  function liveReady(){
+    if (srvMode === 'api' || srvMode === 'direct') return Promise.resolve(srvMode);
+    return srvReadList().then(function(){ return srvMode || 'direct'; },
+                              function(){ return srvMode || 'direct'; });
+  }
+
+  // 방 문서 읽기 — 없으면 null
+  function liveRead(code){
+    if (!liveCodeOk(code)) return Promise.resolve(null);
+    return liveReady().then(function(){
+      if (srvMode === 'api'){
+        return getJSON('api/duel?code=' + encodeURIComponent(code), null, 8000).then(function(j){
+          return (j && j.doc) || null;
+        }, function(err){
+          if (/http 404/.test(String((err && err.message) || ''))) return null;
+          throw err;
+        });
+      }
+      return getJSON(FS_BASE + '/' + liveDocId(code), null, 8000).then(function(j){
+        return j ? livePlain(j.fields) : null;
+      }, function(err){
+        if (/http 404/.test(String((err && err.message) || ''))) return null;
+        throw err;
+      });
+    });
+  }
+
+  // 방 문서에 내 칸만 쓰기 — 방이 없으면 새로 만든다(updateMask)
+  function liveWrite(code, obj){
+    var k, fields = {}, mask = [];
+    for (k in obj){ if (!obj.hasOwnProperty(k)) continue; fields[k] = liveFsVal(obj[k]); mask.push(k); }
+    if (!mask.length) return Promise.resolve(false);
+    return liveReady().then(function(){
+      if (srvMode === 'api'){
+        return getJSON('api/duel', { method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ code: code, fields: obj }) }, 9000);
+      }
+      var q = mask.map(function(n){ return 'updateMask.fieldPaths=' + encodeURIComponent(n); }).join('&');
+      return getJSON(FS_BASE + '/' + liveDocId(code) + '?' + q,
+        { method:'PATCH', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ fields: fields }) }, 9000);
+    });
+  }
+
+  function liveHideAll(){
+    var boxes = [liveMenu, liveNew, liveWaitBox, liveJoinBox, liveAcceptBox, liveWaitOpp, liveResult];
+    for (var i = 0; i < boxes.length; i++){ if (boxes[i]) boxes[i].hidden = true; }
+    if (liveCountBox) liveCountBox.hidden = true;
+    if (liveStrip) liveStrip.hidden = true;
+  }
+  function liveNote(el, msg, bad){
+    if (!el) return;
+    el.textContent = msg || '';
+    if (bad) el.className = el.className.replace(/\s*bad/g, '') + ' bad';
+    else el.className = el.className.replace(/\s*bad/g, '');
+  }
+
+  // 상대방 쪽 값
+  function liveOpp(d){
+    d = d || LIVE.doc || {};
+    if (LIVE.role === 'host'){
+      return { n: (d.gn || '친구'), f: (parseInt(d.gf, 10) || 0), st: (d.gs || ''), u: (parseInt(d.gu, 10) || 0) };
+    }
+    return { n: (d.hn || '친구'), f: (parseInt(d.hf, 10) || 0), st: (d.hs || ''), u: (parseInt(d.hu, 10) || 0) };
+  }
+  function liveMyFloors(){ return Math.max(0, S.level | 0); }
+
+  // 게임 중 상단 칩 — ⚔️ 민지 24층 (쌓는 중)
+  function liveChipShow(d){
+    if (!LIVE.on) return;
+    var o = liveOpp(d);
+    var show = (LIVE.phase === 'play' || LIVE.phase === 'waitopp');
+    if (liveStrip) liveStrip.hidden = !show;
+    if (liveNm) liveNm.textContent = o.n;
+    if (liveN) liveN.textContent = String(o.f);
+    if (liveStTxt) liveStTxt.textContent = (o.st === 'done') ? '(끝)' : (o.st === 'left' ? '(나감)' : '(쌓는 중)');
+    if (liveChip) liveChip.classList.toggle('done', o.st === 'done' || o.st === 'left');
+    if (liveWaitOppS && LIVE.phase === 'waitopp') liveWaitOppS.textContent = '지금 ' + o.n + ' ' + o.f + '층';
+  }
+
+  function liveAskName(){
+    showWho('edit');
+    if (whoMsg){ whoMsg.hidden = false; whoMsg.textContent = '이름을 먼저 정해 주세요'; }
+    if (whoInput){ try { whoInput.scrollIntoView({ block:'center' }); whoInput.focus(); } catch(e){} }
+  }
+
+  function liveOpenMenu(){
+    if (!playerName){ liveAskName(); return; }
+    liveHideAll();
+    if (liveMenu) liveMenu.hidden = false;
+    sfx('grab', true);
+  }
+
+  function liveOpenNew(){
+    if (!playerName){ liveHideAll(); liveAskName(); return; }
+    liveHideAll();
+    if (liveNew) liveNew.hidden = false;
+    showDiff();
+  }
+
+  // 방 만들기 — 4자리 코드를 골라 방 문서를 만든다
+  function liveCreateRoom(forceCode){
+    if (!playerName){ liveHideAll(); liveAskName(); return; }
+    liveHideAll();
+    if (liveWaitBox) liveWaitBox.hidden = false;
+    if (liveWaitT) liveWaitT.textContent = '친구 기다리는 중...';
+    if (liveWaitS) liveWaitS.textContent = '방을 만드는 중...';
+    liveNote(liveWaitNote, '');
+    var df = diffId, tries = 0;
+    function attempt(){
+      var code = liveCodeOk(forceCode) ? String(forceCode) : String(1000 + Math.floor(Math.random() * 9000));
+      liveRead(code).then(function(d){
+        if (d && d.k === 'duel' && d.st !== 'closed'){
+          if (forceCode){ create(code); return; }
+          if (++tries < 6){ attempt(); return; }
+        }
+        create(code);
+      }, function(){ create(code); });
+    }
+    function create(code){
+      var now = Date.now();
+      liveWrite(code, {
+        k: 'duel', n: '', s: 1, code: code, df: df,
+        hn: playerName, hs: 'wait', hf: 0,
+        gn: '', gs: '', gf: 0,
+        st: 'open', cd: 0, hu: now, gu: 0
+      }).then(function(){
+        LIVE.on = true; LIVE.role = 'host'; LIVE.code = code; LIVE.phase = 'lobby';
+        LIVE.doc = null; LIVE.sentF = -1; LIVE.sentSt = ''; LIVE.sentAt = 0; LIVE.myFinal = 0;
+        liveShowRoom();
+        livePollSoon(200);
+      }, function(){
+        if (liveWaitS) liveWaitS.textContent = '방을 만들지 못했어요';
+        liveNote(liveWaitNote, '인터넷을 확인하고 다시 해 주세요', true);
+      });
+    }
+    attempt();
+  }
+
+  // 방 코드·초대 링크를 보여 주는 대기 화면
+  function liveShowRoom(){
+    if (!LIVE.code) return;
+    if (liveMenu) liveMenu.hidden = true;
+    if (liveNew) liveNew.hidden = true;
+    if (liveJoinBox) liveJoinBox.hidden = true;
+    if (liveAcceptBox) liveAcceptBox.hidden = true;
+    if (liveResult) liveResult.hidden = true;
+    if (liveCountBox) liveCountBox.hidden = true;
+    if (liveWaitBox) liveWaitBox.hidden = false;
+    if (liveCodeEl) liveCodeEl.textContent = LIVE.code;
+    if (liveLinkEl) liveLinkEl.textContent = liveLink(LIVE.code);
+    if (liveWaitT) liveWaitT.textContent = (LIVE.role === 'host') ? '친구 기다리는 중...' : '방장이 시작하길 기다리는 중...';
+    if (liveWaitS) liveWaitS.textContent = (LIVE.role === 'host') ? '친구에게 이 코드를 알려 주세요' : '곧 3·2·1 하고 함께 시작해요';
+  }
+
+  /* ---- 코드로 들어가기 ---- */
+  function liveOpenJoin(code){
+    liveHideAll();
+    if (liveJoinBox) liveJoinBox.hidden = false;
+    if (liveJoinInput) liveJoinInput.value = code || '';
+    liveNote(liveJoinNote, '');
+    if (code){ liveLookup(code); return; }
+    if (liveJoinInput){ setTimeout(function(){ try { liveJoinInput.focus(); } catch(e){} }, 90); }
+  }
+
+  function liveLookup(code){
+    code = String(code || '').trim();
+    if (!liveCodeOk(code)){ liveNote(liveJoinNote, '숫자 4자리를 넣어 주세요', true); return; }
+    if (!playerName){ LIVE.pendingCode = code; liveAskName(); return; }
+    liveNote(liveJoinNote, '방을 찾는 중...');
+    liveRead(code).then(function(d){
+      if (!d || d.k !== 'duel'){ liveNote(liveJoinNote, '그런 방이 없어요. 코드를 다시 확인해 주세요', true); return; }
+      if (d.st !== 'open'){ liveNote(liveJoinNote, '이미 시작했거나 닫힌 방이에요', true); return; }
+      if (d.hn === playerName){ liveNote(liveJoinNote, '내가 만든 방이에요. 친구에게 코드를 알려 주세요', true); return; }
+      if (d.gn && d.gn !== playerName){ liveNote(liveJoinNote, '이미 다른 친구가 들어간 방이에요', true); return; }
+      LIVE.pendingCode = code; LIVE.pendingDoc = d;
+      if (liveJoinBox) liveJoinBox.hidden = true;
+      if (liveAcceptBox) liveAcceptBox.hidden = false;
+      if (liveAcceptT) liveAcceptT.textContent = (d.hn || '친구') + ' 님과 대결';
+      if (liveAcceptS) liveAcceptS.textContent = '난이도 ' + liveDiffName(d.df) + ' · 1층부터 함께 시작해요';
+      sfx('grab', true);
+    }, function(){ liveNote(liveJoinNote, '방을 찾지 못했어요. 인터넷을 확인해 주세요', true); });
+  }
+
+  function liveJoinFail(msg){
+    LIVE.pendingCode = ''; LIVE.pendingDoc = null;
+    if (liveAcceptBox) liveAcceptBox.hidden = true;
+    if (liveJoinBox) liveJoinBox.hidden = false;
+    liveNote(liveJoinNote, msg, true);
+  }
+
+  // 대결 수락 — 방에 내 이름을 적고 ready 로
+  function liveAccept(){
+    var code = LIVE.pendingCode;
+    if (!code) return;
+    if (!playerName){ liveAskName(); return; }
+    if (liveAcceptBox) liveAcceptBox.hidden = true;
+    liveWrite(code, { gn: playerName, gs: 'ready', gf: 0, gu: Date.now() }).then(function(){
+      return liveRead(code).then(function(dd){
+        if (!dd || dd.k !== 'duel'){ liveJoinFail('방이 사라졌어요'); return; }
+        if (dd.gn !== playerName){ liveJoinFail('다른 친구가 먼저 들어갔어요'); return; }
+        LIVE.on = true; LIVE.role = 'guest'; LIVE.code = code; LIVE.phase = 'lobby';
+        LIVE.doc = dd; LIVE.sentF = -1; LIVE.sentSt = ''; LIVE.sentAt = 0; LIVE.myFinal = 0;
+        LIVE.pendingCode = ''; LIVE.pendingDoc = null;
+        liveShowRoom();
+        livePollSoon(200);
+      });
+    }, function(){ liveJoinFail('들어가지 못했어요. 인터넷을 확인해 주세요'); });
+  }
+
+  /* ---- 방 상태 읽기(폴링) ---- */
+  function livePollDelay(){
+    if (LIVE.phase === 'lobby' || LIVE.phase === 'count') return 700;
+    if (LIVE.phase === 'waitopp') return 900;
+    return 1100;
+  }
+  function livePollSoon(ms){
+    clearTimeout(LIVE.timer);
+    if (!LIVE.on) return;
+    LIVE.timer = setTimeout(livePollOnce, (ms == null) ? livePollDelay() : ms);
+  }
+  function livePollOnce(){
+    if (!LIVE.on) return;
+    liveRead(LIVE.code).then(function(d){
+      if (!LIVE.on) return;
+      if (!d || d.k !== 'duel'){ liveGiveUp('방이 사라졌어요'); return; }
+      liveApply(d);
+      livePollSoon();
+    }, function(){ livePollSoon(2600); });
+  }
+
+  function liveApply(d){
+    LIVE.doc = d;
+    if (LIVE.role === 'host'){
+      if (LIVE.phase === 'lobby'){
+        if (d.gs === 'ready'){ liveCountdown(0); return; }
+        if (d.gs === 'left'){ liveGiveUp('친구가 나갔어요'); return; }
+      }
+    } else if (LIVE.phase === 'lobby' || LIVE.phase === 'count'){
+      if (d.st === 'closed' || d.hs === 'left'){ liveGiveUp('방장이 나갔어요'); return; }
+      if (d.st === 'count' && LIVE.phase === 'lobby'){ liveCountdown(d.cd); return; }
+    }
+    liveChipShow(d);
+    if (LIVE.phase === 'waitopp'){
+      var o = liveOpp(d);
+      if (o.st === 'done' || o.st === 'left'){ liveShowResult(d); return; }
+      if (liveWaitOppS && o.st === 'play' && o.u && Date.now() - o.u > 20000){
+        liveWaitOppS.textContent = o.n + ' 님 연결이 끊긴 것 같아요 (' + o.f + '층)';
+      }
+    }
+  }
+
+  /* ---- 3 · 2 · 1 · 시작! ---- */
+  function liveCountdown(cd){
+    if (LIVE.phase === 'count' || LIVE.phase === 'play') return;
+    LIVE.phase = 'count';
+    var now = Date.now();
+    LIVE.cdEnd = (cd && cd > now - 500) ? cd : now + 3600;
+    if (LIVE.role === 'host'){
+      liveWrite(LIVE.code, { st: 'count', cd: LIVE.cdEnd, hs: 'ready', hf: 0, hu: now });
+    }
+    liveHideAll();
+    if (panelStart) panelStart.hidden = true;
+    if (panelOver) panelOver.hidden = true;
+    if (startBar) startBar.hidden = true;
+    document.body.classList.remove('panel-open');
+    if (liveCountNum){ liveCountNum.textContent = '3'; }
+    if (liveCountBox) liveCountBox.hidden = false;
+    if (liveCountNum){ liveCountNum.className = ''; void liveCountNum.offsetWidth; liveCountNum.className = 'pop'; }
+    sfx('grab', true);
+    clearTimeout(LIVE.cdTimer);
+    LIVE.cdTimer = setTimeout(liveCountTick, 140);
+  }
+  function liveCountTick(){
+    if (!LIVE.on || LIVE.phase !== 'count') return;
+    var left = LIVE.cdEnd - Date.now();
+    if (left <= 0){ liveBegin(); return; }
+    var txt = left > 2400 ? '3' : (left > 1200 ? '2' : '1');
+    if (liveCountNum && liveCountNum.textContent !== txt){
+      liveCountNum.textContent = txt;
+      liveCountNum.className = '';
+      void liveCountNum.offsetWidth;
+      liveCountNum.className = 'pop';
+      sfx('grab');
+    }
+    LIVE.cdTimer = setTimeout(liveCountTick, 90);
+  }
+
+  // 두 화면이 각자 자기 시계로 cd 가 되면 1층부터 시작한다
+  function liveBegin(){
+    clearTimeout(LIVE.cdTimer);
+    if (!LIVE.on) return;
+    LIVE.sentF = -1; LIVE.sentSt = ''; LIVE.sentAt = 0;
+    if (liveCountBox) liveCountBox.hidden = true;
+    if (LIVE.doc && LIVE.doc.df && DIFFS[LIVE.doc.df]) setDiff(LIVE.doc.df);   // 방장 난이도로
+    if (startBar) startBar.hidden = true;
+    panelStart.hidden = true;
+    panelOver.hidden = true;
+    if (liveResult) liveResult.hidden = true;
+    document.body.classList.remove('panel-open');
+    S.duel = null; hideDuelUi();
+    reset(null, 0);
+    S.state = 'playing';
+    S.time = 0;
+    LIVE.phase = 'play';          // 준비를 끝낸 뒤에야 '하는 중'으로 — 어중간한 '끝'을 보내지 않게
+    announceAbility();
+    sfx('place');
+    bgmStart();
+    liveChipShow(LIVE.doc);
+    liveSendState(true);
+    livePollSoon(500);
+    bannerNow('⚔️ ' + liveOpp().n + ' 님과 대결!', '#5b45c4', 2.2);
+  }
+
+  // 내 층수·상태를 1초 남짓마다 방에 남긴다(바뀔 때만, 3초에 한 번은 살아 있음을 알린다)
+  function liveSendState(force){
+    if (!LIVE.on || LIVE.phase !== 'play') return;
+    var f = liveMyFloors(), now = Date.now();
+    var st = (S.state === 'playing') ? 'play' : 'done';
+    if (!force && now - LIVE.sentAt < 900) return;
+    if (!force && f === LIVE.sentF && st === LIVE.sentSt && now - LIVE.sentAt < 3000) return;
+    LIVE.sentF = f; LIVE.sentSt = st; LIVE.sentAt = now;
+    var o = (LIVE.role === 'host') ? { hs: st, hf: f, hu: now } : { gs: st, gf: f, gu: now };
+    liveWrite(LIVE.code, o).then(function(){}, function(){ LIVE.sentAt = 0; });
+  }
+
+  // 내가 먼저 끝났을 때 — 상대가 끝날 때까지 기다리고, 둘 다 끝나면 결과
+  function liveIDied(){
+    if (!LIVE.on) return;
+    var f = liveMyFloors();
+    LIVE.myFinal = f;
+    LIVE.phase = 'waitopp';
+    LIVE.sentF = f; LIVE.sentSt = 'done'; LIVE.sentAt = Date.now();
+    var o = (LIVE.role === 'host') ? { hs: 'done', hf: f, hu: Date.now() } : { gs: 'done', gf: f, gu: Date.now() };
+    liveWrite(LIVE.code, o);
+    var d = LIVE.doc, oo = liveOpp(d);
+    if (d && (oo.st === 'done' || oo.st === 'left')){ liveShowResult(d); return; }
+    if (liveWaitOpp){
+      liveWaitOpp.hidden = false;
+      if (liveWaitOppS) liveWaitOppS.textContent = '지금 ' + oo.n + ' ' + oo.f + '층';
+    }
+    liveChipShow(d);
+    livePollSoon(350);
+  }
+
+  function liveShowResult(d){
+    if (LIVE.phase === 'result') return;
+    d = d || LIVE.doc || {};
+    LIVE.phase = 'result';
+    LIVE.doc = d;
+    var o = liveOpp(d), mine = LIVE.myFinal || 0, theirs = o.f || 0;
+    var left = (o.st === 'left'), win = mine > theirs, draw = (mine === theirs);
+    if (liveWaitOpp) liveWaitOpp.hidden = true;
+    if (liveStrip) liveStrip.hidden = true;
+    if (liveResult) liveResult.hidden = false;
+    if (liveResEmoji) liveResEmoji.textContent = left ? '🏃' : (draw ? '🤝' : (win ? '🏆' : '💪'));
+    if (liveResT){
+      if (left) liveResT.textContent = o.n + ' 님이 나갔어요';
+      else if (draw) liveResT.textContent = '비겼어요!';
+      else if (win) liveResT.textContent = o.n + '에게 이겼어요!';
+      else liveResT.textContent = '아쉽다!';
+    }
+    if (liveResS) liveResS.textContent = '나 ' + mine + '층 vs ' + o.n + ' ' + theirs + '층';
+    if (liveResNote){
+      liveResNote.textContent = S.newBest ? ('🎉 최고 기록을 넘었어요 · ' + S.best + '층')
+                                          : (S.best ? ('내 최고 기록 ' + S.best + '층') : '');
+    }
+    sfx(win && !draw ? 'best' : 'place');
+  }
+
+  // 한 판 더 — 둘 다 ready 가 되면 방장이 다시 3·2·1
+  function liveAgain(){
+    if (!LIVE.on) return;
+    LIVE.phase = 'lobby';
+    LIVE.myFinal = 0; LIVE.sentF = 0; LIVE.sentSt = 'ready'; LIVE.sentAt = Date.now();
+    if (liveResult) liveResult.hidden = true;
+    liveShowRoom();
+    liveNote(liveWaitNote, '');
+    var o = (LIVE.role === 'host') ? { hs: 'ready', hf: 0, hu: Date.now() } : { gs: 'ready', gf: 0, gu: Date.now() };
+    liveWrite(LIVE.code, o);
+    livePollSoon(400);
+  }
+
+  // 방에서 나가기 — 상대에게 알리고 처음 화면으로
+  function liveLeave(silent){
+    if (LIVE.on && LIVE.code){
+      var ph = LIVE.phase, o = {};
+      if (LIVE.role === 'host'){
+        o.hs = 'left'; o.hu = Date.now();
+        if (ph === 'lobby' || ph === 'count') o.st = 'closed';
+      } else {
+        o.gs = 'left'; o.gu = Date.now();
+      }
+      liveWrite(LIVE.code, o);
+    }
+    LIVE.on = false; LIVE.role = ''; LIVE.code = ''; LIVE.doc = null; LIVE.phase = '';
+    LIVE.pendingCode = ''; LIVE.pendingDoc = null;
+    clearTimeout(LIVE.timer); clearTimeout(LIVE.cdTimer);
+    liveHideAll();
+    if (panelOver) panelOver.hidden = true;
+    if (panelStart) panelStart.hidden = false;
+    if (startBar) startBar.hidden = false;
+    document.body.classList.add('panel-open');
+    S.state = 'ready';
+    S.duel = null; hideDuelUi();
+    reset('quiet');
+    showHint(false);
+    bgmHush();
+    updateStartBtn();
+    if (!silent) sfx('place');
+  }
+  function liveGiveUp(msg){
+    liveLeave(true);
+    if (msg) duelSay(msg, 3200);
+  }
+
+  /* ---- 초대 · 결과 글 ---- */
+  function liveInviteText(){
+    return '블록타워에서 같이 겨뤄요! 방 코드 ' + LIVE.code + '\n' + liveLink(LIVE.code);
+  }
+  function liveCopyInvite(){
+    var text = liveInviteText();
+    duelCopy(text).then(function(ok){
+      if (ok){ duelSay('초대 링크를 복사했어요'); liveNote(liveWaitNote, '복사했어요. 친구에게 붙여넣어 보내 주세요'); }
+      else { liveNote(liveWaitNote, '아래 글을 길게 눌러 복사해 주세요'); duelShowCopyBox(text); }
+    }, function(){ duelShowCopyBox(text); });
+  }
+  function liveShareInvite(){
+    var text = liveInviteText();
+    try {
+      if (navigator.share){
+        navigator.share({ title: '블록타워 대결 초대', text: text }).then(function(){ duelSay('보냈어요!'); },
+          function(err){ if (!(err && err.name === 'AbortError')) liveCopyInvite(); });
+        return;
+      }
+    } catch(e){}
+    liveCopyInvite();
+  }
+  function liveShareText(){
+    var o = liveOpp(LIVE.doc), mine = LIVE.myFinal || 0, theirs = o.f || 0;
+    var head;
+    if (o.st === 'left') head = '🏃 블록타워 대결! ' + o.n + ' 님이 먼저 나갔어요.';
+    else if (mine > theirs) head = '🏆 블록타워 대결! ' + o.n + '에게 이겼어요!';
+    else if (mine === theirs) head = '🤝 블록타워 대결! 비겼어요.';
+    else head = '💪 블록타워 대결! ' + o.n + '에게 졌어요.';
+    return head + '\n나 ' + mine + '층 vs ' + o.n + ' ' + theirs + '층\n' + DUEL_LINK + '\n친구와 실시간으로 겨뤄 보세요!';
+  }
+  function liveSend(){
+    var text = liveShareText();
+    function done(ok){
+      if (ok){ duelSay('복사했어요! 친구에게 보내 보세요'); return; }
+      duelSay('아래 글을 길게 눌러 복사해 주세요');
+      duelShowCopyBox(text);
+    }
+    try {
+      if (navigator.share){
+        navigator.share({ title: '블록타워 대결', text: text }).then(function(){ duelSay('보냈어요!'); },
+          function(err){
+            if (err && err.name === 'AbortError') return;
+            duelCopy(text).then(done, function(){ done(false); });
+          });
+        return;
+      }
+    } catch(e){}
+    duelCopy(text).then(done, function(){ done(false); });
+  }
+
+  // 초대 링크(?duel=4829)로 열었으면 바로 코드를 채워 방을 찾는다
+  function liveBoot(){
+    var m = /[?&]duel=(\d{4})/.exec(location.search || '');
+    if (!m) return false;
+    var code = m[1];
+    LIVE.pendingCode = code;
+    if (!playerName){ liveAskName(); return true; }
+    liveOpenJoin(code);
+    return true;
+  }
+
   // 시작 화면의 내 별명 칸 — 정해져 있으면 보여 주고, 아니면 인라인 입력을 띄운다
   function showWho(mode){
     var has = !!playerName;
@@ -1974,6 +2708,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateStartBtn();
     if (S.state === 'ready'){ reset('quiet'); showHint(false); }
     sfx('grab');
+    // 초대 링크로 열어 두었던 방이 있으면 이제 코드로 찾아 준다
+    if (LIVE.pendingCode && !LIVE.on){
+      setTimeout(function(){ if (LIVE.pendingCode && !LIVE.on) liveOpenJoin(LIVE.pendingCode); }, 140);
+    }
     return true;
   }
 
@@ -2064,6 +2802,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.levelPop = 0;
     S.gift = null;
     S.banner = null;
+    S.fire = null;
     S.goldBonus = 0;
     S.evNext = 6 + Math.floor(Math.random() * 4);   // 몇 층마다 깜짝 이벤트가 하나씩
     S.speedBoost = 0;
@@ -2141,6 +2880,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var lv = levelOf(Math.max(0, S.blocks.length - 1));
     elLvNum.textContent = String(lv);
     if (S.duel) duelChipUpdate();
+    if (LIVE.on && LIVE.phase === 'play') liveSendState();      // 실시간 대결 — 내 층수를 방에 남긴다
     if (S._lvShown == null) S._lvShown = lv;
     else if (lv !== S._lvShown){
       S._lvShown = lv;
@@ -2419,9 +3159,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     checkSecrets();                                  // 최고 100층을 넘으면 용이 열린다
 
     // 레벨 단계 실패 — 레벨 2 이상에서 5번 실패하면 시작 레벨을 1로 되돌린다
+    // (실시간 대결은 늘 1층부터라 이 셈에 넣지 않는다)
     var failLv = loadStartLevel();
     var failN = 0, failBack = false;
-    if (failLv >= 2){
+    if (!LIVE.on && failLv >= 2){
       failN = loadFails(failLv).n + 1;
       if (failN >= FAIL_LIMIT){
         failBack = true;
@@ -2435,6 +3176,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     setTimeout(function(){
       if (S.state !== 'over') return;
+      // 실시간 대결 — 게임오버 화면 대신 상대를 기다리거나 결과를 보여 준다
+      if (LIVE.on && LIVE.phase === 'play'){ liveIDied(); return; }
       overScore.textContent = String(S.level);
       if (overChance){
         if (failBack){
@@ -3027,10 +3770,49 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.flash = 1; S.shake = 4;
     burst(cx, y - S.BH * 0.5, true, true);
     burst(cx, y - S.BH * 2.4, true, true);
+    dragonBreathe(true);                               // 용의 승천 — 입에서 크게 불을 뿜는다
     abilPing('🐉 용의 승천! 한 층 더', '#c0392b', true);
     banner('🐉 용의 승천! 계단을 부수고 한 층 더 올라갔어요', '#c0392b', 2.2);
     updateHud();
     spawnMover();
+  }
+
+  /* ---------------- 용의 불꽃 --------------
+     용으로 놀 때 점프하면 입에서 오른쪽으로 짧게, 10층마다 '용의 승천'이 터지면
+     크게 불을 뿜는다. 판정·조작은 건드리지 않고 그림만 더한다. */
+  function dragonBreathe(big){
+    if (!hasAb('ascend')) return;
+    var dur = big ? 1.05 : 0.40;
+    var left = (S.fire && S.fire.t < S.fire.max) ? (S.fire.max - S.fire.t) : 0;
+    S.fire = { t: 0, max: Math.max(dur, left), big: !!(big || (S.fire && S.fire.big && left > 0)) };
+  }
+
+  // 입 위치 — drawPet 과 같은 좌표계(발밑 y=0, 키 130, 스프라이트 1.06배)
+  function dragonMouth(){
+    var h = (pet.size || S.BH) * 0.72;
+    var s = h / 130;
+    var cx = sx(pet.u);
+    var groundY = blockTopY(pet.k) + sinkAtLevel(pet.k);
+    var fy = groundY - (pet.arc || 0);
+    return { x: cx, y: fy - 80 * s * 1.06, s: s };
+  }
+
+  function flameParticle(mt, big){
+    if (S.sparks.length > 380) return;
+    var dir = (pet.face < 0) ? -1 : 1;
+    var sp = (big ? 300 : 250) + Math.random() * (big ? 300 : 190);
+    var vy = -34 + (Math.random() - 0.5) * (big ? 120 : 78);
+    var sz = (big ? 7.5 : 5.0) + Math.random() * (big ? 7 : 3.6);
+    S.sparks.push({
+      type: 'flame',
+      x: mt.x + dir * mt.s * 14, y: mt.y + (Math.random() - 0.5) * mt.s * 12,
+      vx: dir * sp, vy: vy,
+      g: -70, life: 0,
+      max: (big ? 0.40 : 0.22) + Math.random() * (big ? 0.20 : 0.16),
+      size: sz * (0.72 + mt.s * 1.7),
+      rot: Math.atan2(vy, dir * sp), vrot: 0,
+      color: '#ff9a3c'
+    });
   }
 
   function update(dt){
@@ -3160,6 +3942,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       s.y += s.vy * dt;
       s.vx *= (1 - 1.6 * dt);
       if (s.vrot) s.rot += s.vrot * dt;
+    }
+
+    // 용의 불꽃 — 뿜는 동안 입에서 계속 난다
+    if (S.fire){
+      S.fire.t += dt;
+      if (S.fire.t >= S.fire.max){ S.fire = null; }
+      else {
+        var mt = dragonMouth();
+        var rate = S.fire.big ? 2 : 2;
+        for (var fi = 0; fi < rate; fi++) flameParticle(mt, S.fire.big);
+      }
     }
 
     // 글자
@@ -5880,6 +6673,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.lineTo(-r2 * 0.55, -r2 * 0.55);
         ctx.closePath();
         ctx.fill();
+      } else if (s.type === 'flame'){
+        // 불꽃 — 입에서 나와 오른쪽으로 늘어지는 불티(노랑·주황·빨강)
+        var fr = Math.max(2, s.size * (0.35 + k * 1.05));
+        var grd = null;
+        try {
+          grd = ctx.createRadialGradient(0, 0, 0, 0, 0, fr);
+          grd.addColorStop(0, 'rgba(255,238,178,' + (0.62 * k * k).toFixed(3) + ')');
+          grd.addColorStop(0.28, 'rgba(255,184,62,' + (0.72 * k).toFixed(3) + ')');
+          grd.addColorStop(0.62, 'rgba(238,96,24,' + (0.50 * k).toFixed(3) + ')');
+          grd.addColorStop(1, 'rgba(190,40,10,0)');
+        } catch(e){ grd = null; }
+        ctx.rotate(s.rot || 0);
+        ctx.scale(1.55, 0.72);
+        ctx.fillStyle = grd || ('rgba(255,140,50,' + (0.45 * k).toFixed(3) + ')');
+        ctx.beginPath(); ctx.arc(0, 0, fr, 0, Math.PI * 2); ctx.fill();
       } else {
         ctx.fillStyle = s.color;
         ctx.beginPath();
@@ -6271,6 +7079,41 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   if (duelCopyClose) duelCopyClose.addEventListener('click', function(e){ e.stopPropagation(); if (duelCopyBox) duelCopyBox.hidden = true; });
   if (duelCopyBox) duelCopyBox.addEventListener('click', function(e){ if (e.target === duelCopyBox) duelCopyBox.hidden = true; });
 
+  /* ---- 실시간 친구 대결 단추 ---- */
+  (function wireLive(){
+    function on(id, fn){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function(e){ e.stopPropagation(); fn(e); });
+    }
+    on('btn-live', function(){ liveOpenMenu(); });
+    on('lv-menu-close', function(){ if (liveMenu) liveMenu.hidden = true; });
+    on('lv-create-go', function(){ liveOpenNew(); });
+    on('lv-new-back', function(){ liveOpenMenu(); });
+    on('lv-make', function(){ liveCreateRoom(''); });
+    on('lv-join-go', function(){ liveOpenJoin(''); });
+    on('lv-join-close', function(){ if (liveJoinBox) liveJoinBox.hidden = true; LIVE.pendingCode = ''; });
+    on('lv-join-ok', function(){ liveLookup(liveJoinInput ? liveJoinInput.value : ''); });
+    on('lv-accept-ok', function(){ liveAccept(); });
+    on('lv-accept-no', function(){ LIVE.pendingCode = ''; LIVE.pendingDoc = null; if (liveAcceptBox) liveAcceptBox.hidden = true; });
+    on('lv-copy-link', liveCopyInvite);
+    on('lv-share', liveShareInvite);
+    on('lv-cancel', function(){ liveLeave(); });
+    on('lv-waitopp-out', function(){ liveGiveUp('나갔어요. 다음에 또 겨뤄요!'); });
+    on('lv-again', function(){ liveAgain(); });
+    on('lv-send', function(){ liveSend(); });
+    on('lv-home', function(){ liveLeave(); });
+    if (liveJoinForm) liveJoinForm.addEventListener('submit', function(e){
+      e.preventDefault();
+      liveLookup(liveJoinInput ? liveJoinInput.value : '');
+    });
+    if (liveJoinInput){
+      liveJoinInput.addEventListener('input', function(){
+        var v = liveJoinInput.value.replace(/\D/g, '').slice(0, 4);
+        if (liveJoinInput.value !== v) liveJoinInput.value = v;
+      });
+    }
+  })();
+
   soundBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
   function toggleSound(){
     S.sound = !S.sound;
@@ -6331,6 +7174,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   S.state = 'ready';
   showHint(false);
   document.body.classList.add('panel-open');
+  liveBoot();                // ?duel=코드 로 열었으면 그 방으로 들어갈 준비
   requestAnimationFrame(frame);
 
   // 디버그용(자동 테스트): window.__tower
@@ -6432,7 +7276,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     duelGo: duelGo,
     duelLine: function(){ return duelLine ? duelLine.textContent : ''; },
     duelSendText: duelShareText,
-    duelAskCount: function(){ return document.querySelectorAll('#board-start .duel-btn').length; }
+    duelAskCount: function(){ return document.querySelectorAll('#board-start .duel-btn').length; },
+    // ---- 실시간 친구 대결 ----
+    live: function(){
+      var o = LIVE.on ? liveOpp(LIVE.doc) : null;
+      return { on: LIVE.on, role: LIVE.role, code: LIVE.code, phase: LIVE.phase, my: liveMyFloors(),
+               myFinal: LIVE.myFinal, opp: o,
+               doc: LIVE.doc ? { st: LIVE.doc.st, hs: LIVE.doc.hs, hf: LIVE.doc.hf, gs: LIVE.doc.gs, gf: LIVE.doc.gf,
+                                 hn: LIVE.doc.hn, gn: LIVE.doc.gn, df: LIVE.doc.df, cd: LIVE.doc.cd } : null };
+    },
+    liveOpen: function(){ liveOpenMenu(); },
+    liveCreate: function(code){ liveCreateRoom(code || ''); },
+    liveJoin: function(code){ liveOpenJoin(code); },
+    liveLookup: function(code){ liveLookup(code); },
+    liveAccept: liveAccept,
+    liveAgain: liveAgain,
+    liveLeave: function(){ liveLeave(); },
+    liveResult: function(){
+      return { shown: !!(liveResult && !liveResult.hidden), t: liveResT ? liveResT.textContent : '',
+               s: liveResS ? liveResS.textContent : '', note: liveResNote ? liveResNote.textContent : '' };
+    },
+    liveChip: function(){ return liveStrip && !liveStrip.hidden ? (liveNm.textContent + ' ' + liveN.textContent + liveStTxt.textContent) : ''; },
+    liveWaitText: function(){ return liveWaitOpp && !liveWaitOpp.hidden && liveWaitOppS ? liveWaitOppS.textContent : ''; },
+    liveCount: function(){ return liveCountBox && !liveCountBox.hidden ? liveCountNum.textContent : ''; },
+    liveLink: function(){ return LIVE.code ? liveLink(LIVE.code) : ''; },
+    // ---- 용의 불꽃 ----
+    setDragon: function(){ setChar('dragon'); return charDef().id; },
+    dragonFire: function(big){ dragonBreathe(!!big); return S.fire ? S.fire.max : 0; },
+    fireCount: function(){ var n = 0; for (var i = 0; i < S.sparks.length; i++) if (S.sparks[i].type === 'flame') n++; return n; },
+    mouth: dragonMouth
   };
 })();
 </script>

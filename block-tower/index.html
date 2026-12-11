@@ -229,7 +229,137 @@
     .bp-lbl{display:none}
   }
 
+
+  /* ---------- 친구 1대1 대결 ---------- */
+  .board-row.with-duel{grid-template-columns:22px minmax(0,1fr) auto auto auto}
+  .board-row.with-duel .board-dt{font-size:10px}
+  .duel-btn{
+    border:0;cursor:pointer;pointer-events:auto;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:11.5px;line-height:1;
+    color:#8a2f52;background:linear-gradient(180deg,#ffe1ea,#ffbfd2);
+    border-radius:999px;padding:5px 8px 6px;white-space:nowrap;
+    box-shadow:0 2px 0 #efa2bb;
+  }
+  .duel-btn:active{transform:translateY(1px);box-shadow:0 1px 0 #efa2bb}
+  @media (prefers-color-scheme: dark){
+    .duel-btn{color:#ffd7e3;background:linear-gradient(180deg,#7b3550,#5f2a41);box-shadow:0 2px 0 #4a2033}
+  }
+
+  /* 게임 중 — 지금 도전 중인 친구와 목표 층수 */
+  .duel-strip{
+    position:absolute;left:18px;right:18px;
+    top:calc(128px + env(safe-area-inset-top));
+    z-index:5;display:flex;justify-content:flex-start;pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .duel-strip[hidden]{display:none}
+  body.panel-open .duel-strip{opacity:0;transform:translateY(-8px)}
+  .duel-chip{
+    display:inline-flex;flex-direction:column;gap:4px;min-width:0;max-width:min(100%,260px);
+    padding:6px 12px 7px;border-radius:16px;
+    background:linear-gradient(180deg,rgba(255,248,238,.95),rgba(255,230,210,.93));
+    box-shadow:0 4px 12px rgba(190,130,90,.20), inset 0 0 0 1px rgba(255,255,255,.7);
+  }
+  .duel-chip .dc-top{display:flex;align-items:center;gap:5px;min-width:0}
+  .duel-chip .dc-ico{font-size:13px;line-height:1}
+  .duel-chip .dc-t{font-size:12.5px;font-weight:800;color:#8a4a2c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .duel-chip .dc-n{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14px;line-height:1;color:#c2703a;margin-left:auto;padding-left:8px;flex-shrink:0}
+  .duel-chip .dc-bar{display:block;height:5px;min-width:104px;border-radius:999px;background:rgba(200,140,90,.20);overflow:hidden}
+  .duel-chip .dc-bar i{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ffbe7a,#ff8fae);transition:width .28s ease}
+  .duel-chip.done{background:linear-gradient(180deg,rgba(233,252,243,.96),rgba(206,242,225,.94))}
+  .duel-chip.done .dc-t{color:#2f7d5f}
+  .duel-chip.done .dc-n{color:#2f9d7a}
+  .duel-chip.done .dc-bar i{background:linear-gradient(90deg,#7fdcc0,#3aa07a)}
+  @media (max-width:340px){
+    .duel-strip{left:12px;right:12px;top:calc(136px + env(safe-area-inset-top))}
+    .duel-chip{padding:5px 10px 6px}
+    .duel-chip .dc-t{font-size:11.5px}
+  }
+  @media (prefers-color-scheme: dark){
+    .duel-chip{background:linear-gradient(180deg,rgba(76,58,44,.92),rgba(60,46,36,.9));
+      box-shadow:0 4px 12px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08)}
+    .duel-chip .dc-t{color:#ffd7ba}
+    .duel-chip .dc-n{color:#ffc08a}
+    .duel-chip .dc-bar{background:rgba(255,190,130,.18)}
+    .duel-chip.done{background:linear-gradient(180deg,rgba(30,62,50,.9),rgba(26,54,44,.88))}
+    .duel-chip.done .dc-t{color:#a8e8c9}
+  }
+
+  /* 게임오버 — 대결 결과 한 줄 */
+  .duel-line{
+    margin:6px 0 0;font-family:Jua,Pretendard,sans-serif;font-weight:400;
+    font-size:15.5px;line-height:1.4;color:#b8622f;
+  }
+  .duel-line[hidden]{display:none}
+  .duel-line.win{color:#2f9d7a}
+  @media (prefers-color-scheme: dark){
+    .duel-line{color:#f3bd90}
+    .duel-line.win{color:#8ee0bd}
+  }
+  .duel-send{
+    font-family:Jua,Pretendard,sans-serif;font-size:16px;color:#8a4a2c;
+    background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1.4px rgba(200,150,120,.30);
+    border-radius:999px;padding:11px 14px;
+  }
+  .duel-send:active{background:rgba(255,235,225,.9)}
+  @media (prefers-color-scheme: dark){
+    .duel-send{color:#ffcf9a;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.4px rgba(255,190,130,.24)}
+  }
+
+  /* 확인 창 · 결과 글 보내기 창 */
+  .duel-modal{
+    position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    background:rgba(72,54,90,.34);
+    -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    animation:panelIn .2s ease both;
+  }
+  .duel-modal[hidden]{display:none}
+  .duel-card{
+    width:100%;max-width:320px;border-radius:26px;padding:22px 20px 18px;text-align:center;
+    background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);
+    animation:cardIn .3s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .duel-card-ico{font-size:34px;line-height:1;margin:0 0 8px}
+  .duel-card-t{margin:0 0 6px;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:22px;line-height:1.28;color:var(--ink)}
+  .duel-card-s{margin:0 0 16px;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--ink-soft)}
+  .duel-card-btns{display:flex;gap:8px}
+  .duel-card-btns .btn{margin:0;flex:1 1 0;min-width:0;padding:13px 8px;font-size:17px}
+  .duel-copy-ta{
+    width:100%;min-height:104px;margin:0 0 12px;padding:12px;border:0;border-radius:16px;resize:none;
+    font-family:Pretendard,system-ui,sans-serif;font-size:13px;line-height:1.5;color:var(--ink);
+    background:rgba(255,255,255,.72);box-shadow:inset 0 0 0 1.4px rgba(140,120,165,.18);
+  }
+  @media (prefers-color-scheme: dark){
+    .duel-copy-ta{background:rgba(255,255,255,.08);color:#f4effc}
+  }
+
+  /* 잠깐 뜨는 안내 */
+  .duel-toast{
+    position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:40;max-width:calc(100% - 40px);padding:10px 16px;border-radius:999px;
+    background:rgba(58,47,74,.92);color:#fff;font-size:13px;font-weight:700;line-height:1.4;text-align:center;
+    word-break:keep-all;
+    box-shadow:0 10px 24px rgba(40,20,60,.3);
+  }
+  .duel-toast[hidden]{display:none}
+
+  /* ---------- 시작 단추 고정 줄 ---------- */
+  .start-bar{
+    position:absolute;left:0;right:0;bottom:0;z-index:12;
+    padding:12px 20px calc(16px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg, rgba(246,242,255,0) 0%, rgba(246,242,255,.9) 42%, rgba(244,240,255,.97) 100%);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .start-bar[hidden]{display:none}
+  .start-bar .btn{margin:0}
+  @media (prefers-color-scheme: dark){
+    .start-bar{background:linear-gradient(180deg, rgba(27,32,56,0) 0%, rgba(27,32,56,.86) 42%, rgba(24,29,52,.96) 100%)}
+  }
+
   /* ---------- panels ---------- */
+  #panel-start{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
   .panel{
     position:absolute;inset:0;z-index:10;
     display:flex;align-items:flex-start;justify-content:center;
@@ -518,6 +648,13 @@
     <span class="ab-chip" id="ab-chip"><span class="ab-ico" id="ab-ico">✨</span><span id="ab-nm">특기</span><i class="ab-use" id="ab-use" hidden>1</i></span>
   </div>
 
+  <div class="duel-strip" id="duel-strip" hidden>
+    <div class="duel-chip" id="duel-chip">
+      <span class="dc-top"><span class="dc-ico">🎯</span><span class="dc-t" id="duel-chip-text">목표</span><b class="dc-n" id="duel-chip-now">0</b></span>
+      <span class="dc-bar"><i id="duel-chip-bar"></i></span>
+    </div>
+  </div>
+
   <div id="hint" class="hint">블록이 다가올 때 톡! 눌러 점프해요</div>
 
   <section id="panel-start" class="panel">
@@ -545,7 +682,6 @@
         <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
         <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
       </div>
-      <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
       <p class="best-line" id="start-best">전체 최고 기록 0층</p>
       <p class="best-line over-chance" id="start-chance" hidden></p>
       <div class="board">
@@ -569,6 +705,7 @@
       <p class="best-line" id="over-best">전체 최고 기록 0층</p>
       <p class="best-line over-chance" id="over-chance" hidden></p>
       <p class="best-line over-mine" id="over-mine" hidden></p>
+      <p class="duel-line" id="duel-line" hidden></p>
       <div class="board">
         <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">상위 10명</span></div>
         <ol class="board-list" id="board-over"></ol>
@@ -576,9 +713,38 @@
       </div>
       <div style="height:16px"></div>
       <button id="btn-again" class="btn btn-primary" type="button">다시 쌓기</button>
+      <button id="btn-duel-send" class="btn btn-ghost duel-send" type="button" hidden>대결 결과 보내기</button>
       <button id="btn-home" class="btn btn-ghost" type="button">처음으로</button>
     </div>
   </section>
+
+  <!-- 친구 1대1 대결 — 확인 창 / 결과 글 보내기 / 잠깐 뜨는 안내 -->
+  <div class="duel-modal" id="duel-modal" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="duel-modal-title">
+      <div class="duel-card-ico">⚔️</div>
+      <p class="duel-card-t" id="duel-modal-title">도전!</p>
+      <p class="duel-card-s" id="duel-modal-sub"></p>
+      <div class="duel-card-btns">
+        <button id="duel-cancel" class="btn btn-ghost" type="button">취소</button>
+        <button id="duel-go" class="btn btn-primary" type="button">도전하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="duel-modal" id="duel-copy" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="duel-copy-title">
+      <p class="duel-card-t" id="duel-copy-title">이 글을 보내 보세요</p>
+      <p class="duel-card-s">글을 길게 눌러 복사한 뒤 친구에게 붙여넣어 주세요</p>
+      <textarea class="duel-copy-ta" id="duel-copy-text" readonly rows="4"></textarea>
+      <button id="duel-copy-close" class="btn btn-ghost" type="button">닫기</button>
+    </div>
+  </div>
+
+  <div class="duel-toast" id="duel-toast" hidden></div>
+
+  <div class="start-bar" id="start-bar">
+    <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
+  </div>
 </main>
 
 <script id="sprite-pack">
@@ -680,6 +846,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var emptyStart = document.getElementById('board-empty-start');
   var emptyOver  = document.getElementById('board-empty-over');
   var overMine   = document.getElementById('over-mine');
+
+  var startBar   = document.getElementById('start-bar');
+  var duelStrip  = document.getElementById('duel-strip');
+  var duelChip   = document.getElementById('duel-chip');
+  var duelChipText = document.getElementById('duel-chip-text');
+  var duelChipNow = document.getElementById('duel-chip-now');
+  var duelChipBar = document.getElementById('duel-chip-bar');
+  var duelLine   = document.getElementById('duel-line');
+  var btnDuelSend = document.getElementById('btn-duel-send');
+  var btnAgain   = document.getElementById('btn-again');
+  var duelModal  = document.getElementById('duel-modal');
+  var duelModalT = document.getElementById('duel-modal-title');
+  var duelModalS = document.getElementById('duel-modal-sub');
+  var duelGoBtn  = document.getElementById('duel-go');
+  var duelCancelBtn = document.getElementById('duel-cancel');
+  var duelCopyBox = document.getElementById('duel-copy');
+  var duelCopyTa = document.getElementById('duel-copy-text');
+  var duelCopyClose = document.getElementById('duel-copy-close');
+  var duelToast  = document.getElementById('duel-toast');
   var elAbStrip  = document.getElementById('ab-strip');
   var elAbChip   = document.getElementById('ab-chip');
   var elAbIco    = document.getElementById('ab-ico');
@@ -1272,7 +1457,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { saved:true, best: floors, prev: prevS };
   }
 
-  function renderBoard(listEl, emptyEl){
+  function renderBoard(listEl, emptyEl, withDuel){
     if (!listEl) return;
     var all = allRecords();
     var top = all.slice(0, 10);
@@ -1296,12 +1481,295 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       dt.className = 'board-dt';
       dt.textContent = fmtDay(r.d);
       li.appendChild(rk); li.appendChild(nm); li.appendChild(sc); li.appendChild(dt);
+      if (withDuel && r.n !== playerName){
+        li.className += ' with-duel';
+        var db = document.createElement('button');
+        db.type = 'button';
+        db.className = 'duel-btn';
+        db.textContent = '⚔️ 대결';
+        db.setAttribute('aria-label', r.n + ' ' + r.s + '층에 대결 도전');
+        (function(rec){
+          db.addEventListener('click', function(e){
+            e.stopPropagation();
+            duelAsk(rec.n, rec.s);
+          });
+        })({ n: r.n, s: r.s });
+        li.appendChild(db);
+      }
       listEl.appendChild(li);
     }
   }
   function renderBoards(){
-    renderBoard(boardStart, emptyStart);
-    renderBoard(boardOver, emptyOver);
+    renderBoard(boardStart, emptyStart, true);      // 시작 화면에만 대결 단추
+    renderBoard(boardOver, emptyOver, false);
+  }
+
+
+  /* ---------------- 친구 1대1 대결 ----------------
+     친구 순위표의 한 줄 옆 '대결'을 누르면 그 친구의 층수가 목표가 된다.
+     목표에 닿으면 한 번 축하하고, 게임이 끝나면 이겼는지 남았는지 알려 준다.
+     기록은 지금처럼 내 최고 기록·순위표에 그대로 쌓인다(새 저장소는 만들지 않는다). */
+  var DUEL_LINK = 'https://pbsjjj0318-stack.github.io/family/block-tower/';
+  var duelPick = null;             // 확인 창에 올려 둔 상대 { n, s }
+
+  // 받침에 따라 조사를 붙인다 — '예주를' / '콩을'
+  function withJosa(word, withB, withoutB){
+    var w = String(word == null ? '' : word);
+    if (!w) return w;
+    var c = w.charCodeAt(w.length - 1);
+    var has = (c >= 0xAC00 && c <= 0xD7A3) ? ((c - 0xAC00) % 28) !== 0 : false;
+    return w + (has ? withB : withoutB);
+  }
+
+  function duelChipUpdate(){
+    var d = S.duel;
+    if (!d){ if (duelStrip) duelStrip.hidden = true; return; }
+    if (duelStrip) duelStrip.hidden = false;
+    var lv = Math.max(0, S.level | 0);
+    if (duelChipText) duelChipText.textContent = d.n + ' ' + d.s + '층까지';
+    if (duelChipNow) duelChipNow.textContent = lv + '층';
+    if (duelChipBar) duelChipBar.style.width = Math.max(0, Math.min(100, (lv / d.s) * 100)).toFixed(1) + '%';
+    if (duelChip) duelChip.classList.toggle('done', lv >= d.s);
+  }
+
+  function hideDuelUi(){
+    if (duelStrip) duelStrip.hidden = true;
+    if (duelLine){ duelLine.hidden = true; duelLine.textContent = ''; duelLine.classList.remove('win'); }
+    if (btnDuelSend) btnDuelSend.hidden = true;
+    if (btnAgain) btnAgain.textContent = '다시 쌓기';
+  }
+
+  // 순위표의 '대결' → 확인 창
+  function duelAsk(name, floors){
+    var n = normName(name), s = parseInt(floors, 10);
+    if (!n || !(s > 0) || n === playerName) return;
+    if (!playerName){                       // 별명이 없으면 먼저 정하게 한다
+      showWho('edit');
+      if (whoMsg){ whoMsg.hidden = false; whoMsg.textContent = '이름을 먼저 정해 주세요'; }
+      if (whoInput){
+        try { whoInput.scrollIntoView({ block:'center' }); whoInput.focus(); } catch(e){}
+      }
+      return;
+    }
+    duelPick = { n: n, s: s };
+    if (duelModalT) duelModalT.textContent = n + ' ' + s + '층에 도전!';
+    if (duelModalS) duelModalS.textContent = s + '층까지 쌓으면 내가 이겨요';
+    if (duelModal) duelModal.hidden = false;
+    sfx('grab', true);
+  }
+
+  function duelGo(){
+    var pick = duelPick;
+    if (duelModal) duelModal.hidden = true;
+    duelPick = null;
+    if (!pick) return;
+    startDuel(pick.n, pick.s);
+  }
+
+  // 대결 한 판 시작 — 저장된 시작 레벨과 상관없이 1층부터(공정하게)
+  function startDuel(name, floors){
+    var n = normName(name), s = parseInt(floors, 10);
+    if (!n || !(s > 0)) return false;
+    S.duel = { n: n, s: s, won: false };
+    if (startBar) startBar.hidden = true;
+    panelStart.hidden = true;
+    panelOver.hidden = true;
+    document.body.classList.remove('panel-open');
+    reset(null, 0);
+    S.state = 'playing';
+    S.time = 0;
+    duelChipUpdate();
+    banner('🎯 ' + n + ' ' + s + '층에 도전!', '#c2703a', 2.2);
+    announceAbility();
+    sfx('place');
+    bgmStart();
+    return true;
+  }
+
+  // 지금 곧바로 띄우는 배너 — 앞의 배너는 뒤로 미룬다(이긴 순간이 묻히지 않게)
+  function bannerNow(text, color, max){
+    if (S.banner){ (S.bannerQ = S.bannerQ || []).push(S.banner); }
+    S.banner = { text: text, color: color || '#d9435e', life: 0, max: max || 2.2 };
+  }
+
+  // 목표를 넘는 순간 — 한 번만 축하
+  function duelLandCheck(){
+    var d = S.duel;
+    if (!d || d.won) return;
+    if (S.level < d.s) return;
+    d.won = true;
+    var cx = sx(pet.u), y = blockTopY(S.level);
+    burst(cx, y - S.BH * 0.6, true, true);
+    burst(cx, y - S.BH * 3.4, true, true);
+    addText(cx, y - S.BH * 5.2, '이겼어요!', theme().stars ? '#a8e8c9' : '#2f9d7a');
+    bannerNow('🎉 이겼어요! ' + withJosa(d.n, '을', '를') + ' 넘었어요', '#2f9d7a', 3.0);
+    S.flash = Math.max(S.flash || 0, 1);
+    sfx('best');
+    duelChipUpdate();
+  }
+
+  // 화면 위 목표선 — 탑·캐릭터 위에 얇게 겹쳐 그린다
+  function drawDuelGoal(){
+    var d = S.duel;
+    if (!d) return;
+    var y = blockTopY(d.s) + sinkAtLevel(d.s);
+    if (y < -S.BH * 2 || y > S.H + S.BH * 2) return;
+    var win = !!d.won;
+    var col = win ? '58,176,132' : '236,120,158';
+
+    ctx.save();
+    var band = ctx.createLinearGradient(0, y - 10, 0, y + 10);
+    band.addColorStop(0, 'rgba(' + col + ',0)');
+    band.addColorStop(0.5, 'rgba(' + col + ',.15)');
+    band.addColorStop(1, 'rgba(' + col + ',0)');
+    ctx.fillStyle = band;
+    ctx.fillRect(0, y - 10, S.W, 20);
+
+    ctx.setLineDash([10, 8]);
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(' + col + ',.88)';
+    ctx.beginPath();
+    ctx.moveTo(5, y);
+    ctx.lineTo(S.W - 5, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 목표 쪽지 — 왼쪽에 작게 (이미 이기면 선만 남긴다: 층 표시와 겹치지 않게)
+    if (win){ ctx.restore(); return; }
+    var label = d.n + ' ' + d.s + '층';
+    var fs = Math.max(11, Math.min(14, S.BH * 0.42));
+    ctx.font = '400 ' + fs.toFixed(1) + 'px Jua, Pretendard, sans-serif';
+    var tw = ctx.measureText(label).width;
+    var ph = fs + 12, pw = tw + fs * 2.6 + 12;
+    var px = 7, py = y - ph - 6;
+    if (py < 4) py = y + 6;
+    ctx.shadowColor = 'rgba(120,80,100,.22)';
+    ctx.shadowBlur = 8; ctx.shadowOffsetY = 2;
+    roundRect(ctx, px, py, pw, ph, ph / 2);
+    ctx.fillStyle = win ? 'rgba(232,251,242,.95)' : 'rgba(255,246,240,.95)';
+    ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(' + col + ',.45)';
+    roundRect(ctx, px + 0.5, py + 0.5, pw - 1, ph - 1, (ph - 1) / 2);
+    ctx.stroke();
+
+    // 작은 과녁
+    var tx = px + 10 + fs * 0.40, ty = py + ph / 2, tr = fs * 0.40;
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = 'rgba(' + col + ',.95)';
+    ctx.beginPath(); ctx.arc(tx, ty, tr, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(' + col + ',.95)';
+    ctx.beginPath(); ctx.arc(tx, ty, tr * 0.34, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = win ? '#2f7d5f' : '#a8556e';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, px + 10 + fs * 0.95, ty + 0.5);
+    ctx.restore();
+  }
+
+  // 게임오버 — 대결 결과를 게임오버 화면에 붙인다
+  function duelResultUi(){
+    var d = S.duel;
+    if (!d) return;
+    var win = S.level >= d.s;
+    d.won = win;
+    overTitle.textContent = win ? (withJosa(d.n, '을', '를') + ' 이겼어요!') : '아쉽다, 조금만 더!';
+    overEmoji.textContent = win ? '🏆' : '💪';
+    if (overCheer){ overCheer.textContent = ''; overCheer.style.display = 'none'; }
+    if (duelLine){
+      duelLine.hidden = false;
+      duelLine.classList.toggle('win', win);
+      duelLine.textContent = win
+        ? ('나 ' + S.level + '층 vs ' + d.n + ' ' + d.s + '층')
+        : (d.n + ' ' + d.s + '층까지 ' + Math.max(0, d.s - S.level) + '층 남았어요');
+    }
+    if (btnDuelSend) btnDuelSend.hidden = false;
+    if (btnAgain) btnAgain.textContent = '⚔️ 다시 대결';
+    duelChipUpdate();
+  }
+
+  function duelShareText(){
+    var d = S.duel;
+    if (!d) return '';
+    var win = S.level >= d.s;
+    var who = playerName || '나';
+    var head = win
+      ? '🏆 블록타워 대결! ' + withJosa(who, '이', '가') + ' ' + withJosa(d.n, '을', '를') + ' 이겼어요!'
+      : '⚔️ 블록타워 대결! ' + d.n + ' ' + d.s + '층에 도전했어요.';
+    var body = win
+      ? ('나 ' + S.level + '층 vs ' + d.n + ' ' + d.s + '층')
+      : ('나 ' + S.level + '층 · ' + Math.max(0, d.s - S.level) + '층 남았어요');
+    return head + '\n' + body + '\n' + DUEL_LINK;
+  }
+
+  var duelToastTimer = 0;
+  function duelSay(msg, ms){
+    if (!duelToast) return;
+    duelToast.textContent = msg;
+    duelToast.hidden = false;
+    clearTimeout(duelToastTimer);
+    duelToastTimer = setTimeout(function(){ if (duelToast) duelToast.hidden = true; }, ms || 2600);
+  }
+
+  function duelCopyOld(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      ta.style.top = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { ta.setSelectionRange(0, text.length); } catch(e){}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch(e){ return false; }
+  }
+
+  function duelCopy(text){
+    return new Promise(function(resolve){
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){ resolve(true); },
+            function(){ resolve(duelCopyOld(text)); });
+          return;
+        }
+      } catch(e){}
+      resolve(duelCopyOld(text));
+    });
+  }
+
+  function duelShowCopyBox(text){
+    if (duelCopyTa) duelCopyTa.value = text;
+    if (duelCopyBox) duelCopyBox.hidden = false;
+  }
+
+  function duelSend(){
+    var text = duelShareText();
+    if (!text) return;
+    function done(ok){
+      if (ok){ duelSay('복사했어요! 친구에게 보내 보세요'); return; }
+      duelSay('아래 글을 길게 눌러 복사해 주세요');
+      duelShowCopyBox(text);
+    }
+    try {
+      if (navigator.share){
+        navigator.share({ title: '블록타워 대결', text: text }).then(function(){
+          duelSay('보냈어요!');
+        }, function(err){
+          if (err && err.name === 'AbortError') return;
+          duelCopy(text).then(done, function(){ done(false); });
+        });
+        return;
+      }
+    } catch(e){}
+    duelCopy(text).then(done, function(){ done(false); });
   }
 
   /* ---------------- 인터넷 순위표 ----------------
@@ -1340,6 +1808,23 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   function srvDocId(n){ return encodeURIComponent(normName(n)); }
+
+  /* ---------------- 게임 도중 기록 남기기 ----------------
+     창을 닫거나 전화가 와서 앱이 정리돼도 쌓은 층수가 사라지지 않게,
+     한 층 오를 때마다 이 폰 기록에, 10층마다·화면을 떠날 때 서버에도 남긴다.
+     (서버는 srvSave 가 '지금 값보다 높을 때만' 쓴다) */
+  function saveProgress(opts){
+    opts = opts || {};
+    if (S.state !== 'playing' || !playerName || !(S.level > 0)) return;
+    var lvl = S.level;
+    if (lvl > S.best){
+      S.best = lvl;
+      saveBest();
+      if (elBestHud) elBestHud.textContent = String(S.best);
+    }
+    var rec = recordScore(playerName, lvl);       // 이 폰 기록 — 더 높을 때만
+    if (rec && rec.saved && (opts.server || lvl % 10 === 0)) srvSave(playerName, lvl);
+  }
 
   // 별명별 최고 층수 하나만 남긴다(같은 층수면 날짜가 이른 쪽)
   function mergeBest(list){
@@ -1416,33 +1901,46 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     });
   }
 
-  // 내 기록을 서버에도 올린다 — 서버에 이미 더 높은 기록이 있으면 그대로 둔다
+  // 내 기록을 서버에도 올린다 — 서버의 지금 값을 먼저 확인하고, 더 높을 때만 쓴다.
+  // (목록을 못 받아온 상태에서 낮은 기록으로 남의 기록을 덮어쓰지 않게)
   function srvSave(name, floors){
     if (srvMode === 'off' || typeof fetch !== 'function') return;
     var n = normName(name), s = Math.floor(floors);
     if (!n || !(s > 0) || s >= 100000) return;
     var rec = { n: n, s: s, d: todayStr() };
-    function send(){
-      if (srvMode === 'api'){
-        return getJSON('api/scores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(rec) }, 7000);
-      }
-      if (srvMode === 'direct'){
-        var body = { fields: { n: { stringValue: rec.n }, s: { integerValue: String(rec.s) }, d: { stringValue: rec.d } } };
-        return getJSON(FS_BASE + '/' + srvDocId(rec.n), { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) }, 7000);
-      }
-      return null;
+
+    function writeApi(){
+      return getJSON('api/scores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(rec) }, 7000);
     }
-    var start = srvMode ? Promise.resolve() : srvReadList();
-    start.then(function(){
-      var had = null, i;
-      for (i = 0; i < srvList.length; i++){ if (srvList[i].n === n){ had = srvList[i]; break; } }
-      if (had && had.s >= s) return false;
-      return send();
-    }).then(function(sent){
+    function writeDirect(){
+      var body = { fields: { n: { stringValue: rec.n }, s: { integerValue: String(rec.s) }, d: { stringValue: rec.d } } };
+      return getJSON(FS_BASE + '/' + srvDocId(rec.n), { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) }, 7000);
+    }
+    function afterSent(sent){
       if (sent === false) return;
       srvList = mergeBest(srvList.concat([rec]));
       renderBoards();
-    }, function(){});
+    }
+    function saveDirect(){
+      // 문서를 직접 읽어 지금 값을 확인한다 — 못 읽었으면 쓰지 않는다
+      return getJSON(FS_BASE + '/' + srvDocId(rec.n), null, 6000).then(function(doc){
+        var f = (doc && doc.fields) || {};
+        var prev = parseInt(f.s && f.s.integerValue, 10) || 0;
+        if (prev >= s) return false;
+        return writeDirect();
+      }, function(err){
+        var msg = String((err && err.message) || '');
+        if (/http 404/.test(msg)) return writeDirect();   // 그 별명 기록이 아직 없음 — 새로 쓴다
+        return false;                                     // 읽지 못했으면 쓰지 않는다
+      }).then(afterSent, function(){});
+    }
+
+    if (!srvMode){                       // 어떤 경로인지 아직 모른다 — 목록을 한 번 받아 본다
+      srvReadList().then(function(){ if (srvMode) srvSave(n, s); }, function(){});
+      return;
+    }
+    if (srvMode === 'api'){ writeApi().then(afterSent, function(){}); return; }
+    if (srvMode === 'direct'){ saveDirect(); }
   }
 
   // 시작 화면의 내 별명 칸 — 정해져 있으면 보여 주고, 아니면 인라인 입력을 띄운다
@@ -1533,9 +2031,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     };
   }
 
-  function reset(scene){
+  function reset(scene, fromFloor){
     var startLv = loadStartLevel();
-    var startFloor = (startLv - 1) * LEVEL_STEP;
+    // 레벨 N의 첫 층은 (N-1)*50 + 1 — 이어하기는 그 레벨의 첫 층에서 시작한다
+    var startFloor = (startLv > 1) ? ((startLv - 1) * LEVEL_STEP + 1) : 0;
+    if (typeof fromFloor === 'number' && fromFloor >= 0){   // 대결은 늘 1층부터
+      startFloor = Math.floor(fromFloor);
+      startLv = levelOf(startFloor + 1);
+    }
     S.blocks = [newBlock((1 - BASE_W) / 2, BASE_W, null, blockShapeForLevel(1))];
     for (var fl = 1; fl <= startFloor; fl++){
       var flLv = levelOf(fl);
@@ -1548,6 +2051,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.pieces = []; S.sparks = []; S.texts = [];
     S.shake = 0; S.squash = 0;
     S.streak = 0; S.newBest = false; S.hintDone = false;
+    S.celebrate = 0;                 // 레벨업 축하 동안 다음 계단을 잠깐 멈춘다
+    S.roundBest = S.best;            // 이 판을 시작할 때의 최고 기록(새 기록 판정용)
     S.shield = 0; S.flash = 0;
     updateShieldHud();
     S.golden = null;
@@ -1633,6 +2138,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 레벨 표시 + 한 단계 올라가면 칩이 톡 튀어 오른다
     var lv = levelOf(Math.max(0, S.blocks.length - 1));
     elLvNum.textContent = String(lv);
+    if (S.duel) duelChipUpdate();
     if (S._lvShown == null) S._lvShown = lv;
     else if (lv !== S._lvShown){
       S._lvShown = lv;
@@ -1659,8 +2165,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!playerName){
       showWho('edit');
       if (whoMsg) whoMsg.hidden = false;
+      if (whoInput){ try { whoInput.scrollIntoView({ block:'center' }); whoInput.focus(); } catch(e){} }
       return;
     }
+    if (startBar) startBar.hidden = true;
     panelStart.hidden = true;
     panelOver.hidden = true;
     document.body.classList.remove('panel-open');
@@ -1788,6 +2296,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     updateHud();
+    duelLandCheck();
+    saveProgress();
 
     // 미션 진행 — 10층마다 새 미션, 달성하면 방어 +1
     missionLand(perfect);
@@ -1828,6 +2338,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.flash = 1;
       pet.dance = 2.4;
       pet.danceT = 0;
+      S.celebrate = 2.0;             // 축하가 끝날 때까지 다음 계단은 화면 밖에서 기다린다
     }
 
     // 기념일날은 10층마다 특별 선물이 내려온다
@@ -1894,8 +2405,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = 7;
     sfx('fail');
 
-    var prevBest = S.best;
-    if (S.level > prevBest){ S.best = S.level; S.newBest = true; saveBest(); sfx('best'); }
+    var prevBest = (S.roundBest == null ? S.best : S.roundBest);
+    if (S.level > prevBest){ S.best = Math.max(S.best, S.level); S.newBest = true; saveBest(); sfx('best'); }
     updateHud();
 
     // 이번 층수를 내 별명의 기록으로 저장(이미 더 높은 기록이 있으면 그대로)
@@ -1950,6 +2461,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         overBest.classList.remove('is-new');
       }
       startBest.textContent = '전체 최고 기록 ' + S.best + '층';
+      if (overCheer) overCheer.style.display = '';
       if (S.newBest){ if (overCheer) overCheer.textContent = '방금 최고 기록을 넘었어요!'; }
       else if (rec && rec.saved && rec.prev > 0 && overCheer){ overCheer.textContent = '내 최고 기록을 넘었어요!'; }
       else if (overCheer){
@@ -1962,6 +2474,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ];
         overCheer.textContent = cheers[Math.floor(Math.random() * cheers.length)];
       }
+      duelResultUi();
       panelOver.hidden = false;
       document.body.classList.add('panel-open');
       S.overShown = true;
@@ -1974,7 +2487,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         }
         if (mine){
           overMine.hidden = false;
-          overMine.textContent = (rec && rec.saved)
+          overMine.textContent = (rec && (rec.saved || S.level > prevBest))
             ? '내 기록 ' + mine.s + '층으로 저장! · ' + rank + '위'
             : '내 최고 ' + mine.s + '층 · ' + rank + '위';
         } else {
@@ -2601,9 +3114,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (S.squash > 0) S.squash = Math.max(0, S.squash - dt * 4.5);
     if (S.shake > 0)  S.shake  = Math.max(0, S.shake - dt * 22);
 
+    // 레벨업 축하 중 — 계단을 잠깐 멈춰 축하를 볼 수 있게 한다
+    if (S.celebrate > 0) S.celebrate = Math.max(0, S.celebrate - dt);
+
     // 새 블록은 멈추지 않고 화면 끝에서 끝으로 미끄러진다
     var m = S.mover;
-    if (m && S.state === 'playing'){
+    if (m && S.state === 'playing' && !(S.celebrate > 0)){
       // 말랑 감속 — 젤리의 특기: 계단이 코앞에 오면 잠깐 느려진다
       if (hasAb('slowNear') && !m.slowFired){
         var edge = (m.dir > 0) ? (m.x + m.w) : m.x;
@@ -2619,7 +3135,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       else if (m.dir < 0 && m.x <= m.lo){ m.x = m.lo; m.dir = 1; }
     }
 
-    if (S.state === 'playing') checkHit();
+    if (S.state === 'playing' && !(S.celebrate > 0)) checkHit();
 
     // 떨어지는 조각
     for (i = S.pieces.length - 1; i >= 0; i--){
@@ -2876,21 +3392,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 친구마다 머리 모양이 달라 앉는 자리(hatY)와 폭(hatW)·기울기(hatR)를 따로 맞췄다.
   // y는 모자 밑변 중앙의 높이(발밑 0, 위로 갈수록 음수), w는 같은 단위의 폭, r은 각도.
   // hy는 그 친구에게만 모자 하나를 조금 더 띄우거나 내릴 값(모자 id → 높이 보정).
+  var SNOW_SCALE = 1.45;      // 눈사람 꼭대기 -89.5 → -130 (다른 친구들과 같은 키)
+  var KONG_SCALE = 1.25;      // 콩이 꼭대기 -104 → -130
+
   var HAT_FIT = {
-    bun:     { y:-104, w:90, r:0 },
+    bun:     { y:-101, w:90, r:0 },     // 찐빵 — 모자가 머리에 닿게 3 아래로
     macaron: { y:-108, w:92, r:0 },
     donut:   { y:-112, w:84, r:0 },
     bear:    { y:-109, w:78, r:0 },
     cat:     { y:-105, w:72, r:0 },
     rabbit:  { y:-86,  w:66, r:0 },     // 긴 귀 사이 머리 위
-    jelly:   { y:-97,  w:62, r:0 },
+    jelly:   { y:-93,  w:62, r:0 },     // 젤리 — 모자가 머리에 닿게 4 아래로
     astro:   { y:-112, w:70, r:0 },     // 헬멧 위
     fluffy:  { y:-104, w:88, r:0 },
     fox:     { y:-108, w:72, r:0 },
     gold:    { y:-119, w:42, r:-8 },    // 머리 위 선물 상자에 걸친다
     dragon:  { y:-122, w:64, r:0 },    // 뿔 사이 머리 위
-    kong:    { y:-101, w:58, r:0 },
-    snow:    { y:-86,  w:46, r:0, hy:{ hanbok:-6 } }   // 머리(폭 33·꼭대기 -89.5)에 맞춰 낮게·좁게, 복건만 덜 내려 쓴다
+    kong:    { y:-121, w:73, r:0 },     // 콩이 — 1.25배 커진 몸에 맞춰(모자도 함께 내리고 넓힘)
+    snow:    { y:-129, w:55, r:0, hy:{ santa:1, hanbok:-10 } }  // 1.45배 커진 몸에 맞춰 — 머리 위에 얹히게, 산타·복건만 미세 보정
   };
   // 모자 그림마다 폭 배율(wm)과 높이 보정(dy) — 고깔은 좁게, 복건은 머리를 덮게 내려 쓴다
   var HAT_ART = {
@@ -4949,6 +5468,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 비밀 친구: 콩이(분홍 ㅈ) · 눈사람 ---------------- */
   function paintKong(g, C, eh){
     g.save();
+    g.scale(KONG_SCALE, KONG_SCALE);      // 다른 친구들(130)과 키 맞추기
     g.lineCap = 'round'; g.lineJoin = 'round';
     var grd = g.createLinearGradient(0, -104, 0, 0);
     grd.addColorStop(0, C.body[0]);
@@ -4992,6 +5512,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function paintSnowman(g, C, eh){
     g.save();
+    // 다른 친구들(도안 높이 130)과 키를 맞춘다 — 눈사람은 96이라 작아 보였다
+    g.scale(SNOW_SCALE, SNOW_SCALE);
     // 아래·가운데·머리 — 세 눈덩이
     function ball(cy, rx, ry){
       var b = g.createRadialGradient(-rx * 0.35, cy - ry * 0.4, rx * 0.12, 0, cy, rx * 1.15);
@@ -5420,6 +5942,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     drawBaseCloud(th);
     drawTower(th);
+    drawDuelGoal();
     drawSteam(th);
     drawPieces(th);
     drawMover(th);
@@ -5513,16 +6036,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (e.code === 'Space' || e.code === 'Enter'){
       e.preventDefault();
       if (S.state === 'playing'){ petJumpStart(); }
-      else if (S.state === 'ready'){ startGame(); }
     }
   });
 
-  panelStart.addEventListener('click', function(e){
-    var t = e.target;
-    if (!t || !t.closest){ startGame(); return; }
-    if (t.closest('button, input, label, form, select, textarea, a, .board, .who')) return;
-    startGame();
-  });
+  /* 시작은 아래 고정된 '놀이 시작' 단추로만 — 스크롤하다 잘못 시작하지 않게 */
 
   // 함께 뛸 친구 고르기 — 단추마다 그 친구를 직접 작게 그려 넣는다
   function josaWa(s){
@@ -5735,8 +6252,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(); });
-  document.getElementById('btn-again').addEventListener('click', function(){ panelOver.hidden = true; document.body.classList.remove('panel-open'); reset(); S.state = 'playing'; announceAbility(); bgmStart(); });
-  document.getElementById('btn-home').addEventListener('click', function(){ panelOver.hidden = true; panelStart.hidden = false; document.body.classList.add('panel-open'); S.state = 'ready'; reset('quiet'); showHint(false); bgmHush(); });
+  document.getElementById('btn-again').addEventListener('click', function(){
+    if (S.duel){ startDuel(S.duel.n, S.duel.s); return; }     // 대결은 같은 상대로 한 판 더
+    panelOver.hidden = true; document.body.classList.remove('panel-open'); reset(); S.state = 'playing'; announceAbility(); bgmStart();
+  });
+  document.getElementById('btn-home').addEventListener('click', function(){
+    panelOver.hidden = true; panelStart.hidden = false; document.body.classList.add('panel-open');
+    S.duel = null; hideDuelUi();                              // 처음으로 — 대결은 여기서 끝
+    S.state = 'ready'; reset('quiet'); showHint(false); bgmHush();
+    if (startBar) startBar.hidden = false;
+  });
+  if (duelGoBtn) duelGoBtn.addEventListener('click', function(e){ e.stopPropagation(); duelGo(); });
+  if (duelCancelBtn) duelCancelBtn.addEventListener('click', function(e){ e.stopPropagation(); duelPick = null; if (duelModal) duelModal.hidden = true; });
+  if (duelModal) duelModal.addEventListener('click', function(e){ if (e.target === duelModal){ duelPick = null; duelModal.hidden = true; } });
+  if (btnDuelSend) btnDuelSend.addEventListener('click', function(e){ e.stopPropagation(); duelSend(); });
+  if (duelCopyClose) duelCopyClose.addEventListener('click', function(e){ e.stopPropagation(); if (duelCopyBox) duelCopyBox.hidden = true; });
+  if (duelCopyBox) duelCopyBox.addEventListener('click', function(e){ if (e.target === duelCopyBox) duelCopyBox.hidden = true; });
 
   soundBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
   function toggleSound(){
@@ -5751,8 +6282,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function(){ setTimeout(resize, 120); });
+  window.addEventListener('pagehide', function(){ saveProgress({ server:true }); });
+  window.addEventListener('beforeunload', function(){ saveProgress({ server:true }); });
   document.addEventListener('visibilitychange', function(){
     last = 0;
+    if (document.hidden) saveProgress({ server:true });      // 앱이 정리되기 전에 기록을 남긴다
     // 화면을 벗어나면 배경음악을 멈추고, 돌아오면 이어서 흐르게 한다
     if (document.hidden) bgmPause(); else bgmPlay();
     // 다시 화면으로 돌아오면 친구 기록을 새로 받아 둔다(1분에 한 번까지만)
@@ -5888,7 +6422,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                volume: +Number(bgmEl.volume).toFixed(3), time: +Number(bgmEl.currentTime || 0).toFixed(2),
                ready: bgmEl.readyState, loop: !!bgmEl.loop, src: bgmEl.currentSrc || bgmEl.src };
     },
-    toggleSound: toggleSound
+    toggleSound: toggleSound,
+    // ---- 친구 1대1 대결 ----
+    duel: function(){ return S.duel ? { n: S.duel.n, s: S.duel.s, won: !!S.duel.won } : null; },
+    duelStart: function(n, s){ return startDuel(n, s); },
+    duelAsk: function(n, s){ duelAsk(n, s); return duelPick ? { n: duelPick.n, s: duelPick.s } : null; },
+    duelGo: duelGo,
+    duelLine: function(){ return duelLine ? duelLine.textContent : ''; },
+    duelSendText: duelShareText,
+    duelAskCount: function(){ return document.querySelectorAll('#board-start .duel-btn').length; }
   };
 })();
 </script>

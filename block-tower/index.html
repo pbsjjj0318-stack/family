@@ -497,8 +497,8 @@
         <p class="board-empty" id="board-empty-start" hidden>아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>
       </div>
       <div class="bun-peek" id="bun-peek">
-        <canvas id="bun-cv" aria-label="레벨별 찐빵 모양 미리보기"></canvas>
-        <p class="bp-cap">50층마다 레벨이 오르고, 레벨 2부터 블록이 디저트로 바뀌어요</p>
+        <canvas id="bun-cv" aria-label="레벨별 블록 모양 미리보기"></canvas>
+        <p class="bp-cap">50층마다 레벨이 오르고, 레벨마다 블록 모양이 새로 바뀌어요</p>
       </div>
     </div>
   </section>
@@ -1431,10 +1431,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   // 블록 하나가 갖는 시각 상태(표정·탄성·출렁임). 판정에는 쓰이지 않는다.
-  function newBlock(x, w, kind){
+  function newBlock(x, w, kind, shape){
     return {
       x: x, w: w,
       kind: (kind == null ? randBlockKind() : kind),   // 블록 모양(그리기 전용)
+      shape: (shape == null ? blockShapeForLevel(levelOf(S.level + 1)) : shape),   // 레벨별 실루엣(그리기 전용)
       t: 0,                                  // 놓인 뒤 흐른 시간
       sq: 0,                                 // 착지 탄성 세기
       waveT: -1, waveDelay: 0, waveAmp: 0,   // 아래 블록까지 퍼지는 출렁임
@@ -1447,11 +1448,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function reset(scene){
     var startLv = loadStartLevel();
     var startFloor = (startLv - 1) * LEVEL_STEP;
-    S.blocks = [newBlock((1 - BASE_W) / 2, BASE_W)];
+    S.blocks = [newBlock((1 - BASE_W) / 2, BASE_W, null, blockShapeForLevel(1))];
     for (var fl = 1; fl <= startFloor; fl++){
       var flLv = levelOf(fl);
       var flKind = dessertKindForLevel(flLv) == null ? randBlockKind() : dessertKindForLevel(flLv);
-      S.blocks.push(newBlock((1 - BASE_W) / 2, BASE_W, flKind));
+      S.blocks.push(newBlock((1 - BASE_W) / 2, BASE_W, flKind, blockShapeForLevel(flLv)));
     }
     S.level = startFloor;
     S.cam = startFloor; S.camTarget = startFloor;
@@ -1503,6 +1504,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       w: w, dir: dir, speed: speed,
       kind: dessertKindForLevel(levelOf(S.level + 1)) == null
               ? randBlockKind() : dessertKindForLevel(levelOf(S.level + 1)),
+      shape: blockShapeForLevel(levelOf(S.level + 1)),
       seed: Math.random() * Math.PI * 2,
       gold: goldBonus || (S.level >= 5 && Math.random() < (S.mission && S.mission.def.id === 'gold' && !S.mission.done ? 0.38 : 0.12)),   // 가끔 황금 블록(황금 미션 중엔 자주)
       shield: S.level >= 8 && Math.random() < 0.10          // 가끔 방어 블록
@@ -1620,7 +1622,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var w = Math.min(MAX_W, baseW + bonus + goldBonus);
     var x = landX + baseW / 2 - w / 2;
 
-    var nb = newBlock(x, w, m.kind);
+    var nb = newBlock(x, w, m.kind, m.shape);
     // 계단처럼 한 칸씩 옆으로 비껴 쌓는다 — 층마다 좌우를 번갈아 중심을 지킨다
     var stair = Math.min(0.062, Math.max(0.024, w * 0.15));
     nb.x += (S.level % 2 === 0 ? 1 : -1) * stair;
@@ -1711,7 +1713,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         saveStartLevel(lvNow);
       }
       var dKind = dessertKindForLevel(lvNow);
-      var lvLabel = (lvNow === 5) ? '랜덤 블록 등장' : (dKind ? dessertName(dKind) + ' 등장' : '');
+      var shapeNow = blockShapeName(blockShapeForLevel(lvNow));
+      var lvLabel = (lvNow === 5) ? ('랜덤 블록 · ' + shapeNow + ' 등장')
+                                  : (dKind ? (dessertName(dKind) + ' · ' + shapeNow + ' 등장') : (shapeNow + ' 등장'));
       addText(cx, y - S.BH * 6.0,
               '레벨 ' + lvNow + '! ' + lvLabel,
               (lvNow === 5 || !dKind) ? '#e8618b' : '#d2762f');
@@ -1771,7 +1775,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function fail(){
     S.state = 'over';
     if (S.mover){
-      pushPiece(S.mover.x, S.mover.w, S.level + 1, S.mover.dir, S.mover.kind, S.mover.seed);
+      pushPiece(S.mover.x, S.mover.w, S.level + 1, S.mover.dir, S.mover.kind, S.mover.seed, S.mover.shape);
       S.mover = null;
     }
     S.streak = 0;
@@ -1866,11 +1870,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }, 620);
   }
 
-  function pushPiece(x, w, level, side, kind, seed){
+  function pushPiece(x, w, level, side, kind, seed, shape){
     if (w <= 0) return;
     S.pieces.push({
       x: x, w: w, level: level,
-      kind: kind, seed: seed,
+      kind: kind, seed: seed, shape: (shape == null ? 0 : shape),
       dy: 0, vy: -40,
       vx: side * 0.22,
       rot: 0, vrot: side * (2.2 + Math.random()),
@@ -3018,6 +3022,201 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.closePath();
   }
 
+  /* ---------------- 레벨별 블록 실루엣 ---------------- */
+  // 블록의 판정 상자(px, py, pw, ph) 안에서만 그린다 — 충돌·겹침·탄성은 예전 그대로.
+  // 0 말랑 쿠션 · 1 구름 생크림 · 2 알약 캔디 · 3 보석 베벨 · 4 브릭 스터드 · 5 육각 타일 · 6 리본 지그재그 · 7 성벽 크레넬
+  var BLOCK_SHAPES = ['말랑 쿠션', '구름 생크림', '알약 캔디', '보석 베벨', '브릭 스터드', '육각 타일', '리본 지그재그', '성벽 크레넬'];
+  // 레벨 1은 익숙한 말랑 쿠션, 레벨 2부터 한 단계씩 새 모양, 9레벨부터는 다시 돌아가며 순환
+  function blockShapeForLevel(lv){
+    lv = Math.floor(lv || 1);
+    if (lv < 2) return 0;
+    return (lv - 1) % BLOCK_SHAPES.length;
+  }
+  function blockShapeName(shape){
+    return BLOCK_SHAPES[shape] || BLOCK_SHAPES[0];
+  }
+
+  function blockShapePath(shape, x, y, w, h, append){
+    var r = Math.max(0.5, Math.min(h * 0.44, w * 0.34, 18));
+    var i, n, x0, x1, bw;
+    if (shape == null) shape = 0;
+    if (!append) ctx.beginPath();
+
+    if (shape === 0){                       // 말랑 쿠션 — 옆면이 살짝 볼록한 둥근 젤리(원래 모양)
+      plumpPath(x, y, w, h, r, true);
+      return;
+    }
+
+    if (shape === 1){                       // 구름 생크림 — 윗면이 물결처럼 부풀고 아래는 반듯
+      var ty = y + Math.max(1.5, Math.min(h * 0.16, 7));
+      n = Math.max(2, Math.min(5, Math.round(w / Math.max(26, h * 1.05))));
+      bw = w / n;
+      ctx.moveTo(x, ty);
+      for (i = 0; i < n; i++){
+        x0 = x + i * bw; x1 = x0 + bw;
+        ctx.quadraticCurveTo(x0 + bw * 0.30, y + 0.5, x0 + bw * 0.5, y + 0.5);
+        ctx.quadraticCurveTo(x1 - bw * 0.30, y + 0.5, x1, ty);
+      }
+      ctx.quadraticCurveTo(x + w, y + h * 0.55, x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.quadraticCurveTo(x, y + h * 0.55, x, ty);
+      ctx.closePath();
+      return;
+    }
+
+    if (shape === 2){                       // 알약 캔디 — 좌우가 크게 둥근 캡슐
+      var rr = Math.min(h * 0.5, w * 0.5);
+      ctx.moveTo(x + rr, y);
+      ctx.lineTo(x + w - rr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + h * 0.5);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+      ctx.lineTo(x + rr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h * 0.5);
+      ctx.quadraticCurveTo(x, y, x + rr, y);
+      ctx.closePath();
+      return;
+    }
+
+    if (shape === 3){                       // 보석 베벨 — 모서리를 깔끔하게 깎은 팔각 크리스탈
+      var c = Math.max(2, Math.min(h * 0.36, w * 0.16, 13));
+      ctx.moveTo(x + c, y);
+      ctx.lineTo(x + w - c, y);
+      ctx.lineTo(x + w, y + c * 0.8);
+      ctx.lineTo(x + w, y + h - c * 0.8);
+      ctx.lineTo(x + w - c, y + h);
+      ctx.lineTo(x + c, y + h);
+      ctx.lineTo(x, y + h - c * 0.8);
+      ctx.lineTo(x, y + c * 0.8);
+      ctx.closePath();
+      return;
+    }
+
+    if (shape === 4){                       // 브릭 스터드 — 윗면에 레고 브릭 볼록이 줄지어
+      var studH = Math.max(2, Math.min(h * 0.34, 12));
+      var bodyTop = y + studH;
+      n = Math.max(1, Math.min(6, Math.round(w / Math.max(30, h * 1.15))));
+      var sw = w / n;
+      ctx.moveTo(x, bodyTop);
+      for (i = 0; i < n; i++){
+        var cx0 = x + (i + 0.5) * sw, half = Math.min(sw * 0.32, studH * 1.05);
+        ctx.lineTo(cx0 - half, bodyTop);
+        ctx.quadraticCurveTo(cx0 - half, y + 0.5, cx0, y + 0.5);
+        ctx.quadraticCurveTo(cx0 + half, y + 0.5, cx0 + half, bodyTop);
+      }
+      ctx.lineTo(x + w, bodyTop);
+      ctx.quadraticCurveTo(x + w, y + h * 0.60, x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.quadraticCurveTo(x, y + h * 0.60, x, bodyTop);
+      ctx.closePath();
+      return;
+    }
+
+    if (shape === 5){                       // 육각 타일 — 좌우가 뾰족한 육각 기둥
+      var ix = Math.max(2, Math.min(w * 0.09, h * 0.40, 16));
+      ctx.moveTo(x + ix, y);
+      ctx.lineTo(x + w - ix, y);
+      ctx.lineTo(x + w, y + h * 0.5);
+      ctx.lineTo(x + w - ix, y + h);
+      ctx.lineTo(x + ix, y + h);
+      ctx.lineTo(x, y + h * 0.5);
+      ctx.closePath();
+      return;
+    }
+
+    if (shape === 6){                       // 리본 지그재그 — 허리가 잘록한 리본·실패 모양
+      var amp = Math.max(1.5, Math.min(w * 0.045, h * 0.22, 9));
+      var zr = Math.min(r, h * 0.22);
+      ctx.moveTo(x + zr, y);
+      ctx.lineTo(x + w - zr, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + h * 0.20);
+      ctx.quadraticCurveTo(x + w - amp, y + h * 0.38, x + w - amp, y + h * 0.50);
+      ctx.quadraticCurveTo(x + w - amp, y + h * 0.62, x + w, y + h * 0.80);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - zr, y + h);
+      ctx.lineTo(x + zr, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h * 0.80);
+      ctx.quadraticCurveTo(x + amp, y + h * 0.62, x + amp, y + h * 0.50);
+      ctx.quadraticCurveTo(x + amp, y + h * 0.38, x, y + h * 0.20);
+      ctx.quadraticCurveTo(x, y, x + zr, y);
+      ctx.closePath();
+      return;
+    }
+
+    if (shape === 7){                       // 성벽 크레넬 — 윗면이 성벽처럼 톱니
+      n = Math.max(2, Math.min(5, Math.round(w / Math.max(24, h * 0.85))));
+      var tw = w / n;
+      var vy = y + Math.max(2, Math.min(h * 0.26, 11));
+      ctx.moveTo(x, y + h - r);
+      ctx.lineTo(x, vy);
+      for (i = 0; i < n; i++){
+        x0 = x + i * tw; x1 = x0 + tw;
+        ctx.lineTo(x0 + tw * 0.20, vy);
+        ctx.lineTo(x0 + tw * 0.20, y + 0.5);
+        ctx.lineTo(x1 - tw * 0.20, y + 0.5);
+        ctx.lineTo(x1 - tw * 0.20, vy);
+      }
+      ctx.lineTo(x + w, vy);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.closePath();
+      return;
+    }
+
+    plumpPath(x, y, w, h, r, true);
+  }
+
+  // 모양마다 하나씩만 넣는 결 — 면 안쪽 위쪽에만 그려 표정·판정은 가리지 않는다
+  function blockShapeFace(shape, px, py, pw, ph, dark){
+    if (pw < 18 || ph < 10) return;
+    ctx.save();
+    if (shape === 3){                       // 보석 — 윗면 패싯 한 줄
+      var c = Math.max(2, Math.min(ph * 0.36, pw * 0.16, 13));
+      ctx.strokeStyle = 'rgba(255,255,255,' + (dark ? 0.16 : 0.32) + ')';
+      ctx.lineWidth = Math.max(1, ph * 0.03);
+      ctx.beginPath();
+      ctx.moveTo(px + c, py + ph * 0.04);
+      ctx.lineTo(px + pw * 0.5, py + ph * 0.26);
+      ctx.lineTo(px + pw - c, py + ph * 0.04);
+      ctx.stroke();
+    } else if (shape === 4){                // 브릭 스터드 — 볼록마다 작은 하이라이트
+      var studH = Math.max(2, Math.min(ph * 0.34, 12));
+      var n = Math.max(1, Math.min(6, Math.round(pw / Math.max(30, ph * 1.15))));
+      var sw = pw / n;
+      ctx.fillStyle = 'rgba(255,255,255,' + (dark ? 0.10 : 0.24) + ')';
+      for (var i = 0; i < n; i++){
+        var cx0 = px + (i + 0.5) * sw;
+        ctx.beginPath();
+        ctx.ellipse(cx0, py + studH * 0.42, Math.min(sw * 0.20, studH * 0.78), Math.max(1.1, studH * 0.26), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (shape === 2){                // 알약 — 양 끝을 오므려 잡은 사탕 봉지 자국
+      ctx.strokeStyle = 'rgba(255,255,255,' + (dark ? 0.12 : 0.28) + ')';
+      ctx.lineWidth = Math.max(1, ph * 0.035);
+      var ex = Math.min(pw * 0.10, ph * 0.42);
+      ctx.beginPath();
+      ctx.moveTo(px + ex, py + ph * 0.30);
+      ctx.quadraticCurveTo(px + ex - ph * 0.10, py + ph * 0.50, px + ex, py + ph * 0.70);
+      ctx.moveTo(px + pw - ex, py + ph * 0.30);
+      ctx.quadraticCurveTo(px + pw - ex + ph * 0.10, py + ph * 0.50, px + pw - ex, py + ph * 0.70);
+      ctx.stroke();
+    } else if (shape === 6){                // 리본 — 잘록한 허리 옆에 접힌 선
+      ctx.strokeStyle = 'rgba(255,255,255,' + (dark ? 0.10 : 0.20) + ')';
+      ctx.lineWidth = Math.max(1, ph * 0.028);
+      ctx.beginPath();
+      ctx.moveTo(px + pw * 0.30, py + ph * 0.30);
+      ctx.lineTo(px + pw * 0.30, py + ph * 0.70);
+      ctx.moveTo(px + pw * 0.70, py + ph * 0.30);
+      ctx.lineTo(px + pw * 0.70, py + ph * 0.70);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   /* ---------------- 블록 모양별 무늬 ---------------- */
   // 0 도톰 쿠션 · 1 생크림 케이크 · 2 폭신 구름 · 3 캔디 줄무니 · 4 스프링클
   // 모두 블록 안쪽(위·아래 띠)에만 그려서 실루엣·판정은 그대로, 표정도 가리지 않는다.
@@ -3453,14 +3652,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx = keep;
   }
 
-  function drawBlockShape(px, py, pw, ph, color, dark, kind, seed, matId){
+  function drawBlockShape(px, py, pw, ph, color, dark, kind, seed, matId, shape){
     if (pw < 0.8) return;
     var r = Math.min(ph * 0.44, pw * 0.34, 18);
     var bow = Math.min(ph * 0.10, pw * 0.06);
     var mat = blockMat(color, matId);
     var tex = mat ? tintedTex(mat, matId === 'gold' ? '#ffd76a' : color) : null;
+    if (shape == null) shape = 0;
 
-    plumpPath(px, py, pw, ph, r);
+    blockShapePath(shape, px, py, pw, ph);
     ctx.fillStyle = color;
     ctx.fill();
 
@@ -3521,6 +3721,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.fillRect(px - bow - 2, py + ph * 0.62, pw + bow * 2 + 4, ph * 0.38);
 
     // 7) 블록 모양별 토핑·무늬 (블록 안쪽에만 그려서 실루엣·판정은 그대로)
+    blockShapeFace(shape, px, py, pw, ph, dark);
     if (kind != null) blockDecor(px, py, pw, ph, color, dark, kind, seed || 0.7);
 
     // 8) 디저트 블록은 면 전체를 칠해 결이 가려지니, 사진 결을 한 번 더 옅게 덮어 재질감을 살린다
@@ -3535,7 +3736,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.restore();
 
     // 9) 부드러운 테두리(빛 받는 윤곽) — 사진 배경에서도 블록 경계가 읽히게
-    plumpPath(px, py, pw, ph, r);
+    blockShapePath(shape, px, py, pw, ph);
     ctx.strokeStyle = 'rgba(255,255,255,' + (dark ? 0.24 : (tex ? 0.50 : 0.42)) + ')';
     ctx.lineWidth = 1;
     ctx.stroke();
@@ -3773,7 +3974,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.beginPath();
     for (i = 0; i < vis.length; i++){
       pw = vis[i].b.w * S.W;
-      plumpPath(sx(vis[i].b.x) + 2, vis[i].y + gap / 2 + 4, pw, bh, Math.min(bh * 0.42, pw * 0.34, 18), true);
+      blockShapePath(vis[i].b.shape, sx(vis[i].b.x) + 2, vis[i].y + gap / 2 + 4, pw, bh, true);
     }
     ctx.fill();
     ctx.restore();
@@ -3796,7 +3997,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var bcol = pal[k % pal.length];
       var gOn = goldenOn();
       // 황금 10초·황금 축제 — 금속 재질의 금빛 스프라이트로 바꿔 끼운다
-      drawBlockShape(px, y, pw, bh, bcol, dark, b.kind, b.seed, gOn ? 'gold' : null);
+      drawBlockShape(px, y, pw, bh, bcol, dark, b.kind, b.seed, gOn ? 'gold' : null, b.shape);
       if (gOn && pw > 30 && bh > 12){
         var tw = 0.45 + 0.55 * Math.sin(S.time * 5 + (b.seed || 0) * 2);
         ctx.save();
@@ -3872,7 +4073,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var gap = (cssW - bw * 4) / 5;
     for (var i = 0; i < 4; i++){
       var bx = gap + i * (bw + gap);
-      drawBlockShape(bx, 14, bw, bh, i === 0 ? '#ffd7e2' : '#ffd7e2', false, kinds[i], 1.4 + i * 0.9);
+      drawBlockShape(bx, 14, bw, bh, i === 0 ? '#ffd7e2' : '#ffd7e2', false, kinds[i], 1.4 + i * 0.9, null, blockShapeForLevel(i + 1));
       ctx.font = '400 12px Jua, Pretendard, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -3893,7 +4094,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.globalAlpha = Math.max(0, p.alpha);
       ctx.translate(cx, cy);
       ctx.rotate(p.rot);
-      drawBlockShape(-p.w * S.W / 2, -S.BH / 2, p.w * S.W, S.BH, th.palette[(p.level + 1) % th.palette.length], !!th.stars, p.kind, p.seed, goldenOn() ? 'gold' : null);
+      drawBlockShape(-p.w * S.W / 2, -S.BH / 2, p.w * S.W, S.BH, th.palette[(p.level + 1) % th.palette.length], !!th.stars, p.kind, p.seed, goldenOn() ? 'gold' : null, p.shape);
       ctx.restore();
     }
   }
@@ -3912,7 +4113,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.save();
     var mcol = m.gold ? (dark ? '#e6bf58' : '#ffd76a') : (m.shield ? (dark ? '#6fc7b6' : '#9fe8d8') : th.palette[(S.level + 1) % th.palette.length]);
     var mMat = (goldenOn() || m.gold) ? 'gold' : (m.shield ? 'glass' : null);
-    drawBlockShape(px, y, pw, bh, mcol, dark, m.kind, m.seed, mMat);
+    drawBlockShape(px, y, pw, bh, mcol, dark, m.kind, m.seed, mMat, m.shape);
     if (pw > 40 && bh > 14){
       // 토끼가 바로 앞을 가리고 있으면 얼굴은 부드럽게 감춤 (얼굴이 옆으로 삐져나와 보이지 않게)
       var petX = sx(pet.u);

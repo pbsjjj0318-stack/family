@@ -654,6 +654,39 @@
   .live-res-detail{font-family:Jua,Pretendard,sans-serif;font-size:15px;color:var(--ink);margin:0 0 8px}
   .lv-accept-s{white-space:pre-line}
 
+  /* 방 이름 — 방 만들기 입력칸 · 로비 머리말 · 이름 바꾸기 줄 */
+  .lv-field-h{display:block;margin:0 3px 6px;text-align:left;font-size:11.5px;font-weight:800;color:var(--ink-soft);letter-spacing:.2px}
+  .lv-name{
+    display:block;width:100%;margin:0 0 14px;padding:12px 14px;border:0;border-radius:16px;text-align:left;
+    font-family:Pretendard,system-ui,sans-serif;font-weight:700;font-size:15px;line-height:1.3;letter-spacing:0;
+    color:var(--ink);background:rgba(255,255,255,.82);box-shadow:inset 0 0 0 1.6px rgba(140,120,190,.22);
+    -webkit-appearance:none;appearance:none;
+  }
+  .lv-name::placeholder{color:rgba(125,111,146,.5);font-weight:600;font-size:13.5px;letter-spacing:0}
+  .lv-name:focus{outline:none;box-shadow:inset 0 0 0 1.8px rgba(148,124,240,.65)}
+  .lv-roomhead{display:flex;align-items:center;justify-content:center;gap:5px;margin:0 0 6px;min-width:0}
+  .lv-roomhead .rh-name{
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:21px;line-height:1.24;color:var(--ink);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;word-break:keep-all;
+  }
+  .lv-roomhead .rh-edit{
+    flex:0 0 auto;cursor:pointer;border:0;padding:4px 7px;border-radius:999px;line-height:1;
+    font-size:12.5px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1.3px rgba(150,130,210,.24);
+  }
+  .lv-roomhead .rh-edit:active{transform:scale(.94)}
+  .lv-roomhead[hidden]{display:none}
+  .lv-rename{display:block;margin:0 0 8px}
+  .lv-rename[hidden]{display:none}
+  .lv-rename .lv-name{width:100%;margin:0 0 6px;padding:10px 12px;font-size:14px;border-radius:14px}
+  .lv-rename-btns{display:flex;gap:6px}
+  .lv-rename-btns .btn{flex:1 1 0;width:auto;min-width:0;margin:0;padding:10px 8px;font-size:14.5px;border-radius:14px;white-space:nowrap}
+  .lv-status{font-family:Pretendard,system-ui,sans-serif;font-weight:800;font-size:14px;line-height:1.4;color:var(--ink);margin:0 0 4px}
+  @media (prefers-color-scheme: dark){
+    .lv-name{background:rgba(255,255,255,.08);color:#f4effc;box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.12)}
+    .lv-name::placeholder{color:rgba(200,190,220,.42)}
+    .lv-roomhead .rh-edit{background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.14)}
+  }
+
   /* 로비 — 지금 앉은 사람과 자리(2/4) */
   .lv-cap-n{margin:0 0 10px;font-size:12px;font-weight:800;color:var(--ink-soft)}
   .lv-cap-n b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14px;color:#5b45c4;letter-spacing:.3px}
@@ -907,6 +940,9 @@
       <div class="duel-card-ico">🧱</div>
       <p class="duel-card-t" id="live-new-t">난이도를 고르세요</p>
       <p class="duel-card-s">방에 들어온 사람 모두 같은 난이도로 겨뤄요</p>
+      <label class="lv-field-h" for="lv-room-name">방 이름</label>
+      <input id="lv-room-name" class="lv-input lv-name" type="text" maxlength="18"
+             placeholder="방 이름 (비우면 내 이름의 방)" aria-label="방 이름" autocomplete="off" spellcheck="false">
       <div class="diffs" id="lv-diffs" role="group" aria-label="대결 난이도 고르기">
         <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">느긋해요</span></button>
         <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">알맞게</span></button>
@@ -920,7 +956,19 @@
   <div class="duel-modal" id="live-wait" hidden>
     <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="live-wait-t">
       <div class="duel-card-ico">📣</div>
-      <p class="duel-card-t" id="live-wait-t">친구 기다리는 중...</p>
+      <div class="lv-roomhead" id="lv-roomhead">
+        <span class="rh-name" id="lv-room-name-v">친구의 방</span>
+        <button class="rh-edit" id="lv-room-edit" type="button" aria-label="방 이름 바꾸기" title="방 이름 바꾸기" hidden>✏️</button>
+      </div>
+      <div class="lv-rename" id="lv-rename" hidden>
+        <input id="lv-rename-input" class="lv-input lv-name" type="text" maxlength="18"
+               placeholder="새 방 이름" aria-label="새 방 이름" autocomplete="off" spellcheck="false">
+        <div class="lv-rename-btns">
+          <button id="lv-rename-ok" class="btn btn-primary" type="button">방 이름 바꾸기</button>
+          <button id="lv-rename-no" class="btn btn-ghost" type="button">취소</button>
+        </div>
+      </div>
+      <p class="duel-card-t lv-status" id="live-wait-t">친구 기다리는 중...</p>
       <p class="duel-card-s" id="live-wait-s">친구에게 이 코드를 알려 주세요</p>
       <div class="lv-code" id="lv-code">0000</div>
       <p class="lv-cap-n"><b id="lv-cap-n">1 / 4명</b></p>
@@ -1138,6 +1186,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var liveRoomList = document.getElementById('lv-room-list');
   var liveRoomEmpty = document.getElementById('lv-rooms-empty');
   var liveRoomsN = document.getElementById('lv-rooms-n');
+  var liveRoomNameInput = document.getElementById('lv-room-name');
+  var liveRoomHead = document.getElementById('lv-roomhead');
+  var liveRoomNameEl = document.getElementById('lv-room-name-v');
+  var liveRoomEditBtn = document.getElementById('lv-room-edit');
+  var liveRenameRow = document.getElementById('lv-rename');
+  var liveRenameInput = document.getElementById('lv-rename-input');
   var elAbStrip  = document.getElementById('ab-strip');
   var elAbChip   = document.getElementById('ab-chip');
   var elAbIco    = document.getElementById('ab-ico');
@@ -2019,7 +2073,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     phase: '',                      // lobby | count | play | waitopp | result
     token: '', timer: 0, cdTimer: 0, cdEnd: 0, hbAt: 0,
     sentSt: '', sentF: -1, sentAt: 0, myFinal: 0,
-    pendingCode: '', pendingDoc: null, huAt: 0
+    pendingCode: '', pendingDoc: null, huAt: 0,
+    rn: ''                          // 방 이름 — 아직 문서를 읽기 전에도 내 방 이름을 바로 보여 준다
   };
 
   // 이 기기에서 나를 알아보는 표 — 새로고침해도 같은 자리로 돌아온다
@@ -2040,6 +2095,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function liveLink(code){ return 'https://pbsjjj0318-stack.github.io/family/block-tower/?duel=' + code; }
   function liveDiffName(id){ return (DIFFS[id] || DIFFS.normal).name; }
   function liveIsHost(){ return LIVE.slot === 0; }
+
+  /* ---- 방 이름 ----
+     방 문서의 rn 칸에 적는다. 방장이 정하고 바꿀 수 있으며, 비우면 '내 이름의 방'이 된다.
+     이름이 없는 예전 방은 방장 이름으로 같은 모양을 지어 보여 준다(문서는 건드리지 않는다). */
+  var LIVE_NAME_MAX = 18;
+  function liveRoomName(v){
+    var s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+    return s.slice(0, LIVE_NAME_MAX);
+  }
+  function liveDefaultRoomName(hn){ return liveRoomName((normName(hn) || playerName || '친구') + '의 방'); }
+  function liveRoomTitle(d){
+    // 내가 방장이면 내가 마지막으로 정한 이름(LIVE.rn)을 먼저 믿는다 — 바꾼 직후 폴링 때 깜박이지 않게
+    var rn = liveRoomName(LIVE.rn || (d && d.rn));
+    return rn || liveDefaultRoomName(d && d.hn);
+  }
 
   /* ---- 방 문서 → 사람들 ---- */
   // cap 칸이 없는 예전 1대1 방은 두 자리 그대로 읽는다(옛 방도 그대로 열린다)
@@ -2107,7 +2177,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var cap = Math.min(LIVE_CAP, liveCapOf(p));
     var ps = livePlayers(p);
     if (ps.length >= cap) return null;                 // 자리가 없으면 목록에 올리지 않는다
-    return { code: code, hn: normName(p.hn) || '친구', ch: p.hc || '',
+    return { code: code, hn: normName(p.hn) || '친구', rn: liveRoomName(p.rn), ch: p.hc || '',
              df: DIFFS[p.df] ? p.df : 'normal', hu: hu, n: ps.length, cap: cap };
   }
 
@@ -2142,7 +2212,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             n = parseInt(r.n, 10) || 0;
             hu = parseInt(r.hu, 10) || 0;
             if (n >= cap) continue;
-            out.push({ code: r.code, hn: normName(r.hn) || '친구', ch: r.ch || '',
+            out.push({ code: r.code, hn: normName(r.hn) || '친구', rn: liveRoomName(r.rn), ch: r.ch || '',
                        df: DIFFS[r.df] ? r.df : 'normal', hu: hu, n: n, cap: cap });
           }
           return liveRoomsSort(out);
@@ -2188,13 +2258,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       btn.type = 'button';
       btn.className = 'lv-room';
       btn.setAttribute('data-code', r.code);
-      btn.setAttribute('aria-label', r.hn + ' 님의 방 ' + r.code + ' 들어가기');
+      // 방 이름이 있으면 그 이름을 제목으로, 방장 이름·난이도·인원은 그 아래에
+      nm = document.createElement('span'); nm.className = 'rm-nm';
+      nm.textContent = r.rn || r.hn;
+      btn.setAttribute('aria-label', (r.rn || (r.hn + ' 님의 방')) + ' ' + r.code + ' 들어가기');
       txt = document.createElement('span'); txt.className = 'rm-txt';
-      nm = document.createElement('span'); nm.className = 'rm-nm'; nm.textContent = r.hn;
       meta = document.createElement('span'); meta.className = 'rm-meta';
       cnt = document.createElement('span'); cnt.className = 'rm-cnt'; cnt.textContent = r.n + '/' + r.cap;
       meta.appendChild(cnt);
-      meta.appendChild(document.createTextNode(' · ' + liveDiffName(r.df) + ' · '));
+      meta.appendChild(document.createTextNode(' · '));
+      if (r.rn) meta.appendChild(document.createTextNode(r.hn + ' · '));
+      meta.appendChild(document.createTextNode(liveDiffName(r.df) + ' · '));
       cd = document.createElement('span'); cd.className = 'rm-code'; cd.textContent = r.code;
       meta.appendChild(cd);
       txt.appendChild(nm); txt.appendChild(meta);
@@ -2303,6 +2377,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     });
   }
 
+  // 방 이름처럼 방 하나에 하나뿐인 칸을 바로 고친다(방장이 이름을 바꿀 때)
+  function livePatch(code, obj){ return liveWrite(code, obj); }
+
   // 내 자리 칸만 쓰기 — 짧은 이름(n/st/f/u/ch/tk)을 자리 칸 이름으로 바꾼다
   function liveSlotDoc(o){
     var sl = SLOTS[LIVE.slot], doc = {}, k;
@@ -2392,13 +2469,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   // 방 만들기 — 4자리 코드를 골라 방 문서를 만든다(정원 4명)
-  function liveCreateRoom(forceCode){
+  function liveCreateRoom(forceCode, roomName){
     if (!playerName){ liveHideAll(); liveAskName(); return; }
+    // 방 만들기 창에 적었거나 넘겨받은 이름 — 비었으면 '내 이름의 방'
+    var wantName = liveRoomName(roomName != null ? roomName : (liveRoomNameInput ? liveRoomNameInput.value : ''));
     liveHideAll();
     if (liveWaitBox) liveWaitBox.hidden = false;
     liveSetWaitText('친구 기다리는 중...', '방을 만드는 중...');
     liveNote(liveWaitNote, '');
-    var df = diffId, tries = 0;
+    var df = diffId, tries = 0;   // 넣은 이름으로 방을 만든다
     function attempt(){
       var code = liveCodeOk(forceCode) ? String(forceCode) : String(1000 + Math.floor(Math.random() * 9000));
       liveRead(code).then(function(d){
@@ -2410,13 +2489,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }, function(){ create(code); });
     }
     function create(code){
-      var now = Date.now();
+      var now = Date.now(), rn = wantName || liveDefaultRoomName(playerName);
       liveWrite(code, {
         k: 'duel', n: '', s: 1, code: code, df: df, cap: LIVE_CAP,
+        rn: rn,
         hn: playerName, hs: 'wait', hf: 0, hu: now, hc: charId, ht: liveToken(),
         st: 'open', cd: 0
       }).then(function(){
         LIVE.on = true; LIVE.slot = 0; LIVE.code = code; LIVE.phase = 'lobby';
+        LIVE.rn = rn;
         LIVE.doc = null; LIVE.sentF = -1; LIVE.sentSt = ''; LIVE.sentAt = 0; LIVE.myFinal = 0;
         LIVE.huAt = Date.now(); LIVE.hbAt = 0;
         liveShowRoom();
@@ -2433,10 +2514,61 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function liveShowRoom(){
     if (!LIVE.code) return;
     liveHideAll();
+    liveRenameClose();
     if (liveWaitBox) liveWaitBox.hidden = false;
     if (liveCodeEl) liveCodeEl.textContent = LIVE.code;
     if (liveLinkEl) liveLinkEl.textContent = liveLink(LIVE.code);
     liveRenderLobby(LIVE.doc);
+  }
+
+  /* ---- 방 이름 보이기 · 바꾸기 ---- */
+  function liveRenderRoomHead(d){
+    if (liveRoomNameEl) liveRoomNameEl.textContent = liveRoomTitle(d || LIVE.doc);
+    // 방장에게만 연필 단추 — 친구 화면에는 이름만 보인다
+    if (liveRoomEditBtn) liveRoomEditBtn.hidden = !liveIsHost();
+  }
+
+  function liveRenameOpen(){
+    if (!LIVE.on || !liveIsHost()) return;
+    if (liveRoomHead) liveRoomHead.hidden = true;
+    if (liveRenameRow) liveRenameRow.hidden = false;
+    if (liveRenameInput) liveRenameInput.value = liveRoomTitle(LIVE.doc);
+    liveNote(liveWaitNote, '');
+    setTimeout(function(){ try { liveRenameInput.focus(); liveRenameInput.select(); } catch(e){} }, 60);
+  }
+
+  function liveRenameClose(){
+    if (liveRenameRow) liveRenameRow.hidden = true;
+    if (liveRoomHead) liveRoomHead.hidden = false;
+    if (liveRoomEditBtn) liveRoomEditBtn.hidden = !liveIsHost();
+    if (liveRenameInput){
+      try { liveRenameInput.blur(); } catch(e){}     // 폰 키보드를 내린다
+    }
+  }
+
+  // 방장이 방 이름을 바꾼다 — 방 문서의 rn 을 바로 고쳐 다른 참가자·목록에 2.5초 안에 보인다
+  function liveRenameSave(){
+    if (!LIVE.on || !liveIsHost()) return;
+    var prev = liveRoomTitle(LIVE.doc);
+    var want = liveRoomName(liveRenameInput ? liveRenameInput.value : '');
+    if (!want) want = liveDefaultRoomName((LIVE.doc && LIVE.doc.hn) || playerName);
+    liveRenameClose();
+    if (want === prev){ liveNote(liveWaitNote, '방 이름은 그대로예요'); return; }
+    LIVE.rn = want;
+    if (LIVE.doc) LIVE.doc.rn = want;
+    liveRenderRoomHead(LIVE.doc);
+    liveNote(liveWaitNote, '방 이름을 바꿨어요');
+    sfx('place');
+    livePatch(LIVE.code, { rn: want, hu: Date.now() }).then(function(){
+      if (!LIVE.on) return;
+      liveNote(liveWaitNote, '방 이름을 바꿨어요');
+      livePollSoon(300);
+    }, function(){
+      LIVE.rn = prev;                                  // 못 바꿨으면 보이던 이름으로 돌린다
+      if (LIVE.doc) LIVE.doc.rn = prev;
+      liveRenderRoomHead(LIVE.doc);
+      liveNote(liveWaitNote, '방 이름을 바꾸지 못했어요. 인터넷을 확인해 주세요', true);
+    });
   }
 
   function liveCharOf(id){
@@ -2450,6 +2582,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     d = d || LIVE.doc || {};
     var ps = livePlayers(d), cap = Math.min(LIVE_CAP, liveCapOf(d)), i, p, n = ps.length;
     var running = (d.st === 'play' || d.st === 'count');
+    liveRenderRoomHead(d);
     if (liveWaitT){
       if (running) liveWaitT.textContent = '이번 판이 겨루는 중이에요';
       else if (n >= 2) liveWaitT.textContent = '다 같이 기다리는 중...';
@@ -2513,6 +2646,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (liveJoinInput){ setTimeout(function(){ try { liveJoinInput.focus(); } catch(e){} }, 90); }
   }
 
+  // ?duel= 코드나 목록으로 들어올 때 뜨는 참가 확인 창 — 방 이름이 제목, 그 아래에 방장·난이도·인원
   function liveLookup(code, quick){
     code = String(code || '').trim();
     if (!liveCodeOk(code)){ liveLookupFail(quick, '숫자 4자리를 넣어 주세요'); return; }
@@ -2529,9 +2663,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (liveJoinBox) liveJoinBox.hidden = true;
       if (liveAcceptBox) liveAcceptBox.hidden = false;
       var running = (d.st === 'play' || d.st === 'count');
-      if (liveAcceptT) liveAcceptT.textContent = (d.hn || '친구') + ' 님의 방';
+      if (liveAcceptT) liveAcceptT.textContent = liveRoomTitle(d);
       if (liveAcceptS){
-        liveAcceptS.textContent = '난이도 ' + liveDiffName(d.df) + ' · ' + ps.length + '/' + cap + '명' +
+        liveAcceptS.textContent = '방장 ' + (d.hn || '친구') + ' · 난이도 ' + liveDiffName(d.df) + ' · ' + ps.length + '/' + cap + '명' +
           (running ? '\n지금 겨루는 중이에요. 들어가서 다음 판을 기다려요' : '\n1층부터 함께 시작해요');
       }
       if (liveAcceptOk) liveAcceptOk.textContent = running ? '들어가서 기다리기' : (mine >= 0 ? '다시 들어가기' : '들어가기');
@@ -2898,8 +3032,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       liveWrite(LIVE.code, o);
     }
     LIVE.on = false; LIVE.slot = -1; LIVE.code = ''; LIVE.doc = null; LIVE.phase = ''; LIVE.myFinal = 0;
-    LIVE.pendingCode = ''; LIVE.pendingDoc = null;
+    LIVE.pendingCode = ''; LIVE.pendingDoc = null; LIVE.rn = '';
     clearTimeout(LIVE.timer); clearTimeout(LIVE.cdTimer);
+    liveRenameClose();
     liveHideAll();
     if (panelOver) panelOver.hidden = true;
     if (panelStart) panelStart.hidden = false;
@@ -2977,7 +3112,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---- 초대 · 결과 글 ---- */
   function liveInviteText(){
-    return '블록타워에서 같이 겨뤄요! 방 코드 ' + LIVE.code + '\n' + liveLink(LIVE.code);
+    var nm = LIVE.on ? liveRoomTitle(LIVE.doc) : '';
+    return '블록타워에서 같이 겨뤄요! ' + (nm ? '[' + nm + '] ' : '') + '방 코드 ' + LIVE.code +
+           '\n' + liveLink(LIVE.code);
   }
   function liveCopyInvite(){
     var text = liveInviteText();
@@ -9092,7 +9229,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     on('lv-menu-close', function(){ if (liveMenu) liveMenu.hidden = true; });
     on('lv-create-go', function(){ liveOpenNew(); });
     on('lv-new-back', function(){ liveOpenMenu(); });
-    on('lv-make', function(){ liveCreateRoom(''); });
+    on('lv-make', function(){ liveCreateRoom(); });
+    on('lv-room-edit', function(){ liveRenameOpen(); });
+    on('lv-rename-ok', function(){ liveRenameSave(); });
+    on('lv-rename-no', function(){ liveRenameClose(); liveNote(liveWaitNote, ''); });
+    if (liveRenameInput){
+      liveRenameInput.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); liveRenameSave(); }
+        else if (e.key === 'Escape' || e.keyCode === 27){ e.preventDefault(); liveRenameClose(); liveNote(liveWaitNote, ''); }
+      });
+    }
+    if (liveRoomNameInput){
+      liveRoomNameInput.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.keyCode === 13){ e.preventDefault(); liveCreateRoom(); }
+      });
+    }
     on('lv-join-go', function(){ liveOpenJoin(''); });
     on('lv-join-close', function(){ if (liveJoinBox) liveJoinBox.hidden = true; LIVE.pendingCode = ''; });
     on('lv-join-ok', function(){ liveLookup(liveJoinInput ? liveJoinInput.value : ''); });
@@ -9353,7 +9504,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                players: ps.map(function(p){ return { slot:p.slot, name:p.name, st:p.st, f:p.f, ch:p.ch }; }),
                others: ps.filter(function(p){ return p.slot !== LIVE.slot; })
                         .map(function(p){ return { slot:p.slot, name:p.name, st:p.st, f:p.f, ch:p.ch }; }),
-               doc: LIVE.doc ? { st: LIVE.doc.st, cd: LIVE.doc.cd, df: LIVE.doc.df, cap: LIVE.doc.cap,
+               doc: LIVE.doc ? { st: LIVE.doc.st, cd: LIVE.doc.cd, df: LIVE.doc.df, cap: LIVE.doc.cap, rn: LIVE.doc.rn,
                                  hn: LIVE.doc.hn, gn: LIVE.doc.gn, p3n: LIVE.doc.p3n, p4n: LIVE.doc.p4n } : null };
     },
     liveOpen: function(){ liveOpenMenu(); },
@@ -9361,7 +9512,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     liveRoomsRefresh: function(){ return liveRoomsRead(); },
     liveRoomGo: function(code){ liveRoomGo(code); },
     liveRoomsText: function(){ return liveRoomList ? liveRoomList.innerText : ''; },
-    liveCreate: function(code){ liveCreateRoom(code || ''); },
+    liveCreate: function(code, roomName){ liveCreateRoom(code || '', roomName); },
+    liveRename: function(name){
+      if (name == null){ liveRenameOpen(); return true; }
+      if (liveRenameInput) liveRenameInput.value = name;
+      liveRenameSave();
+      return liveRoomTitle(LIVE.doc);
+    },
+    liveRoomTitle: function(){ return LIVE.on ? liveRoomTitle(LIVE.doc) : ''; },
     liveJoin: function(code){ liveOpenJoin(code); },
     liveLookup: function(code){ liveLookup(code); },
     liveAccept: liveAccept,
@@ -9374,6 +9532,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                t: liveWaitT ? liveWaitT.textContent : '', s: liveWaitS ? liveWaitS.textContent : '',
                cap: liveCapN ? liveCapN.textContent : '',
                slots: liveSlots ? liveSlots.innerText : '',
+               rn: liveRoomNameEl ? liveRoomNameEl.textContent : '',
+               edit: !!(liveRoomEditBtn && !liveRoomEditBtn.hidden),
+               renaming: !!(liveRenameRow && !liveRenameRow.hidden),
                ready: liveReadyBtn && !liveReadyBtn.hidden ? liveReadyBtn.textContent : '',
                start: liveStartBtn && !liveStartBtn.hidden ? liveStartBtn.textContent : '' };
     },

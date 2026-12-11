@@ -281,16 +281,16 @@
   .duel-toast[hidden]{display:none}
 
   /* ---------- 시작 단추 고정 줄 ---------- */
+  /* 두 단추가 맞닿아 겹쳐 보이지 않게 — 넉넉한 폭은 좌우 2열(gap 10px),
+     좁은 폭(359px 이하)은 세로로 내려놓고 gap 12px */
   .start-bar{
     position:absolute;left:0;right:0;bottom:0;z-index:12;
+    display:flex;flex-direction:row;align-items:stretch;gap:10px;
     padding:12px 20px calc(16px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg, rgba(246,242,255,0) 0%, rgba(246,242,255,.9) 42%, rgba(244,240,255,.97) 100%);
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   }
   .start-bar[hidden]{display:none}
-  /* 두 단추가 맞닿아 겹쳐 보이지 않게 — 넉넉한 폭은 좌우 2열(gap 10px),
-     좁은 폭(359px 이하)은 세로로 내려놓고 gap 12px */
-  .start-bar{display:flex;flex-direction:row;align-items:stretch;gap:10px}
   .start-bar .btn{
     margin:0;flex:1 1 0;min-width:0;
     font-size:16px;padding:15px 10px;white-space:nowrap;letter-spacing:-.2px;
@@ -309,7 +309,7 @@
   }
 
   /* ---------- panels ---------- */
-  /* 스크롤 영역의 아래 여백은 단추 줄 높이에 맞춘다 — 2열 78px, 세로 132px (+20px 숨 쉴 자리) */
+  /* 스크롤 영역의 아래 여백은 단추 줄 높이에 맞춘다 — 2열 76px→98px, 세로 134px→152px */
   #panel-start{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
   @media (max-width:359px){
     #panel-start{padding-bottom:calc(152px + env(safe-area-inset-bottom))}

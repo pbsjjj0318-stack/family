@@ -2875,6 +2875,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 기념일 모자 (3D 실사 그림) ---------------- */
   // 친구마다 머리 모양이 달라 앉는 자리(hatY)와 폭(hatW)·기울기(hatR)를 따로 맞췄다.
   // y는 모자 밑변 중앙의 높이(발밑 0, 위로 갈수록 음수), w는 같은 단위의 폭, r은 각도.
+  // hy는 그 친구에게만 모자 하나를 조금 더 띄우거나 내릴 값(모자 id → 높이 보정).
   var HAT_FIT = {
     bun:     { y:-104, w:90, r:0 },
     macaron: { y:-108, w:92, r:0 },
@@ -2889,7 +2890,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     gold:    { y:-119, w:42, r:-8 },    // 머리 위 선물 상자에 걸친다
     dragon:  { y:-122, w:64, r:0 },    // 뿔 사이 머리 위
     kong:    { y:-101, w:58, r:0 },
-    snow:    { y:-92,  w:58, r:0 }
+    snow:    { y:-86,  w:46, r:0, hy:{ hanbok:-6 } }   // 머리(폭 33·꼭대기 -89.5)에 맞춰 낮게·좁게, 복건만 덜 내려 쓴다
   };
   // 모자 그림마다 폭 배율(wm)과 높이 보정(dy) — 고깔은 좁게, 복건은 머리를 덮게 내려 쓴다
   var HAT_ART = {
@@ -2916,7 +2917,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function hatFit(C, hid){
     var f = HAT_FIT[(C && C.id) || ''] || { y:-100, w:74, r:0 };
     var a = HAT_ART[hid] || HAT_ART.santa;
-    return { y: f.y + (a.dy || 0), w: f.w * (a.wm || 1), r: f.r || 0 };
+    var hy = (f.hy && f.hy[hid]) || 0;      // 친구별·모자별 미세 보정
+    return { y: f.y + (a.dy || 0) + hy, w: f.w * (a.wm || 1), r: f.r || 0 };
   }
   // 모자를 쓴 키(로컬 단위) — 고르기 단추가 모자 끝까지 들어오게 위 여유를 잡는 데 쓴다
   function hatTopUnit(C){

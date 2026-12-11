@@ -998,8 +998,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   /* ---------------- 배경음악 (크리스마스) ----------------
-     크리스마스 연주곡 일곱 곡(bgm-xmas-1~7.mp3)을 한 곡씩 번갈아 튼다.
-     1~4는 잔잔한 곡, 5~7은 캐럴처럼 경쾌한 곡 — 둘이 번갈아 흘러 지루하지 않게 한다.
+     연주곡 여덟 곡(bgm-xmas-1~7.mp3 + bgm-flower.mp3)을 한 곡씩 번갈아 튼다.
+     1~4는 잔잔한 곡, 5~7은 캐럴처럼 경쾌한 곡, 8은 맑은 피아노와 비트가 어우러진 곡 —
+     서로 다른 결이 번갈아 흘러 지루하지 않게 한다.
      처음에는 아무 곡이나 하나, 한 곡이 끝나면 직전과 다른 곡을 골라 이어서 흐른다.
      폰 브라우저는 손으로 누른 뒤에야 소리를 내므로 startGame()(시작 단추·화면 탭)에서 재생을 건다. */
   var BGM_TRACKS = [
@@ -1009,7 +1010,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     './bgm-xmas-4.mp3',    // 실로폰·벨 캐럴
     './bgm-xmas-5.mp3',    // 경쾌한 캐럴 — 실로폰·스윙 드럼 팝
     './bgm-xmas-6.mp3',    // 신나는 캐럴 — 브라스·벨 빅밴드 팝
-    './bgm-xmas-7.mp3'     // 발랄한 캐럴 — 마림바·플루트 행진곡
+    './bgm-xmas-7.mp3',    // 발랄한 캐럴 — 마림바·플루트 행진곡
+    './bgm-flower.mp3'     // 맑은 피아노 아르페지오·경쾌한 재즈 힙합 비트 (오리지널 연주곡)
   ];
   var bgmEl = document.getElementById('bgm');
   var BGM_VOL = 0.22;                 // 효과음을 묻지 않을 만큼만 작게

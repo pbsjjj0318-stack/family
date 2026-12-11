@@ -288,13 +288,32 @@
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   }
   .start-bar[hidden]{display:none}
-  .start-bar .btn{margin:0}
+  /* 두 단추가 맞닿아 겹쳐 보이지 않게 — 넉넉한 폭은 좌우 2열(gap 10px),
+     좁은 폭(359px 이하)은 세로로 내려놓고 gap 12px */
+  .start-bar{display:flex;flex-direction:row;align-items:stretch;gap:10px}
+  .start-bar .btn{
+    margin:0;flex:1 1 0;min-width:0;
+    font-size:16px;padding:15px 10px;white-space:nowrap;letter-spacing:-.2px;
+  }
+  .start-bar .btn-primary{font-size:18px;box-shadow:0 5px 0 #e87b9a, 0 10px 16px rgba(232,123,154,.26)}
+  .start-bar .btn-live{box-shadow:0 5px 0 #4f3fbe, 0 10px 16px rgba(94,74,210,.24)}
+  .start-bar .btn-live:active{box-shadow:0 2px 0 #4f3fbe, 0 5px 10px rgba(94,74,210,.24)}
+  .start-bar .btn-primary:active{box-shadow:0 2px 0 #e87b9a, 0 5px 10px rgba(232,123,154,.26)}
+  @media (max-width:359px){
+    .start-bar{flex-direction:column;gap:12px}
+    .start-bar .btn{font-size:18px;padding:14px 20px;letter-spacing:0}
+    .start-bar .btn-primary{font-size:20px}
+  }
   @media (prefers-color-scheme: dark){
     .start-bar{background:linear-gradient(180deg, rgba(27,32,56,0) 0%, rgba(27,32,56,.86) 42%, rgba(24,29,52,.96) 100%)}
   }
 
   /* ---------- panels ---------- */
-  #panel-start{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+  /* 스크롤 영역의 아래 여백은 단추 줄 높이에 맞춘다 — 2열 78px, 세로 132px (+20px 숨 쉴 자리) */
+  #panel-start{padding-bottom:calc(98px + env(safe-area-inset-bottom))}
+  @media (max-width:359px){
+    #panel-start{padding-bottom:calc(152px + env(safe-area-inset-bottom))}
+  }
   .panel{
     position:absolute;inset:0;z-index:10;
     display:flex;align-items:flex-start;justify-content:center;

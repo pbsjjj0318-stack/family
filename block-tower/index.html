@@ -809,6 +809,96 @@
   }
   .live-count b.pop{animation:lcPop .42s cubic-bezier(.2,1.3,.4,1) both}
   @keyframes lcPop{from{transform:scale(.55);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* ---------- 레벨 10 스킬 단추 ---------- */
+  .skill-btn{
+    position:absolute;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:14;
+    width:74px;height:74px;border:0;border-radius:24px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:linear-gradient(160deg, rgba(255,255,255,.95), rgba(246,238,255,.92));
+    box-shadow:0 6px 0 rgba(150,120,190,.35), 0 10px 22px rgba(90,60,130,.22);
+    font-family:Pretendard,system-ui,sans-serif;color:#5b4780;
+    -webkit-user-select:none;user-select:none;
+  }
+  .skill-btn[hidden]{display:none}
+  .skill-btn .sk-ico{font-size:26px;line-height:1}
+  .skill-btn .sk-nm{font-size:8.5px;font-weight:800;letter-spacing:-.4px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .skill-btn .sk-cd{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    border-radius:24px;background:rgba(46,36,66,.58);color:#fff;font-style:normal;
+    font-size:26px;font-weight:800;
+  }
+  .skill-btn .sk-cd[hidden]{display:none}
+  .skill-btn.is-cool{filter:saturate(.55)}
+  .skill-btn:active{transform:translateY(2px);box-shadow:0 3px 0 rgba(150,120,190,.35)}
+  .skill-btn.pop{animation:skPop .42s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes skPop{0%{transform:scale(.86)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+  @media (prefers-color-scheme: dark){
+    .skill-btn{background:linear-gradient(160deg, rgba(62,52,90,.95), rgba(44,36,66,.92));color:#e6dcff;
+      box-shadow:0 6px 0 rgba(30,22,48,.6), 0 10px 22px rgba(0,0,0,.35)}
+  }
+
+  /* ---------- 캐릭터 확대 시트 ---------- */
+  .cs-modal{
+    position:absolute;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(38,28,58,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .cs-modal[hidden]{display:none}
+  .cs-card{
+    width:100%;max-width:340px;max-height:100%;display:flex;flex-direction:column;
+    background:var(--card);border:1px solid var(--card-line);border-radius:26px;
+    padding:12px 14px 12px;box-shadow:var(--card-shadow);
+    animation:cardIn .28s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .cs-head{position:relative;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .cs-head canvas{display:block;width:168px;height:168px}
+  .cs-nav{
+    position:absolute;top:50%;transform:translateY(-50%);
+    width:38px;height:52px;border:0;border-radius:16px;cursor:pointer;
+    background:rgba(140,120,170,.14);color:var(--ink);font-size:26px;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .cs-nav:active{transform:translateY(-50%) scale(.94)}
+  #cs-prev{left:0} #cs-next{right:0}
+  .cs-name{margin:2px 0 1px;text-align:center;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:22px;color:var(--ink)}
+  .cs-evo{margin:0;text-align:center;font-size:12.5px;font-weight:800;color:#8a5bb5;letter-spacing:-.2px}
+  .cs-sub{margin:2px 0 8px;text-align:center;font-size:11px;font-weight:700;color:var(--ink-soft)}
+  .cs-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}
+  .cs-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:0 0 9px}
+  .cs-stage{
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 2px;border-radius:11px;
+    background:rgba(140,120,170,.09);font-size:8.5px;font-weight:700;line-height:1.15;
+    color:var(--ink-soft);text-align:center;letter-spacing:-.3px;
+  }
+  .cs-stage b{font-size:8.5px;color:#8a6fb0}
+  .cs-stage.now{background:rgba(255,176,203,.34);box-shadow:inset 0 0 0 1.4px rgba(255,150,185,.7);color:var(--ink)}
+  .cs-stage.now b{color:#a14f86}
+  .cs-stage.lock{opacity:.5}
+  .cs-stat{display:grid;grid-template-columns:58px 1fr 46px;gap:6px;align-items:center;margin:0 0 4px}
+  .cs-stat .lb{font-size:10.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.3px}
+  .cs-stat .bar{height:7px;border-radius:999px;background:rgba(140,120,170,.16);overflow:hidden}
+  .cs-stat .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb0cb,#a97fe0)}
+  .cs-stat .vl{font-size:10.5px;font-weight:800;color:var(--ink);text-align:right}
+  .cs-block{margin:8px 0 0;padding:8px 10px;border-radius:14px;background:rgba(140,120,170,.09);text-align:left}
+  .cs-block .bt{display:block;font-size:9.5px;font-weight:800;color:#8a6fb0;letter-spacing:-.2px;margin-bottom:2px}
+  .cs-block .bl{display:block;font-size:11.5px;font-weight:700;color:var(--ink);line-height:1.42;letter-spacing:-.2px;word-break:keep-all}
+  .cs-block .bn{display:block;font-size:10px;font-weight:700;color:var(--ink-soft);line-height:1.4;margin-top:2px}
+  .cs-block.cs-lock{background:rgba(224,165,46,.14)}
+  .cs-block.cs-lock .bt{color:#b07a1e}
+  .cs-btns{flex:0 0 auto;display:flex;gap:8px;margin-top:9px}
+  .cs-btns .btn{margin:0;flex:1 1 0;min-width:0;padding:12px 8px;font-size:15px}
+  .cs-btns .btn-ghost{flex:0 0 84px}
+  @media (max-height:700px){
+    .cs-head canvas{width:132px;height:132px}
+    .cs-name{font-size:19px;margin-top:0}
+    .cs-sub{margin-bottom:5px}
+  }
+  @media (prefers-color-scheme: dark){
+    .cs-stage{background:rgba(255,255,255,.06)}
+    .cs-block{background:rgba(255,255,255,.06)}
+    .cs-stat .bar{background:rgba(255,255,255,.12)}
+  }
 </style>
 </head>
 <body>
@@ -842,6 +932,13 @@
   </div>
 
   <div class="live-strip" id="live-strip" hidden></div>
+
+  <!-- 레벨 10부터 열리는 고유 스킬 — 한 손으로 누르는 단추 하나 -->
+  <button id="skill-btn" class="skill-btn" type="button" hidden>
+    <span class="sk-ico" id="skill-ico">✨</span>
+    <span class="sk-nm" id="skill-nm">스킬</span>
+    <i class="sk-cd" id="skill-cd" hidden>0</i>
+  </button>
 
   <div id="hint" class="hint">블록이 다가올 때 톡! 눌러 점프해요</div>
 
@@ -1039,6 +1136,30 @@
     <button id="btn-live" class="btn btn-live" type="button">🤝 친구와 실시간 대결</button>
     <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
   </div>
+  <!-- 캐릭터 확대 시트 — 크게 보기 + 진화·능력치·스킬·해금 -->
+  <div class="cs-modal" id="char-sheet" hidden>
+    <div class="cs-card" role="dialog" aria-modal="true" aria-labelledby="cs-name">
+      <div class="cs-head">
+        <button class="cs-nav" id="cs-prev" type="button" aria-label="이전 친구">‹</button>
+        <canvas id="cs-canvas" aria-hidden="true"></canvas>
+        <button class="cs-nav" id="cs-next" type="button" aria-label="다음 친구">›</button>
+      </div>
+      <h3 class="cs-name" id="cs-name">찐빵</h3>
+      <p class="cs-evo" id="cs-evo"></p>
+      <p class="cs-sub" id="cs-sub"></p>
+      <div class="cs-scroll">
+        <div class="cs-stages" id="cs-stages"></div>
+        <div class="cs-stats" id="cs-stats"></div>
+        <div class="cs-block" id="cs-abil"></div>
+        <div class="cs-block" id="cs-skill"></div>
+        <div class="cs-block cs-lock" id="cs-lock"></div>
+      </div>
+      <div class="cs-btns">
+        <button class="btn btn-primary" id="cs-pick" type="button">이 친구로 선택</button>
+        <button class="btn btn-ghost" id="cs-close" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
 </main>
 
 <script id="sprite-pack">
@@ -1142,6 +1263,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var overMine   = document.getElementById('over-mine');
 
   var startBar   = document.getElementById('start-bar');
+
+  /* 레벨 10 스킬 단추 · 캐릭터 확대 시트 */
+  var elSkill    = document.getElementById('skill-btn');
+  var elSkIco    = document.getElementById('skill-ico');
+  var elSkNm     = document.getElementById('skill-nm');
+  var elSkCd     = document.getElementById('skill-cd');
+  var charSheet  = document.getElementById('char-sheet');
+  var csCanvas   = document.getElementById('cs-canvas');
+  var csName     = document.getElementById('cs-name');
+  var csEvo      = document.getElementById('cs-evo');
+  var csSub      = document.getElementById('cs-sub');
+  var csStats    = document.getElementById('cs-stats');
+  var csStages   = document.getElementById('cs-stages');
+  var csAbil     = document.getElementById('cs-abil');
+  var csSkill    = document.getElementById('cs-skill');
+  var csLock     = document.getElementById('cs-lock');
+  var csPick     = document.getElementById('cs-pick');
+  var csClose    = document.getElementById('cs-close');
+  var csPrev     = document.getElementById('cs-prev');
+  var csNext     = document.getElementById('cs-next');
   var btnAgain   = document.getElementById('btn-again');
   var duelCopyBox = document.getElementById('duel-copy');
   var duelCopyTa = document.getElementById('duel-copy-text');
@@ -1310,14 +1451,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       dismissHint();
       return true;
     }
-    var T = diff().air, h = S.BH * 1.58;
+    var T = diff().air * PACE_AIR, h = S.BH * 1.58;
     // 깡총 점프 — 토끼의 특기: 절반은 아주 높이 뛴다
     var high = false;
     if (hasAb('hopRandom') && Math.random() < 0.5){
       h = S.BH * (2.35 + Math.random() * 0.35); T = diff().air * 1.18; high = true;
     }
     // 무중력 유영 — 우주인의 특기: 천천히 오래 떠 있다
-    if (hasAb('float')) T = diff().air * 1.45;
+    if (hasAb('float')) T = diff().air * 1.45 * PACE_AIR;
     pet.jump = { t: 0, T: T, h: h };
     pet.arc = 0; pet.squash = 0;
     pet.face = 1;
@@ -3214,6 +3355,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 레벨 — 50층마다 한 단계 (1~50층 레벨 1, 51~100층 레벨 2 …)
   var LEVEL_STEP = 50;
+  /* 전체 진행 난이도 — 2026-12-12 '한 노치 낮춰 주세요' 반영
+     PACE_SPD: 계단이 미끄러지는 속도 배율(0.90 = 10% 느리게)
+     PACE_AIR: 한 번 뛰었을 때 허공에 머무는 시간 배율(1.06 = 6% 여유) */
+  var PACE_SPD = 0.90;
+  var PACE_AIR = 1.06;
   var BUN_FROM_LEVEL = 2;      // 레벨 2부터 블록이 찐빵
   function levelOf(n){
     return Math.max(1, Math.floor((n - 1) / LEVEL_STEP) + 1);
@@ -3268,6 +3414,1067 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     };
   }
 
+  /* ============================================================================
+     레벨 10(451층)부터 — '하늘 발판'
+     ----------------------------------------------------------------------------
+     쌓기(겹친 만큼 남기기)는 450층에서 끝나고, 그 위로는 허공에 떠서 움직이는
+     발판을 밟고 1층씩 올라간다. 층·레벨(50층)·22층 배경·날씨·모자·순위표·대결은
+     지금 그대로 쓰고, '오르는 방식'만 이 모듈이 맡는다.
+     · 발판 배치·움직임은 (층 번호 + 시드)로만 계산한다 → 같은 방 코드면 누구나 같은 배치.
+     · 조작은 하나 — 누르고 있으면 그쪽으로 걸어가고, 손을 떼면 그쪽으로 폭.
+       뛰어오른 뒤에 화면 좌우를 누르고 있으면 공중에서도 그쪽으로 움직인다.
+       (그냥 톡 누르면 다음 발판 쪽으로 맞춰 뛰므로 초보도 발판을 놓치지 않는다)
+     · 발판을 놓치고 화면 아래로 흐르면 끝. 방어 +1·고양이 착지·구조 스킬이 살린다.
+     ========================================================================= */
+  var SKY_FROM = 451;              // 이 층부터 발판 점프
+  var SKY_G    = 26;               // 중력 (층/초²) — 1층 = S.BH
+  var SKY_JTAP = 9.0;              // 기본 튀는 속도 (층/초)
+  var SKY_MAXVX = 1.15;            // 공중 좌우 최고 속도 (화면 폭/초)
+  var SKY_WALK  = 0.85;            // 발판 위 걷는 속도 (화면 폭/초)
+  var SKY_ACC   = 10.0;            // 공중 좌우 가속
+  var SKY_SEED  = 20261212;        // 혼자 놀 때의 고정 시드 — 늘 같은 배치
+  var SKY = null;
+  var skyForceType = '';           // 검사용 — 발판 종류를 하나로 고정
+
+  function skyOn(){ return !!(SKY && SKY.on); }
+  function skyClamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+  // 레벨 구간마다 새로 열리는 규칙 — 발판 종류(types)와 움직임(mots)
+  var SKY_RULES = {
+    10: { name: '떠 있는 발판',  types: ['step', 'ball', 'cloud'],
+          mots: ['static', 'lr'], speed: 1.00 },
+    11: { name: '사라졌다 나타나는 발판', types: ['step', 'ball', 'cloud', 'balloon'],
+          mots: ['static', 'lr', 'blink'], speed: 1.08 },
+    12: { name: '회전·바람 발판', types: ['ball', 'balloon', 'ribbon', 'step'],
+          mots: ['lr', 'blink', 'spin', 'wind'], speed: 1.10 },
+    13: { name: '솟아오르는 발판', types: ['step', 'box', 'ball', 'ribbon'],
+          mots: ['ud', 'rise', 'blink', 'spin'], speed: 1.16 },
+    14: { name: '발판 잔치', types: ['step', 'ball', 'cloud', 'balloon', 'ribbon', 'box'],
+          mots: ['lr', 'ud', 'bounce', 'blink', 'spin', 'rise', 'wind'], speed: 1.22 }
+  };
+  function skyRuleFor(lv){ return SKY_RULES[lv > 14 ? 14 : (lv < 10 ? 10 : lv)]; }
+
+  // 발판 종류별 크기 — hit 은 실제 판정 폭(공·풍선은 그림보다 넉넉하게)
+  var SKY_TYPES = {
+    step:    { w: 0.29, hit: 0.31 },
+    ball:    { w: 0.17, hit: 0.22 },
+    cloud:   { w: 0.32, hit: 0.34 },
+    balloon: { w: 0.19, hit: 0.23 },
+    ribbon:  { w: 0.25, hit: 0.27 },
+    box:     { w: 0.25, hit: 0.27 }
+  };
+
+  /* ---- 시드 계산 — (i, k)만 같으면 언제나 같은 값 ---- */
+  function skyRand(i, k){
+    var h = (Math.imul((i | 0) + 1, 2654435761) ^ Math.imul((k | 0) + 7, 40503) ^ (SKY.seed | 0)) >>> 0;
+    h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  // 방 코드가 있으면 방마다 같은 배치, 혼자면 고정 시드
+  function skySeedNow(){
+    var s = SKY_SEED;
+    if (LIVE && LIVE.on && LIVE.code){
+      var h = 2166136261;
+      for (var i = 0; i < LIVE.code.length; i++) h = Math.imul(h ^ LIVE.code.charCodeAt(i), 16777619);
+      s = (h >>> 0) | 1;
+    }
+    return s;
+  }
+
+  /* ---- 발판 하나 만들기 (앞 발판 위치를 이어받아 계단처럼 올라간다) ---- */
+  function skyMake(i, prev){
+    var floor = SKY.base + i;
+    var lv = levelOf(floor);
+    var rule = skyRuleFor(lv);
+    var lvStart = (lv - 1) * LEVEL_STEP + 1;
+    var prog = skyClamp((floor - lvStart) / 46, 0, 1);
+    var hard = skyClamp((lv - 10) * 0.26 + prog * 0.60, 0, 1.45);   // 고레벨 상한도 한 노치 낮게
+    var r1 = skyRand(i, 1), r2 = skyRand(i, 2), r3 = skyRand(i, 3), r4 = skyRand(i, 4),
+        r5 = skyRand(i, 5), r6 = skyRand(i, 6), r7 = skyRand(i, 7), r8 = skyRand(i, 8);
+
+    // 위로 벌어지는 간격 — 점프로 반드시 닿는 범위(최대 1.49층) 안에서만
+    var gap = 1.00 + 0.18 * hard + 0.09 * r1;
+    var y = prev.y0 + gap;
+    // 좌우로 비껴 놓기 — 한 번에 건너갈 수 있는 거리(최대 0.20폭) 안에서만
+    var du = (0.05 + r2 * (0.07 + 0.07 * hard)) * (r3 < 0.5 ? -1 : 1);
+    var u = skyClamp(prev.u0 + du, 0.16, 0.84);
+    var type = (r4 < 0.40) ? 'step' : rule.types[Math.floor(r5 * rule.types.length) % rule.types.length];
+    if (skyForceType) type = skyForceType;
+    var tp = SKY_TYPES[type] || SKY_TYPES.step;
+    var mot = rule.mots[Math.floor(r7 * rule.mots.length) % rule.mots.length];
+    if (prog < 0.22 && r6 < 0.80) mot = 'static';
+    if (prog < 0.08) mot = 'static';
+    // 방해 요소 비중 줄이기 — 사라지는 발판·바람은 절반쯤은 순한 발판으로 바뀐다
+    if (mot === 'blink' && r6 < 0.45) mot = 'static';
+    if (mot === 'wind' && r6 < 0.50) mot = 'lr';
+    if (skyForceType && r6 < 0.5) mot = (r7 < 0.5 ? 'lr' : 'static');
+
+    var per = (2.9 - 0.78 * hard) / rule.speed;      // 한 노치 느리게(주기 ↑)
+    var ampU = 0, ampY = 0, offF = 0;
+    if (mot === 'lr'){        ampU = 0.035 + 0.035 * hard; }
+    else if (mot === 'ud'){   ampY = 0.15 + 0.11 * hard; per *= 1.05; }
+    else if (mot === 'bounce'){ ampY = 0.18 + 0.09 * hard; per *= 0.88; }
+    else if (mot === 'spin'){ ampU = 0.045 + 0.035 * hard; ampY = 0.13 + 0.09 * hard; per *= 1.12; }
+    else if (mot === 'rise'){ ampY = 0.30 + 0.12 * hard; per *= 1.02; }
+    else if (mot === 'blink'){ offF = 0.18; per = Math.max(per, 2.8); }   // 밟고 2.3초는 남아 있고, 사라짐은 0.5초
+    if (per < 1.2) per = 1.2;
+    if (mot === 'lr' || mot === 'spin'){
+      var room = Math.min(ampU, u - tp.w / 2 - 0.03, 0.97 - (u + tp.w / 2));
+      ampU = Math.max(0, room);
+    }
+    return {
+      i: i, floor: floor,
+      u0: u, y0: y, w: tp.w, hit: tp.hit,
+      type: type, mot: mot,
+      per: per, ph: r8 * 6.2832,
+      ampU: ampU, ampY: ampY, offF: offF,
+      seed: r3, kind: Math.floor(r5 * 5) % 5, shape: blockShapeForLevel(lv),
+      wind: (mot === 'wind') ? (r2 < 0.5 ? -1 : 1) : 0
+    };
+  }
+
+  // 발판이 지금(t) 어디에 있는지 — 시간과 시드만으로 계산한다(결정론적)
+  function skyPos(p, t){
+    var ph = (t / p.per) * 6.2832 + p.ph;
+    var u = p.u0, y = p.y0, alive = true, vis = 1;
+    if (p.mot === 'lr') u += Math.sin(ph) * p.ampU;
+    else if (p.mot === 'ud') y += Math.sin(ph) * p.ampY;
+    else if (p.mot === 'bounce') y += Math.abs(Math.sin(ph)) * p.ampY;
+    else if (p.mot === 'spin'){ u += Math.cos(ph) * p.ampU; y += Math.sin(ph) * p.ampY; }
+    else if (p.mot === 'rise'){ var s = Math.sin(ph) * 0.5 + 0.5; y += s * s * p.ampY; }
+    else if (p.mot === 'blink'){
+      var q = (t / p.per) + p.ph / 6.2832; q = q - Math.floor(q);
+      if (q > 1 - p.offF){ alive = false; vis = 0; }
+      else vis = Math.min(1, Math.min(q, (1 - p.offF) - q) / 0.10);
+    }
+    // 여우 꼬리·황금 스킬 — 끌어오는 동안만 다음 발판이 내 쪽으로 살짝 온다(내 화면에서만)
+    if (SKY && SKY.pullT > 0 && p.i === SKY.pullI) u += (SKY.x - u) * 0.34;
+    return { u: u, y: y, alive: alive, vis: vis < 0 ? 0 : vis };
+  }
+
+  // 그 발판 위로 내려앉기까지 걸리는 시간 — 뛰는 세기(vy)와 높이 차이로 푼다
+  function skyFlightTime(vy, dy){
+    var d = vy * vy - 2 * SKY_G * dy;
+    if (d < 0) d = 0;
+    return (vy + Math.sqrt(d)) / SKY_G;
+  }
+  // 한 t에서 그 발판의 '가장 높은 자리' — 솟아오르는 발판도 확실히 넘도록
+  function skyTopAhead(p, t, span){
+    var top = -1e9, n = 10, i, pos;
+    for (i = 0; i <= n; i++){
+      pos = skyPos(p, t + span * i / n);
+      if (pos.alive && pos.y > top) top = pos.y;
+    }
+    return top;
+  }
+
+  function skyEnsure(n){
+    var guard = 0;
+    while (SKY.nextI <= n && guard++ < 200){
+      SKY.plats.push(skyMake(SKY.nextI, SKY.plats[SKY.plats.length - 1]));
+      SKY.nextI++;
+    }
+    while (SKY.plats.length > 46 && SKY.plats[0].i < SKY.nextI - 44) SKY.plats.shift();
+  }
+
+  /* ---- 판 시작 ---- */
+  function skyClear(){
+    SKY = null;
+    if (elSkill) elSkill.hidden = true;
+  }
+  function skyStart(floor){
+    var top = S.blocks[S.level] || S.blocks[0];
+    var tu = top ? top.x + top.w / 2 : 0.5;
+    var tw = top ? top.w : 0.46;
+    SKY = {
+      on: true, seed: skySeedNow(), base: floor,
+      plats: [{ i: 0, floor: floor, u0: tu, y0: floor, w: tw, hit: tw,
+                type: 'step', mot: 'static', per: 2, ph: 0, ampU: 0, ampY: 0, offF: 0,
+                seed: 0.5, kind: blockShapeForFloor(floor), shape: blockShapeForLevel(levelOf(floor)),
+                wind: 0, tower: true }],
+      nextI: 1,
+      x: tu, y: floor, baseY: floor, vx: 0, vy: 0, plat: null, pu: tu,
+      hold: false, dir: 1, cool: 0, aim: 0, lastPlat: null, rescue: 0,
+      float: 0, extra: 0, pullT: 0, pullI: -1, helper: null, wide: 0, skillT: 0, glow: 0,
+      pressed: false, pressT: 0, walked: 0
+    };
+    SKY.plat = SKY.plats[0];
+    SKY.lastPlat = SKY.plats[0];
+    skyEnsure(9);
+    pet.k = floor; pet.u = tu; pet.uTarget = tu; pet.arc = 0;
+    pet.jump = null; pet.grace = 0;
+    S.camTarget = Math.max(SKY.baseY + 1.0, SKY.y - 0.6);
+    S.camXTarget = 0;
+    if (elSkill) elSkill.hidden = false;
+    updateSkillHud(true);
+    var hint = document.getElementById('hint');
+    if (hint) hint.textContent = skyHint();
+  }
+  function skyHint(){ return '좌우로 움직이고, 손을 떼면 폭! 발판을 밟아요'; }
+
+  // 450 → 451: 쌓기를 마치고 하늘 발판으로 넘어가는 순간
+  function skyEnter(){
+    skyStart(S.level);
+    S.mover = null;
+    if (elSkill) elSkill.hidden = false;
+    if (typeof evoShow === 'function') evoShow(10, 9, { note: '☁️ 여기부터는 떠 있는 발판을 밟고 올라가요' });
+    else banner('☁️ 여기부터는 떠 있는 발판을 밟고 올라가요', '#6d55b8', 3.2);
+    addText(S.W / 2, S.H * 0.45, '🪜 레벨 10 — 하늘 발판', '#7a4fb0');
+    pet.dance = 1.6; pet.danceT = 0;
+    sfx('level');
+    S.flash = 1;
+  }
+
+  /* ---- 조작 ----
+     · 누르고 있는 동안: 발판 위면 그쪽으로 걸어가고, 공중이면 그쪽으로 날아간다
+     · 손을 떼면: 발판 위였으면 그쪽으로 폭 (톡 누르면 바로 폭)
+     · 그냥 톡(걸은 거의 없이) = 다음 발판 쪽으로 맞춰 뛴다 */
+  function skyStageX(e){
+    var r = stage.getBoundingClientRect();
+    return (e.clientX == null ? 0 : e.clientX) - r.left;
+  }
+  function skyPress(lx){
+    var k = SKY;
+    if (!k) return;
+    k.hold = true; k.pressed = true; k.pressT = 0; k.walked = 0;
+    k.dir = (lx < S.W / 2) ? -1 : 1;
+    if (!k.plat){                       // 공중 — 콩이 파동으로 얻은 한 번 더
+      if (k.extra > 0){ k.extra--; k.vy = Math.max(k.vy, 8.2); abilPing('💗 콩이 파동! 한 번 더', '#ff6fae', true); }
+      else if (hasAb('airJump') && !S.airJumped){
+        S.airJumped = true;
+        k.vy = Math.max(k.vy, 8.6);
+        abilPing('🫧 폭신 두 번 점프!', '#3f9fd8', true);
+      }
+    }
+  }
+  function skyPointerDown(e){
+    if (!SKY) return;
+    skyPress(skyStageX(e));
+  }
+  function skyPointerMove(e){
+    if (!SKY || !SKY.pressed) return;
+    var lx = skyStageX(e);
+    SKY.dir = (lx < S.W / 2) ? -1 : 1;
+  }
+  function skyPointerUp(){
+    var k = SKY;
+    if (!k) return;
+    var wasGround = !!k.plat;
+    k.pressed = false; k.hold = false;
+    if (wasGround && k.plat) skyJump();          // 손을 떼면 그쪽으로 폭
+  }
+  // 키보드 — 누르고 있으면 걷기·공중 이동, 떼면 점프
+  function skyKeyDown(dir){
+    if (!SKY) return;
+    if (SKY.plat){ SKY.hold = true; SKY.pressed = true; SKY.dir = dir; }
+    else skyPress(dir < 0 ? 0 : S.W);
+  }
+  function skyKeyUp(){
+    if (!SKY) return;
+    if (SKY.plat && SKY.pressed) skyJump();
+    SKY.pressed = false; SKY.hold = false;
+  }
+
+  // 뛰어오르기 — 다음 발판의 높이에 꼭 닿게 세기를 정하고, 자리도 그쪽으로 맞춘다
+  function skyJump(){
+    var k = SKY;
+    if (!k || S.state !== 'playing') return false;
+    if (!k.plat) return false;
+    var nx = skyNext();
+    var dy = 1.0, tu = k.x;
+    if (nx) dy = Math.max(0.60, skyTopAhead(nx, S.time, 0.9) - k.y);
+    var vy = Math.min(SKY_JTAP + 2.8, Math.sqrt(2 * SKY_G * (dy + 0.55)));
+    var tf = skyFlightTime(vy, dy);
+    if (nx) tu = skyPos(nx, S.time + tf).u;
+    k.plat = null;
+    k.lastPlat = k.lastPlat || k.plats[0];
+    k.vy = vy;
+    // 톡(걸은 거의 없이) = 다음 발판 자리에 맞춰 뛴다 / 좌우로 걸어 왔으면 그 방향으로
+    var aim = skyClamp((tu - k.x) / Math.max(0.30, tf), -1, 1);
+    if (k.walked > 0.02) aim = skyClamp(aim * 0.45 + k.dir * 0.55, -1, 1);
+    k.vx = aim * SKY_MAXVX;
+    k.aimT = tf;
+    dismissHint();
+    sfx('jump');
+    return true;
+  }
+
+  function skyNext(){
+    var k = SKY;
+    if (!k || !k.lastPlat) return null;
+    for (var i = 0; i < k.plats.length; i++) if (k.plats[i].i === k.lastPlat.i + 1) return k.plats[i];
+    return null;
+  }
+
+  /* ---- 한 프레임 ---- */
+  function skyUpdate(dt){
+    var k = SKY;
+    if (!k) return;
+    S.camXTarget = 0;
+    if (S.state !== 'playing'){
+      S.camTarget = Math.max(k.baseY + 1.0, k.y - 0.6);
+      return;
+    }
+    if (k.cool > 0) k.cool = Math.max(0, k.cool - dt);
+    if (k.rescue > 0) k.rescue = Math.max(0, k.rescue - dt);
+    if (k.float > 0) k.float = Math.max(0, k.float - dt);
+    if (k.pullT > 0){ k.pullT = Math.max(0, k.pullT - dt); if (k.pullT === 0) k.pullI = -1; }
+    if (k.skillT > 0) k.skillT = Math.max(0, k.skillT - dt);
+    if (k.glow > 0) k.glow = Math.max(0, k.glow - dt);
+    if (k.helper){
+      k.helper.t += dt;
+      if (k.helper.t >= k.helper.max) k.helper = null;
+    }
+    var t = S.time;
+
+    /* 1) 발판 위에 서 있을 때 — 걷기 */
+    if (k.plat){
+      var p = k.plat, pos = skyPos(p, t);
+      if (!pos.alive){
+        k.plat = null; k.vy = 0;
+        addText(sx(k.x), blockTopY(k.y) - S.BH * 2.3, '발판이 사라졌어요!', '#c05a7a');
+        sfx('fail');
+      } else {
+        k.x += pos.u - k.pu;                 // 움직이는 발판에 실려 간다
+        k.y = pos.y; k.baseY = pos.y;
+        k.pu = pos.u;
+        if (k.hold){                          // 누르고 있는 쪽으로 걸어가 자리를 잡는다
+          var step = k.dir * SKY_WALK * dt;
+          k.x += step; k.walked += Math.abs(step);
+          k.x = skyClamp(k.x, pos.u - p.hit / 2 + 0.01, pos.u + p.hit / 2 - 0.01);
+        }
+        k.x = skyClamp(k.x, 0.05, 0.95);
+      }
+      if (k.plat && SKY){
+        var hp = (k.plat.hit || k.plat.w) / 2;
+        var np = skyPos(k.plat, t);
+        if (!np.alive || k.x < np.u - hp || k.x > np.u + hp){ k.plat = null; k.vy = 0; k.vx = 0; }
+      }
+    }
+
+    /* 2) 공중 — 좌우·중력·착지 */
+    if (!k.plat){
+      var want = k.hold ? k.dir : 0;
+      if (k.aim > 0){                          // 솜사탕 바람 스킬 — 다음 발판 쪽으로 살짝
+        var an = skyNext();
+        if (an){ var ap = skyPos(an, t + 0.25); want = skyClamp(want + (ap.u - k.x) * 3.2, -1, 1); }
+      }
+      var tvx = want * SKY_MAXVX;
+      if (want !== 0){
+        if (k.vx < tvx) k.vx = Math.min(tvx, k.vx + SKY_ACC * dt);
+        else if (k.vx > tvx) k.vx = Math.max(tvx, k.vx - SKY_ACC * dt);
+      }
+
+      var wv = skyWindV();
+      var gk = (k.float > 0) ? 0.55 : 1;
+      k.vy -= SKY_G * gk * dt;
+      if (k.vy < -13) k.vy = -13;
+
+      var prevY = k.y;
+      k.y += k.vy * dt;
+      k.x += (k.vx + wv) * dt;
+      if (k.x < 0.05){ k.x = 0.05; k.vx = Math.max(0, k.vx); }
+      if (k.x > 0.95){ k.x = 0.95; k.vx = Math.min(0, k.vx); }
+      if (k.vy <= 0) skyLandCheck(prevY);
+    }
+
+    /* 3) 별·선물 줍기 */
+    skyCollect();
+
+    /* 4) 카메라 — 위로만 따라간다(가로는 고정) */
+    S.camTarget = Math.max(k.baseY + 1.0, k.y - 0.6);
+
+    /* 5) 화면 밑으로 떨어짐 */
+    var hy = blockTopY(k.y) + S.BH * 0.5;
+    if (k.vy < 0 && (k.y < k.baseY - 4.6 || hy > S.H + 26)) skyFall();
+  }
+
+  function skyWindV(){
+    var k = SKY, push = 0;
+    for (var i = 0; i < k.plats.length; i++){
+      var p = k.plats[i];
+      if (p.mot !== 'wind') continue;
+      var pos = skyPos(p, S.time);
+      if (Math.abs(k.y - pos.y) < 0.9 && Math.abs(k.x - pos.u) < 0.40) push += p.wind;
+    }
+    return skyClamp(push * 0.16, -0.20, 0.20);   // 점프 한 번에 반 발판 폭까지만 밀린다
+  }
+
+  function skyLandCheck(prevY){
+    var k = SKY, t = S.time, best = null, bestY = -1e9, i, pos;
+    for (i = 0; i < k.plats.length; i++){
+      var p = k.plats[i];
+      pos = skyPos(p, t);
+      if (!pos.alive) continue;
+      if (prevY < pos.y || k.y > pos.y) continue;
+      if (Math.abs(k.x - pos.u) > (p.hit || p.w) / 2 + 0.03) continue;
+      if (pos.y > bestY){ bestY = pos.y; best = p; }
+    }
+    if (k.helper){
+      pos = { u: k.helper.u, y: k.helper.y };
+      if (k.helper.t < k.helper.max && prevY >= pos.y && k.y <= pos.y && Math.abs(k.x - pos.u) <= k.helper.hit / 2){
+        if (pos.y > bestY){ bestY = pos.y; best = { helper: true, floor: k.helper.floor, hit: k.helper.hit, w: k.helper.w }; }
+      }
+    }
+    if (best) skyLand(best);
+  }
+
+  function skyLand(p){
+    var k = SKY, pos = p.helper ? { u: k.helper.u, y: k.helper.y } : skyPos(p, S.time);
+    k.plat = p;
+    k.pu = pos.u;
+    k.x = skyClamp(k.x, pos.u - p.hit / 2, pos.u + p.hit / 2);
+    k.y = pos.y; k.baseY = pos.y;
+    k.vx = 0; k.vy = 0; k.aim = 0;
+    k.lastPlat = p;
+    k.walked = 0;
+    pet.squash = 0.8; pet.ring = 1;
+    sfx('place');
+    if (p.helper) k.helper = null;
+    else skyEnsure(p.i + 8);
+    var fl = p.floor;
+    if (fl > S.level){
+      S.level = fl;
+      skyFloorUp(fl);
+    }
+    updateHud();
+    saveProgress();
+  }
+
+  // 발판 하나를 밟아 층이 올라간 순간 — 기존 쌓기 모드의 보상·연출을 그대로 잇는다
+  function skyFloorUp(fl){
+    var lv = levelOf(fl), lvPrev = levelOf(fl - 1);
+    var cx = sx(SKY.x), y = blockTopY(fl);
+    missionLand(false);
+    updateHud();
+    // 방어 별
+    if (!S.star){
+      var rate = diff().starRate * 1.15;
+      if (S.mission && !S.mission.done && !S.mission.failed && S.mission.def.id === 'star') rate = Math.min(0.55, rate * 1.9);
+      if (Math.random() < rate) skySpawnStar(fl);
+    }
+    // 선물 — 기념일 10층마다 / 눈사람의 눈덩이
+    if (HOLIDAY && fl % 10 === 0){ spawnGift({ x: SKY.x - 0.08, w: 0.16 }); sfx('grab'); }
+    if (hasAb('snowBall') && fl % 5 === 0) spawnGift({ x: SKY.x - 0.08, w: 0.16 }, true);
+    // 해피 버거 — 15층마다 다음 발판 3개가 넓어진다
+    if (hasAb('happyBurger') && fl % 15 === 0){
+      SKY.wide = 3;
+      skyWidenNext(3);
+      addText(cx, y - S.BH * 3.2, '🍔 해피 버거! 다음 발판이 넓어져요', '#c96a1e');
+      burst(cx, y - S.BH * 0.5, true, true);
+    }
+    // 10층마다 응원
+    if (fl % 10 === 0){
+      addText(cx, y - S.BH * 4.2, fl + '층 돌파!', theme().stars ? '#ffe6a4' : '#e8618b');
+      burst(cx, y - S.BH * 0.6, true, true);
+      sfx('best');
+      S.flash = Math.max(S.flash || 0, 0.8);
+    }
+    // 레벨이 바뀌면 그 레벨의 새 규칙을 알린다
+    if (lv !== lvPrev){
+      var rule = skyRuleFor(lv);
+      var prevStart = loadStartLevel();
+      if (lv > prevStart){ saveFails(lv, 0); saveStartLevel(lv); }
+      banner('레벨 ' + lv + ' — ' + rule.name, theme().stars ? '#9fd8ff' : '#c05a8a', 3.4);
+      if (typeof evoShow === 'function') evoShow(lv, lvPrev, { short: LIVE.on && LIVE.phase === 'play' });
+      else upgFxStart(lv);
+      pet.dance = 2.2; pet.danceT = 0;
+      S.flash = 1; sfx('level');
+      burst(cx, y - S.BH * 0.6, true, true);
+      burst(cx, y - S.BH * 1.8, true, true);
+      updateHud();
+    } else {
+      upgFxStart(lv);
+    }
+    saveProgress();
+  }
+
+  function skySpawnStar(fl){
+    S.star = { u: skyClamp(SKY.x, 0.12, 0.88), k: SKY.y, off: 2.0, t: 0, max: 9.0, ph: Math.random() * 6.28 };
+  }
+
+  function skyCollect(){
+    var k = SKY;
+    if (S.star){
+      var sw = S.star.k + (S.star.off || 3.55);
+      if (Math.abs(k.x - S.star.u) < 0.14 && Math.abs(k.y - sw) < 0.55) collectStar();
+    }
+    if (S.gift){
+      var tol = S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY;
+      var gh = S.gift.k + (S.gift.big ? 2.45 : 2.55);
+      if (Math.abs(k.x - S.gift.u) < tol + 0.03 && Math.abs(k.y - gh) < 0.5) collectGift();
+    }
+  }
+
+  /* ---- 떨어졌을 때 — 방어 +1 · 구조 스킬 · 고양이 착지가 한 번 살린다 ---- */
+  function skyRescueBack(msg, color){
+    var k = SKY;
+    var p = k.lastPlat || k.plats[0];
+    var pos = p.helper ? { u: k.helper ? k.helper.u : k.x, y: k.helper ? k.helper.y : k.baseY } : skyPos(p, S.time);
+    k.plat = null; k.x = pos.u; k.y = pos.y + 1.9; k.baseY = pos.y;
+    k.vx = 0; k.vy = 0;
+    k.cool = 0.7;
+    S.flash = 1; S.shake = 4;
+    addText(sx(k.x), blockTopY(k.y) - S.BH * 1.2, msg, color);
+    burst(sx(k.x), blockTopY(k.y), true, true);
+    pet.dance = 0.9; pet.danceT = 0;
+    sfx('grab');
+  }
+  function skyFall(){
+    var k = SKY;
+    if (!k || k.cool > 0) return;
+    if (S.shield > 0){
+      S.shield--; updateShieldHud(true);
+      skyRescueBack('방어 발동! 다시 올라가요', '#2f9d8a');
+      return;
+    }
+    if (k.rescue > 0){
+      k.rescue = 0;
+      skyRescueBack('🌗 그림자 착지! 한 번 살아났어요', '#7a4fb0');
+      return;
+    }
+    if (catRescueSky()) return;
+    k.cool = 0.7;
+    S.shake = 6;
+    addText(sx(k.x), S.H * 0.55, '발판을 놓쳤어요', theme().inkSoft);
+    fail();
+  }
+  // 고양이 착지 특기 — 하늘에서는 마지막 발판 위로 되돌아온다
+  function catRescueSky(){
+    if (!hasAb('catLand') || S.catUsed) return false;
+    S.catUsed = true;
+    skyRescueBack('🐾 고양이 착지! 한 판에 한 번 살아나요', '#2f9d8a');
+    return true;
+  }
+
+  /* ---- 하늘 발판 그리기 ---- */
+  function skyDraw(th){
+    if (!skyOn()) return;
+    var pal = th.palette, dark = !!th.stars, t = S.time, i;
+    for (i = 0; i < SKY.plats.length; i++){
+      var p = SKY.plats[i];
+      if (p.tower) continue;
+      skyDrawOne(p, skyPos(p, t), pal, dark, t);
+    }
+    if (SKY.helper){
+      var h = SKY.helper;
+      var vis = Math.min(1, (h.max - h.t) / 0.5);
+      var hcol = h.color || '#bfe8ff';
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.25, vis);
+      if (h.type === 'ice') skyDrawIce(sx(h.u), blockTopY(h.y), h.w * S.W, hcol);
+      else if (h.type === 'burger') skyDrawBox(sx(h.u), blockTopY(h.y), h.w * S.W, hcol, { w: h.w, kind: 3, seed: 0.4 }, !!th.stars);
+      else skyDrawCloud(sx(h.u), blockTopY(h.y), h.w * S.W, hcol, { w: h.w }, !!th.stars);
+      ctx.restore();
+      if (h.t < 0.8){
+        ctx.save();
+        ctx.globalAlpha = 0.5 * (1 - h.t / 0.8);
+        ctx.strokeStyle = hcol; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(sx(h.u), blockTopY(h.y), h.w * S.W * (0.5 + h.t), 10 + h.t * 16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function skyDrawOne(p, pos, pal, dark, t){
+    var sy = blockTopY(pos.y);
+    if (sy < -S.BH * 4.5 || sy > S.H + S.BH * 3.5) return;
+    var cx = sx(pos.u), wpx = p.w * S.W;
+    var col = pal[(p.i + 1) % pal.length];
+    if (S.golden || SKY.glow > 0) col = '#ffd76a';
+    if (!pos.alive){
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = dark ? 'rgba(232,226,255,.34)' : 'rgba(122,98,152,.34)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(cx, sy, wpx * 0.48, Math.max(4, wpx * 0.15), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    ctx.save();
+    if (pos.vis < 1) ctx.globalAlpha = Math.max(0.12, pos.vis);
+    if (p.mot === 'wind') skyWindLines(cx, sy, wpx, p, t, dark);
+    if (p.type === 'ball') skyDrawBall(cx, sy, wpx * 0.5, col, p, dark);
+    else if (p.type === 'cloud') skyDrawCloud(cx, sy, wpx, col, p, dark);
+    else if (p.type === 'balloon') skyDrawBalloon(cx, sy, wpx, col, p, dark);
+    else if (p.type === 'ribbon') skyDrawRibbon(cx, sy, wpx, col, p, dark);
+    else if (p.type === 'box') skyDrawBox(cx, sy, wpx, col, p, dark);
+    else skyDrawStep(cx, sy, wpx, col, p, dark);
+    if (p.mot === 'lr' || p.mot === 'spin' || p.mot === 'ud' || p.mot === 'bounce' || p.mot === 'rise'){
+      skyMotionMark(cx, sy, wpx, p, dark);
+    }
+    ctx.restore();
+  }
+
+  function skyToyTex(col){
+    var mat = matForColor(col);
+    return mat ? tintedTex(mat, col) : null;
+  }
+
+  function skyDrawStep(cx, sy, w, col, p, dark){
+    var h = S.BH * 0.62;
+    drawBlockShape(cx - w / 2, sy, w, h, col, dark, p.kind, p.seed, null, p.shape);
+  }
+
+  function skyDrawBall(cx, sy, r, col, p, dark){
+    var cy = sy + r;
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.30)' : 'rgba(92,66,118,.15)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.95, r * 0.72, r * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    var g = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.44, r * 0.06, cx + r * 0.14, cy + r * 0.24, r * 1.22);
+    g.addColorStop(0, mixColor(col, '#ffffff', 0.74));
+    g.addColorStop(0.30, mixColor(col, '#ffffff', 0.20));
+    g.addColorStop(0.72, col);
+    g.addColorStop(1, shadeColor(col, 0.52));
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = g; ctx.fill();
+    var tex = skyToyTex(col);
+    if (tex){
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.995, 0, Math.PI * 2); ctx.clip();
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = 0.55;
+      ctx.drawImage(tex, cx - r * 1.15, cy - r * 1.15, r * 2.3, r * 2.3);
+      ctx.restore();
+    }
+    var hg = ctx.createRadialGradient(cx - r * 0.36, cy - r * 0.44, 0, cx - r * 0.36, cy - r * 0.44, r * 0.55);
+    hg.addColorStop(0, 'rgba(255,255,255,.90)');
+    hg.addColorStop(0.55, 'rgba(255,255,255,.24)');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill();
+    ctx.save();
+    ctx.globalAlpha = 0.34;
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = Math.max(1, r * 0.10);
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.84, Math.PI * 0.20, Math.PI * 0.60); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = shadeColor(col, 0.86);
+    ctx.lineWidth = Math.max(1, r * 0.055);
+    ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.99, r * 0.40, -0.28, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+
+  function skyDrawCloud(cx, sy, w, col, p, dark){
+    var h = S.BH * 0.60;
+    var puff = w * 0.20;
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(92,66,118,.13)';
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.02, w * 0.46, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    var g = ctx.createLinearGradient(0, sy - puff, 0, sy + h);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.42, mixColor(col, '#ffffff', 0.74));
+    g.addColorStop(0.86, mixColor(col, '#ffffff', 0.24));
+    g.addColorStop(1, shadeColor(col, 0.86));
+    ctx.beginPath();
+    roundRect(ctx, cx - w / 2, sy + h * 0.34, w, h * 0.66, h * 0.32);
+    var n = 3, i;
+    for (i = 0; i < n; i++){
+      var px = cx - w / 2 + w * (i + 0.5) / n;
+      var rr = puff * (i === 1 ? 1.06 : 0.88);
+      ctx.moveTo(px + rr, sy + h * 0.40);
+      ctx.arc(px, sy + h * 0.40, rr, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = g; ctx.fill();
+
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = Math.max(1.2, h * 0.07);
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.40, sy + h * 0.42);
+    ctx.quadraticCurveTo(cx - w * 0.12, sy + h * 0.06, cx + w * 0.16, sy + h * 0.20);
+    ctx.stroke();
+    ctx.restore();
+
+    var sh = ctx.createLinearGradient(0, sy + h * 0.62, 0, sy + h);
+    sh.addColorStop(0, 'rgba(110,86,140,0)');
+    sh.addColorStop(1, dark ? 'rgba(12,8,26,.34)' : 'rgba(104,78,134,.16)');
+    ctx.beginPath();
+    roundRect(ctx, cx - w / 2, sy + h * 0.34, w, h * 0.66, h * 0.32);
+    ctx.fillStyle = sh; ctx.fill();
+  }
+
+  function skyDrawIce(cx, sy, w, col){
+    var h = S.BH * 0.56;
+    var x0 = cx - w / 2;
+    ctx.save();
+    ctx.fillStyle = 'rgba(92,66,118,.13)';
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.02, w * 0.46, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+    roundRect(ctx, x0, sy, w, h, Math.min(8, h * 0.26));
+    var g = ctx.createLinearGradient(0, sy, 0, sy + h);
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.38, '#d6f1ff');
+    g.addColorStop(1, '#8fd0ee');
+    ctx.fillStyle = g; ctx.fill();
+    ctx.globalAlpha = 0.75;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x0 + w * 0.16, sy + h * 0.55);
+    ctx.lineTo(x0 + w * 0.40, sy + h * 0.26);
+    ctx.moveTo(x0 + w * 0.62, sy + h * 0.72);
+    ctx.lineTo(x0 + w * 0.84, sy + h * 0.38);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function skyDrawBalloon(cx, sy, w, col, p, dark){
+    var r = w * 0.5, hh = S.BH * 0.88;
+    var cy = sy + hh * 0.5;
+    ctx.save();
+    ctx.strokeStyle = dark ? 'rgba(240,236,255,.42)' : 'rgba(118,94,148,.42)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(cx, sy + hh * 0.94);
+    ctx.quadraticCurveTo(cx + r * 0.5, sy + hh * 1.4, cx - r * 0.22, sy + hh * 1.86);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r, hh * 0.5, 0, 0, Math.PI * 2);
+    var g = ctx.createRadialGradient(cx - r * 0.42, cy - hh * 0.20, r * 0.05, cx + r * 0.12, cy + hh * 0.12, r * 1.35);
+    g.addColorStop(0, mixColor(col, '#ffffff', 0.80));
+    g.addColorStop(0.34, mixColor(col, '#ffffff', 0.24));
+    g.addColorStop(0.78, col);
+    g.addColorStop(1, shadeColor(col, 0.58));
+    ctx.fillStyle = g; ctx.fill();
+
+    var tex = skyToyTex(col);
+    if (tex){
+      ctx.save();
+      ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.99, hh * 0.495, 0, 0, Math.PI * 2); ctx.clip();
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(tex, cx - r * 1.2, cy - hh * 0.6, r * 2.4, hh * 1.2);
+      ctx.restore();
+    }
+    ctx.save();
+    ctx.globalAlpha = 0.72;
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.34, cy - hh * 0.18, r * 0.20, hh * 0.12, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.16, sy + hh * 0.93);
+    ctx.lineTo(cx + r * 0.16, sy + hh * 0.93);
+    ctx.lineTo(cx, sy + hh * 1.08);
+    ctx.closePath();
+    ctx.fillStyle = shadeColor(col, 0.80);
+    ctx.fill();
+  }
+
+  function skyDrawRibbon(cx, sy, w, col, p, dark){
+    var h = S.BH * 0.52;
+    var x0 = cx - w / 2, x1 = cx + w / 2;
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(92,66,118,.13)';
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.20, w * 0.44, h * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.moveTo(x0, sy + h * 0.30);
+    ctx.quadraticCurveTo(x0 - w * 0.06, sy + h * 0.86, x0 + w * 0.10, sy + h * 0.96);
+    ctx.lineTo(x1 - w * 0.10, sy + h * 0.96);
+    ctx.quadraticCurveTo(x1 + w * 0.06, sy + h * 0.86, x1, sy + h * 0.30);
+    ctx.quadraticCurveTo(x1 - w * 0.24, sy - h * 0.10, cx, sy - h * 0.06);
+    ctx.quadraticCurveTo(x0 + w * 0.24, sy - h * 0.10, x0, sy + h * 0.30);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, sy - h * 0.1, 0, sy + h);
+    g.addColorStop(0, mixColor(col, '#ffffff', 0.70));
+    g.addColorStop(0.45, col);
+    g.addColorStop(1, shadeColor(col, 0.78));
+    ctx.fillStyle = g; ctx.fill();
+
+    ctx.save();
+    ctx.clip();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = Math.max(1.2, h * 0.10);
+    for (var i = -1; i <= 1; i++){
+      ctx.beginPath();
+      ctx.moveTo(cx + i * w * 0.26 - w * 0.10, sy + h * 0.05);
+      ctx.quadraticCurveTo(cx + i * w * 0.26 + w * 0.05, sy + h * 0.45, cx + i * w * 0.26 - w * 0.04, sy + h * 1.0);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.fillStyle = shadeColor(col, 0.90);
+    ctx.beginPath();
+    ctx.moveTo(x0, sy + h * 0.34);
+    ctx.quadraticCurveTo(x0 - w * 0.10, sy + h * 0.70, x0 + w * 0.03, sy + h * 0.92);
+    ctx.quadraticCurveTo(x0 + w * 0.02, sy + h * 0.60, x0 + w * 0.05, sy + h * 0.40);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(x1, sy + h * 0.34);
+    ctx.quadraticCurveTo(x1 + w * 0.10, sy + h * 0.70, x1 - w * 0.03, sy + h * 0.92);
+    ctx.quadraticCurveTo(x1 - w * 0.02, sy + h * 0.60, x1 - w * 0.05, sy + h * 0.40);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function skyDrawBox(cx, sy, w, col, p, dark){
+    var h = S.BH * 0.78;
+    var x0 = cx - w / 2;
+    ctx.save();
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(92,66,118,.13)';
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.05, w * 0.46, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    roundRect(ctx, x0, sy, w, h, Math.min(7, h * 0.20));
+    var g = ctx.createLinearGradient(0, sy, 0, sy + h);
+    g.addColorStop(0, mixColor(col, '#ffffff', 0.62));
+    g.addColorStop(0.40, col);
+    g.addColorStop(1, shadeColor(col, 0.76));
+    ctx.fillStyle = g; ctx.fill();
+
+    var tex = skyToyTex(col);
+    if (tex){
+      ctx.save();
+      roundRect(ctx, x0, sy, w, h, Math.min(7, h * 0.20));
+      ctx.clip();
+      ctx.globalCompositeOperation = 'overlay';
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(tex, x0, sy, w, h);
+      ctx.restore();
+    }
+
+    ctx.fillStyle = mixColor(col, '#ffffff', 0.34);
+    roundRect(ctx, x0 - w * 0.02, sy, w * 1.04, h * 0.26, Math.min(6, h * 0.16));
+    ctx.fill();
+    ctx.fillStyle = dark ? 'rgba(20,12,32,.30)' : 'rgba(92,66,118,.20)';
+    ctx.fillRect(x0 - w * 0.02, sy + h * 0.26, w * 1.04, Math.max(1.4, h * 0.035));
+
+    var rb = Math.max(3.5, w * 0.15);
+    var accent = shadeColor(col, 0.74);
+    ctx.fillStyle = accent;
+    ctx.fillRect(cx - rb, sy, rb * 2, h);
+    var rg = ctx.createLinearGradient(cx - rb, 0, cx + rb, 0);
+    rg.addColorStop(0, 'rgba(0,0,0,.14)');
+    rg.addColorStop(0.45, 'rgba(255,255,255,.42)');
+    rg.addColorStop(1, 'rgba(0,0,0,.16)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(cx - rb, sy, rb * 2, h);
+
+    var by = sy + h * 0.27, lw = rb * 1.5, lh = rb * 0.78;
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(1.6, rb * 0.52);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - rb * 0.6, by);
+    ctx.quadraticCurveTo(cx - lw * 1.5, by - lh * 1.5, cx - lw * 1.3, by + lh * 0.1);
+    ctx.quadraticCurveTo(cx - lw * 1.1, by + lh * 0.9, cx - rb * 0.6, by + lh * 0.35);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(cx + rb * 0.6, by);
+    ctx.quadraticCurveTo(cx + lw * 1.5, by - lh * 1.5, cx + lw * 1.3, by + lh * 0.1);
+    ctx.quadraticCurveTo(cx + lw * 1.1, by + lh * 0.9, cx + rb * 0.6, by + lh * 0.35);
+    ctx.stroke();
+    ctx.save();
+    ctx.fillStyle = mixColor(accent, '#ffffff', 0.22);
+    ctx.beginPath(); ctx.ellipse(cx, by + lh * 0.18, rb * 0.72, rb * 0.60, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath(); ctx.ellipse(cx - rb * 0.2, by, rb * 0.22, rb * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = 'rgba(255,255,255,.9)';
+    ctx.lineWidth = Math.max(1, h * 0.05);
+    ctx.beginPath(); ctx.moveTo(x0 + w * 0.06, sy + h * 0.06); ctx.lineTo(x0 + w * 0.30, sy + h * 0.06); ctx.stroke();
+    ctx.restore();
+  }
+
+  function skyMotionMark(cx, sy, w, p, dark){
+    ctx.save();
+    ctx.globalAlpha = 0.45;
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.55)' : 'rgba(96,72,128,.45)';
+    var y = sy - 5, r = Math.max(2.2, w * 0.018);
+    var horiz = (p.mot === 'lr' || p.mot === 'spin' || p.mot === 'wind');
+    for (var i = -1; i <= 1; i++){
+      var dx = cx + i * r * 4.4;
+      var dy = y + (horiz ? 0 : i * r * 1.2);
+      ctx.beginPath();
+      ctx.moveTo(dx, dy - r);
+      ctx.lineTo(dx + r, dy + r * 0.8);
+      ctx.lineTo(dx - r, dy + r * 0.8);
+      ctx.closePath();
+      if (!horiz) ctx.globalAlpha = 0.45 * (i === 0 ? 0.5 : 1);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function skyWindLines(cx, sy, w, p, t, dark){
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = dark ? 'rgba(210,232,255,.75)' : 'rgba(120,176,214,.72)';
+    ctx.lineWidth = 2;
+    for (var i = 0; i < 3; i++){
+      var ph = (t * 1.6 + i * 0.33) % 1;
+      var x = cx + (p.wind > 0 ? -1 : 1) * (w * 0.9) * (1 - ph);
+      var y = sy - S.BH * (0.9 + 0.42 * i);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + p.wind * w * 0.34, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ============================================================================
+     레벨 10 스킬 — 캐릭터마다 고유 특수 스킬 하나 (화면 오른쪽 단추 하나로)
+     · 451층(레벨 10)에 닿으면 단추가 열린다. 쿨다운이 도는 동안엔 남은 초를 보여 준다.
+     · 효과는 '내 화면'에서만 — 발판 배치·기록·순위는 건드리지 않는다(대결 공정성 유지).
+     ========================================================================= */
+  var SKILL = {
+    bun:     { icon:'☁️', name:'폭신 구름 디딤돌', line:'머리 위에 구름 발판을 만들어 한 층 더 올라가요', cd:18, kind:'cloud', color:'#ffe3a3' },
+    macaron: { icon:'🌟', name:'달콤 별비',       line:'별이 쏟아져 방어를 하나 채워 줘요',          cd:20, kind:'star',    color:'#ff9ec4' },
+    donut:   { icon:'🩵', name:'데굴데굴 넓히기',   line:'다음 발판 세 개가 넓어져요',                cd:22, kind:'wide',    color:'#ffb066' },
+    bear:    { icon:'🍯', name:'꿀단지 방어',     line:'방어를 하나 더 채워요',                     cd:16, kind:'shield',  color:'#e0a52e' },
+    cat:     { icon:'🌗', name:'그림자 착지',     line:'5초 동안 발판을 놓쳐도 한 번 되돌아와요',    cd:25, kind:'rescue',  color:'#b39dff' },
+    rabbit:  { icon:'🎈', name:'깡총 도약',       line:'하늘로 크게 솟아 두 층 가까이 올라가요',     cd:15, kind:'leap',    color:'#ff9dba' },
+    jelly:   { icon:'🫠', name:'말랑 감속',       line:'4초 동안 천천히 떠서 착지가 여유로워요',     cd:18, kind:'float',   color:'#8adfd2' },
+    astro:   { icon:'🌙', name:'무중력 유영',     line:'6초 동안 아주 느리게 떠서 멀리 뛰어요',      cd:20, kind:'float2',  color:'#9fb4d8' },
+    fluffy:  { icon:'🌬️', name:'솜사탕 바람',     line:'5초 동안 다음 발판 쪽으로 살며시 밀어 줘요',  cd:18, kind:'aim',     color:'#f6ead6' },
+    fox:     { icon:'🌀', name:'꼬리 끌어오기',   line:'다음 발판을 내 쪽으로 끌어와요',             cd:15, kind:'pull',    color:'#f79a4e' },
+    gold:    { icon:'✨', name:'황금 물결',       line:'5초 동안 모든 발판이 금빛이 되고 넓어져요',   cd:24, kind:'gold',    color:'#ffd76a' },
+    dragon:  { icon:'🐉', name:'화염 브레스',     line:'불을 뿜으며 하늘로 솟구쳐요',                cd:18, kind:'flame',   color:'#c0392b' },
+    kong:    { icon:'💗', name:'콩이 파동',       line:'분홍 파동으로 공중에서 한 번 더 뛰어요',      cd:17, kind:'wave',    color:'#ff6fae' },
+    snow:    { icon:'🧊', name:'얼음 발판',       line:'머리 위에 미끄러운 얼음 발판을 만들어요',      cd:18, kind:'ice',     color:'#9fe0ff' },
+    burger:  { icon:'🍔', name:'버거 발판 파티',   line:'머리 위에 넓은 버거 발판을 만들어요',         cd:20, kind:'burger',  color:'#e8a33a' }
+  };
+  function skillOf(C){ return SKILL[(C || charDef()).id] || SKILL.bun; }
+  function updateSkillHud(pop){
+    if (!elSkill) return;
+    if (!skyOn()){ elSkill.hidden = true; return; }
+    elSkill.hidden = false;
+    var sk = skillOf();
+    if (elSkIco) elSkIco.textContent = sk.icon;
+    if (elSkNm) elSkNm.textContent = sk.name;
+    var cd = SKY.cool || 0;
+    elSkill.classList.toggle('is-cool', cd > 0);
+    if (elSkCd){
+      elSkCd.hidden = cd <= 0;
+      elSkCd.textContent = cd > 0 ? String(Math.ceil(cd)) : '';
+    }
+    elSkill.setAttribute('aria-label', sk.name + ' — ' + sk.line + (cd > 0 ? ' (준비 중 ' + Math.ceil(cd) + '초)' : ' (지금 쓸 수 있어요)'));
+    if (pop){ elSkill.classList.remove('pop'); void elSkill.offsetWidth; elSkill.classList.add('pop'); }
+  }
+  function updateSkillCoolEveryFrame(){
+    if (!elSkCd || !skyOn() || !SKY) return;
+    var cd = SKY.cool || 0;
+    var n = cd > 0 ? String(Math.ceil(cd)) : '';
+    if (elSkCd.textContent !== n){ elSkCd.textContent = n; elSkCd.hidden = cd <= 0; elSkill.classList.toggle('is-cool', cd > 0); }
+  }
+  function skySkillUse(){
+    var k = SKY;
+    if (!k || S.state !== 'playing') return false;
+    if (k.cool > 0) return false;
+    var sk = skillOf();
+    k.cool = sk.cd;
+    k.skillT = 0.5;
+    k.glow = Math.max(k.glow, 0.5);
+    updateSkillHud(true);
+    S.abGlow = { t: 1.0, color: sk.color };
+    sfx('level');
+    var cx = sx(k.x), y = blockTopY(k.baseY);
+    switch (sk.kind){
+      case 'cloud':
+      case 'ice':
+      case 'burger':
+        var w = (sk.kind === 'burger') ? 0.42 : (sk.kind === 'ice' ? 0.32 : 0.30);
+        k.helper = { u: k.x, y: k.baseY + 1.02, w: w, hit: w, t: 0, max: (sk.kind === 'ice' ? 6 : 5),
+                     floor: Math.floor(k.baseY) + 1, type: sk.kind, color: sk.color };
+        burst(cx, y - S.BH * 1.1, true, true);
+        break;
+      case 'star':
+        if (S.star) collectStar();
+        else { skySpawnStar(S.level); if (S.star){ S.star.k = k.y - 0.4; S.star.off = 0.6; collectStar(); } }
+        for (var si = 0; si < 8; si++) sparkleShape(cx + (Math.random() - 0.5) * S.W * 0.5, y - S.BH * (1 + Math.random() * 2.4), 4 + Math.random() * 4, '#ffd9e8');
+        break;
+      case 'shield':
+        addShield(1);
+        burst(cx, y - S.BH * 0.8, true, true);
+        break;
+      case 'wide':
+        skyWidenNext(3);
+        break;
+      case 'rescue':
+        k.rescue = 5.0;
+        burst(cx, y - S.BH * 0.8, true, true);
+        break;
+      case 'leap':
+        k.plat = null;
+        k.vy = Math.max(k.vy, 13.2);
+        k.vx = 0;
+        k.lastPlat = k.lastPlat || k.plats[0];
+        burst(cx, y - S.BH * 0.4, true, true);
+        break;
+      case 'float':
+        k.float = 4.0;
+        break;
+      case 'float2':
+        k.float = 6.0;
+        if (!k.plat) k.vy = Math.max(k.vy, 6.4);
+        break;
+      case 'aim':
+        k.aim = 5.0;
+        break;
+      case 'pull':
+        k.pullT = 5.0;
+        var nx = skyNext();
+        k.pullI = nx ? nx.i : -1;
+        break;
+      case 'gold':
+        startWave();
+        skyWidenNext(3);
+        k.glow = 5.0;
+        break;
+      case 'flame':
+        dragonBreathe(true);
+        k.plat = null;
+        k.vy = Math.max(k.vy, 13.6);
+        k.vx = 0;
+        k.lastPlat = k.lastPlat || k.plats[0];
+        break;
+      case 'wave':
+        k.extra = 1;
+        if (!k.plat) k.vy = Math.max(k.vy, 7.2);
+        burst(cx, y - S.BH * 0.6, true, true);
+        burst(cx, y - S.BH * 1.6, true, true);
+        break;
+    }
+    addText(cx, y - S.BH * 2.6, sk.icon + ' ' + sk.name + '!', shadeColor(sk.color, 0.78));
+    return true;
+  }
+  // 다음 발판 몇 개를 넓힌다(개인 효과 — 배치·층은 그대로라 순위에 영향 없음)
+  function skyWidenNext(n){
+    var added = 0;
+    for (var i = 0; i < SKY.plats.length && added < n; i++){
+      var p = SKY.plats[i];
+      if (p.tower || p.i <= (SKY.lastPlat ? SKY.lastPlat.i : 0)) continue;
+      if (p.widened) continue;
+      p.w += 0.07; p.hit += 0.07; p.widened = 1;
+      added++;
+    }
+    return added;
+  }
+
   function reset(scene, fromFloor){
     var startLv = loadStartLevel();
     // 레벨 N의 첫 층은 (N-1)*50 + 1 — 이어하기는 그 레벨의 첫 층에서 시작한다
@@ -3298,6 +4505,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.overShown = false;
     S.levelPop = 0;
     S.upFx = null;
+    S.evoShow = null;
     S.gift = null;
     S.banner = null;
     S.fire = null;
@@ -3319,6 +4527,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateMissionHud(false);
 
     petHome();
+    if (startFloor >= SKY_FROM) skyStart(startFloor); else skyClear();
     spawnMover();
     updateHud();
     updateStartBtn();
@@ -3327,6 +4536,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 새 블록은 화면 밖에서부터 탑을 향해 멈추지 않고 미끄러져 들어온다(끝까지 지나가면 반대편에서 다시).
   function spawnMover(){
+    if (skyOn()){ S.mover = null; return; }        // 발판 모드에서는 미끄러지는 블록이 없다
     var top = S.blocks[S.blocks.length - 1];
     var w = top.w;
     if (S.wideSteps > 0){                                     // 해피 버거 — 다음 계단이 활짝 넓게 들어온다
@@ -3337,6 +4547,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var dir = (S.level % 2 === 0) ? 1 : -1;
     var d = diff();
     var speed = d.spd0 + Math.min(d.spdMax - d.spd0, S.level * d.spdGrow);   // 톡 눌러 점프하기 좋은 속도(난이도별)
+    speed = Math.min(speed * PACE_SPD, d.spdMax * PACE_SPD);                 // 전체 한 노치 느리게 + 상한
     // 1~9레벨 — 10층마다 한 단계씩 조금 더 빨라진다(레벨이 올라갈수록 폭이 커진다)
     var lvN = levelOf(S.level + 1), stN = stageOfFloor(S.level + 1);
     if (lvN <= FINE_LEVELS && stN > 0 && d.spdStage){
@@ -3436,6 +4647,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function pointerDown(e){
     if (S.state !== 'playing') return;
     e.preventDefault();
+    if (S.evoShow){ evoShowClose(); return; }     // 레벨업 확대 연출은 톡 누르면 바로 닫힌다
+    if (skyOn()){ skyPointerDown(e); return; }
     petJumpStart();
   }
 
@@ -3596,7 +4809,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var U2 = upgInfo(lvNow);
       if (U2.tier > 1 && lvNow > lvPrev){
         addText(cx, y - S.BH * 8.2, '✨ 진화! ' + U2.name, shadeColor(U2.color, 0.82));
-        banner('✨ 진화! ' + U2.name, shadeColor(U2.color, 0.80), 2.4);   // 진화 배너
+        evoShow(lvNow, lvNow - 1, { duel: !!(LIVE.on && LIVE.phase === 'play') });   // 진화 연출(확대)
       } else if (U2.shift > 0){
         addText(cx, y - S.BH * 8.2, '✨ 별빛 강화 +' + U2.shift + '단계', '#c08a1e');
       }
@@ -3633,6 +4846,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     S.levelPop = 1;
+    if (!skyOn() && S.level >= SKY_FROM) skyEnter();   // 451층 — 하늘 발판으로
     spawnMover();
     // 용의 승천 — 10층마다 계단을 박차고 솟아 한 층 더 올라간다
     if (hasAb('ascend') && totalNow > 0 && totalNow % 10 === 0) dragonAscend();
@@ -3727,7 +4941,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         overBest.textContent = '전체 최고 기록 ' + S.best + '층';
         overBest.classList.add('is-new');
       } else {
-        overTitle.textContent = '앗, 블록에 부딪혔어요';
+        overTitle.textContent = skyOn() ? '앗, 발판을 놓쳤어요' : '앗, 블록에 부딪혔어요';
         overEmoji.textContent = '🌤️';
         overBest.textContent = '전체 최고 기록 ' + S.best + '층';
         overBest.classList.remove('is-new');
@@ -4182,6 +5396,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (p.squash > 0) p.squash = Math.max(0, p.squash - dt * 5.0);
     if (p.ring > 0)   p.ring   = Math.max(0, p.ring - dt * 2.0);
 
+    // 하늘 발판 — 높이와 자리는 skyUpdate 가 정한다(여기서는 그리기 값만 맞춘다)
+    if (skyOn()){
+      p.k = SKY.baseY;
+      p.arc = Math.max(-S.BH * 8, (SKY.y - SKY.baseY) * S.BH);
+      p.u = SKY.x; p.uTarget = SKY.x;
+      p.jump = null;
+      return;
+    }
+
     // 발을 딛고 서야 할 자리(블록 중앙)로 살며시
     p.u += (p.uTarget - p.u) * (1 - Math.exp(-dt * 9));
 
@@ -4397,6 +5620,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (S.golden.t >= S.golden.max) endGolden();
     }
 
+    // 하늘 발판 — 발판·캐릭터 이동과 카메라 목표를 여기서 정한다
+    if (skyOn()){ skyUpdate(dt); updateSkillCoolEveryFrame(); }
+
     // 카메라 (위로는 탑 꼭대기를, 옆으로는 토끼를 화면 가운데에)
     S.cam += (S.camTarget - S.cam) * (1 - Math.exp(-dt * 7.5));
     if (Math.abs(S.camTarget - S.cam) < 0.001) S.cam = S.camTarget;
@@ -4421,6 +5647,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updatePet(dt);
     if (S.levelPop > 0) S.levelPop = Math.max(0, S.levelPop - dt * 3.6);
     if (S.upFx){ S.upFx.t += dt; if (S.upFx.t > S.upFx.max + 0.4) S.upFx = null; }
+    evoShowTick(dt);
 
     if (S.squash > 0) S.squash = Math.max(0, S.squash - dt * 4.5);
     if (S.shake > 0)  S.shake  = Math.max(0, S.shake - dt * 22);
@@ -4429,7 +5656,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (S.celebrate > 0) S.celebrate = Math.max(0, S.celebrate - dt);
 
     // 새 블록은 멈추지 않고 화면 끝에서 끝으로 미끄러진다
-    var m = S.mover;
+    var m = skyOn() ? null : S.mover;
     if (m && S.state === 'playing' && !(S.celebrate > 0)){
       // 말랑 감속 — 젤리의 특기: 계단이 코앞에 오면 잠깐 느려진다
       if (hasAb('slowNear') && !m.slowFired){
@@ -4446,7 +5673,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       else if (m.dir < 0 && m.x <= m.lo){ m.x = m.lo; m.dir = 1; }
     }
 
-    if (S.state === 'playing' && !(S.celebrate > 0)) checkHit();
+    if (S.state === 'playing' && !(S.celebrate > 0) && !skyOn()) checkHit();
 
     // 떨어지는 조각
     for (i = S.pieces.length - 1; i >= 0; i--){
@@ -6156,6 +7383,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (i = 0; i < list.length; i++){
       if (list[i].k === 'crown'){ hasCrown = true; lastCrown = i; }
     }
+    // 새 '옷' 시스템이 망토·예복을 그리므로, 옛 cloak/cape 파츠는 겹치지 않게 뺀다
+    list = list.filter(function(pp){ return pp.k !== 'cloak' && pp.k !== 'cape'; });
     if (hasCrown){
       var HATS = { chef:1, mage:1, explorer:1, captain:1, helm:1, feather:1 }, keep = [];
       for (i = 0; i < list.length; i++){
@@ -6177,6 +7406,442 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       try { def.f(g, q, C); } finally { g.restore(); }
     }
   }
+  /* ============================================================================
+     레벨별 '옷' — 단계마다 눈에 띄게 화려해지는 성장 (2026-12-12 추가)
+     ----------------------------------------------------------------------------
+     · 1~9단계: 단계마다 새 옷이 입혀지고(민무늬 → 띠 → 조끼 → 망토 → 갑옷 → 견장
+       → 긴 망토 → 빛나는 예복 → 왕관 예복), 몸집이 단계마다 커지고, 옷 색조가
+       단계마다 34도씩 돌아간다.
+     · 캐릭터마다 입는 옷이 다르다(후드·모피·비늘·앞치마·스카프·우주복 패널…).
+     · 10단계부터는 지금의 별빛·오라 위에 '예복 + 빛의 고리'가 한 겹 더해진다.
+     · 그림만 키운다 — 판정 상자·점프·속도는 건드리지 않는다.
+     · 외부 이미지 없이 캔버스로만(저작권·용량 안전). 질감·그라데이션·얇은 경계선으로
+       화려함을 내고, 굵은 만화 외곽선·원색 덩어리는 쓰지 않는다.
+     ========================================================================= */
+  var EVO_HUE = {          // 캐릭터마다 옷 색의 기준 색조(도)
+    bun: 34, macaron: 338, donut: 20, bear: 28, cat: 268,
+    rabbit: 336, jelly: 168, astro: 218, fluffy: 38, fox: 24,
+    gold: 46, dragon: 146, kong: 332, snow: 200, burger: 16
+  };
+  // 캐릭터마다 단계별로 입는 옷(1~9단계) — 같은 옷을 다 같이 쓰지 않는다
+  var EVO_STYLE = {
+    bun:     ['bare','apron','vest','cape','chefcoat','pauldron','longcape','glowrobe','ceremony'],
+    burger:  ['bare','apron','chefcoat','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    macaron: ['bare','frill','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    donut:   ['bare','sash','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    bear:    ['bare','sash','furcoat','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    fluffy:  ['bare','scarf','furcoat','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    cat:     ['bare','scarf','vest','hood','armor','pauldron','longcape','glowrobe','ceremony'],
+    rabbit:  ['bare','ribbon','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    jelly:   ['bare','sash','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    astro:   ['bare','panel','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    fox:     ['bare','kimono','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    gold:    ['bare','frill','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    dragon:  ['bare','sash','scale','cape','armor','pauldron','wingcape','glowrobe','ceremony'],
+    kong:    ['bare','hoodie','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
+    snow:    ['bare','scarf','furcoat','cape','armor','pauldron','longcape','glowrobe','ceremony']
+  };
+  var EVO_CLOTH_NAME = {
+    bare:'민무늬 기본형', sash:'허리띠', scarf:'목도리', ribbon:'가슴 리본', apron:'앞치마',
+    frill:'프릴 장식', hood:'후드 망토', hoodie:'후드 조끼', kimono:'깃 장식 옷', panel:'우주복 패널',
+    furcoat:'모피 코트', scale:'비늘 조끼', vest:'조끼', chefcoat:'셰프 옷', cape:'짧은 망토',
+    armor:'갑옷 조각', pauldron:'어깨 견장', longcape:'긴 망토', wingcape:'날개 망토',
+    glowrobe:'빛나는 예복', ceremony:'왕관 완성 예복'
+  };
+  function evoMotif(C, tier){
+    var st = EVO_STYLE[(C && C.id) || ''] || EVO_STYLE.bun;
+    return st[Math.max(0, Math.min(8, (tier || 1) - 1))] || 'bare';
+  }
+  function hslHex(h, s, l){
+    h = ((h % 360) + 360) % 360;
+    s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
+    var c = (1 - Math.abs(2 * l - 1)) * s;
+    var x = c * (1 - Math.abs((h / 60) % 2 - 1));
+    var m = l - c / 2, r = 0, g = 0, b = 0;
+    if (h < 60){ r = c; g = x; } else if (h < 120){ r = x; g = c; }
+    else if (h < 180){ g = c; b = x; } else if (h < 240){ g = x; b = c; }
+    else if (h < 300){ r = x; b = c; } else { r = c; b = x; }
+    function p(v){ v = Math.round((v + m) * 255); v = Math.max(0, Math.min(255, v)); return (v < 16 ? '0' : '') + v.toString(16); }
+    return '#' + p(r) + p(g) + p(b);
+  }
+  // 단계 색 — 같은 색의 명도차가 아니라 색조(hue)가 34도씩 돌아간다
+  var EVO_HUE_STEP = [0, 16, -12, 24, -20, 10, -26, 30, -6];   // 단계마다 색조가 바뀌되 고유색 근처에서
+  function evoCloth(C, tier){
+    var base = (C && EVO_HUE[C.id] != null) ? EVO_HUE[C.id] : 300;
+    var h = base + EVO_HUE_STEP[Math.max(0, Math.min(8, (tier || 1) - 1))];
+    return {
+      h: h,
+      deep:  hslHex(h, 0.48, 0.26),
+      main:  hslHex(h, 0.56, 0.40),
+      light: hslHex(h, 0.68, 0.58),
+      trim:  hslHex(h + 16, 0.34, 0.88),
+      gold:  hslHex(h + 46, 0.66, 0.62),
+      shine: hslHex(h + 8, 0.30, 0.95)
+    };
+  }
+  // 단계가 오를수록 몸집이 커진다 — 그림만(판정 그대로). big = 확대 시트용
+  function evoScale(tier, big){
+    var t = Math.max(1, Math.min(9, tier || 1));
+    return 1 + (big ? 0.08 : 0.05) * (t - 1);
+  }
+
+  /* ---- 옷 조각 그리기 도우미 ---- */
+  function clothPanel(g, x0, y0, w, h, col, r){
+    var gr = g.createLinearGradient(x0, y0, x0, y0 + h);
+    gr.addColorStop(0, col.light);
+    gr.addColorStop(0.45, col.main);
+    gr.addColorStop(1, col.deep);
+    g.fillStyle = gr;
+    roundRect(g, x0, y0, w, h, r || 3);
+    g.fill();
+    g.strokeStyle = 'rgba(40,26,52,.26)';
+    g.lineWidth = 0.8;
+    g.stroke();
+    // 광택 한 줄
+    g.save();
+    g.globalAlpha = 0.35;
+    g.strokeStyle = col.shine;
+    g.lineWidth = 1;
+    g.beginPath();
+    g.moveTo(x0 + w * 0.18, y0 + h * 0.22);
+    g.lineTo(x0 + w * 0.42, y0 + h * 0.22);
+    g.stroke();
+    g.restore();
+  }
+  function clothGem(g, x, y, r, col){
+    g.save();
+    var gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    gr.addColorStop(0, '#ffffff');
+    gr.addColorStop(0.45, col.trim);
+    gr.addColorStop(1, col.gold);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.moveTo(x, y - r); g.lineTo(x + r * 0.78, y); g.lineTo(x, y + r); g.lineTo(x - r * 0.78, y);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 0.8; g.stroke();
+    g.restore();
+  }
+  function clothAura(g, color, r, alpha){
+    var gr = g.createRadialGradient(0, -60, r * 0.15, 0, -60, r);
+    gr.addColorStop(0, 'rgba(255,255,255,.22)');
+    gr.addColorStop(0.55, upgRgba(color, alpha));
+    gr.addColorStop(1, upgRgba(color, 0));
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(0, -60, r, 0, Math.PI * 2); g.fill();
+  }
+
+  /* ---- 뒤에 그리는 옷(망토·후드·긴 자락) ---- */
+  function evoGarmentBack(g, C, tier, q){
+    var m = evoMotif(C, tier);
+    var a = evoAnchor(C), w = a.w * 2, chest = a.chest;
+    var col = q, i;
+    g.save();
+    // 7단계부터 — 몸 뒤 빛의 고리(단계가 오를수록 밝게)
+    if (tier >= 7){
+      clothAura(g, col.main, w * (2.1 + 0.15 * (tier - 7)), 0.12 + 0.03 * (tier - 7));
+    }
+    if (m === 'hood' || m === 'hoodie'){
+      var hg = g.createLinearGradient(0, chest - 26, 0, chest + 6);
+      hg.addColorStop(0, col.main); hg.addColorStop(1, col.deep);
+      g.fillStyle = hg;
+      g.beginPath();
+      g.moveTo(-w * 0.52, chest + 4);
+      g.quadraticCurveTo(-w * 0.62, chest - 26, 0, chest - 30);
+      g.quadraticCurveTo(w * 0.62, chest - 26, w * 0.52, chest + 4);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 0.9; g.stroke();
+      if (tier >= 4) clothGem(g, 0, chest - 22, w * 0.07, col);
+    }
+    if (m === 'cape' || m === 'longcape' || m === 'wingcape' || m === 'glowrobe' || m === 'ceremony'){
+      var long = (m === 'longcape' || m === 'wingcape' || m === 'glowrobe' || m === 'ceremony');
+      var top = chest - 9, bot = long ? -4 : -16;
+      var wide = (long ? 1.10 : 0.94) * w;
+      var hgt = Math.max(8, bot - top);
+      var grd = g.createLinearGradient(0, top, 0, bot);
+      grd.addColorStop(0, col.deep);
+      grd.addColorStop(0.55, col.main);
+      grd.addColorStop(1, col.deep);
+      g.fillStyle = grd;
+      g.beginPath();
+      g.moveTo(-wide * 0.30, top);
+      g.quadraticCurveTo(-wide * 0.52, top + hgt * 0.5, -wide * 0.46, bot);
+      if (m === 'wingcape'){                     // 날개처럼 뾰족한 자락
+        g.quadraticCurveTo(-wide * 0.20, bot - hgt * 0.12, 0, bot + hgt * 0.04);
+        g.quadraticCurveTo(wide * 0.20, bot - hgt * 0.12, wide * 0.46, bot);
+      } else {
+        g.quadraticCurveTo(0, bot + hgt * 0.08, wide * 0.46, bot);
+      }
+      g.quadraticCurveTo(wide * 0.52, top + hgt * 0.5, wide * 0.30, top);
+      g.quadraticCurveTo(0, top - 5, -wide * 0.30, top);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.32)'; g.lineWidth = 0.9; g.stroke();
+      if (tier >= 6){
+        g.globalAlpha = 0.30; g.strokeStyle = col.trim; g.lineWidth = 1.4;
+        for (i = -1; i <= 1; i++){
+          g.beginPath();
+          g.moveTo(i * wide * 0.20, top + 3);
+          g.quadraticCurveTo(i * wide * 0.26, top + hgt * 0.55, i * wide * 0.22, bot - 1);
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+      if (m === 'glowrobe' || m === 'ceremony'){
+        g.globalAlpha = 0.55 + 0.22 * Math.sin((S.time || 0) * 2.4);
+        g.strokeStyle = col.trim; g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(-wide * 0.46, bot);
+        g.quadraticCurveTo(0, bot + hgt * 0.08, wide * 0.46, bot);
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+      if (m === 'wingcape'){                     // 어깨에서 뻗는 날개 결
+        for (i = -1; i <= 1; i += 2){
+          g.globalAlpha = 0.75;
+          g.fillStyle = col.light;
+          g.beginPath();
+          g.moveTo(i * wide * 0.34, top + 2);
+          g.quadraticCurveTo(i * wide * 0.86, top - hgt * 0.28, i * wide * 0.96, top + hgt * 0.34);
+          g.quadraticCurveTo(i * wide * 0.62, top + hgt * 0.12, i * wide * 0.34, top + hgt * 0.22);
+          g.closePath(); g.fill();
+          g.globalAlpha = 1;
+        }
+      }
+    }
+    g.restore();
+  }
+
+  /* ---- 몸 위에 그리는 옷(조끼·갑옷·견장·예복) ---- */
+  function evoGarmentFront(g, C, tier, q){
+    var m = evoMotif(C, tier);
+    if (m === 'bare') return;
+    var a = evoAnchor(C), w = a.w * 2, chest = a.chest;
+    var col = q, i;
+    g.save();
+    g.lineJoin = 'round';
+    var lw = Math.max(0.8, w * 0.018);
+
+    if (m === 'sash' || m === 'kimono' || m === 'scale' || m === 'panel' || m === 'vest' || m === 'armor' || m === 'pauldron' || m === 'ceremony' || m === 'chefcoat' || m === 'furcoat' || m === 'frill' || m === 'scarf' || m === 'ribbon' || m === 'apron' || m === 'hoodie'){
+      // 허리띠 — 2단계부터 거의 모두 있다
+      var by = chest + 5, bw = w * 0.98;
+      var bg = g.createLinearGradient(-bw / 2, by, bw / 2, by + 7);
+      bg.addColorStop(0, col.deep); bg.addColorStop(0.5, col.main); bg.addColorStop(1, col.deep);
+      g.fillStyle = bg;
+      var bh2 = Math.max(3.5, w * 0.12);
+      g.beginPath();
+      g.moveTo(-bw / 2, by + bh2 * 0.2);
+      g.quadraticCurveTo(0, by - bh2 * 0.55, bw / 2, by + bh2 * 0.2);
+      g.quadraticCurveTo(0, by + bh2 * 1.35, -bw / 2, by + bh2 * 0.2);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.40)'; g.lineWidth = lw * 0.8; g.stroke();
+      if (tier >= 5){
+        g.fillStyle = col.gold;
+        g.beginPath(); g.ellipse(bw * 0.28, by + w * 0.06, w * 0.055, w * 0.045, 0.3, 0, Math.PI * 2); g.fill();
+      }
+    }
+
+    if (m === 'scarf'){                       // 목도리 — 목 둘레 + 늘어뜨린 자락
+      var sy = chest - 12;
+      g.fillStyle = col.main;
+      g.beginPath(); g.ellipse(0, sy, w * 0.30, w * 0.10, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = lw; g.stroke();
+      g.fillStyle = col.light;
+      g.beginPath();
+      g.moveTo(w * 0.14, sy + 2);
+      g.quadraticCurveTo(w * 0.34, sy + 12, w * 0.24, sy + 22);
+      g.quadraticCurveTo(w * 0.12, sy + 14, w * 0.10, sy + 4);
+      g.closePath(); g.fill();
+    }
+    if (m === 'ribbon'){                      // 가슴 리본
+      var ry = chest - 8;
+      for (i = -1; i <= 1; i += 2){
+        g.fillStyle = col.main;
+        g.beginPath(); g.ellipse(i * w * 0.12, ry, w * 0.12, w * 0.075, i * 0.4, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = lw; g.stroke();
+      }
+      clothGem(g, 0, ry, w * 0.05, col);
+    }
+    if (m === 'frill'){                       // 프릴 — 목과 밑단에 물결
+      g.strokeStyle = col.light; g.lineWidth = Math.max(1.1, lw * 1.4);
+      g.beginPath();
+      for (i = 0; i <= 6; i++){
+        var fx = -w * 0.34 + (w * 0.68) * i / 6;
+        g.moveTo(fx, chest - 12);
+        g.quadraticCurveTo(fx + w * 0.045, chest - 7, fx + w * 0.09, chest - 12);
+      }
+      g.stroke();
+      g.strokeStyle = col.trim; g.globalAlpha = 0.7;
+      g.beginPath();
+      for (i = 0; i <= 5; i++){
+        var fx2 = -w * 0.30 + (w * 0.60) * i / 5;
+        g.moveTo(fx2, -2);
+        g.quadraticCurveTo(fx2 + w * 0.04, 4, fx2 + w * 0.08, -2);
+      }
+      g.stroke(); g.globalAlpha = 1;
+    }
+    if (m === 'apron'){                       // 앞치마 — 가슴부터 무릎까지
+      var ax = -w * 0.30, ay = chest - 3, aw = w * 0.60, ah = Math.max(12, Math.abs(a.top) * 0.22);
+      clothPanel(g, ax, ay, aw, ah, col, 3);
+      g.strokeStyle = col.trim; g.lineWidth = lw * 0.9;
+      g.beginPath(); g.moveTo(ax + aw * 0.5, ay); g.lineTo(ax + aw * 0.5, ay - 8); g.stroke();
+    }
+    if (m === 'hoodie'){                      // 후드 조끼 — 목 뒤 후드 + 앞 지퍼
+      clothPanel(g, -w * 0.34, chest - 8, w * 0.68, Math.max(12, Math.abs(a.top) * 0.24), col, 5);
+      g.strokeStyle = col.trim; g.lineWidth = lw;
+      g.beginPath(); g.moveTo(0, chest - 6); g.lineTo(0, chest + 4); g.stroke();
+    }
+    if (m === 'kimono'){                      // 깃이 여며지는 옷
+      g.fillStyle = col.light;
+      g.beginPath();
+      g.moveTo(-w * 0.34, chest - 9);
+      g.lineTo(0, chest + 3);
+      g.lineTo(w * 0.34, chest - 9);
+      g.lineTo(w * 0.22, chest - 12);
+      g.lineTo(0, chest - 2);
+      g.lineTo(-w * 0.22, chest - 12);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = lw; g.stroke();
+    }
+    if (m === 'panel'){                       // 우주복 패널 + 작은 등
+      clothPanel(g, -w * 0.30, chest - 4, w * 0.60, Math.max(10, Math.abs(a.top) * 0.20), col, 3);
+      g.fillStyle = col.gold;
+      g.beginPath(); g.arc(-w * 0.14, chest + 1, w * 0.035, 0, Math.PI * 2); g.fill();
+      g.fillStyle = col.trim;
+      g.beginPath(); g.arc(w * 0.02, chest + 1, w * 0.028, 0, Math.PI * 2); g.fill();
+    }
+    if (m === 'scale'){                       // 비늘 조끼 — 겹친 비늘 세 줄
+      for (var row = 0; row < 3; row++){
+        var yy = chest - 6 + row * Math.max(3.4, w * 0.10);
+        g.strokeStyle = row % 2 ? col.light : col.main;
+        g.lineWidth = Math.max(1.2, lw * 1.2);
+        g.globalAlpha = 0.9;
+        g.beginPath();
+        for (i = 0; i <= 4; i++){
+          var sx = -w * 0.30 + (w * 0.60) * i / 4;
+          g.moveTo(sx, yy);
+          g.quadraticCurveTo(sx + w * 0.075, yy + w * 0.075, sx + w * 0.15, yy);
+        }
+        g.stroke();
+        g.globalAlpha = 1;
+      }
+    }
+    if (m === 'vest' || m === 'chefcoat'){    // 조끼(앞 여밈) / 셰프 옷(단추 두 줄)
+      var vTop = chest - 7, vBot = -6, vw = w * 0.70;
+      var vg2 = g.createLinearGradient(0, vTop, 0, vBot);
+      vg2.addColorStop(0, col.light); vg2.addColorStop(0.5, col.main); vg2.addColorStop(1, col.deep);
+      g.fillStyle = vg2;
+      for (var sd2 = -1; sd2 <= 1; sd2 += 2){
+        g.beginPath();
+        g.moveTo(sd2 * vw * 0.06, vTop + 1);
+        g.quadraticCurveTo(sd2 * vw * 0.50, vTop + 4, sd2 * vw * 0.46, vBot);
+        g.quadraticCurveTo(sd2 * vw * 0.26, vBot + 2, sd2 * vw * 0.10, vBot);
+        g.quadraticCurveTo(sd2 * vw * 0.16, (vTop + vBot) / 2, sd2 * vw * 0.06, vTop + 1);
+        g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(40,26,52,.22)'; g.lineWidth = lw * 0.8; g.stroke();
+      }
+      g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = lw;
+      g.beginPath(); g.moveTo(-vw * 0.06, vTop + 2); g.lineTo(-vw * 0.10, vBot); g.stroke();
+      g.beginPath(); g.moveTo(vw * 0.06, vTop + 2); g.lineTo(vw * 0.10, vBot); g.stroke();
+      if (m === 'chefcoat'){
+        g.fillStyle = col.shine;
+        for (i = 0; i < 3; i++){
+          g.beginPath(); g.arc(-vw * 0.16, vTop + 6 + i * 6, 1.3, 0, Math.PI * 2); g.fill();
+          g.beginPath(); g.arc(vw * 0.16, vTop + 6 + i * 6, 1.3, 0, Math.PI * 2); g.fill();
+        }
+      }
+    }
+    if (m === 'furcoat'){                     // 모피 코트 — 목에 폭신한 털 + 여밈
+      g.fillStyle = col.trim;
+      g.beginPath();
+      for (i = 0; i <= 6; i++){
+        var fx3 = -w * 0.36 + (w * 0.72) * i / 6;
+        g.moveTo(fx3, chest - 11);
+        g.arc(fx3, chest - 11, w * 0.055, 0, Math.PI * 2);
+      }
+      g.fill();
+      clothPanel(g, -w * 0.34, chest - 7, w * 0.68, Math.max(12, Math.abs(a.top) * 0.22), col, 4);
+    }
+    if (m === 'armor'){                       // 가슴 갑옷 + 금속 테두리
+      var cy2 = chest - 2, aw2 = w * 0.72, ah2 = Math.max(9, w * 0.32);
+      var ag = g.createLinearGradient(0, cy2, 0, cy2 + ah2);
+      ag.addColorStop(0, col.shine); ag.addColorStop(0.35, col.light); ag.addColorStop(1, col.deep);
+      g.fillStyle = ag;
+      g.beginPath();
+      g.moveTo(-aw2 / 2, cy2);
+      g.quadraticCurveTo(0, cy2 - 3, aw2 / 2, cy2);
+      g.quadraticCurveTo(aw2 * 0.56, cy2 + ah2 * 0.7, 0, cy2 + ah2);
+      g.quadraticCurveTo(-aw2 * 0.56, cy2 + ah2 * 0.7, -aw2 / 2, cy2);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(60,40,70,.28)'; g.lineWidth = lw; g.stroke();
+      g.strokeStyle = col.gold; g.lineWidth = lw * 1.3;
+      g.beginPath(); g.moveTo(0, cy2 + 1.5); g.lineTo(0, cy2 + ah2 * 0.86); g.stroke();
+      clothGem(g, 0, cy2 + ah2 * 0.42, w * 0.055, col);
+    }
+    if (m === 'pauldron'){
+      for (i = -1; i <= 1; i += 2){           // 어깨 견장
+        g.save();
+        g.translate(i * w * 0.42, chest - 5);
+        g.rotate(i * 0.22);
+        var pg2 = g.createLinearGradient(0, -4, 0, 6);
+        pg2.addColorStop(0, col.shine); pg2.addColorStop(0.5, col.light); pg2.addColorStop(1, col.deep);
+        g.fillStyle = pg2;
+        g.beginPath(); g.ellipse(0, 0, w * 0.17, w * 0.10, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(40,26,52,.26)'; g.lineWidth = lw; g.stroke();
+        g.restore();
+      }
+      g.globalAlpha = 0.8;
+      g.strokeStyle = col.trim; g.lineWidth = lw;
+      g.beginPath(); g.arc(0, chest + 5, w * 0.13, 0, Math.PI * 2); g.stroke();
+      g.globalAlpha = 1;
+      clothGem(g, 0, chest + 5, w * 0.05, col);
+    }
+    if (m === 'glowrobe' || m === 'ceremony' || m === 'longcape' || m === 'cape' || m === 'wingcape'){
+      // 예복 자락 — 허리 아래로 펼쳐지는 옷
+      var ry2 = -8, rw2 = w * 0.88, rh2 = 15;
+      var rg2 = g.createLinearGradient(0, ry2, 0, ry2 + rh2);
+      rg2.addColorStop(0, col.main); rg2.addColorStop(1, col.deep);
+      g.fillStyle = rg2;
+      g.beginPath();
+      g.moveTo(-rw2 * 0.34, ry2);
+      g.quadraticCurveTo(-rw2 * 0.60, ry2 + rh2 * 0.6, -rw2 * 0.52, ry2 + rh2);
+      g.quadraticCurveTo(0, ry2 + rh2 + 3, rw2 * 0.52, ry2 + rh2);
+      g.quadraticCurveTo(rw2 * 0.60, ry2 + rh2 * 0.6, rw2 * 0.34, ry2);
+      g.closePath(); g.fill();
+      g.strokeStyle = col.trim; g.lineWidth = lw * 1.2; g.globalAlpha = 0.8;
+      g.beginPath(); g.moveTo(-rw2 * 0.5, ry2 + rh2 - 0.5);
+      g.quadraticCurveTo(0, ry2 + rh2 + 2.5, rw2 * 0.5, ry2 + rh2 - 0.5); g.stroke();
+      g.globalAlpha = 1;
+    }
+    if (m === 'glowrobe' || m === 'ceremony'){
+      g.globalAlpha = 0.5 + 0.22 * Math.sin((S.time || 0) * 2.6);
+      g.strokeStyle = col.shine; g.lineWidth = lw * 1.7;
+      g.beginPath(); g.arc(0, chest + 4, w * 0.30, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      g.globalAlpha = 1;
+    }
+    if (m === 'ceremony'){                    // 완성 예복 — 목깃·메달·어깨 술
+      var cg = g.createLinearGradient(0, chest - 11, 0, chest + 2);
+      cg.addColorStop(0, col.shine); cg.addColorStop(1, col.gold);
+      g.fillStyle = cg;
+      g.beginPath();
+      g.moveTo(-w * 0.32, chest - 10);
+      g.quadraticCurveTo(0, chest - 3, w * 0.32, chest - 10);
+      g.quadraticCurveTo(0, chest + 1, -w * 0.32, chest - 10);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = lw; g.stroke();
+      clothGem(g, 0, chest + 9.5, w * 0.075, col);
+      for (i = -1; i <= 1; i += 2){
+        g.strokeStyle = col.trim; g.lineWidth = lw * 1.1; g.globalAlpha = 0.85;
+        g.beginPath();
+        g.moveTo(i * w * 0.44, chest - 3);
+        g.quadraticCurveTo(i * w * 0.50, chest + 6, i * w * 0.47, chest + 13);
+        g.stroke();
+        g.globalAlpha = 1;
+        g.fillStyle = col.gold;
+        g.beginPath(); g.arc(i * w * 0.47, chest + 13.5, w * 0.035, 0, Math.PI * 2); g.fill();
+      }
+    }
+    g.restore();
+  }
+
   function evoName(C, tier){
     var E = evoDef(C);
     return E.names[Math.min(8, Math.max(0, (tier || 1) - 1))] || '';
@@ -6195,19 +7860,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     var tier = upgTier(level == null ? 1 : level);
-    var s = h / 158;                       // 머리 위 파츠까지 들어오게 여유를 둔다
+    var s = h / 300;                       // 단계가 커져도 잘리지 않게 여유를 크게 둔다
+    var grow = evoScale(tier, true);
     g.save();
     g.translate(w / 2, h - 3);
-    g.scale(s, s);
+    g.scale(s * grow, s * grow);
     evoIgnoreHat = true;
     try {
+      var cq = evoCloth(C, tier);
+      evoGarmentBack(g, C, tier, cq);
       drawEvoArts(g, C, tier, 'back');
       paintPet(g, C, 0, 1);
       drawEvoArts(g, C, tier, 'front');
+      evoGarmentFront(g, C, tier, cq);
     } finally { evoIgnoreHat = false; }
     g.restore();
   }
 
+  // 확대 시트·비교 시트용 — 그 단계 모습을 dataURL PNG로
+  function evoShotAt(C, level, size){
+    size = size || 160;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var c = document.createElement('canvas');
+    c.width = Math.round(size * dpr); c.height = Math.round(size * dpr);
+    c.style.width = size + 'px'; c.style.height = size + 'px';
+    var g = c.getContext('2d');
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawEvoPortrait(g, C, level, size, size / 2, size - 6);
+    return c.toDataURL('image/png');
+  }
   function upgTier(level){ return Math.max(1, Math.min(UPG_MAX_TIER, Math.floor(level || 1))); }
   function upgShift(level){ return Math.max(0, Math.floor(level || 1) - UPG_MAX_TIER); }
   // 그 레벨의 겉모습 — 이름은 캐릭터마다 다른 진화 이름, 10레벨부터 별빛 단계가 끝없이 붙는다
@@ -8050,6 +9731,242 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateAbHud(true);
   }
 
+  /* ---------------- 레벨업 확대 연출 — 진화 전 → 후를 크게 ----------------
+     기존 '✨ 진화!' 띠지 대신, 캐릭터를 크게 그려 전/후를 나란히 보여 준다.
+     2.2초(대결 1.2초) 뒤 스스로 사라지고, 화면을 톡 누르면 바로 닫힌다. */
+  function evoShow(level, prevLevel, opts){
+    opts = opts || {};
+    var to = upgTier(level), from = upgTier(prevLevel || level - 1);
+    var U = upgInfo(level);
+    if (from === to && !opts.note){
+      if (U.shift > 0) opts.note = '✨ 별빛 강화 +' + U.shift;
+      else return;
+    }
+    var duel = !!opts.duel || !!(LIVE.on && LIVE.phase === 'play');
+    S.evoShow = {
+      t: 0, max: duel ? 1.2 : (opts.note ? 2.7 : 2.2),
+      from: from, to: to, level: level, name: U.name, color: U.color,
+      note: opts.note || '', duel: duel, ch: charDef().id
+    };
+    S.upFx = null;
+  }
+  function evoShowClose(){ if (S.evoShow) S.evoShow = null; }
+  function evoShowTick(dt){ if (S.evoShow){ S.evoShow.t += dt; if (S.evoShow.t >= S.evoShow.max) S.evoShow = null; } }
+
+  // 캐릭터 하나를 '발밑 (x,y) 기준'으로 size 높이만큼 그린다
+  function drawEvoPortrait(g, C, level, size, x, y){
+    var tier = upgTier(level == null ? 1 : level);
+    var grow = evoScale(tier, true);
+    var s = (size / 205) * grow;
+    var keep = ctx;
+    g.save();
+    g.translate(x, y);
+    g.scale(s, s);
+    evoIgnoreHat = true;
+    try {
+      var cq = evoCloth(C, tier);
+      evoGarmentBack(g, C, tier, cq);
+      drawEvoArts(g, C, tier, 'back');
+      paintPet(g, C, 0, 1);
+      drawEvoArts(g, C, tier, 'front');
+      evoGarmentFront(g, C, tier, cq);
+    } finally { evoIgnoreHat = false; }
+    g.restore();
+    ctx = keep;
+  }
+
+  function drawEvoShow(){
+    var e = S.evoShow;
+    if (!e) return;
+    var a = Math.min(1, e.t * 6, (e.max - e.t) * 4);
+    if (a <= 0) return;
+    var C = charById(e.ch) || charDef();
+    var pw = Math.min(S.W - 32, 330), ph = Math.min(S.H * 0.44, 268);
+    var px = (S.W - pw) / 2, py = Math.max(24, S.H * 0.20);
+    var pop = 1 + 0.06 * Math.max(0, 1 - e.t * 5);
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.translate(S.W / 2, py + ph / 2);
+    ctx.scale(pop, pop);
+    ctx.translate(-S.W / 2, -(py + ph / 2));
+    // 카드
+    var grd = ctx.createLinearGradient(0, py, 0, py + ph);
+    grd.addColorStop(0, 'rgba(255,255,255,.97)');
+    grd.addColorStop(1, 'rgba(246,240,255,.96)');
+    ctx.fillStyle = grd;
+    roundRect(ctx, px, py, pw, ph, 26);
+    ctx.fill();
+    ctx.strokeStyle = upgRgba(e.color, 0.55);
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // 빛무리
+    var gl = ctx.createRadialGradient(S.W / 2, py + ph * 0.46, 8, S.W / 2, py + ph * 0.46, pw * 0.62);
+    gl.addColorStop(0, upgRgba(e.color, 0.30));
+    gl.addColorStop(1, upgRgba(e.color, 0));
+    ctx.fillStyle = gl;
+    ctx.fillRect(px, py, pw, ph);
+
+    // 제목
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = shadeColor(e.color, 0.62);
+    ctx.font = '700 ' + (e.duel ? 16 : 19) + 'px Jua, Pretendard, sans-serif';
+    ctx.fillText('✨ 진화! ' + e.name, S.W / 2, py + (e.duel ? 20 : 26));
+
+    var big = Math.min(pw * 0.48, 158);
+    var baseY = py + ph * (e.note ? 0.68 : 0.80);
+    var cy = py + ph * 0.50;
+    if (e.duel){
+      // 대결 중에는 짧게 — 진화 후만 작게
+      drawEvoPortrait(ctx, C, e.level, big * 0.9, S.W / 2, baseY);
+    } else {
+      var lx = S.W / 2 - pw * 0.24, rx = S.W / 2 + pw * 0.24;
+      if (e.from !== e.to){
+        drawEvoPortrait(ctx, C, e.from, big * 0.82, lx, baseY);
+        drawEvoPortrait(ctx, C, e.to, big, rx, baseY);
+        ctx.strokeStyle = upgRgba(e.color, 0.75);
+        ctx.fillStyle = upgRgba(e.color, 0.85);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(S.W / 2 - 16, cy);
+        ctx.lineTo(S.W / 2 + 10, cy);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(S.W / 2 + 16, cy);
+        ctx.lineTo(S.W / 2 + 6, cy - 7);
+        ctx.lineTo(S.W / 2 + 6, cy + 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.font = '700 10px Pretendard, sans-serif';
+        ctx.fillStyle = 'rgba(110,90,140,.75)';
+        ctx.fillText('Lv.' + e.from, lx, baseY + 12);
+        ctx.fillText('Lv.' + e.to, rx, baseY + 12);
+      } else {
+        drawEvoPortrait(ctx, C, e.level, big * 1.1, S.W / 2, baseY);
+      }
+    }
+    // 아래 한 줄
+    ctx.font = '700 ' + (e.duel ? 10.5 : 12) + 'px Pretendard, sans-serif';
+    ctx.fillStyle = 'rgba(90,72,120,.86)';
+    var line = e.note || ('Lv.' + e.to + ' — ' + e.name);
+    ctx.fillText(line, S.W / 2, py + ph - (e.duel ? 12 : 20));
+    ctx.restore();
+  }
+
+  /* ---------------- 캐릭터 확대 시트 (고르기 → 크게 보기 + 능력치) ----------------
+     캐릭터를 크게 그리고, 진화 9단계·능력치·특기·레벨10 스킬·해금 상태를 한 화면에 담는다.
+     그림은 위에 고정, 아래 항목만 스크롤된다. */
+  var sheetId = null;
+  function charStats(C){
+    var d = DIFFS.normal;
+    var jumpH = 1.58, air = d.air, width = 0, shield = 2;
+    if (C.ab === 'hopRandom'){ jumpH = 2.05; air *= 1.18; }
+    if (C.ab === 'float') air *= 1.45;
+    if (C.ab === 'stairGrow') width = 0.8 / 0.46;
+    if (C.ab === 'happyBurger') width = 10 / 0.46;
+    if (C.ab === 'goldWave') width = 3 / 0.46;
+    if (C.ab === 'starDouble') shield = 3;
+    var sk = SKILL[C.id] || SKILL.bun;
+    var power = Math.round(58 + (26 - sk.cd) * 1.6 + (sk.kind === 'wide' || sk.kind === 'cloud' || sk.kind === 'ice' || sk.kind === 'burger' ? 10 : 0));
+    return [
+      { k: '점프 높이', v: jumpH.toFixed(2) + '층', n: jumpH / 2.8, hint: '한 번에 뛰어오르는 높이(기본 1.58층)' },
+      { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, hint: '허공에 떠 있는 시간 — 길수록 착지가 여유' },
+      { k: '계단 넓이', v: (width > 0 ? '+' + width.toFixed(1) : '0') + '%', n: (width + 2) / 24, hint: '밟을 때마다 계단이 넓어지는 정도' },
+      { k: '방어 최대', v: shield + '개', n: shield / 3, hint: '별·선물로 모으는 방어 횟수' },
+      { k: '스킬 위력', v: power + '점', n: power / 100, hint: '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
+    ];
+  }
+  function openCharSheet(id){
+    if (!charSheet) return;
+    sheetId = id || charDef().id;
+    charSheet.hidden = false;
+    renderCharSheet();
+  }
+  function closeCharSheet(){
+    if (!charSheet) return;
+    charSheet.hidden = true;
+    sheetId = null;
+  }
+  function sheetMove(step){
+    if (!sheetId) return;
+    var i = 0;
+    for (var k = 0; k < CHARS.length; k++) if (CHARS[k].id === sheetId) i = k;
+    i = (i + step + CHARS.length) % CHARS.length;
+    sheetId = CHARS[i].id;
+    renderCharSheet();
+    sfx('grab');
+  }
+  function renderCharSheet(){
+    var C = charById(sheetId) || charDef();
+    var lvNow = upgLevelNow();
+    var tier = upgTier(lvNow);
+    var U = upgInfo(lvNow);
+    var locked = charLocked(C);
+    var A = ABILITY[C.ab];
+    var sk = SKILL[C.id] || SKILL.bun;
+    if (csCanvas) paintEvoCell(csCanvas, C, lvNow, (window.innerHeight < 700 ? 132 : 190));
+    if (csName) csName.textContent = C.name;
+    if (csEvo) csEvo.textContent = evoName(C, tier) + (U.shift > 0 ? ' · 별빛 +' + U.shift : '');
+    var bestF = myBest(), bestLv = levelOf(Math.max(1, bestF));
+    if (csSub) csSub.textContent = '지금 Lv.' + lvNow + ' · 최고 Lv.' + bestLv + ' (' + bestF + '층)';
+    // 9단계 진행
+    if (csStages){
+      var h = '';
+      for (var i = 1; i <= 9; i++){
+        var cls = 'cs-stage' + (i === tier ? ' now' : '') + (i > tier ? ' lock' : '');
+        h += '<div class="' + cls + '"><b>Lv.' + i + '</b><span>' + evoName(C, i) + '</span></div>';
+      }
+      csStages.innerHTML = h;
+    }
+    // 능력치 막대
+    if (csStats){
+      var rows = charStats(C), hh = '';
+      for (var j = 0; j < rows.length; j++){
+        var r = rows[j];
+        hh += '<div class="cs-stat" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
+            + '<span class="bar"><i style="width:' + Math.round(Math.max(4, Math.min(1, r.n)) * 100) + '%"></i></span>'
+            + '<span class="vl">' + r.v + '</span></div>';
+      }
+      csStats.innerHTML = hh;
+    }
+    // 특기
+    if (csAbil && A){
+      csAbil.innerHTML = '<span class="bt">특기</span><span class="bl">' + A.icon + ' ' + A.name + '</span>'
+        + '<span class="bn">' + A.line + '</span>';
+    }
+    // 레벨 10 스킬
+    if (csSkill){
+      csSkill.innerHTML = '<span class="bt">레벨 10 스킬 · 쿨다운 ' + sk.cd + '초</span>'
+        + '<span class="bl">' + sk.icon + ' ' + sk.name + '</span>'
+        + '<span class="bn">' + sk.line + '</span>'
+        + '<span class="bn">Lv.10부터는 떠 있는 발판을 밟고 오르고, 몸에 별빛·오라가 한 겹 더해져요.</span>';
+    }
+    // 해금 상태
+    if (csLock){
+      if (locked){
+        var got = Math.min(secretGot(C), C.secret.n);
+        var unit = (C.secret.cond === 'best') ? '층' : (C.secret.cond === 'boxes' ? '개' : (C.secret.cond === 'candies' ? '개' : '개'));
+        csLock.innerHTML = '<span class="bt">🔒 아직 잠겨 있어요</span><span class="bl">' + C.secret.hint + '</span>'
+          + '<span class="bn">지금 ' + got + '/' + C.secret.n + unit + ' · ' + secretLeft(C) + unit + ' 더!</span>';
+      } else if (C.secret){
+        csLock.innerHTML = '<span class="bt">🔓 열렸어요</span><span class="bl">비밀 친구 — 조건을 채워 열었어요</span>';
+      } else {
+        csLock.innerHTML = '<span class="bt">열림</span><span class="bl">언제든 함께 뛸 수 있어요</span>';
+      }
+    }
+    if (csPick){
+      csPick.textContent = locked ? '아직 잠겨 있어요' : (C.id === charDef().id ? '지금 함께 뛰는 친구' : '이 친구로 선택');
+      csPick.disabled = locked;
+    }
+  }
+  function sheetPick(){
+    var C = charById(sheetId);
+    if (!C || charLocked(C)) return;
+    setChar(C.id);
+    closeCharSheet();
+    sfx('level');
+  }
+
   /* ---------------- 3D 실사 스프라이트 ---------------- */
   var sprites = {};                         // id → 다 읽은 Image
   function spriteOf(C){ return (C && sprites[C.id]) || null; }
@@ -8230,12 +10147,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var C = charDef();
     // 레벨업 강화 — 몸 뒤(오라·잔상·후광·날개) → 몸 → 모자 → 몸 위(가슴 별·왕관·괴도 별)
     var U = upgInfo(upgLevelNow());
+    var cq = evoCloth(C, U.tier);
+    var grow = evoScale(U.tier, false);         // 단계가 오르면 몸집이 커진다(그림만)
+    ctx.save();
+    ctx.scale(grow, grow);
     drawUpgBack(ctx, U, C);
+    evoGarmentBack(ctx, C, U.tier, cq);         // 단계마다 새로 입는 옷 — 몸 뒤
     drawEvoArts(ctx, C, U.tier, 'back');        // 그 친구만의 진화 파츠 — 몸 뒤
     paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1);
     drawHat(ctx, wig, C);
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
+    evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
     drawUpgFront(ctx, U, C);
+    ctx.restore();
 
     ctx.restore();          // drawPet 처음의 save와 짝 — 뒤에 그리는 별이 캐릭터 좌표계를 물려받지 않게
 
@@ -8900,6 +10824,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawBaseCloud(th);
     drawTower(th);
     drawSteam(th);
+    skyDraw(th);
     drawPieces(th);
     drawMover(th);
     drawLevelTag(th);
@@ -8911,6 +10836,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawSparks();
     drawTexts(th);
     drawBanner();
+    drawEvoShow();
 
     // 황금 10초·황금 축제 — 화면 가장자리가 금빛으로 빛난다(가운데는 비워 캐릭터·블록을 가리지 않는다)
     if (goldenOn()){
@@ -8984,6 +10910,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------------- 이벤트 ---------------- */
   stage.addEventListener('pointerdown', pointerDown, { passive: false });
+  stage.addEventListener('pointermove', function(e){ if (skyOn()) skyPointerMove(e); }, { passive: false });
+  stage.addEventListener('pointerup', function(e){ if (skyOn()) skyPointerUp(); }, { passive: false });
+  stage.addEventListener('pointercancel', function(e){ if (skyOn()) skyPointerUp(); }, { passive: false });
   stage.addEventListener('contextmenu', function(e){ e.preventDefault(); });
 
   document.addEventListener('keydown', function(e){
@@ -8991,9 +10920,39 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if (e.code === 'Space' || e.code === 'Enter'){
       e.preventDefault();
-      if (S.state === 'playing'){ petJumpStart(); }
+      if (S.state === 'playing'){ if (skyOn()){ if (SKY.plat) skyJump(); } else petJumpStart(); }
+    }
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight'){
+      if (S.state === 'playing' && skyOn()){ e.preventDefault(); skyKeyDown(e.code === 'ArrowLeft' ? -1 : 1); }
     }
   });
+  document.addEventListener('keyup', function(e){
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight'){ if (skyOn()) skyKeyUp(); }
+  });
+
+  /* 캐릭터 확대 시트 · 스킬 단추 — 게임 화면 톡(점프)과 겹치지 않게 막는다 */
+  (function(){
+    function stop(e){ e.preventDefault(); e.stopPropagation(); }
+    if (elSkill){
+      ['pointerdown','pointerup','pointermove'].forEach(function(k){ elSkill.addEventListener(k, stop); });
+      elSkill.addEventListener('click', function(e){ e.stopPropagation(); skySkillUse(); });
+    }
+    if (!charSheet || !csClose) return;
+    [charSheet, csClose, csPick, csPrev, csNext].forEach(function(el){
+      if (!el) return;
+      el.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    });
+    charSheet.addEventListener('click', function(e){ if (e.target === charSheet) closeCharSheet(); });
+    csClose.addEventListener('click', function(e){ e.stopPropagation(); closeCharSheet(); });
+    csPick.addEventListener('click', function(e){ e.stopPropagation(); sheetPick(); });
+    csPrev.addEventListener('click', function(e){ e.stopPropagation(); sheetMove(-1); });
+    csNext.addEventListener('click', function(e){ e.stopPropagation(); sheetMove(1); });
+    charSheet.addEventListener('keydown', function(e){
+      if (e.key === 'Escape') closeCharSheet();
+      else if (e.key === 'ArrowLeft') sheetMove(-1);
+      else if (e.key === 'ArrowRight') sheetMove(1);
+    });
+  })();
 
   /* 시작은 아래 고정된 '놀이 시작' 단추로만 — 스크롤하다 잘못 시작하지 않게 */
 
@@ -9128,18 +11087,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       (function(btn){
         btn.addEventListener('click', function(e){
           e.stopPropagation();
-          var id = btn.getAttribute('data-char');
-          var CC = charById(id);
-          if (charLocked(CC)){
-            if (charCap){
-              var left = secretLeft(CC);
-              charCap.innerHTML = '🔒 <b>비밀 친구</b> — ' + CC.secret.hint
-                + '<br><span class="cap-ab">지금 ' + Math.min(secretGot(CC), CC.secret.n) + '/' + CC.secret.n
-                + (left > 0 ? ' · ' + left + '번 더!' : '') + '</span>';
-            }
-            return;
-          }
-          setChar(id);
+          openCharSheet(btn.getAttribute('data-char'));   // 크게 보기 + 능력치 시트
         });
       })(b);
     }
@@ -9558,7 +11506,113 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     setDragon: function(){ setChar('dragon'); return charDef().id; },
     dragonFire: function(big){ dragonBreathe(!!big); return S.fire ? S.fire.max : 0; },
     fireCount: function(){ var n = 0; for (var i = 0; i < S.sparks.length; i++) if (S.sparks[i].type === 'flame') n++; return n; },
-    mouth: dragonMouth
+    mouth: dragonMouth,
+    // ---- 레벨 10 하늘 발판 ----
+    sky: function(){
+      if (!SKY) return { on: false };
+      return { on: true, base: SKY.base, x: +SKY.x.toFixed(3), y: +SKY.y.toFixed(2),
+               nx: +SKY.x.toFixed(3), plat: SKY.plat ? SKY.plat.floor : null,
+               onPlat: !!SKY.plat, level: S.level, cool: +SKY.cool.toFixed(1),
+               hint: document.getElementById('hint') ? document.getElementById('hint').textContent : '',
+               next: (function(){ var n = skyNext(); if (!n) return null; var p = skyPos(n, S.time);
+                                  return { floor: n.floor, type: n.type, mot: n.mot, u: +p.u.toFixed(3), y: +p.y.toFixed(2), alive: p.alive }; })(),
+               skill: { name: skillOf().name, cd: skillOf().cd } };
+    },
+    skyEnter: function(){ skyEnter(); return S.level; },
+    skyUse: function(){ return skySkillUse(); },
+    skyCool: function(sec){ if (SKY) SKY.cool = sec || 0; return SKY ? SKY.cool : -1; },
+    skyHold: function(dir){ if (!SKY) return false; SKY.hold = !!dir; SKY.pressed = !!dir; if (dir) SKY.dir = dir; return SKY.dir; },
+    skyJumpNow: function(){ return skyJump(); },
+    skyPut: function(floor, u){ if (!SKY) return null; SKY.plat = null; SKY.y = floor; SKY.baseY = floor; SKY.x = u; SKY.vx = 0; SKY.vy = 0; return true; },
+    skyPlats: function(n){
+      if (!SKY) return [];
+      skyEnsure(n || 12);
+      var out = [];
+      for (var i = 0; i < SKY.plats.length; i++){
+        var p = SKY.plats[i], pos = skyPos(p, S.time);
+        out.push({ i: p.i, floor: p.floor, type: p.type, mot: p.mot, u: +pos.u.toFixed(3), y: +pos.y.toFixed(2),
+                   w: p.w, per: +p.per.toFixed(2), ampU: +p.ampU.toFixed(3), alive: pos.alive });
+      }
+      return out;
+    },
+    // 결정론적 자동 플레이 — 발판 종류 하나로 n개를 연속으로 밟는지(검사용)
+    skyAuto: function(kind, n, opts){
+      opts = opts || {};
+      n = n || 10;
+      skyForceType = kind || '';
+      reset('quiet', opts.floor || SKY_FROM);
+      S.state = 'playing';
+      S.time = 0;
+      if (!SKY){ skyForceType = ''; return { ok: false, err: 'no-sky' }; }
+      var from = S.level, jumps = 0, falls = 0, t0 = 0, kinds = {};
+      var guard = 0;
+      while (S.level < from + n && guard++ < 400000){
+        var dt = 1 / 60;
+        if (SKY.plat){
+          // 다음 발판이 사라진 순간에 도착하면 잠깐 기다린다(아이가 보는 것과 같은 판단)
+          var nx = skyNext(), wait = false;
+          if (nx){
+            var vy0 = Math.min(SKY_JTAP + 2.8, Math.sqrt(2 * SKY_G * (Math.max(0.6, skyTopAhead(nx, S.time, 0.9) - SKY.y) + 0.55)));
+            var pos1 = skyPos(nx, S.time + skyFlightTime(vy0, Math.max(0.6, skyTopAhead(nx, S.time, 0.9) - SKY.y)));
+            if (nx.mot === 'blink'){
+              var okAlive = true;
+              for (var w = 0; w <= 6; w++){ if (!skyPos(nx, S.time + 0.16 * w).alive) okAlive = false; }
+              if (!okAlive) wait = true;
+            }
+          }
+          if (!wait){ skyJump(); jumps++; }
+          else { SKY.hold = false; }
+        } else {
+          var n2 = skyNext();
+          if (n2){
+            var nu = skyPos(n2, S.time + 0.20).u;
+            if (Math.abs(nu - SKY.x) > 0.05){ SKY.hold = true; SKY.pressed = true; SKY.dir = (nu > SKY.x) ? 1 : -1; }
+            else SKY.hold = false;
+          }
+        }
+        S.time += dt;
+        skyUpdate(dt);
+        if (S.state !== 'playing'){ falls++; break; }
+        t0 += dt;
+        if (SKY.lastPlat && SKY.lastPlat.type) kinds[SKY.lastPlat.type] = 1;
+      }
+      var res = { ok: S.level >= from + n, from: from, to: S.level, landed: S.level - from,
+                  jumps: jumps, falls: falls, secs: +t0.toFixed(1),
+                  types: Object.keys(kinds), state: S.state,
+                  last: S.level >= from + n ? [] : (function(){ var o = [], n2 = skyNext();
+                        if (n2) o.push({ floor: n2.floor, type: n2.type, mot: n2.mot, per: +n2.per.toFixed(2), u0: +n2.u0.toFixed(3), ampU: +n2.ampU.toFixed(3), ampY: +n2.ampY.toFixed(2) });
+                        o.push({ x: +SKY.x.toFixed(3), y: +SKY.y.toFixed(2), platY: +SKY.baseY.toFixed(2) });
+                        return o; })() };
+      skyForceType = '';
+      return res;
+    },
+    // ---- 캐릭터 확대 시트 · 레벨업 연출 ----
+    sheetOpen: function(id){ openCharSheet(id || charDef().id); return charSheet && !charSheet.hidden; },
+    sheetInfo: function(){
+      return { shown: !!(charSheet && !charSheet.hidden), id: sheetId,
+               name: csName ? csName.textContent : '', evo: csEvo ? csEvo.textContent : '',
+               sub: csSub ? csSub.textContent : '',
+               stages: csStages ? csStages.children.length : 0,
+               stats: csStats ? csStats.children.length : 0,
+               statText: csStats ? csStats.innerText : '',
+               abil: csAbil ? csAbil.innerText : '', skill: csSkill ? csSkill.innerText : '',
+               lock: csLock ? csLock.innerText : '', pick: csPick ? csPick.textContent : '',
+               pickable: !!(csPick && !csPick.disabled),
+               box: (function(){ var r = charSheet.getBoundingClientRect();
+                                 return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })() };
+    },
+    sheetClose: function(){ closeCharSheet(); return true; },
+    sheetMove: sheetMove,
+    sheetPick: function(){ sheetPick(); return charDef().id; },
+    evoShow: function(level, prev){ evoShow(level == null ? 10 : level, prev == null ? 9 : prev); return !!S.evoShow; },
+    evoShowInfo: function(){ return S.evoShow ? { t: +S.evoShow.t.toFixed(2), max: S.evoShow.max, from: S.evoShow.from, to: S.evoShow.to, name: S.evoShow.name } : null; },
+    evoShowClose: evoShowClose,
+    cloth: function(id, tier){ var C = charById(id) || CHARS[0]; return evoCloth(C, tier || 1); },
+    clothName: function(tier, id){ var C = charById(id || charDef().id) || CHARS[0]; return EVO_CLOTH_NAME[evoMotif(C, tier || 1)] || ''; },
+    clothNameTier: function(id, tier){ return EVO_CLOTH_NAME[evoMotif(charById(id) || CHARS[0], tier || 1)] || ''; },
+    motifOf: function(id, tier){ return evoMotif(charById(id) || CHARS[0], tier || 1); },
+    evoNameAt: function(id, tier){ return evoName(charById(id) || CHARS[0], tier || 1); },
+    garmentDemo: function(id, level, size){ var C = charById(id) || CHARS[0]; return evoShotAt(C, level, size || 160); }
   };
 })();
 </script>

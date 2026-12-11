@@ -4679,7 +4679,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 머리(모자를 썼으면 모자) 꼭대기 y — 왕관·후광을 얹는 자리
   function evoTop(C){
     var h = evoIgnoreHat ? '' : hatNow();
-    if (h && hatImgs[h]) return -(hatTopUnit(C) + 1);
+    if (h && hatImgs[h]) return -(hatTopUnit(C) - 3);
     var f = HAT_FIT[(C && C.id) || ''];
     return f ? f.y : -100;
   }

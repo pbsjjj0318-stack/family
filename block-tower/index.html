@@ -2253,14 +2253,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      (서버는 srvSave 가 '지금 값보다 높을 때만' 쓴다) */
   function saveProgress(opts){
     opts = opts || {};
-    if (S.state !== 'playing' || !playerName || !(S.level > 0)) return;
+    if (S.state !== 'playing' || !(S.level > 0)) return;
     var lvl = S.level;
     if (lvl > S.best){
       S.best = lvl;
-      saveBest();
+      if (!S.guest) saveBest();                       // 손님은 기기 최고 기록도 건드리지 않는다(이 판에서만)
       if (elBestHud) elBestHud.textContent = String(S.best);
     }
-    if (lvl < SAVE_MIN_FLOORS) return;            // 5층부터만 순위표·기록에 남긴다
+    if (!playerName || lvl < SAVE_MIN_FLOORS) return;   // 5층부터만 순위표·기록에 남긴다
     var rec = recordScore(playerName, lvl, diffId);       // 이 폰 기록 — 더 높을 때만
     if (rec && rec.saved && (opts.server || lvl % 10 === 0)) srvSave(playerName, lvl, diffId);
   }
@@ -5109,8 +5109,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sfx('fail');
 
     var prevBest = (S.roundBest == null ? S.best : S.roundBest);
-    if (playerName && S.level > prevBest){ S.best = Math.max(S.best, S.level); S.newBest = true; saveBest(); sfx('best'); }
-    else S.newBest = false;          // 손님은 기기 최고 기록도 건드리지 않는다
+    if (S.level > prevBest){
+      S.best = Math.max(S.best, S.level);
+      if (playerName){ S.newBest = true; saveBest(); sfx('best'); }
+      else S.newBest = false;        // 손님은 기기 최고 기록에 남기지 않는다
+    } else S.newBest = false;
     updateHud();
 
     // 이번 층수를 내 별명의 기록으로 저장(이미 더 높은 기록이 있으면 그대로, 5층부터만)

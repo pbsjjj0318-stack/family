@@ -3937,8 +3937,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ampH: sway, perH: swayPer, phH: swayPh,
       seed: r3, kind: Math.floor(r5 * 5) % 5, shape: blockShapeForLevel(lv),
       rainbow: (i > 0 && i % 13 === 0),      // 13개마다 무지개 테두리(모양만)
-      coin: (r11 < 0.15 ? 3 : (r11 < 0.50 ? 2 : 1)),   // 발판마다 별빛 코인(1~3개)
+      // 별빛 코인 — 계단 위가 아니라 '아래 발판과 이 발판 사이 점프 공간'에 떠 있다(1~3개)
+      coin: (r11 < 0.15 ? 3 : (r11 < 0.50 ? 2 : 1)),
       coinTaken: false,
+      coinLift: 0.40 + 0.22 * skyRand(i, 21),     // 두 발판 사이 세로 위치(아래 발판 기준 비율)
+      coinMix: 0.30 + 0.40 * skyRand(i, 22),      // 아래·위 발판 사이 가로 위치
+      coinDx: (skyRand(i, 23) - 0.5) * 0.12,      // 좌우로 살짝 어긋나게
+      prevRef: prev,                              // 코인은 아래 발판과의 사이 공중에 뜬다
       wind: (mot === 'wind') ? (r2 < 0.5 ? -1 : 1) : 0
     };
   }
@@ -3962,6 +3967,46 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 여우 꼬리·황금 스킬 — 끌어오는 동안만 다음 발판이 내 쪽으로 살짝 온다(내 화면에서만)
     if (SKY && SKY.pullT > 0 && p.i === SKY.pullI) u += (SKY.x - u) * 0.34;
     return { u: u, y: y, alive: alive, vis: vis < 0 ? 0 : vis };
+  }
+
+  /* ---- 별빛 코인 자리 — 계단 위가 아니라 아래·위 발판 사이 '점프하는 공중' ----
+     · 세로: 아래 발판에서 점프 공간의 40~62%쯤(양쪽 발판에서 띄워 계단에 붙지 않게)
+     · 가로: 아래 발판과 위 발판 사이(30~70%)에서 좌우로 살짝 어긋난 임의 위치
+     · 구슬·구름·바구니처럼 몸통이 두툼한 발판은 코인이 몸통 속에 들어가므로 옆으로 비켜 놓는다
+     · 발판이 움직여도 (층·시드)만으로 정해져 누구나 같은 자리 — 대결·순위 공정성 그대로 */
+  // 발판 윷면에서 몸통이 아래로 내려오는 깊이(층) — 코인이 몸통과 겹치지 않게 하는 데만 쓴다
+  function skyBodyDepth(p){
+    var k = S.W / Math.max(1, S.BH);            // 화면폭 ÷ 한 층 높이 (보통 6.67)
+    if (p.type === 'ball') return Math.min(1.25, 0.92 * p.w * k);        // 구슬: 지름 1.84r
+    if (p.type === 'cloud') return Math.min(1.05, 2.72 * p.w);            // 구름: 1.94r
+    if (p.type === 'balloon') return 1.26;                                // 열기구 바구니
+    if (p.type === 'ribbon') return 0.63;
+    if (p.type === 'box') return 0.45;
+    return 0.42;                                                          // 섬·계단
+  }
+  function skyCoinPos(p, t){
+    var up = skyPos(p, t);
+    if (!p.prevRef) return { u: up.u, y: up.y + 0.70, alive: up.alive };
+    var lo = skyPos(p.prevRef, t);
+    var gap = up.y - lo.y;
+    var lift = gap * (p.coinLift == null ? 0.45 : p.coinLift);
+    if (lift < 0.52) lift = 0.52;                     // 아래 발판 위로 충분히
+    if (lift > gap - 0.55) lift = Math.max(0.30, gap - 0.55);   // 위 발판에 매달리지 않게
+    var y = lo.y + lift;
+    var u = lo.u + (up.u - lo.u) * (p.coinMix == null ? 0.5 : p.coinMix) + (p.coinDx || 0);
+    // 위 발판 몸통과 같은 높이라면 → 몸통 밖으로 비켜 놓는다 (화면 안에 남는 쪽으로)
+    if (gap - lift < skyBodyDepth(p) + 0.12){
+      var need = p.w * 0.5 + 0.07;
+      if (Math.abs(u - up.u) < need){
+        var o1 = skyClamp(up.u + need, 0.05, 0.95), o2 = skyClamp(up.u - need, 0.05, 0.95);
+        var ok1 = Math.abs(o1 - up.u) >= need - 0.005, ok2 = Math.abs(o2 - up.u) >= need - 0.005;
+        if (ok1 && ok2) u = (u >= up.u) ? o1 : o2;
+        else if (ok1) u = o1;
+        else if (ok2) u = o2;
+      }
+    }
+    if (y < lo.y + 0.28) y = (lo.y + up.y) * 0.5;     // 발판이 가까워지면 한가운데
+    return { u: skyClamp(u, 0.06, 0.94), y: y, alive: up.alive };
   }
 
   // 그 발판 위로 내려앉기까지 걸리는 시간 — 뛰는 세기(vy)와 높이 차이로 푼다
@@ -4423,7 +4468,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      별빛 코인 — 1~9레벨 코인 (2026-12-13) · 하늘 계단을 오르며 모아서 혜택에 쓴다 (테스트판)
      · 1~9레벨(1~450층): 2~3층마다 다가오는 블록 위에 코인이 하나(가끔 둘) 떠 있고,
        밟거나 지나가면 주워진다. 계단을 놓쳐 떨어질 때 5개로 그 층에서 이어서 오른다.
-     · 10레벨 하늘 계단(451층~): 발판마다 코인이 떠 있고, 보호막·공중 점프·이어하기에 쓴다.
+     · 10레벨 하늘 계단(451층~): 아래·위 발판 사이 점프 공간에 코인이 떠 있고(점프해 지나가며 줍는다),
+       보호막·공중 점프·이어하기에 쓴다.
      · 두 구간이 같은 저장 키(blockTower.coins)를 써서 1~9레벨 코인이 그대로 이어진다.
      ========================================================================= */
   var coinTotal = 0;
@@ -4536,14 +4582,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (i = 0; i < k.plats.length; i++){
       p = k.plats[i];
       if (!p.coin || p.coinTaken || p.tower) continue;
-      pos = skyPos(p, t);
+      pos = skyCoinPos(p, t);
       if (!pos.alive) continue;
-      if (Math.abs(k.y - (pos.y + 0.26)) < 0.44 &&
-          Math.abs(k.x - pos.u) < (p.hit || p.w) * 0.5 + 0.06){
+      if (Math.abs(k.y - pos.y) < 0.38 &&             // 점프해서 지나가야 닿는다(서 있어선 안 닿음)
+          Math.abs(k.x - pos.u) < 0.17){
         p.coinTaken = true;
         coinAdd(p.coin);
-        addText(sx(pos.u), blockTopY(pos.y + 0.26) - 6, '+' + p.coin, '#ffe9a8');
-        sparkleShape(sx(pos.u), blockTopY(pos.y + 0.26), 5, '#fff0b8');
+        addText(sx(pos.u), blockTopY(pos.y) - 6, '+' + p.coin, '#ffe9a8');
+        sparkleShape(sx(pos.u), blockTopY(pos.y), 5, '#fff0b8');
         sfx('grab');
       }
     }
@@ -5805,7 +5851,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (p.tower) continue;
       var cpos = skyPos(p, t);
       skyDrawOne(p, cpos, pal, dark, t);
-      if (p.coin && !p.coinTaken && cpos.alive) skyDrawCoin(sx(cpos.u), blockTopY(cpos.y + 0.24), t, p.coin >= 3);
+      if (p.coin && !p.coinTaken && cpos.alive){
+        var ccoin = skyCoinPos(p, t);                    // 계단 위가 아니라 두 발판 사이 공중
+        skyDrawCoin(sx(ccoin.u), blockTopY(ccoin.y), t, p.coin >= 3);
+      }
     }
     skyDrawFireflies(t, dark);
     // 계단 꼭대기 — '별의 문' (마지막 발판 위에 열려 있다)
@@ -14191,7 +14240,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       return out;
     },
-    // 결정론적 자동 플레이 — 발판 종류 하나로 n개를 연속으로 밟는지(검사용)
+    // 코인 자리 확인용 — 각 코인이 계단 위가 아니라 두 발판 사이 공중에 있는지
+    skyCoins: function(n){
+      if (!SKY) return [];
+      skyEnsure(n || 12);
+      var out = [];
+      for (var i = 1; i < SKY.plats.length; i++){
+        var p = SKY.plats[i];
+        if (!p.coin || p.tower) continue;
+        var c = skyCoinPos(p, S.time), up = skyPos(p, S.time), lo = p.prevRef ? skyPos(p.prevRef, S.time) : null;
+        if (!up.alive) continue;
+        out.push({ i: p.i, floor: p.floor, type: p.type, coin: p.coin, taken: !!p.coinTaken,
+                   upW: +p.w.toFixed(3),
+                   cu: +c.u.toFixed(3), cy: +c.y.toFixed(3),
+                   upU: +up.u.toFixed(3), upY: +up.y.toFixed(3), upHit: +(p.hit || p.w).toFixed(3),
+                   loU: lo ? +lo.u.toFixed(3) : null, loY: lo ? +lo.y.toFixed(3) : null,
+                   aboveUp: +(c.y - up.y).toFixed(3), aboveLo: lo ? +(c.y - lo.y).toFixed(3) : null,
+                   dxUp: +Math.abs(c.u - up.u).toFixed(3) });
+      }
+      return out;
+    },
     skyAuto: function(kind, n, opts){
       opts = opts || {};
       n = n || 10;

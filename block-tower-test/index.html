@@ -6304,9 +6304,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.save();
     ctx.beginPath(); ctx.ellipse(cx, sy + capRy, capRx, capRy, 0, 0, Math.PI * 2);
     var gt = ctx.createLinearGradient(0, sy, 0, sy + capRy * 2);
-    gt.addColorStop(0, skyLit(col, 0.72));
-    gt.addColorStop(0.48, skyLit(col, 0.44));
-    gt.addColorStop(1, skyLit(col, 0.22));
+    gt.addColorStop(0, skyLit(col, 0.56));
+    gt.addColorStop(0.50, skyLit(col, 0.34));
+    gt.addColorStop(1, skyLit(col, 0.20));
     ctx.fillStyle = gt; ctx.fill();
     // 뒤쪽 테만 아주 옅게 — 앞쪽엔 테를 두지 않는다(뚜껑처럼 보이지 않게)
     ctx.globalAlpha = 0.17;

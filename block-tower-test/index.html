@@ -952,6 +952,178 @@
     .cs-block{background:rgba(255,255,255,.06)}
     .cs-stat .bar{background:rgba(255,255,255,.12)}
   }
+
+  /* ================= 무너진 별계단 세계관 도감 · 밤 초원 RPG (테스트판) ================= */
+  .lore-btn{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    margin:0 0 14px;padding:10px 14px;border:0;border-radius:15px;cursor:pointer;
+    background:linear-gradient(135deg,#3b2f6b,#5a4a9e 55%,#7a5cc0);
+    color:#fff6dd;font-size:14px;font-weight:800;letter-spacing:-.2px;font-family:inherit;
+    box-shadow:0 5px 0 #2a2150, 0 10px 20px rgba(70,50,120,.28);
+  }
+  .lore-btn:active{transform:translateY(2px);box-shadow:0 3px 0 #2a2150,0 6px 12px rgba(70,50,120,.24)}
+  .lore-btn b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16px;color:#ffe9a8}
+  .wb-modal{
+    position:absolute;inset:0;z-index:52;display:flex;align-items:center;justify-content:center;
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(18,14,34,.62);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  }
+  .wb-modal[hidden]{display:none}
+  .wb-card{
+    width:100%;max-width:360px;max-height:100%;display:flex;flex-direction:column;
+    border-radius:26px;overflow:hidden;color:#f2ecff;
+    background:linear-gradient(180deg,#2a2250,#1b1736 55%,#221c42);
+    box-shadow:0 26px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.10);
+    animation:cardIn .28s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .wb-head{padding:15px 18px 9px;text-align:center;
+    background:linear-gradient(180deg,rgba(122,92,192,.38),rgba(122,92,192,0))}
+  .wb-t{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:22px;color:#fff4d2}
+  .wb-s{margin:3px 0 0;font-size:11.5px;font-weight:800;color:#c9bdf0;letter-spacing:-.2px}
+  .wb-body{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:0 12px 10px}
+  .wb-sec{margin:8px 0 0;padding:10px 12px;border-radius:15px;background:rgba(255,255,255,.055);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);text-align:left}
+  .wb-sec .st{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#ffd98c;margin-bottom:4px}
+  .wb-sec p{margin:0;font-size:12px;line-height:1.62;font-weight:600;color:#e6ddff;word-break:keep-all}
+  .wb-sec p.big{font-family:Jua,Pretendard,sans-serif;font-size:17px;color:#fff3c4;margin-bottom:2px;line-height:1.3}
+  .wb-dad{background:linear-gradient(135deg,rgba(255,214,120,.17),rgba(255,214,120,.04));
+    box-shadow:inset 0 0 0 1.3px rgba(255,206,110,.42)}
+  .wb-dad .st{color:#ffd76a}
+  .wb-list{margin:7px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+  .wb-item{padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.05);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);transition:box-shadow .3s, background .3s}
+  .wb-item.lock{opacity:.74}
+  .wb-item.flash{background:rgba(255,214,120,.10);box-shadow:inset 0 0 0 1.6px rgba(255,214,120,.85),0 0 18px rgba(255,214,120,.32)}
+  .wb-row{display:flex;align-items:center;gap:6px;margin-bottom:3px}
+  .wb-ico{font-size:16px;line-height:1}
+  .wb-nm{font-family:Jua,Pretendard,sans-serif;font-size:15px;color:#fff4d2}
+  .wb-badge{margin-left:auto;font-size:9.5px;font-weight:800;padding:2px 7px 3px;border-radius:999px;white-space:nowrap;
+    background:rgba(150,220,180,.20);color:#a9ecc8;max-width:64%;overflow:hidden;text-overflow:ellipsis}
+  .wb-badge.lock{background:rgba(255,214,120,.16);color:#ffd98c}
+  .wb-story{margin:0;font-size:11.5px;line-height:1.55;font-weight:600;color:#ded5f8;word-break:keep-all}
+  .wb-wish{margin:4px 0 0;font-size:11px;line-height:1.5;font-weight:700;color:#ffcf9a;word-break:keep-all}
+  .wb-evo{color:#b8e6d0 !important;margin-top:2px !important}
+  .wb-lock{color:#ffd98c !important;margin-top:3px !important}
+  .wb-foot{flex:0 0 auto;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+  .wb-foot .btn{margin:0;color:#c9bdf0}
+  .cs-story .bl{font-size:12.5px !important;line-height:1.52 !important;font-weight:600 !important}
+  .cs-lore-btn{display:block;width:100%;margin:7px 0 0;padding:9px;border:0;border-radius:13px;cursor:pointer;
+    background:linear-gradient(135deg,#3b2f6b,#6a55b0);color:#fff3cf;font-family:inherit;
+    font-size:12.5px;font-weight:800;letter-spacing:-.2px}
+  .cs-lore-btn:active{transform:translateY(1px)}
+
+  /* ---------- 밤 초원 RPG HUD ---------- */
+  .rpg-hud{position:absolute;left:12px;right:12px;top:calc(9px + env(safe-area-inset-top));z-index:8;
+    display:flex;flex-direction:column;gap:5px;pointer-events:none}
+  .rpg-hud[hidden]{display:none}
+  .rpg-top{display:flex;align-items:center;gap:4px}
+  .rpg-hp{position:relative;flex:1 1 auto;min-width:52px;height:20px;border-radius:999px;overflow:hidden;
+    background:rgba(16,12,34,.62);box-shadow:inset 0 0 0 1.2px rgba(255,255,255,.18)}
+  .rpg-hp i{position:absolute;left:0;top:0;bottom:0;width:100%;
+    background:linear-gradient(90deg,#ff9dbb,#ff5f86 70%,#ff4f7a);transition:width .2s ease}
+  .rpg-hp span{position:relative;display:grid;place-items:center;height:100%;font-size:10px;font-weight:800;
+    color:#fff;text-shadow:0 1px 2px rgba(30,0,20,.5);font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .rpg-pill{display:inline-flex;align-items:center;gap:2px;height:20px;padding:0 7px;border-radius:999px;
+    background:rgba(16,12,34,.62);box-shadow:inset 0 0 0 1.1px rgba(255,255,255,.15);
+    color:#e6dcff;font-size:9.5px;font-weight:800;white-space:nowrap}
+  .rpg-pill b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:12.5px;line-height:1;color:#fff}
+  .rpg-snd{pointer-events:auto;flex:0 0 auto;width:24px;height:24px;border:0;border-radius:999px;cursor:pointer;
+    background:rgba(16,12,34,.62);color:#e6dcff;font-size:11px;display:grid;place-items:center;padding:0;
+    box-shadow:inset 0 0 0 1.1px rgba(255,255,255,.15)}
+  .rpg-quest{display:flex;flex-direction:column;gap:3px;padding:5px 9px 6px;border-radius:12px;
+    background:rgba(16,12,34,.55);box-shadow:inset 0 0 0 1.1px rgba(255,255,255,.12)}
+  .rpg-quest.done{background:rgba(64,42,10,.62);box-shadow:inset 0 0 0 1.1px rgba(255,214,120,.55)}
+  .rpg-quest span{font-size:10px;font-weight:800;color:#ffeeb8;letter-spacing:-.2px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rpg-quest > i{display:block;height:4px;border-radius:999px;background:rgba(255,255,255,.16);overflow:hidden}
+  .rpg-quest > i b{display:block;height:100%;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ffd76a,#ffb347);transition:width .25s ease}
+  .rpg-boss{position:absolute;left:12px;right:12px;top:calc(84px + env(safe-area-inset-top));z-index:8;pointer-events:none}
+  .rpg-boss[hidden]{display:none}
+  .rpg-boss span{display:block;text-align:center;font-size:10.5px;font-weight:800;color:#ffd0a0;margin-bottom:3px;
+    text-shadow:0 1px 3px rgba(0,0,0,.6)}
+  .rpg-boss div{height:8px;border-radius:999px;background:rgba(16,12,34,.72);overflow:hidden;
+    box-shadow:inset 0 0 0 1.2px rgba(255,190,120,.45)}
+  .rpg-boss div i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff8a5c,#ffb347);transition:width .18s}
+  .rpg-btns{position:absolute;inset:0;z-index:9;pointer-events:none}
+  .rpg-btns[hidden]{display:none}
+  .rpg-atk{position:absolute;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));
+    width:84px;height:84px;border:0;border-radius:999px;cursor:pointer;pointer-events:auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:linear-gradient(160deg,#ffd3e0,#ff8fb2 55%,#f2688f);color:#6d2338;
+    box-shadow:0 6px 0 #d0507a, 0 12px 24px rgba(120,20,60,.35);
+    font-family:Pretendard,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+  .rpg-atk .ico{font-size:29px;line-height:1}
+  .rpg-atk .lb{font-size:10px;font-weight:900;letter-spacing:.2px}
+  .rpg-atk:active{transform:translateY(3px);box-shadow:0 3px 0 #d0507a,0 6px 14px rgba(120,20,60,.3)}
+  .rpg-up{position:absolute;left:16px;bottom:calc(20px + env(safe-area-inset-bottom));
+    width:56px;height:56px;border:0;border-radius:19px;cursor:pointer;pointer-events:auto;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,rgba(62,52,90,.95),rgba(44,36,66,.92));color:#e6dcff;
+    box-shadow:0 5px 0 rgba(28,20,46,.7),0 10px 18px rgba(0,0,0,.3);font-family:Pretendard,sans-serif}
+  .rpg-up .ico{font-size:20px;line-height:1}
+  .rpg-up .lb{font-size:9px;font-weight:900;letter-spacing:-.2px}
+  .rpg-up:active{transform:translateY(2px)}
+  body.rpg-mode .hud,body.rpg-mode .wx-strip,body.rpg-mode .ab-strip,
+  body.rpg-mode .coin-bar,body.rpg-mode .hint,body.rpg-mode .live-strip{display:none !important}
+  body.rpg-mode .skill-btn{right:16px;bottom:calc(110px + env(safe-area-inset-bottom));
+    width:64px;height:64px;border-radius:21px}
+  body.rpg-mode .skill-btn .sk-ico{font-size:22px}
+  body.rpg-mode .skill-btn .sk-nm{font-size:8px;max-width:60px}
+  @media (max-width:340px){
+    .rpg-atk{width:74px;height:74px}
+    .rpg-atk .ico{font-size:25px}
+    body.rpg-mode .skill-btn{width:58px;height:58px;bottom:calc(100px + env(safe-area-inset-bottom))}
+    .rpg-pill{padding:0 5px;font-size:9px}
+    .rpg-pill b{font-size:11.5px}
+  }
+
+  /* ---------- 별빛 강화 창 ---------- */
+  .rpg-modal{position:absolute;inset:0;z-index:48;display:flex;align-items:center;justify-content:center;
+    padding:16px 12px;background:rgba(18,14,34,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+  .rpg-modal[hidden]{display:none}
+  .rpg-card{width:100%;max-width:336px;max-height:100%;display:flex;flex-direction:column;
+    border-radius:24px;padding:15px 14px 12px;color:#f2ecff;
+    background:linear-gradient(180deg,#2a2250,#1c1838);
+    box-shadow:0 24px 50px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.09);
+    animation:cardIn .28s cubic-bezier(.2,1.2,.4,1) both}
+  .rc-t{margin:0;text-align:center;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:20px;color:#fff4d2}
+  .rc-s{margin:5px 0 9px;text-align:center;font-size:11.5px;font-weight:700;color:#bdb0e6;line-height:1.45}
+  .rc-s b{color:#ffd0a0;font-weight:800}
+  .rc-wallet{display:flex;gap:7px;justify-content:center;margin:0 0 9px}
+  .rc-wallet span{font-size:11.5px;font-weight:800;color:#ffe9b0;background:rgba(255,255,255,.07);
+    border-radius:999px;padding:4px 12px}
+  .rc-wallet b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14px;color:#fff}
+  .rc-rows{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin:0 0 9px}
+  .shop-row{display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:13px;
+    background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+  .sr-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}
+  .sr-nm{font-size:12.5px;font-weight:800;color:#fff4d2}
+  .sr-lv{font-size:10.5px;font-weight:800;color:#a9ecc8}
+  .sr-val{font-size:10.5px;font-weight:700;color:#c9bdf0}
+  .sr-buy{flex:0 0 auto;border:0;border-radius:11px;padding:8px 8px;cursor:pointer;font-family:inherit;
+    font-size:10px;font-weight:900;color:#3d2a00;background:linear-gradient(180deg,#ffe08a,#ffc247);
+    box-shadow:0 3px 0 #d99a20;white-space:nowrap}
+  .sr-buy:active{transform:translateY(1px);box-shadow:0 2px 0 #d99a20}
+  .sr-buy:disabled{background:rgba(255,255,255,.10);color:#8f85ad;box-shadow:none;cursor:default}
+  .rpg-card .btn-ghost{color:#c9bdf0;font-size:14px;padding:9px;margin:0}
+  .rpg-card .rc-heal{color:#ffc9d8}
+  .rpg-card .rc-heal:disabled{color:#7f7499}
+  .rc-foot{display:flex;gap:6px;margin-top:2px}
+  .rc-foot .btn{flex:1 1 0;min-width:0}
+
+  /* ---------- 381층 돌파 축하 ---------- */
+  .dad-cele{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;
+    padding:20px;pointer-events:none}
+  .dad-cele[hidden]{display:none}
+  .dc-card{text-align:center;padding:22px 20px 20px;border-radius:26px;max-width:310px;
+    background:linear-gradient(160deg,#fff6d6,#ffd76a 55%,#f0a92e);color:#5a3a00;
+    box-shadow:0 20px 50px rgba(120,70,0,.45),inset 0 0 0 2px rgba(255,255,255,.6);
+    animation:dadIn .5s cubic-bezier(.2,1.5,.4,1) both}
+  .dc-ico{font-size:42px;line-height:1;display:block}
+  .dc-t{margin:6px 0 4px;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:20px;line-height:1.32}
+  .dc-s{margin:0;font-size:11.5px;font-weight:800;opacity:.82}
+  @keyframes dadIn{0%{transform:scale(.7) rotate(-4deg);opacity:0}60%{transform:scale(1.06) rotate(1deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
 </style>
 </head>
 <body>
@@ -1007,6 +1179,7 @@
       <canvas class="illo" id="title-illo" width="440" height="320" aria-hidden="true"></canvas>
       <h1 class="title">블록타워 게임</h1>
       <p class="sub">블록이 다가올 때 톡! 눌러<br>폴짝 뛰어 올라가요</p>
+      <button id="btn-lore" class="lore-btn" type="button">📖 세계관 — 무너진 별계단 <b>15</b></button>
       <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
       <p class="char-cap" id="char-cap"></p>
       <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
@@ -1034,7 +1207,8 @@
         <button id="btn-level1" class="sky-test-btn" type="button">① 1레벨부터 — 지금 그대로의 게임</button>
         <button id="btn-sky-test" class="sky-test-btn" type="button">② ☁️ 하늘 계단 처음 — 451층</button>
         <button id="btn-top-test" class="sky-test-btn" type="button">③ 🚪 하늘 계단 꼭대기 — 496층(별의 문)</button>
-        <button id="btn-moon-test" class="sky-test-btn" type="button">④ 🌙 밤 초원 — 별의 문 너머</button>
+        <button id="btn-moon-test" class="sky-test-btn" type="button">④ 🏹 밤 초원 RPG — 별의 문 너머</button>
+        <button id="btn-dad-test" class="sky-test-btn" type="button">⑤ 🏆 전설의 등반자 381층 — 한 칸만 오르면 돌파</button>
       </div>
       <div class="board">
         <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">상위 10명</span></div>
@@ -1215,6 +1389,8 @@
       <p class="cs-evo" id="cs-evo"></p>
       <p class="cs-sub" id="cs-sub"></p>
       <div class="cs-scroll">
+        <div class="cs-block cs-story" id="cs-story"></div>
+        <button class="cs-lore-btn" id="cs-lore" type="button">📖 세계관 더보기</button>
         <div class="cs-stages" id="cs-stages"></div>
         <div class="cs-stats" id="cs-stats"></div>
         <div class="cs-block" id="cs-abil"></div>
@@ -1225,6 +1401,65 @@
         <button class="btn btn-primary" id="cs-pick" type="button">이 친구로 선택</button>
         <button class="btn btn-ghost" id="cs-close" type="button">닫기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 밤 초원 RPG — 체력·공격력·별가루·코인·소원 퀘스트·구역 보스 -->
+  <div class="rpg-hud" id="rpg-hud" hidden>
+    <div class="rpg-top">
+      <div class="rpg-hp"><i id="rpg-hp-fill"></i><span id="rpg-hp-txt">100 / 100</span></div>
+      <span class="rpg-pill">⚔️ <b id="rpg-atkv">7</b></span>
+      <span class="rpg-pill">✦ <b id="rpg-shard">0</b></span>
+      <span class="rpg-pill">🪙 <b id="rpg-coin">0</b></span>
+      <button class="rpg-snd" id="rpg-snd" type="button" aria-label="소리 켜고 끄기"><span id="rpg-snd-ico">🔊</span></button>
+    </div>
+    <div class="rpg-quest" id="rpg-quest">
+      <span id="rpg-quest-txt">소원</span>
+      <i><b id="rpg-quest-fill"></b></i>
+    </div>
+  </div>
+  <div class="rpg-boss" id="rpg-boss" hidden>
+    <span id="rpg-boss-name">구역 보스</span>
+    <div><i id="rpg-boss-fill"></i></div>
+  </div>
+  <div class="rpg-btns" id="rpg-btns" hidden>
+    <button class="rpg-up" id="rpg-up" type="button"><span class="ico">🎒</span><span class="lb">강화</span></button>
+    <button class="rpg-atk" id="rpg-atk" type="button"><span class="ico">⚔️</span><span class="lb">공격</span></button>
+  </div>
+
+  <!-- 별빛 강화 — 코인·별가루로 공격력·최대 체력·별빛 무기 -->
+  <div class="rpg-modal" id="rpg-shop" hidden>
+    <div class="rpg-card" role="dialog" aria-modal="true" aria-labelledby="shop-t">
+      <p class="rc-t" id="shop-t">🎒 별빛 강화</p>
+      <p class="rc-s">코인과 별가루로 초원에서 더 세게 싸워요.<br>지금 체력 <b id="shop-hp">100 / 100</b></p>
+      <div class="rc-wallet"><span>🪙 <b id="shop-coin">0</b></span><span>✦ <b id="shop-shard">0</b></span></div>
+      <div class="rc-rows" id="shop-rows"></div>
+      <button class="btn btn-ghost rc-heal" id="shop-heal" type="button">❤️ 회복하기 · 🪙 10</button>
+      <div class="rc-foot">
+        <button class="btn btn-ghost" id="shop-home" type="button">🏠 처음으로</button>
+        <button class="btn btn-ghost" id="shop-close" type="button">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 세계관 도감 — 무너진 별계단 -->
+  <div class="wb-modal" id="worldbook" hidden>
+    <div class="wb-card" role="dialog" aria-modal="true" aria-labelledby="wb-t">
+      <div class="wb-head">
+        <p class="wb-t" id="wb-t">📖 무너진 별계단</p>
+        <p class="wb-s">15명의 친구와 381층의 전설</p>
+      </div>
+      <div class="wb-body" id="wb-body"></div>
+      <div class="wb-foot"><button class="btn btn-ghost" id="wb-close" type="button">닫기</button></div>
+    </div>
+  </div>
+
+  <!-- 381층 돌파 축하 -->
+  <div class="dad-cele" id="dad-cele" hidden>
+    <div class="dc-card">
+      <span class="dc-ico">🏆</span>
+      <p class="dc-t">전설의 등반자(아빠)<br>381층 기록 돌파!</p>
+      <p class="dc-s">순위표 1위, 381층의 아빠를 넘어섰어요</p>
     </div>
   </div>
 </main>
@@ -1384,6 +1619,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var csAbil     = document.getElementById('cs-abil');
   var csSkill    = document.getElementById('cs-skill');
   var csLock     = document.getElementById('cs-lock');
+  var csStory    = document.getElementById('cs-story');
+  var csLoreBtn  = document.getElementById('cs-lore');
   var csPick     = document.getElementById('cs-pick');
   var csClose    = document.getElementById('cs-close');
   var csPrev     = document.getElementById('cs-prev');
@@ -4463,12 +4700,247 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.restore();
   }
 
-  /* ---------------- 밤 초원 — 시작·구역·걷기·별 조각 ---------------- */
+  /* ---------------- 별빛이 내려앉은 밤 초원 — 판타지 RPG ----------------
+     · 별 조각을 삼킨 몬스터(먹구름 슬라임·별도깨비·달빛 박쥐)가 구역마다 길을 막는다.
+     · 초원 끝에는 구역 보스가 문을 지키고, 보스를 물리치면 다음 구역 문이 열린다.
+     · 처치하면 별가루(✦)와 코인(🪙)이 떨어지고, 코인·별가루로 공격력·체력·별빛 무기를
+       강화한다(RPG_KEY 에 별명과 상관없이 저장 — skytest.blockTower.rpg).
+     · 지금 함께 걷는 친구의 '소원 퀘스트'가 HUD에 뜨고, 다 채우면 축하와 보상이 나온다.
+     ========================================================================= */
+  var MOB_KINDS = {
+    slime: { name: '먹구름 슬라임', hp: 26, spd: 0.16, atk: 9 },
+    bat:   { name: '달빛 박쥐',    hp: 20, spd: 0.25, atk: 7 },
+    dokka: { name: '별도깨비',     hp: 34, spd: 0.13, atk: 11 }
+  };
+  var BOSS_KINDS = [
+    { name: '먹구름 슬라임 왕', kind: 'slime', hp: 96 },
+    { name: '별도깨비 대장',   kind: 'dokka', hp: 130 },
+    { name: '달빛 박쥐 여왕',   kind: 'bat',   hp: 126 },
+    { name: '은하수 용',       kind: 'slime', hp: 168 }
+  ];
+  var RPG_KEY = 'blockTower.rpg';
+  var RPG_MAX = 10;
+  var RPG = { shards: 0, atk: 0, hp: 0, weap: 0, q: {}, qd: {} };
+  function rpgLoad(){
+    RPG = { shards: 0, atk: 0, hp: 0, weap: 0, q: {}, qd: {} };
+    try {
+      var raw = LS.getItem(RPG_KEY), o = raw ? JSON.parse(raw) : null;
+      if (o && typeof o === 'object'){
+        RPG.shards = Math.max(0, o.shards | 0);
+        RPG.atk  = Math.min(RPG_MAX, Math.max(0, o.atk | 0));
+        RPG.hp   = Math.min(RPG_MAX, Math.max(0, o.hp | 0));
+        RPG.weap = Math.min(RPG_MAX, Math.max(0, o.weap | 0));
+        RPG.q  = (o.q && typeof o.q === 'object') ? o.q : {};
+        RPG.qd = (o.qd && typeof o.qd === 'object') ? o.qd : {};
+      }
+    } catch(e){}
+  }
+  function rpgSave(){ try { LS.setItem(RPG_KEY, JSON.stringify(RPG)); } catch(e){} }
+  function rpgAtk(){ return 7 + RPG.atk * 3 + RPG.weap * 2; }
+  function rpgHpMax(){ return 100 + RPG.hp * 24; }
+  function rpgLv(kind){ return kind === 'atk' ? RPG.atk : (kind === 'hp' ? RPG.hp : RPG.weap); }
+  function rpgCost(kind){
+    var lv = rpgLv(kind);
+    if (kind === 'atk') return { coin: 20 + lv * 14, shard: lv >= 1 ? 1 + Math.floor(lv / 2) : 0 };
+    if (kind === 'hp')  return { coin: 16 + lv * 10, shard: 0 };
+    return { coin: 34 + lv * 22, shard: 2 + lv * 2 };
+  }
+  function rpgBuy(kind){
+    if (kind !== 'atk' && kind !== 'hp' && kind !== 'weap') return false;
+    if (rpgLv(kind) >= RPG_MAX) return false;
+    var c = rpgCost(kind);
+    if (coinTotal < c.coin || RPG.shards < c.shard) return false;
+    coinTotal -= c.coin; coinSave();
+    RPG.shards -= c.shard;
+    if (kind === 'atk') RPG.atk++; else if (kind === 'hp') RPG.hp++; else RPG.weap++;
+    if (FIELD && FIELD.on && kind === 'hp'){ FIELD.hpMax = rpgHpMax(); FIELD.hp = FIELD.hpMax; }
+    else if (FIELD && FIELD.on && kind === 'atk'){ /* 지금부터 세게 */ }
+    rpgSave();
+    rpgShopRender(); rpgHud(true); coinHud(); updateHud();
+    sfx('level');
+    return true;
+  }
+  function rpgHeal(){
+    var F = FIELD;
+    if (!F || !F.on || F.dead || F.hp >= F.hpMax || coinTotal < 10) return false;
+    coinTotal -= 10; coinSave();
+    F.hp = F.hpMax;
+    addText((F.x - F.camX) * S.W, F.groundY - 96, '❤️ 가득!', '#ffd0dc');
+    burst((F.x - F.camX) * S.W, F.groundY - 60, false, false);
+    rpgShopRender(); rpgHud(true); coinHud(); sfx('grab');
+    return true;
+  }
+  var rpgEls = {};
+  function rpgEl(id){
+    if (!(id in rpgEls)) rpgEls[id] = document.getElementById(id);
+    return rpgEls[id];
+  }
+  var rpgCache = {};
+  function rpgSet(id, val){
+    if (rpgCache[id] === val) return;
+    rpgCache[id] = val;
+    var el = rpgEl(id);
+    if (el) el.textContent = val;
+  }
+  function rpgUI(on){
+    document.body.classList.toggle('rpg-mode', !!on);
+    var hud = rpgEl('rpg-hud'), btns = rpgEl('rpg-btns');
+    if (hud) hud.hidden = !on;
+    if (btns) btns.hidden = !on;
+    if (!on){
+      var shop = rpgEl('rpg-shop'); if (shop) shop.hidden = true;
+      if (elSkill) elSkill.hidden = true;
+    } else {
+      if (elSkill){ elSkill.hidden = false; updateSkillHud(true); }
+      rpgHud(true);
+    }
+  }
+  function rpgHud(force){
+    var F = FIELD;
+    if (!F || !F.on) return;
+    if (force) rpgCache = {};
+    var pct = Math.max(0, Math.min(100, Math.round((F.hp / Math.max(1, F.hpMax)) * 100)));
+    var fill = rpgEl('rpg-hp-fill');
+    if (fill){ var fw = pct + '%'; if (rpgCache.__hpw !== fw){ rpgCache.__hpw = fw; fill.style.width = fw; } }
+    rpgSet('rpg-hp-txt', Math.max(0, Math.round(F.hp)) + ' / ' + F.hpMax);
+    rpgSet('rpg-atkv', String(rpgAtk()));
+    rpgSet('rpg-shard', String(RPG.shards));
+    rpgSet('rpg-coin', String(coinTotal));
+    rpgSet('rpg-snd-ico', S.sound ? '🔊' : '🔇');
+    var C = charDef(), cid = C.id, w = WISH[cid];
+    if (w){
+      var done = wishDone(cid), no = done ? w.goal : wishNo(cid);
+      rpgSet('rpg-quest-txt', (done ? '🌟 ' : w.ico + ' ') + C.name + '의 소원 · ' + w.name + ' ' + no + '/' + w.goal);
+      var qf = rpgEl('rpg-quest-fill');
+      if (qf){ var qw = Math.round((no / w.goal) * 100) + '%'; if (rpgCache.__qw !== qw){ rpgCache.__qw = qw; qf.style.width = qw; } }
+      var qb = rpgEl('rpg-quest');
+      if (qb){ var cls = 'rpg-quest' + (done ? ' done' : ''); if (rpgCache.__qc !== cls){ rpgCache.__qc = cls; qb.className = cls; } }
+    }
+    var bb = rpgEl('rpg-boss');
+    if (bb){
+      var on = !!(F.boss && !F.boss.dead);
+      if (bb.hidden !== !on) bb.hidden = !on;
+      if (on){
+        rpgSet('rpg-boss-name', F.boss.name);
+        var bf = rpgEl('rpg-boss-fill');
+        if (bf){ var bw = Math.round(Math.max(0, F.boss.hp) / Math.max(1, F.boss.max) * 100) + '%';
+                 if (rpgCache.__bw !== bw){ rpgCache.__bw = bw; bf.style.width = bw; } }
+      }
+    }
+    if (elSkill){
+      var sk = skillOf();
+      if (elSkIco) elSkIco.textContent = sk.icon;
+      if (elSkNm) elSkNm.textContent = sk.name;
+      var cd = Math.ceil(F.cool || 0);
+      var cds = cd > 0 ? String(cd) : '';
+      if (elSkCd && elSkCd.textContent !== cds){ elSkCd.textContent = cds; elSkCd.hidden = cd <= 0; }
+      elSkill.classList.toggle('is-cool', cd > 0);
+    }
+  }
+  function rpgShopOpen(){
+    var m = rpgEl('rpg-shop'); if (!m) return;
+    m.hidden = false; rpgShopRender();
+  }
+  function rpgShopClose(){ var m = rpgEl('rpg-shop'); if (m) m.hidden = true; }
+  // 초원에서 그만 걷고 처음 화면으로 — 초원 화면과 HUD를 모두 닫는다
+  function fieldExit(){
+    var F = FIELD;
+    if (F) F.atkHold = false;
+    FIELD = null;
+    rpgUI(false);
+    S.state = 'ready';
+    reset('quiet');
+    if (panelStart) panelStart.hidden = false;
+    if (panelOver) panelOver.hidden = true;
+    document.body.classList.add('panel-open');
+    if (startBar) startBar.hidden = false;
+    showHint(false);
+    bgmHush();
+    renderBoards();
+  }
+  function rpgShopRender(){
+    var rows = rpgEl('shop-rows'); if (!rows) return;
+    rpgCache['shop-coin'] = null; rpgCache['shop-shard'] = null; rpgCache['shop-hp'] = null;
+    rpgSet('shop-coin', String(coinTotal));
+    rpgSet('shop-shard', String(RPG.shards));
+    var F = FIELD;
+    rpgSet('shop-hp', F && F.on ? (Math.max(0, Math.round(F.hp)) + ' / ' + F.hpMax) : (rpgHpMax() + ''));
+    var defs = [
+      { k: 'atk', ico: '⚔️', name: '공격력', val: String(rpgAtk()) },
+      { k: 'hp',  ico: '❤️', name: '최대 체력', val: rpgHpMax() + '' },
+      { k: 'weap', ico: '✦', name: '별빛 무기', val: '+' + (RPG.weap * 2) }
+    ];
+    var h = '', i, d, lv, c, max, can, cost;
+    for (i = 0; i < defs.length; i++){
+      d = defs[i]; lv = rpgLv(d.k); c = rpgCost(d.k); max = lv >= RPG_MAX;
+      can = !max && coinTotal >= c.coin && RPG.shards >= c.shard;
+      cost = max ? 'MAX' : ('🪙 ' + c.coin + (c.shard ? ' · ✦ ' + c.shard : ''));
+      h += '<div class="shop-row">'
+        + '<div class="sr-main"><span class="sr-nm">' + d.ico + ' ' + d.name + '</span>'
+        + '<span class="sr-lv">Lv.' + lv + ' → ' + (max ? 'MAX' : 'Lv.' + (lv + 1)) + '</span>'
+        + '<span class="sr-val">지금 ' + d.val + '</span></div>'
+        + '<button class="sr-buy" type="button" data-buy="' + d.k + '"' + (can ? '' : ' disabled') + '>' + cost + '</button>'
+        + '</div>';
+    }
+    rows.innerHTML = h;
+    var heal = rpgEl('shop-heal');
+    if (heal){
+      heal.disabled = !F || !F.on || F.dead || F.hp >= F.hpMax || coinTotal < 10;
+      heal.textContent = '❤️ 회복하기 · 🪙 10';
+    }
+  }
+  (function wireRpg(){
+    var rows = document.getElementById('shop-rows');
+    if (rows) rows.addEventListener('click', function(e){
+      var t = e.target;
+      while (t && t !== rows && !(t.getAttribute && t.getAttribute('data-buy'))) t = t.parentNode;
+      if (!t || t === rows) return;
+      e.stopPropagation();
+      rpgBuy(t.getAttribute('data-buy'));
+    });
+    function wire(id, fn, hold){
+      var el = document.getElementById(id);
+      if (!el) return;
+      ['pointerdown', 'pointerup', 'pointermove', 'pointercancel'].forEach(function(k){
+        el.addEventListener(k, function(e){
+          e.stopPropagation(); e.preventDefault();
+          if (hold && k === 'pointerdown') fn(true);
+          if (hold && k !== 'pointerdown') fn(false);
+        }, { passive: false });
+      });
+      el.addEventListener('click', function(e){ e.stopPropagation(); if (!hold) fn(); });
+    }
+    wire('rpg-atk', function(down){
+      if (!FIELD || !FIELD.on) return;
+      if (down){ FIELD.atkHold = true; fieldAttack(); }
+      else FIELD.atkHold = false;
+    }, true);
+    wire('rpg-up', function(){ rpgShopOpen(); });
+    wire('shop-close', function(){ rpgShopClose(); });
+    wire('shop-home', function(){ rpgShopClose(); fieldExit(); });
+    wire('shop-heal', function(){ rpgHeal(); });
+    var shop = document.getElementById('rpg-shop');
+    if (shop) shop.addEventListener('click', function(e){ if (e.target === shop) rpgShopClose(); });
+    var snd = document.getElementById('rpg-snd');
+    if (snd) snd.addEventListener('click', function(e){
+      e.stopPropagation(); toggleSound();
+      var ic = document.getElementById('rpg-snd-ico');
+      if (ic) ic.textContent = S.sound ? '🔊' : '🔇';
+    });
+    document.addEventListener('pointerup', function(){ if (FIELD) FIELD.atkHold = false; });
+    document.addEventListener('pointercancel', function(){ if (FIELD) FIELD.atkHold = false; });
+  })();
+
+  /* ---------------- 밤 초원 — 시작·구역·걷기·전투 ---------------- */
   function fieldStart(z){
+    rpgLoad();
     FIELD = {
       on: true, z: 0, round: 0, len: 6, x: 0.55, face: 1, hold: false, dir: 1,
       camX: 0, t: 0, hopT: 0, hopDur: 0.46, hop: 0, walkT: 0, intro: 2.6,
-      stars: [], got: 0, need: 0, groundY: S.H * 0.67, gem: '#ffd9a0', label: ''
+      stars: [], got: 0, need: 0, groundY: S.H * 0.67, gem: '#ffd9a0', label: '',
+      hp: rpgHpMax(), hpMax: rpgHpMax(), inv: 0, atkT: 0, atkHold: false, cool: 0,
+      mobs: [], boss: null, bossDown: false, bossShown: false, dead: false, reviveT: 0,
+      flashT: 0, killT: 0
     };
     S.level = Math.max(S.level, FIELD_TOP);
     skyClear();
@@ -4476,7 +4948,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     fieldZone(z || 0);
     S.state = 'playing';
     S.flash = 1;
-    if (elSkill) elSkill.hidden = true;
+    document.body.classList.remove('panel-open');
+    if (panelStart) panelStart.hidden = true;
+    if (panelOver) panelOver.hidden = true;
+    if (startBar) startBar.hidden = true;
+    rpgUI(true);
     banner('✨ 별의 문이 열렸어요 — 별빛이 내려앉은 밤 초원', '#7a5cc0', 3.2);
   }
 
@@ -4489,7 +4965,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     F.len = F.rz.len + F.round * 1.0;
     F.gem = F.rz.gem;
     F.stars = [];
-    var n = F.rz.stars + F.round * 2, i;
+    var n = F.rz.stars + F.round * 2, i, st;
     for (i = 0; i < n; i++){
       F.stars.push({
         x: 1.10 + i * ((F.len - 1.9) / Math.max(1, n - 1)),
@@ -4498,9 +4974,27 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       });
     }
     F.need = n; F.got = 0;
+    F.boss = null; F.bossDown = false; F.bossShown = false;
     F.x = 0.55; F.camX = 0; F.hopT = 0; F.hold = false;
+    F.dead = false; F.reviveT = 0; F.atkT = 0; F.atkHold = false;
+    F.hp = Math.min(F.hpMax, Math.max(1, F.hp));
+    // 몬스터 — 구역이 깊어질수록 수와 세기가 는다
+    var kinds = ['slime', 'bat', 'dokka'];
+    var mn = 3 + Math.min(3, F.round + (z > 0 ? 1 : 0));
+    F.mobs = [];
+    for (i = 0; i < mn; i++){
+      var kd = kinds[(i + z) % kinds.length], base = MOB_KINDS[kd];
+      var hpm = Math.round(base.hp * (1 + F.round * 0.6));
+      F.mobs.push({
+        kind: kd, name: base.name, boss: false,
+        x: 1.35 + i * ((F.len - 2.7) / Math.max(1, mn - 1)),
+        y: 0, hp: hpm, max: hpm, spd: base.spd,
+        atk: base.atk + F.round * 3, hitT: 0, atkT: 0.6,
+        ph: starRand(i + z * 7, 9) * 6.2832, face: -1, dead: false, deadT: 0
+      });
+    }
     var hint = document.getElementById('hint');
-    if (hint) hint.textContent = '좌우를 눌러 걸어가며 ⭐ 별 조각을 모아요';
+    if (hint) hint.textContent = '좌우를 눌러 걷고, ⚔️ 로 별 조각을 삼킨 몬스터를 물리쳐요';
   }
 
   function fieldEnter(){
@@ -4511,7 +5005,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   function fieldPress(lx){
-    var F = FIELD; if (!F) return;
+    var F = FIELD; if (!F || F.dead) return;
     F.hold = true;
     F.dir = (lx < S.W / 2) ? -1 : 1;
     if (F.hopT <= 0){ F.hopT = F.hopDur; }
@@ -4523,11 +5017,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function fieldRelease(){ if (FIELD) FIELD.hold = false; }
 
   function fieldUpdate(dt){
-    var F = FIELD; if (!F) return;
+    var F = FIELD; if (!F || !F.on) return;
     if (F.intro > 0) F.intro = Math.max(0, F.intro - dt);
     if (F.hopT > 0) F.hopT = Math.max(0, F.hopT - dt);
     F.t += dt;
-
+    F.inv = Math.max(0, F.inv - dt);
+    F.atkT = Math.max(0, F.atkT - dt);
+    F.cool = Math.max(0, F.cool - dt);
+    F.flashT = Math.max(0, F.flashT - dt * 2.2);
+    if (F.dead){
+      F.reviveT -= dt;
+      if (F.reviveT <= 0) fieldRevive();
+      rpgHud();
+      return;
+    }
     var dir = F.hold ? F.dir : 0;
     var spd = 0.66;                       // 화면 폭/초
     if (dir !== 0){
@@ -4541,8 +5044,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     } else {
       F.walkT = 0;
     }
-    F.x = skyClamp(F.x, 0.10, F.len - 0.10);
+    // 보스가 살아 있는 동안은 문 앞에서 막힌다
+    var maxX = F.bossDown ? F.len - 0.10 : (F.bossShown ? F.len - 0.46 : F.len - 0.10);
+    F.x = skyClamp(F.x, 0.10, maxX);
     F.hop = (F.hopT > 0) ? Math.sin(Math.PI * (1 - F.hopT / F.hopDur)) * 26 : 0;
+
+    if (F.atkHold && F.atkT <= 0) fieldAttack();
 
     // 별 조각 줍기
     var i, st;
@@ -4551,11 +5058,183 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (st.got) continue;
       if (Math.abs(st.x - F.x) < 0.060) fieldCollect(st);
     }
-    // 초원 끝 문
-    if (F.got >= F.need && F.x > F.len - 0.42) fieldNextZone();
+    // 몬스터·보스
+    fieldMobs(dt);
+    if (!F.bossShown && F.x > F.len - 1.30) fieldBossSpawn();
+    // 초원 끝 문 — 보스를 물리치면 열린다
+    if (F.bossDown && F.x > F.len - 0.16) fieldNextZone();
 
     F.camX += (skyClamp(F.x - 0.38, 0, Math.max(0, F.len - 1)) - F.camX) * (1 - Math.exp(-dt * 6));
     S.camX = 0; S.camXTarget = 0; S.cam = 0; S.camTarget = 0;
+    rpgHud();
+  }
+
+  function fieldMobs(dt){
+    var F = FIELD, i, m;
+    for (i = 0; i < F.mobs.length; i++){
+      m = F.mobs[i];
+      m.hitT = Math.max(0, m.hitT - dt);
+      if (m.dead){ m.deadT = Math.max(0, m.deadT - dt); continue; }
+      var dx = F.x - m.x;
+      m.face = dx >= 0 ? 1 : -1;
+      m.y = Math.sin(F.t * 2.2 + m.ph) * 4;
+      if (Math.abs(dx) > 0.02 && Math.abs(dx) < 0.95 && !F.dead){
+        if (Math.abs(dx) > 0.12) m.x += (dx > 0 ? 1 : -1) * Math.min(m.spd * dt, Math.abs(dx) - 0.11);
+      }
+      m.atkT = Math.max(0, m.atkT - dt);
+      if (!F.dead && Math.abs(dx) < 0.15 && m.atkT <= 0){
+        m.atkT = 1.15;
+        fieldHurt(m.atk);
+      }
+    }
+    // 죽은 몬스터 정리
+    for (i = F.mobs.length - 1; i >= 0; i--) if (F.mobs[i].dead && F.mobs[i].deadT <= 0) F.mobs.splice(i, 1);
+    var b = F.boss;
+    if (b){
+      b.hitT = Math.max(0, b.hitT - dt);
+      if (b.dead){ b.deadT = Math.max(0, b.deadT - dt); if (b.deadT <= 0) F.boss = null; return; }
+      var dxb = F.x - b.x;
+      b.face = dxb >= 0 ? 1 : -1;
+      b.y = Math.sin(F.t * 1.7) * 5;
+      if (!F.dead && Math.abs(dxb) > 0.20 && Math.abs(dxb) < 1.25){
+        b.x += (dxb > 0 ? 1 : -1) * Math.min(b.spd * dt, Math.abs(dxb) - 0.19);
+      }
+      b.atkT = Math.max(0, b.atkT - dt);
+      if (!F.dead && Math.abs(dxb) < 0.26 && b.atkT <= 0){
+        b.atkT = 1.5;
+        fieldHurt(b.atk);
+      }
+    }
+  }
+
+  function fieldAttack(){
+    var F = FIELD;
+    if (!F || !F.on || F.dead || S.state !== 'playing' || F.atkT > 0) return false;
+    F.atkT = 0.30;
+    F.atkDir = F.face;
+    sfx('grab');
+    var i, m, best = null, bd = 9;
+    for (i = 0; i < F.mobs.length; i++){
+      m = F.mobs[i];
+      if (m.dead) continue;
+      var d = Math.abs(m.x - F.x);
+      if (d < 0.27 && d < bd){ bd = d; best = m; }
+    }
+    var b = F.boss;
+    if (b && !b.dead){
+      var db = Math.abs(b.x - F.x);
+      if (db < 0.36 && db < bd){ bd = db; best = b; }
+    }
+    wishAdd('attack', 1);
+    if (!best) return true;
+    var crit = Math.random() < 0.16;
+    var dmg = Math.round(rpgAtk() * (crit ? 1.7 : 1) * (0.92 + Math.random() * 0.18));
+    fieldHit(best, dmg, crit);
+    return true;
+  }
+
+  function fieldHit(m, dmg, crit){
+    var F = FIELD;
+    m.hp -= dmg;
+    m.hitT = 0.22;
+    var px = (m.x - F.camX) * S.W;
+    var py = F.groundY - (m.y || 0) - (m.boss ? 82 : 58);
+    addText(px, py - 12, (crit ? '★' : '') + dmg, crit ? '#ffe06a' : '#ffe9f2');
+    for (var i = 0; i < 4; i++){
+      sparkleShape(px + (Math.random() - 0.5) * 34, py + (Math.random() - 0.5) * 26,
+                   2 + Math.random() * 2.2, crit ? '#ffe06a' : '#fff1b8');
+    }
+    sfx('place');
+    if (m.hp <= 0) fieldMobDie(m);
+  }
+
+  function fieldMobDie(m){
+    var F = FIELD;
+    var sh = m.boss ? 5 : (1 + (F.round > 0 ? 1 : 0) + (F.z > 0 ? 1 : 0));
+    var co = m.boss ? 18 : (2 + F.z);
+    m.dead = true; m.deadT = 0.5;
+    RPG.shards += sh;
+    coinAdd(co);
+    wishAdd('mob', 1);
+    wishAdd('coin', co);
+    if (!m.boss) wishAdd('drop', sh);
+    var px = (m.x - F.camX) * S.W, py = F.groundY - (m.y || 0) - (m.boss ? 100 : 54);
+    addText(px, py - 30, '+' + sh + ' ✦', '#bfe9ff');
+    addText(px + 34, py - 6, '+' + co + ' 🪙', '#ffe9a8');
+    burst(px, py, !!m.boss, !!m.boss);
+    sfx(m.boss ? 'best' : 'level');
+    if (m.boss){
+      F.bossDown = true; F.flashT = 1.0; F.killT = 0.9;
+      banner('🏅 ' + m.name + '을(를) 물리쳤어요 — 초원 끝 문이 열려요', '#b07a1e', 3.4);
+      wishAdd('boss', 1);
+    }
+    rpgSave(); rpgHud(true); coinHud(); updateHud();
+  }
+
+  function fieldHurt(dmg){
+    var F = FIELD;
+    if (F.inv > 0 || F.dead) return;
+    F.inv = 0.85;
+    F.hp -= dmg;
+    F.flashT = Math.max(F.flashT, 0.32);
+    addText((F.x - F.camX) * S.W, F.groundY - 96, '-' + dmg, '#ff9db6');
+    for (var i = 0; i < 3; i++){
+      sparkleShape((F.x - F.camX) * S.W + (Math.random() - 0.5) * 30, F.groundY - 40 + (Math.random() - 0.5) * 30,
+                   2 + Math.random() * 2, '#ffb6c9');
+    }
+    sfx('place');
+    if (F.hp <= 0){
+      F.hp = 0; F.dead = true; F.reviveT = 1.5;
+      banner('💫 쓰러졌어요 — 별빛이 감싸 다시 일으켜 줘요', '#7a5cc0', 2.6);
+    }
+    rpgHud(true);
+  }
+
+  function fieldRevive(){
+    var F = FIELD;
+    F.dead = false;
+    F.hp = Math.round(F.hpMax * 0.6);
+    F.inv = 1.8; F.reviveT = 0;
+    for (var i = 0; i < F.mobs.length; i++) if (!F.mobs[i].dead) F.mobs[i].x = Math.min(F.len - 0.5, F.mobs[i].x + 0.35);
+    if (F.boss && !F.boss.dead) F.boss.x = Math.min(F.len - 0.24, F.boss.x + 0.2);
+    burst((F.x - F.camX) * S.W, F.groundY - 60, true, false);
+    sfx('level');
+    rpgHud(true);
+  }
+
+  function fieldBossSpawn(){
+    var F = FIELD;
+    var B = BOSS_KINDS[F.z % BOSS_KINDS.length];
+    var hp = Math.round(B.hp * (1 + F.z * 0.15));
+    F.boss = { boss: true, kind: B.kind, name: B.name, x: F.len - 0.24, y: 0,
+               hp: hp, max: hp, spd: 0.10, atk: 15 + F.z * 4,
+               hitT: 0, atkT: 1.2, ph: 0, face: -1, dead: false, deadT: 0 };
+    F.bossShown = true;
+    banner('⚠️ ' + B.name + '이(가) 길을 막고 있어요!', '#c0392b', 3.2);
+    sfx('thunder');
+    rpgHud(true);
+  }
+
+  function fieldSkillUse(){
+    var F = FIELD;
+    if (!F || !F.on || F.dead || S.state !== 'playing') return false;
+    if (F.cool > 0) return false;
+    var sk = skillOf();
+    F.cool = Math.max(8, Math.round(sk.cd * 0.55));
+    F.atkT = 0.34; F.atkDir = F.face;
+    var hit = 0, i, m, dmg = Math.round(rpgAtk() * 2.2);
+    for (i = 0; i < F.mobs.length; i++){
+      m = F.mobs[i];
+      if (!m.dead && Math.abs(m.x - F.x) < 0.95){ fieldHit(m, dmg + i * 3, true); hit++; }
+    }
+    if (F.boss && !F.boss.dead && Math.abs(F.boss.x - F.x) < 1.15){ fieldHit(F.boss, dmg * 2, true); hit++; }
+    var px = (F.x - F.camX) * S.W, py = F.groundY - 62;
+    burst(px, py, true, true);
+    S.abGlow = { t: 0.9, color: sk.color };
+    addText(px, py - 46, sk.name, sk.color);
+    sfx('level');
+    rpgHud(true);
+    return hit > 0 || true;
   }
 
   function fieldCollect(st){
@@ -4564,25 +5243,175 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     st.got = true;
     F.got++;
     S.level++;
+    RPG.shards += 1;
+    wishAdd('star', 1);
+    rpgSave();
     burst(px, py, true, false);
-    addText(px, py - 20, '별 조각!', '#ffeeb8');
+    addText(px, py - 20, '별 조각! ✦1', '#ffeeb8');
     sfx('grab');
     updateHud();
     if (F.got >= F.need){
-      addText(S.W * 0.5, S.H * 0.34, '⭐ 다 모았어요! 초원 끝 문으로 걸어가요', '#fff3c4');
+      addText(S.W * 0.5, S.H * 0.34, '⭐ 이 구역 별 조각을 다 모았어요', '#fff3c4');
       sfx('best');
-      S.flash = 0.6;
+      F.flashT = Math.max(F.flashT, 0.5);
     }
+    rpgHud(true);
   }
 
   function fieldNextZone(){
     var F = FIELD;
     var z = F.z + 1;
+    F.hp = Math.min(F.hpMax, F.hp + Math.round(F.hpMax * 0.25));
     fieldZone(z);
+    wishAdd('zone', 1);
     S.flash = 0.9;
     sfx('level');
-    banner('🌙 ' + F.rz.name, '#8f7bd0', 2.8);
+    banner('🌙 ' + F.rz.name + '에 들어왔어요', '#8f7bd0', 2.8);
     burst(S.W * 0.5, S.H * 0.5, true, true);
+    rpgHud(true);
+  }
+
+  /* ---- 몬스터 그리기 — 별 조각을 삼켜 까칠해진 귀여운 친구들 ---- */
+  function drawMobShadow(px, py, r, sc){
+    ctx.save();
+    ctx.globalAlpha = 0.28;
+    ctx.fillStyle = '#0b0918';
+    ctx.beginPath(); ctx.ellipse(px, py + 3, r * sc, 6 * sc, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawMob(m, W, gy, t){
+    var F = FIELD;
+    var px = (m.x - F.camX) * W;
+    if (px < -140 || px > W + 140) return;
+    var sc = (m.boss ? 1.75 : 1) * Math.min(0.92, Math.max(0.62, W / 430));
+    var py = gy - (m.y || 0) - (m.boss ? 6 : 2);
+    drawMobShadow(px, py, m.boss ? 30 : 20, sc);
+    var hit = m.hitT > 0;
+    var deadA = m.dead ? Math.max(0, m.deadT / 0.5) : 1;
+    ctx.save();
+    ctx.globalAlpha = deadA;
+    ctx.translate(px, py - (m.dead ? (0.5 - deadA) * 30 : 0));
+    if (m.dead){ ctx.rotate((1 - deadA) * 0.7); }
+    ctx.scale(sc * (m.face < 0 ? -1 : 1), sc);
+    if (hit){ ctx.translate((Math.random() - 0.5) * 4, (Math.random() - 0.5) * 4); }
+    var bob = Math.sin(t * 2.4 + m.ph) * 2.5;
+    var Z = F.rz;
+    if (m.kind === 'slime'){
+      var g = ctx.createLinearGradient(0, -46 + bob, 0, 4);
+      g.addColorStop(0, hit ? '#fff2f6' : '#9a8fe8');
+      g.addColorStop(0.55, hit ? '#ffd9e6' : '#6a5fc0');
+      g.addColorStop(1, hit ? '#ffbcd2' : '#413a86');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(-30, 2);
+      ctx.bezierCurveTo(-34, -40 + bob, 34, -40 + bob, 30, 2);
+      ctx.quadraticCurveTo(0, 8, -30, 2);
+      ctx.closePath(); ctx.fill();
+      // 구름 덩이
+      ctx.fillStyle = 'rgba(160,150,240,.35)';
+      ctx.beginPath(); ctx.arc(-12, -30 + bob, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9, -34 + bob, 13, 0, Math.PI * 2); ctx.fill();
+      // 삼킨 별
+      drawMoonStar(0, -16 + bob, 3.4, Z.gem, 0.85);
+      // 눈·입
+      ctx.fillStyle = '#1b1436';
+      ctx.beginPath(); ctx.ellipse(-9, -22 + bob, 3.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(9, -22 + bob, 3.2, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(-8, -23.5 + bob, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10, -23.5 + bob, 1.1, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#1b1436'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, -14 + bob, 4.4, 0.2, Math.PI - 0.2); ctx.stroke();
+      // 까칠한 눈썹
+      ctx.beginPath(); ctx.moveTo(-14, -30 + bob); ctx.lineTo(-6, -27 + bob); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(14, -30 + bob); ctx.lineTo(6, -27 + bob); ctx.stroke();
+    } else if (m.kind === 'bat'){
+      var flap = Math.sin(t * 9 + m.ph) * 0.5 + 0.5;
+      ctx.fillStyle = hit ? '#ffd9e6' : '#5a4a8e';
+      // 날개
+      ctx.save();
+      ctx.translate(-14, -26 + bob); ctx.rotate(-0.5 - flap * 0.55);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-26, -12, -30, 12);
+      ctx.quadraticCurveTo(-14, 6, 0, 12); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.translate(14, -26 + bob); ctx.rotate(0.5 + flap * 0.55);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(26, -12, 30, 12);
+      ctx.quadraticCurveTo(14, 6, 0, 12); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      // 몸
+      var bg = ctx.createLinearGradient(0, -46 + bob, 0, 0);
+      bg.addColorStop(0, hit ? '#fff2f6' : '#8f7bd0');
+      bg.addColorStop(1, hit ? '#ffbcd2' : '#4a3f82');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.arc(0, -24 + bob, 17, 0, Math.PI * 2); ctx.fill();
+      // 귀
+      ctx.beginPath(); ctx.moveTo(-13, -36 + bob); ctx.lineTo(-8, -52 + bob); ctx.lineTo(-2, -36 + bob); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(13, -36 + bob); ctx.lineTo(8, -52 + bob); ctx.lineTo(2, -36 + bob); ctx.closePath(); ctx.fill();
+      // 눈
+      ctx.fillStyle = '#ffe9a0';
+      ctx.beginPath(); ctx.ellipse(-6, -26 + bob, 3, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(6, -26 + bob, 3, 4, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2a2145';
+      ctx.beginPath(); ctx.arc(-6, -26 + bob, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(6, -26 + bob, 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#2a2145'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(-3, -16 + bob); ctx.lineTo(0, -13 + bob); ctx.lineTo(3, -16 + bob); ctx.stroke();
+      drawMoonStar(0, -40 + bob, 2.6, Z.gem, 0.7);
+    } else {
+      // 별도깨비 — 뿔 하나, 큰 눈 하나
+      var dg = ctx.createLinearGradient(0, -48 + bob, 0, 2);
+      dg.addColorStop(0, hit ? '#fff2f6' : '#7fd8c4');
+      dg.addColorStop(1, hit ? '#ffbcd2' : '#3a8f86');
+      ctx.fillStyle = dg;
+      ctx.beginPath(); ctx.arc(0, -22 + bob, 20, 0, Math.PI * 2); ctx.fill();
+      // 뿔
+      ctx.fillStyle = '#ffe9a0';
+      ctx.beginPath(); ctx.moveTo(-4, -40 + bob); ctx.lineTo(2, -56 + bob); ctx.lineTo(8, -38 + bob); ctx.closePath(); ctx.fill();
+      // 큰 눈
+      ctx.fillStyle = '#fffdf4';
+      ctx.beginPath(); ctx.arc(2, -26 + bob, 9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#2a2145';
+      ctx.beginPath(); ctx.arc(4, -26 + bob, 4.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(5.6, -27.6 + bob, 1.4, 0, Math.PI * 2); ctx.fill();
+      // 작은 눈
+      ctx.fillStyle = '#2a2145';
+      ctx.beginPath(); ctx.ellipse(-11, -30 + bob, 2.2, 3, 0, 0, Math.PI * 2); ctx.fill();
+      // 입
+      ctx.strokeStyle = '#1b4a44'; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(-2, -12 + bob, 5, 0.15, Math.PI - 0.15); ctx.stroke();
+      // 팔
+      ctx.strokeStyle = hit ? '#ffbcd2' : '#4aa79c'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(-18, -20 + bob); ctx.lineTo(-26, -10 + bob + Math.sin(t * 4 + m.ph) * 3); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(18, -20 + bob); ctx.lineTo(26, -10 + bob - Math.sin(t * 4 + m.ph) * 3); ctx.stroke();
+      drawMoonStar(-14, -44 + bob, 2.6, Z.gem, 0.7);
+    }
+    // 보스 왕관
+    if (m.boss){
+      ctx.fillStyle = '#ffd76a';
+      ctx.beginPath();
+      ctx.moveTo(-14, -46 + bob); ctx.lineTo(-14, -58 + bob); ctx.lineTo(-7, -50 + bob);
+      ctx.lineTo(0, -60 + bob); ctx.lineTo(7, -50 + bob); ctx.lineTo(14, -58 + bob);
+      ctx.lineTo(14, -46 + bob); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff9ec4';
+      ctx.beginPath(); ctx.arc(0, -51 + bob, 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    // 이름·HP 막대 (맞았을 때 또는 보스)
+    if (!m.dead && (m.boss || m.hp < m.max)){
+      var bw = (m.boss ? 88 : 54) * Math.min(1, sc);
+      var bx = px - bw / 2, by = py - (m.boss ? 74 : 66) * sc;
+      ctx.save();
+      ctx.fillStyle = 'rgba(14,10,30,.55)';
+      roundRect(ctx, bx, by, bw, m.boss ? 7 : 5, 4); ctx.fill();
+      var hw = Math.max(0, m.hp / m.max) * (bw - 2);
+      ctx.fillStyle = m.boss ? '#ffb347' : '#ff8fb0';
+      roundRect(ctx, bx + 1, by + 1, hw, (m.boss ? 7 : 5) - 2, 3); ctx.fill();
+      ctx.restore();
+    }
   }
 
   /* ---------------- 밤 초원 그리기 (판타지 들판) ---------------- */
@@ -4808,8 +5637,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.beginPath(); ctx.arc(mx2, my2, 1.8, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 초원 끝 문 — 별 조각을 다 모으면 열린다
-    if (F.got >= F.need){
+    // 몬스터 — 멀리 있는 것부터(문 뒤 → 앞)
+    var mm = F.mobs.slice();
+    if (F.boss) mm.push(F.boss);
+    mm.sort(function(a, b){ return a.x - b.x; });
+    for (i = 0; i < mm.length; i++) drawMob(mm[i], W, gy, t);
+
+    // 초원 끝 문 — 보스를 물리치면 열린다
+    if (F.bossDown){
       var gxp = (F.len - 0.18 - F.camX) * W;
       if (gxp < W + 140){
         var pulse = 0.65 + 0.35 * Math.sin(t * 3.0);
@@ -4843,7 +5678,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 캐릭터 — 별빛에 물든 모습으로 그 자리에서
     var px2 = (F.x - F.camX) * W;
-    var bob = F.hold ? Math.abs(Math.sin(F.walkT * 9)) * 3 : 0;
+    var bob = (F.hold && !F.dead) ? Math.abs(Math.sin(F.walkT * 9)) * 3 : 0;
     var C = charDef();
     var sc2 = Math.min(0.60, Math.max(0.30, (S.BH * 1.12) * 0.72 / 130));   // 계단과 같은 비율
     ctx.save();
@@ -4857,12 +5692,53 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     aura.addColorStop(1, 'rgba(255,236,170,0)');
     ctx.fillStyle = aura;
     ctx.fillRect(px2 - 105, gy - 160, 210, 200);
+    // 별빛 무기 — 강화할수록 크고 밝게 빛난다
+    if (RPG.weap > 0 && !F.dead){
+      ctx.save();
+      ctx.translate(px2 + (F.face < 0 ? -26 : 26), gy - 44 - F.hop - bob);
+      ctx.rotate(F.face < 0 ? -0.42 : 0.42);
+      ctx.globalAlpha = 0.62 + 0.22 * Math.sin(t * 3.2);
+      var wgd = ctx.createLinearGradient(0, -22, 0, 14);
+      wgd.addColorStop(0, 'rgba(255,255,255,.96)');
+      wgd.addColorStop(0.5, 'rgba(186,234,255,.96)');
+      wgd.addColorStop(1, 'rgba(255,214,120,.94)');
+      ctx.fillStyle = wgd;
+      ctx.beginPath();
+      ctx.moveTo(0, -22); ctx.lineTo(3.6, 2); ctx.lineTo(0, 12); ctx.lineTo(-3.6, 2);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(120,150,210,.75)';
+      ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-5, 12); ctx.lineTo(5, 12); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, 12); ctx.lineTo(0, 18); ctx.stroke();
+      ctx.globalAlpha = 0.13;
+      ctx.fillStyle = 'rgba(180,230,255,1)';
+      ctx.beginPath(); ctx.arc(0, -4, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
+    if (F.inv > 0 && !F.dead) ctx.globalAlpha = 0.5 + 0.5 * Math.abs(Math.sin(t * 22));
+    if (F.dead) ctx.globalAlpha = 0.5;
     ctx.translate(px2, gy - F.hop - bob);
+    if (F.dead) ctx.rotate(1.15);
     ctx.scale(sc2 * (F.face < 0 ? -1 : 1), sc2);
     paintPet(ctx, C, 0, 1);
     drawHat(ctx, 0, C);
     ctx.restore();
+    // 공격 궤적 — 휘두른 자리에 초승달 빛
+    if (F.atkT > 0.10 && !F.dead){
+      var aa = Math.min(1, (F.atkT - 0.10) / 0.18);
+      var d2 = (F.atkDir || F.face) < 0 ? -1 : 1;
+      ctx.save();
+      ctx.globalAlpha = aa * 0.9;
+      ctx.strokeStyle = RPG.weap > 0 ? 'rgba(190,235,255,.95)' : 'rgba(255,240,190,.95)';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (d2 > 0) ctx.arc(px2 - 6, gy - 52 - F.hop - bob, 48, -1.05, 1.05);
+      else ctx.arc(px2 + 6, gy - 52 - F.hop - bob, 48, Math.PI - 1.05, Math.PI + 1.05);
+      ctx.stroke();
+      ctx.restore();
+    }
     // 발밑 별빛 반짝
     for (i = 0; i < 2; i++){
       var sa = t * 1.6 + i * 3.1;
@@ -4883,24 +5759,41 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.restore();
     }
 
-    // 화면 위 글씨
+    // 화면 위 글씨 — 지금 구역 이름과 할 일
     ctx.save();
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = '700 16px Jua, Pretendard, sans-serif';
-    var lab = '⭐ 별 조각 ' + F.got + ' / ' + F.need;
+    ctx.font = '700 13px Jua, Pretendard, sans-serif';
+    var lab = '🌙 ' + F.label;
     var lw2 = ctx.measureText(lab).width;
-    roundRect(ctx, W / 2 - lw2 / 2 - 15, 186, lw2 + 30, 31, 16);
-    ctx.fillStyle = 'rgba(18,14,40,.60)'; ctx.fill();
-    ctx.fillStyle = '#ffeeb8';
-    ctx.fillText(lab, W / 2, 202);
-    ctx.font = '700 12.5px Pretendard, sans-serif';
-    ctx.fillStyle = 'rgba(226,218,255,.78)';
-    ctx.fillText(F.label, W / 2, 229);
+    roundRect(ctx, W / 2 - lw2 / 2 - 14, 176, lw2 + 28, 26, 13);
+    ctx.fillStyle = 'rgba(18,14,40,.55)'; ctx.fill();
+    ctx.fillStyle = 'rgba(232,226,255,.92)';
+    ctx.fillText(lab, W / 2, 189);
+    var lab2 = F.bossDown ? '문이 열렸어요 — 오른쪽 끝으로 걸어가요'
+                          : (F.bossShown ? '보스를 물리치면 문이 열려요'
+                                         : ('별 조각 ' + F.got + '/' + F.need + ' · 몬스터를 물리쳐요'));
+    ctx.font = '700 11px Pretendard, sans-serif';
+    ctx.fillStyle = 'rgba(210,200,245,.74)';
+    ctx.fillText(lab2, W / 2, 212);
     ctx.restore();
 
+    // 맞고·죽이는 순간의 섬광
+    if (F.flashT > 0){
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.45, F.flashT * 0.42);
+      var fg2 = ctx.createRadialGradient(W / 2, H * 0.45, 8, W / 2, H * 0.45, H * 0.72);
+      fg2.addColorStop(0, 'rgba(255,246,210,.95)');
+      fg2.addColorStop(1, 'rgba(255,220,160,0)');
+      ctx.fillStyle = fg2; ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    // 밤 초원에서는 배너를 HUD·보스 막대 아래로 내린다
+    S.bannerOffY = ((F.boss && !F.boss.dead) ? 112 : 102) - S.H * 0.11;
     drawSparks();
     drawTexts(theme());
     drawBanner();
+    S.bannerOffY = 0;
   }
 
   /* ---- 하늘 발판 그리기 ---- */
@@ -5646,12 +6539,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function skillOf(C){ return SKILL[(C || charDef()).id] || SKILL.bun; }
   function updateSkillHud(pop){
     if (!elSkill) return;
-    if (!skyOn()){ elSkill.hidden = true; return; }
+    if (!skyOn() && !fieldOn()){ elSkill.hidden = true; return; }
     elSkill.hidden = false;
     var sk = skillOf();
     if (elSkIco) elSkIco.textContent = sk.icon;
     if (elSkNm) elSkNm.textContent = sk.name;
-    var cd = SKY.cool || 0;
+    var cd = skyOn() ? (SKY.cool || 0) : ((FIELD && FIELD.cool) || 0);
     elSkill.classList.toggle('is-cool', cd > 0);
     if (elSkCd){
       elSkCd.hidden = cd <= 0;
@@ -5661,12 +6554,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (pop){ elSkill.classList.remove('pop'); void elSkill.offsetWidth; elSkill.classList.add('pop'); }
   }
   function updateSkillCoolEveryFrame(){
-    if (!elSkCd || !skyOn() || !SKY) return;
-    var cd = SKY.cool || 0;
+    if (!elSkCd) return;
+    if (!skyOn() && !fieldOn()) return;
+    var cd = skyOn() ? (SKY.cool || 0) : ((FIELD && FIELD.cool) || 0);
     var n = cd > 0 ? String(Math.ceil(cd)) : '';
     if (elSkCd.textContent !== n){ elSkCd.textContent = n; elSkCd.hidden = cd <= 0; elSkill.classList.toggle('is-cool', cd > 0); }
   }
   function skySkillUse(){
+    if (fieldOn()) return fieldSkillUse();          // 밤 초원에서는 초원 스킬로
     var k = SKY;
     if (!k || S.state !== 'playing') return false;
     if (k.cool > 0) return false;
@@ -5786,6 +6681,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = 0; S.squash = 0;
     S.streak = 0; S.newBest = false; S.hintDone = false;
     S.celebrate = 0;                 // 레벨업 축하 동안 다음 계단을 잠깐 멈춘다
+    S.dad381 = false;                // 381층 돌파 축하는 한 판에 한 번
     S.roundBest = S.best;            // 이 판을 시작할 때의 최고 기록(새 기록 판정용)
     S.shield = 0; S.flash = 0;
     updateShieldHud();
@@ -5818,6 +6714,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     petHome();
     FIELD = null;                            // 밤 초원에서 놀다 다시 시작하면 초원은 닫힌다
+    rpgUI(false);
     if (startFloor >= SKY_FROM) skyStart(startFloor); else skyClear();
     spawnMover();
     updateHud();
@@ -5983,6 +6880,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     S.level++;
+    if (S.level === 382 && !S.dad381) dadBreak();      // 381층의 아빠 기록을 넘는 순간
     var perfect = !rescued && ow >= Math.min(m.w, below.w) - 0.012; // 잘 맞췄으면 완벽
     var nextStreak = perfect ? S.streak + 1 : 0;
     var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 : 0;   // 완벽 3연속 — 폭 보너스
@@ -6937,7 +7835,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     // 하늘 발판 — 발판·캐릭터 이동과 카메라 목표를 여기서 정한다
-    if (skyOn()){ skyUpdate(dt); updateSkillCoolEveryFrame(); }
+    if (skyOn() || fieldOn()) updateSkillCoolEveryFrame();
     // 밤 초원 — 걸어 다니며 별 조각 줍기
     if (fieldOn()) fieldUpdate(dt);
 
@@ -9639,6 +10537,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!b) return;
     var a = Math.min(1, b.life * 5, (b.max - b.life) * 3);
     if (a <= 0) return;
+    var by = S.H * 0.11 + (S.bannerOffY || 0);
     ctx.save();
     ctx.globalAlpha = Math.min(1, a);
     ctx.font = '700 15px system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif';
@@ -9646,10 +10545,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.textBaseline = 'middle';
     var bw = ctx.measureText(b.text).width + 36;
     ctx.fillStyle = 'rgba(255,255,255,.86)';
-    roundRect(ctx, S.W / 2 - bw / 2, S.H * 0.11, bw, 32, 16);
+    roundRect(ctx, S.W / 2 - bw / 2, by, bw, 32, 16);
     ctx.fill();
     ctx.fillStyle = b.color || '#d9435e';
-    ctx.fillText(b.text, S.W / 2, S.H * 0.11 + 17);
+    ctx.fillText(b.text, S.W / 2, by + 17);
     ctx.restore();
   }
 
@@ -10930,6 +11829,212 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       belly:'rgba(255,244,228,.7)', cheek:'rgba(255,140,120,.36)', paw:'#fbeedd',
       nose:'#e08a7a', ink:'#3a2b26', earIn:'rgba(255,190,170,.75)', tail:'#f7e8d6' }
   ];
+  /* ---------------- 무너진 별계단 — 세계관 도감 ----------------
+     병수 님이 2026-12-13 직접 써서 보내준 세계관(프롤로그·381층 아빠·15명 친구)을
+     시작 화면 [📖 세계관] 도감과 캐릭터 상세 창에서 읽을 수 있게 한 곳에 모아 둔다. */
+  var LORE_PROLOGUE = '어느 겨울밤, 하늘에서 별빛 축제를 여는 거대한 계단이 무너졌어. '
+    + '계단 조각인 블록들은 좌우로 흩어져 날아다니고, 별과 사탕, 선물 상자도 함께 떨어졌지. '
+    + '탑을 쌓아 하늘 문까지 올라가면 잃어버린 소원 하나를 되찾을 수 있다는 전설이 생겼고, '
+    + '친구들은 각자 다른 이유로 블록타워에 오르기 시작했어. '
+    + '50층마다 블록 모양이 바뀌는 건 하늘의 구역이 달라지기 때문이고, '
+    + '비밀 친구들은 각자의 봉인이 풀릴 때만 모습을 드러내.';
+  var LORE_DAD = '그리고 순위표 1위, 381층의 아빠는 이 세계에서 전설의 등반자로 불려. '
+    + '친구들이 탑에 오르는 이유 중 하나는 그 기록을 넘어서는 거고, 다른 하나는 각자의 소원을 되찾는 거야.';
+  var LORE = {
+    bun: { ico: '🥟',
+      story: '겨울 시장 찜통의 막내. 식어 가는 게 두려워 따뜻하게 살기로 결심했어요. 몸에서 모락모락 김을 내뿜어 공중에서 한 번 더 톡! 뛰어올라요.',
+      wish: '하늘의 태양빛을 떼어 와 모두가 따뜻한 찐빵 가게를 여는 것',
+      evo: '구름 → 천사 → 전설의 찐빵' },
+    macaron: { ico: '🍭',
+      story: '색을 잃은 마카롱. 딸기·민트·블루베리 빛을 하나씩 되찾으며 자기만의 맛을 찾아가요. 달콤한 향으로 별을 스르르 끌어당겨요.',
+      wish: '별가루를 모아 세상에 하나뿐인 맛을 만드는 것' },
+    donut: { ico: '🍩',
+      story: '가운데 구멍이 비어 부족하다고 생각했지만, 구멍 덕분에 바람이 지나가 더 멀리 구름까지 갈 수 있었어요. 밟은 계단이 넓어져 뒤에 오는 친구들을 도와요.',
+      wish: '정상에서 빈 구멍에 별 하나를 끼워 넣는 것' },
+    bear: { ico: '🐻',
+      story: '겨울잠에서 깼을 때 꿀단지에 별이 박혀 있었어요. 처음엔 꿀을 지키려 했지만, 이내 친구들을 지키는 대장으로 자라요. 꿀단지 별은 방어가 두 개.',
+      wish: '꿀단지 별의 힘으로 친구들을 지키는 숲의 곰왕이 되는 것',
+      evo: '숲의 곰왕 → 천상의 곰 → 태고의 곰신' },
+    cat: { ico: '🐱',
+      story: '골목 탐정 고양이. 아홉 목숨 중 여덟 개를 썼다고 주장하지만, 실은 고양이 착지 덕분에 살아남았어요. 해적·닌자·왕실 고양이를 거쳐 마지막 목숨을 걸고 하늘 문 너머를 확인하려 와요. 츤데레.',
+      wish: '마지막 목숨을 걸고 하늘 문 너머를 확인하는 것' },
+    rabbit: { ico: '🐰',
+      story: '달토끼의 후손이지만 땅에서 자랐어요. 달의 중력으로 깡총! 아주 높이 뛰어올라요.',
+      wish: '달로 돌아가는 게 아니라, 달과 땅을 잇는 계단을 완성해 언제든 오갈 수 있게 만드는 것' },
+    jelly: { ico: '🍮',
+      story: '형태가 없어 고민하다가 말랑한 그대로를 받아들였어요. 말랑 감속으로 서두르지 않고, 절대 부서지지 않아요.',
+      wish: '말랑한 그대로도 충분하다는 걸 온 세상에 보여 주는 것' },
+    astro: { ico: '🚀',
+      story: '지구에 불시착한 새싹 우주인. 무중력 유영으로 허공을 느긋하게 떠요.',
+      wish: '꼭대기에서 고향 별에 신호를 보내고, 지구 친구들과 고향 별을 잇는 다리를 놓는 것',
+      evo: '은하 탐험가 → 코스믹 → 성운 우주인 군주' },
+    fluffy: { ico: '☁️',
+      story: '구름에서 태어난 소원 선물 배달부. 흩어진 선물을 되찾으려 선물 자석을 지닌 채 올라요.',
+      wish: '세상 모든 소원을 제자리로 돌려놓는 것',
+      evo: '솜사탕 → 무지개 → 별빛 → 전설의 몽실이' },
+    fox: { ico: '🦊',
+      story: '꼬리 하나뿐인 아기 여우. 꼬리치기로 블록을 밀어내요. 장난으로 올랐다가 진심으로 친구를 돕게 되고, 아홉 꼬리가 될 때 함께 오른 친구들이 더 중요함을 깨달아요.',
+      wish: '아홉 꼬리보다 함께 오른 친구들과 정상에서 웃는 것',
+      evo: '황금 → 별빛 → 전설의 여우' },
+    gold: { ico: '✨',
+      story: '하늘 선물 공장의 관리자. 큰 선물 상자 5개에 봉인되어 있어요. 요정 가루를 다루고, 겉은 도도하지만 선물 받는 사람들의 표정을 보는 게 제일 행복해요.',
+      wish: '세상 모든 사람에게 선물이 닿게 하는 것' },
+    dragon: { ico: '🐉',
+      story: '100층 위 구름 속에서 백 년 동안 잠들어 외로웠던 용. 최고 100층을 쌓으면 깨어나요. 용의 불꽃은 아직 서툴러요 — 친구가 처음이라서요.',
+      wish: '전설의 용왕이 되어 하늘 문의 문지기로, 다시는 혼자가 아니게 되는 것' },
+    kong: { ico: '🌱',
+      story: '하늘까지 자랐던 콩 줄기의 마지막 씨앗. 별을 먹을 때마다 줄기가 자라 계단이 넓어져요.',
+      wish: '다시 한 번 하늘과 땅을 잇는 것' },
+    snow: { ico: '⛄',
+      story: '봄이 오면 녹을까 두려워 겨울 별을 찾으러 올라와요. 미션을 5번 성공하면 봉인이 풀리고, 5층마다 눈덩이 선물을 굴려 줘요.',
+      wish: '빙하신이 되어 녹지 않는 겨울의 수호자가 되는 것' },
+    burger: { ico: '🍔',
+      story: '문 닫은 버거 가게의 마스코트. 작은 사탕 30개를 모으면 봉인이 풀려요. 버거 파티를 여는 특기가 있어요.',
+      wish: '전설의 버거가 되어 하늘에서 다 같이 나눠 먹는 가장 큰 파티를 여는 것' }
+  };
+  /* 캐릭터별 소원 퀘스트 — 초원에서 채우는 목표.
+     src: mob(몬스터 처치) boss(보스 처치) star(별 조각) drop(별가루) attack(공격) zone(구역 도달) */
+  var WISH = {
+    bun:     { ico: '☀️', name: '태양빛 불씨',   line: '따뜻한 찐빵 가게를 열 태양빛 불씨를 보스에게서 가져와요', src: 'boss',   goal: 3 },
+    macaron: { ico: '🍬', name: '별가루',       line: '세상 하나뿐인 맛을 만들 별가루를 모아요',               src: 'drop',   goal: 10 },
+    donut:   { ico: '🕳️', name: '구멍에 끼울 별', line: '은하수 너머까지 걸어가 정상의 별을 찾아요',             src: 'zone',   goal: 3 },
+    bear:    { ico: '🍯', name: '꿀단지 지킴이', line: '친구들을 지키며 몬스터를 여섯 번 물리쳐요',             src: 'mob',    goal: 6 },
+    cat:     { ico: '🐾', name: '마지막 목숨',   line: '마지막 목숨을 걸고 보스를 두 번 넘어서요',             src: 'boss',   goal: 2 },
+    rabbit:  { ico: '🌉', name: '달과 땅의 계단', line: '별 조각 열 개를 모아 계단을 이어요',                  src: 'star',   goal: 10 },
+    jelly:   { ico: '🫧', name: '말랑한 용기',   line: '부서지지 않는 말랑함으로 보스를 두 번 물리쳐요',         src: 'boss',   goal: 2 },
+    astro:   { ico: '📡', name: '고향 별 신호',  line: '고향 별에 보낼 별가루 여덟 개를 모아요',                 src: 'drop',   goal: 8 },
+    fluffy:  { ico: '🎁', name: '흩어진 선물',   line: '몬스터가 삼킨 선물을 다섯 번 되찾아요',                 src: 'mob',    goal: 5 },
+    fox:     { ico: '🌀', name: '꼬리치기 연습', line: '꼬리 대신 ⚔️ 로 서른 번 휘둘러요',                    src: 'attack', goal: 30 },
+    gold:    { ico: '✨', name: '선물 공장 재가동', line: '공장을 돌릴 코인 예순 개를 모아요',                  src: 'coin',   goal: 60 },
+    dragon:  { ico: '🔥', name: '백 년 잠 깨우기', line: '잠을 깨울 만큼 보스를 세 번 물리쳐요',                src: 'boss',   goal: 3 },
+    kong:    { ico: '🌉', name: '하늘과 땅',     line: '두 번째 구역까지 걸어가 길을 이어요',                   src: 'zone',   goal: 2 },
+    snow:    { ico: '❄️', name: '겨울 별가루',   line: '녹지 않을 겨울 별가루 열둘을 모아요',                    src: 'drop',   goal: 12 },
+    burger:  { ico: '🍔', name: '파티 재료',     line: '버거 파티 재료를 몬스터에게서 여덟 번 받아 와요',         src: 'mob',    goal: 8 }
+  };
+  function loreOf(C){
+    return LORE[(C || charDef()).id] || { ico: '✨', story: '아직 이야기가 전해지지 않았어요.', wish: '하늘 문 너머에서 소원을 찾는 것' };
+  }
+  function wishNo(cid){ return Math.max(0, (RPG.q && RPG.q[cid]) | 0); }
+  function wishGoal(cid){ var w = WISH[cid]; return w ? w.goal : 1; }
+  function wishDone(cid){ return !!(RPG.qd && RPG.qd[cid]); }
+  function wishOf(C){ return WISH[(C || charDef()).id] || WISH.bun; }
+  function wishAdd(src, n){
+    var C = charDef(), cid = C.id;
+    if (wishDone(cid)) return;
+    var w = WISH[cid];
+    if (!w || w.src !== src) return;
+    var before = wishNo(cid);
+    var now = Math.min(w.goal, before + (n || 1));
+    if (now === before) return;
+    RPG.q[cid] = now;
+    if (now >= w.goal) wishFinish(cid);
+    else rpgSave();
+  }
+  function wishFinish(cid){
+    var w = WISH[cid], C = charById(cid);
+    if (!w || !C) return;
+    RPG.qd[cid] = 1; RPG.q[cid] = w.goal;
+    RPG.shards += 6;
+    coinAdd(40);
+    rpgSave();
+    bannerNow('🌟 ' + C.name + '의 소원을 이루었어요! 코인 40 · 별가루 6', '#b07a1e', 4.4);
+    if (FIELD && FIELD.on){ burst(S.W * 0.5, S.H * 0.46, true, true); FIELD.flashT = 1.0; }
+    sfx('best');
+    if (typeof rpgHud === 'function') rpgHud(true);
+    if (typeof updateHud === 'function') updateHud();
+  }
+
+  function buildWorldbook(){
+    var body = document.getElementById('wb-body');
+    if (!body) return;
+    var h = '';
+    h += '<div class="wb-sec"><div class="st">❄️ 프롤로그</div><p>' + LORE_PROLOGUE + '</p></div>';
+    h += '<div class="wb-sec wb-dad"><div class="st">🏆 전설의 등반자</div>'
+       + '<p class="big">순위표 1위 · 381층의 아빠</p><p>' + LORE_DAD + '</p></div>';
+    h += '<div class="wb-sec"><div class="st">🌟 15명의 친구들</div>'
+       + '<p>50층마다 블록 모양이 바뀌는 건 하늘의 구역이 달라지기 때문이에요. 비밀 친구는 각자의 봉인이 풀릴 때만 모습을 드러내요.</p></div>';
+    h += '<ul class="wb-list">';
+    for (var i = 0; i < CHARS.length; i++){
+      var C = CHARS[i], L = loreOf(C);
+      h += '<li class="wb-item" id="lore-' + C.id + '">'
+         + '<div class="wb-row"><span class="wb-ico">' + L.ico + '</span><span class="wb-nm">' + C.name + '</span>'
+         + '<span class="wb-badge" id="wb-badge-' + C.id + '"></span></div>'
+         + '<p class="wb-story">' + L.story + '</p>'
+         + '<p class="wb-wish">💫 소원 · ' + L.wish + '</p>'
+         + (L.evo ? '<p class="wb-wish wb-evo">🌱 ' + L.evo + '</p>' : '')
+         + '<p class="wb-wish wb-lock" id="wb-lock-' + C.id + '"></p>'
+         + '</li>';
+    }
+    h += '</ul>';
+    body.innerHTML = h;
+    loreRefresh();
+  }
+  function loreRefresh(){
+    for (var i = 0; i < CHARS.length; i++){
+      var C = CHARS[i];
+      var item = document.getElementById('lore-' + C.id);
+      var badge = document.getElementById('wb-badge-' + C.id);
+      if (!item || !badge) continue;
+      var locked = charLocked(C);
+      item.className = 'wb-item' + (locked ? ' lock' : '');
+      badge.className = 'wb-badge' + (locked ? ' lock' : '');
+      badge.textContent = locked ? '🔒 잠김' : (C.secret ? '🔓 비밀 친구' : '함께 걷는 중');
+      var lock = document.getElementById('wb-lock-' + C.id);
+      if (lock){
+        if (locked && C.secret){
+          lock.textContent = '🔒 봉인 ' + Math.min(secretGot(C), C.secret.n) + '/' + C.secret.n + ' · ' + C.secret.hint;
+          lock.style.display = '';
+        } else { lock.textContent = ''; lock.style.display = 'none'; }
+      }
+    }
+  }
+  function loreOpen(focusId){
+    var m = document.getElementById('worldbook');
+    if (!m) return;
+    if (!m.getAttribute('data-built')){ buildWorldbook(); m.setAttribute('data-built', '1'); }
+    loreRefresh();
+    m.hidden = false;
+    if (focusId){
+      var el = document.getElementById('lore-' + focusId);
+      if (el){
+        setTimeout(function(){
+          try { el.scrollIntoView({ block: 'center' }); } catch(e){}
+          el.classList.add('flash');
+          setTimeout(function(){ el.classList.remove('flash'); }, 1800);
+        }, 90);
+      }
+    }
+  }
+  function loreClose(){ var m = document.getElementById('worldbook'); if (m) m.hidden = true; }
+
+  /* 381층 — 전설의 등반자(아빠) 기록을 넘는 순간 */
+  var dadTimer = 0;
+  function dadBreak(){
+    if (S.dad381) return;
+    S.dad381 = true;
+    bannerNow('🏆 전설의 등반자(아빠) 381층 기록 돌파!', '#b07a1e', 3.6);
+    S.flash = 1.0;
+    for (var i = 0; i < 5; i++) burst(S.W * (0.16 + i * 0.17), S.H * 0.30, true, i === 2);
+    sfx('best');
+    var box = document.getElementById('dad-cele');
+    if (box){
+      box.hidden = false;
+      clearTimeout(dadTimer);
+      dadTimer = setTimeout(function(){ box.hidden = true; }, 3800);
+    }
+  }
+  (function wireLore(){
+    function on(id, fn){
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); fn(); });
+    }
+    on('btn-lore', function(){ loreOpen(); });
+    on('wb-close', function(){ loreClose(); });
+    on('cs-lore', function(){ var id = sheetId; closeCharSheet(); loreOpen(id); });
+    var m = document.getElementById('worldbook');
+    if (m) m.addEventListener('click', function(e){ if (e.target === m) loreClose(); });
+  })();
+
   var CHAR_KEY = KEY_PREFIX + 'char';
   var charId = 'rabbit';
   function charById(id){
@@ -11290,6 +12395,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (csEvo) csEvo.textContent = evoName(C, tier) + (U.shift > 0 ? ' · 별빛 +' + U.shift : '');
     var bestF = myBest(), bestLv = levelOf(Math.max(1, bestF));
     if (csSub) csSub.textContent = '지금 Lv.' + lvNow + ' · 최고 Lv.' + bestLv + ' (' + bestF + '층)';
+    // 세계관 — 그 친구의 이야기와 소원 (2~3줄)
+    if (csStory){
+      var L = loreOf(C);
+      csStory.innerHTML = '<span class="bt">📖 이야기</span><span class="bl">' + L.story + '</span>'
+        + '<span class="bn">💫 소원 · ' + L.wish + '</span>';
+    }
     // 9단계 진행
     if (csStages){
       var h = '';
@@ -12333,7 +13444,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (e.code === 'Space' || e.code === 'Enter'){
       e.preventDefault();
       if (S.state === 'playing'){
-        if (fieldOn()) fieldPress(S.W * 0.5);
+        if (fieldOn()) fieldAttack();
         else if (skyOn()){ if (SKY.plat) skyJump(); }
         else petJumpStart();
       }
@@ -12358,7 +13469,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       elSkill.addEventListener('click', function(e){ e.stopPropagation(); skySkillUse(); });
     }
     if (!charSheet || !csClose) return;
-    [charSheet, csClose, csPick, csPrev, csNext].forEach(function(el){
+    [charSheet, csClose, csPick, csPrev, csNext, csStory, csLoreBtn].forEach(function(el){
       if (!el) return;
       el.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
     });
@@ -12601,10 +13712,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var m = document.getElementById('btn-moon-test');
     if (m) m.addEventListener('click', function(e){
       e.stopPropagation();
-      testFloor = SKY_FROM;             // ④ 밤 초원으로 바로
+      testFloor = SKY_FROM;             // ④ 밤 초원 RPG로 바로
       startGame();
       S.level = FIELD_TOP;
       fieldEnter();
+    });
+    var bd = document.getElementById('btn-dad-test');
+    if (bd) bd.addEventListener('click', function(e){
+      e.stopPropagation();
+      testFloor = 381;                  // ⑤ 381층 — 한 칸 오르면 전설의 등반자 기록 돌파
+      startGame();
     });
   })();
   document.getElementById('btn-again').addEventListener('click', function(){
@@ -13003,16 +14120,63 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return { on: true, zone: FIELD.z, round: FIELD.round, label: FIELD.label,
                x: +FIELD.x.toFixed(3), len: +FIELD.len.toFixed(2), camX: +FIELD.camX.toFixed(2),
                got: FIELD.got, need: FIELD.need, level: S.level, state: S.state,
+               hp: Math.round(FIELD.hp), hpMax: FIELD.hpMax, dead: !!FIELD.dead,
+               boss: FIELD.boss ? { name: FIELD.boss.name, hp: FIELD.boss.hp, max: FIELD.boss.max } : null,
+               bossDown: !!FIELD.bossDown, shards: RPG.shards, coins: coinTotal,
+               mobs: FIELD.mobs.map(function(m){ return { k: m.kind, x: +m.x.toFixed(2), hp: m.hp, max: m.max, dead: !!m.dead }; }),
+               hud: { hp: (rpgEl('rpg-hp-txt') || {}).textContent,
+                      quest: (rpgEl('rpg-quest-txt') || {}).textContent,
+                      boss: !(rpgEl('rpg-boss') || {}).hidden,
+                      atkBtn: !(rpgEl('rpg-boss') || {}).hidden,
+                      skill: (elSkNm || {}).textContent,
+                      shown: !(rpgEl('rpg-hud') || {}).hidden },
                stars: FIELD.stars.map(function(s){ return { x: +s.x.toFixed(2), got: s.got }; }) };
     },
+    rpgInfo: function(){
+      var C = charDef(), w = WISH[C.id];
+      return { char: C.id, atk: rpgAtk(), hp: rpgHpMax(), shards: RPG.shards, coins: coinTotal,
+               lv: { atk: RPG.atk, hp: RPG.hp, weap: RPG.weap },
+               cost: { atk: rpgCost('atk'), hp: rpgCost('hp'), weap: rpgCost('weap') },
+               quest: w ? { name: w.name, src: w.src, no: wishNo(C.id), goal: w.goal, done: wishDone(C.id) } : null,
+               saved: (function(){ try { return LS.getItem('blockTower.rpg'); } catch(e){ return null; } })() };
+    },
+    rpgAttack: function(){ if (FIELD) FIELD.atkT = 0; return fieldAttack(); },
+    rpgSkill: function(){ if (FIELD) FIELD.cool = 0; return fieldSkillUse(); },
+    rpgAt: function(x){ if (!FIELD) return -1; FIELD.x = x; return FIELD.x; },
+    rpgHurt: function(n){ if (FIELD){ FIELD.inv = 0; fieldHurt(n); } return FIELD ? Math.round(FIELD.hp) : -1; },
+    rpgKillAll: function(){
+      if (!FIELD) return 0;
+      var n = 0, i;
+      for (i = FIELD.mobs.length - 1; i >= 0; i--){ var m = FIELD.mobs[i]; if (!m.dead){ fieldMobDie(m); n++; } }
+      if (FIELD.boss && !FIELD.boss.dead){ fieldMobDie(FIELD.boss); n++; }
+      return n;
+    },
+    fieldExit: function(){ fieldExit(); return !FIELD; },
+    rpgShop: function(open){ if (open === false) rpgShopClose(); else rpgShopOpen();
+      return { shown: !(rpgEl('rpg-shop') || {}).hidden, rows: (rpgEl('shop-rows') || {}).innerText || '' }; },
+    rpgBuy: function(kind){ return rpgBuy(kind); },
+    rpgState: function(o){ for (var k in o){ if (Object.prototype.hasOwnProperty.call(o, k)) RPG[k] = o[k]; } rpgSave(); return RPG; },
+    rpgReset: function(){ try { LS.removeItem('blockTower.rpg'); } catch(e){} rpgLoad(); return RPG; },
+    loreOpen: function(id){ loreOpen(id); return !(document.getElementById('worldbook') || {}).hidden; },
+    loreClose: loreClose,
+    loreInfo: function(){
+      var m = document.getElementById('worldbook');
+      return { shown: !!(m && !m.hidden), items: (document.getElementById('wb-body') || {}).innerText || '',
+               locked: CHARS.map(function(c){ return { id: c.id, lock: charLocked(c) }; }) };
+    },
+    dad: function(){ return { cleared: !!S.dad381, shown: !(document.getElementById('dad-cele') || {}).hidden, level: S.level }; },
+    dadGo: function(){ dadBreak(); return !!S.dad381; },
     moonStart: function(z){ if (!FIELD) S.level = FIELD_TOP; fieldStart(z || 0); return FIELD ? FIELD.z : -1; },
-    moonWalk: function(dir, sec){                 // 검사용 — 걷기만 흉내낸다
+    moonWalk: function(dir, sec, noFight){        // 검사용 — 걷기만 흉내낸다
       if (!FIELD) return null;
       var n = Math.round((sec || 1) * 60), i;
       FIELD.hold = true; FIELD.dir = dir < 0 ? -1 : 1;
+      FIELD.inv = noFight ? 99999 : FIELD.inv;
       for (i = 0; i < n; i++) fieldUpdate(1 / 60);
       FIELD.hold = false;
-      return { x: +FIELD.x.toFixed(3), got: FIELD.got, need: FIELD.need, zone: FIELD.z, level: S.level };
+      if (noFight) FIELD.inv = 0;
+      return { x: +FIELD.x.toFixed(3), got: FIELD.got, need: FIELD.need, zone: FIELD.z, level: S.level,
+               hp: Math.round(FIELD.hp), dead: !!FIELD.dead };
     },
     skyPut: function(floor, u){ if (!SKY) return null; SKY.plat = null; SKY.y = floor; SKY.baseY = floor; SKY.x = u; SKY.vx = 0; SKY.vy = 0; return true; },
     skyPlats: function(n){

@@ -1,6 +1,6 @@
 /* 블록타워 하늘 계단 테스트판 — 라이브(dj-family-v77)와 캐시가 섞이지 않도록 따로 둡니다.
    네트워크 우선: 열 때마다 새 파일을 받고, 인터넷이 없을 때만 저장해 둔 것을 씁니다. */
-var CACHE = 'dj-family-stair-test-2';
+var CACHE = 'dj-family-stair-test-3';
 var ASSETS = ['./', 'index.html', 'sw.js'];
 
 self.addEventListener('install', function (e) {

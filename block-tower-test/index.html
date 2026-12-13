@@ -4682,6 +4682,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       skyDrawOne(p, skyPos(p, t), pal, dark, t);
     }
     skyDrawFireflies(t, dark);
+    // 계단 꼭대기 — '별의 문' (마지막 발판 위에 열려 있다)
+    var gtop = null;
+    for (i = 0; i < SKY.plats.length; i++) if (SKY.plats[i].floor >= FIELD_TOP){ gtop = SKY.plats[i]; break; }
+    if (gtop){
+      var gpos = skyPos(gtop, t);
+      if (gpos.alive) skyDrawGate(sx(gpos.u), blockTopY(gpos.y) - 2);
+    }
     if (SKY.helper){
       var h = SKY.helper;
       var vis = Math.min(1, (h.max - h.t) / 0.5);
@@ -4702,6 +4709,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.restore();
       }
     }
+  }
+
+  // 계단 꼭대기의 '별의 문' — 넘으면 밤 초원으로
+  function skyDrawGate(cx, sy){
+    var r = Math.min(S.W * 0.30, 126), pulse = 0.6 + 0.4 * Math.sin(S.time * 2.4);
+    ctx.save();
+    var g = ctx.createRadialGradient(cx, sy - r * 0.35, 4, cx, sy - r * 0.35, r * 1.6);
+    g.addColorStop(0, 'rgba(255,247,205,' + (0.40 * pulse).toFixed(3) + ')');
+    g.addColorStop(0.5, 'rgba(205,220,255,.12)');
+    g.addColorStop(1, 'rgba(190,205,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(cx - r * 1.8, sy - r * 2.0, r * 3.6, r * 2.7);
+    ctx.strokeStyle = 'rgba(255,250,220,' + (0.15 + 0.75 * pulse).toFixed(3) + ')';
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(cx, sy, r, Math.PI, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, sy, r * 0.86, Math.PI, Math.PI * 2); ctx.stroke();
+    for (var gi = 0; gi < 6; gi++){
+      var a = S.time * 0.8 + gi * 1.05;
+      drawMoonStar(cx + Math.cos(a) * r * 0.58, sy - r * 0.40 + Math.sin(a) * r * 0.30, 3, '#fff6d0', 0.30 + 0.30 * pulse);
+    }
+    ctx.font = '700 13px Jua, Pretendard, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(255,246,214,' + (0.55 + 0.35 * pulse).toFixed(3) + ')';
+    ctx.fillText('별의 문', cx, sy - r * 0.92);
+    ctx.restore();
   }
 
   function skyDrawOne(p, pos, pal, dark, t){

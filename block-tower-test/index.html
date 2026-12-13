@@ -310,8 +310,13 @@
   .sky-test-box .sky-test-btn:last-child{margin-bottom:0}
   /* 별빛 코인 — 모은 개수와 바로 쓰는 단추 */
   .coin-bar{
-    position:absolute;left:0;right:0;top:146px;z-index:11;
-    display:flex;justify-content:center;align-items:center;gap:6px;pointer-events:none;
+    position:absolute;left:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:11;
+    display:flex;align-items:center;gap:5px;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 110px);
+  }
+  @media (max-width: 360px){
+    .coin-bar{gap:4px}
+    .coin-has{padding:5px 9px;font-size:12.5px}
+    .coin-buy{padding:6px 8px;font-size:11px}
   }
   .coin-bar[hidden]{display:none}
   .coin-has{
@@ -11459,6 +11464,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 고른 친구를 지금 좌표계(발밑 y=0, 키 130)에 그린다 — 게임 화면과 고르기 단추가 같이 쓴다
   function paintPet(g, C, wig, eh){
+    if (C.form === 'kong') return drawKongPet(g, C, eh);   // 콩이 — 3D 스프라이트 + 눈 감기
     var spr = spriteOf(C);
     if (spr){
       var keepS = ctx;

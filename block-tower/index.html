@@ -1381,8 +1381,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var MIN_W    = 0.014;         // 이보다 얇으면 게임 끝
 
   // 난이도 — 시작 화면에서 고르고, 고른 값은 폰에 저장된다
-  //  spd0   : 블록이 처음 들어오는 속도(화면폭/초)
-  //  spdMax : 레벨이 오를수록 빨라지다 멈추는 최고 속도
+  //  spd0   : 블록이 처음 들어오는 속도(화면폭/초) — 1레벨 첫 계단
+  //  spdMax : 9레벨(451층)까지 조금씩 올라 닿는 최고 속도
   //  air    : 한 번 뛰었을 때 허공에 머무는 시간(초)
   //  hit    : 옆면 충돌 판정 폭(캐릭터 키 대비 비율, 작을수록 너그러움)
   //  grace  : 헛점프로 내려온 직후 부딪혀도 넘어가는 여유(초)
@@ -1391,15 +1391,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var SHIELD_MAX = 2;           // 모을 수 있는 방어 최대 횟수
   function shieldMax(){ return hasAb('starDouble') ? 3 : SHIELD_MAX; }   // 곰(꿀단지 별)은 한 칸 더
   var DIFFS = {
-    easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, spdGrow:0.0050, air:0.90, hit:0.120, grace:0.24,
-              starRate:0.10, spdStage:0.006, spdCap:0.44 },
-    normal: { id:'normal', name:'보통',   spd0:0.32, spdMax:0.58, spdGrow:0.0080, air:0.76, hit:0.135, grace:0.16,
-              starRate:0.08, spdStage:0.010, spdCap:0.66 },
-    hard:   { id:'hard',   name:'어려움', spd0:0.44, spdMax:0.80, spdGrow:0.0120, air:0.62, hit:0.150, grace:0.10,
-              starRate:0.06, spdStage:0.014, spdCap:0.90 }
+    easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, air:0.90, hit:0.120, grace:0.24,
+              starRate:0.10 },
+    normal: { id:'normal', name:'보통',   spd0:0.32, spdMax:0.58, air:0.76, hit:0.135, grace:0.16,
+              starRate:0.08 },
+    hard:   { id:'hard',   name:'어려움', spd0:0.44, spdMax:0.80, air:0.62, hit:0.150, grace:0.10,
+              starRate:0.06 }
   };
   var diffId = 'normal';
   function diff(){ return DIFFS[diffId] || DIFFS.normal; }
+  /* 레벨별 블록 속도 — 2026-12-13 '레벨마다 갑자기 너무 빨리 움직인다' 반영
+     1레벨 첫 계단 속도(spd0)는 그대로 두고, 451층(10레벨)까지 층마다
+     똑같이 아주 조금씩만 올려 최고 속도(spdMax)에 닿게 한다.
+     · 예전에는 첫 33층에서 최고 속도까지 한꺼번에 올랐고(10층마다 +18~27%),
+       10층·50층 경계마다 단계 가속이 붙어 속도가 툭 튀었다.
+     · 지금은 이어지는 한 곡선이라 10층마다 +1~2%만 오르고 경계에서 튀지 않는다.
+     · 레벨 10(451층~ 하늘 발판)부터는 최고 속도를 그대로 쓴다. */
+  function speedAtFloor(n){
+    var d = diff();
+    var span = FINE_LEVELS * LEVEL_STEP;                      // 450 — 1~9레벨 전체 층수
+    var p = Math.max(0, Math.min(1, ((n || 1) - 1) / span));
+    return (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;     // 전체 한 노치 느리게
+  }
 
   var S = {
     state: 'ready',             // ready | playing | over
@@ -4557,14 +4570,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     w = Math.min(w, stageWidthCap(S.level + 1));              // 1~9레벨 — 10층마다 계단이 좁아진다
     var dir = (S.level % 2 === 0) ? 1 : -1;
-    var d = diff();
-    var speed = d.spd0 + Math.min(d.spdMax - d.spd0, S.level * d.spdGrow);   // 톡 눌러 점프하기 좋은 속도(난이도별)
-    speed = Math.min(speed * PACE_SPD, d.spdMax * PACE_SPD);                 // 전체 한 노치 느리게 + 상한
-    // 1~9레벨 — 10층마다 한 단계씩 조금 더 빨라진다(레벨이 올라갈수록 폭이 커진다)
-    var lvN = levelOf(S.level + 1), stN = stageOfFloor(S.level + 1);
-    if (lvN <= FINE_LEVELS && stN > 0 && d.spdStage){
-      speed = Math.min(d.spdCap || d.spdMax, speed + d.spdStage * stN * (0.6 + 0.1 * (lvN - 1)));
-    }
+    var speed = speedAtFloor(S.level + 1);                    // 레벨이 올라가도 층마다 조금씩만 빨라진다
     if (S.speedBoost > 0){ S.speedBoost--; speed *= 1.55; }   // 이벤트: 스피드 업 구간
     var cam = S.camXTarget;
     var goldBonus = (S.goldBonus > 0);                        // 황금 축제 뒤 — 금빛 블록이 이어진다
@@ -5379,14 +5385,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   }
 
+  /* 놀이 중 캐릭터 크기 — 2026-12-13 '계단에 비해 캐릭터가 너무 크다' 반영
+     시작 화면 그림·캐릭터 선택 창은 그대로 두고, 블록·발판 위에서 노는 캐릭터만
+     화면폭의 35% → 27%로 줄인다(그린 키 98 → 76px, 390 화면 기준).
+     발판이 좁은 10레벨 하늘 계단(공 66px·구름 125px)에서도 비율이 맞는다.
+     판정은 캐릭터 중심점으로 하고, 옆면 충돌 폭은 pet.size를 따라 작아져 조금 더 너그러워진다. */
+  var PET_PLAY_SCALE = 0.78;
+
   function updatePet(dt){
     var p = pet;
     var bh = S.BH;
 
-    // 크기: 블록이 두꺼워져도 동물은 화면폭의 35% 안팎으로 크게 (5종 모두 같은 크기)
+    // 크기: 블록이 두꺼워져도 동물은 화면폭의 27% 안팎으로 (5종 모두 같은 크기)
     var top = S.blocks[S.level] || S.blocks[0];
     var want = Math.min(bh * 2.9, Math.max((top ? top.w : 0.5) * S.W * 1.15, bh * 2.4), S.W * 0.35);
-    want = Math.max(bh * 1.7, want);
+    want = Math.max(bh * 1.7, want) * PET_PLAY_SCALE;
     if (!p.size) p.size = want;
     p.size += (want - p.size) * (1 - Math.exp(-dt * 9));
 
@@ -11485,12 +11498,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     stage: function(f){
       f = Math.max(1, Math.floor(f || 1));
       var d = diff();
-      var base = d.spd0 + Math.min(d.spdMax - d.spd0, f * d.spdGrow);
-      var lv = levelOf(f), st = stageOfFloor(f), spd = base;
-      if (lv <= FINE_LEVELS && st > 0 && d.spdStage){
-        spd = Math.min(d.spdCap || d.spdMax, base + d.spdStage * st * (0.6 + 0.1 * (lv - 1)));
-      }
-      return { floor: f, lv: lv, stage: st, base: +base.toFixed(3), spd: +spd.toFixed(3),
+      var spd = speedAtFloor(f);
+      return { floor: f, lv: levelOf(f), stage: stageOfFloor(f), base: +(spd / PACE_SPD).toFixed(3), spd: +spd.toFixed(3),
                cap: +stageWidthCap(f).toFixed(3), stairMult: +stageStairMult(f).toFixed(2),
                shape: blockShapeName(blockShapeForFloor(f)),
                air: d.air, hit: d.hit, grace: d.grace };

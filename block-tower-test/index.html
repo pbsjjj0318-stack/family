@@ -4057,7 +4057,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       x: tu, y: floor, baseY: floor, vx: 0, vy: 0, plat: null, pu: tu,
       hold: false, dir: 1, cool: 0, aim: 0, lastPlat: null, rescue: 0,
       float: 0, extra: 0, pullT: 0, pullI: -1, helper: null, wide: 0, skillT: 0, glow: 0,
-      pressed: false, pressT: 0, walked: 0, airLeft: 0
+      pressed: false, pressT: 0, walked: 0, airLeft: 0, airJumps: 0, aimLock: 0, ring: null
     };
     SKY.plat = SKY.plats[0];
     SKY.lastPlat = SKY.plats[0];
@@ -4112,6 +4112,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (k.extra > 0){
       k.extra--; k.vy = Math.max(k.vy, 9.4);
       k.airJumps = (k.airJumps || 0) + 1;
+      k.aimLock = 0.30; k.ring = { t: 0, u: k.x, y: k.y, col: '#ff9ec8' };
+      skyAirBurst(k.x, k.y, '#ff9ec8');
       abilPing('💗 콩이 파동! 한 번 더', '#ff6fae', true);
       return true;
     }
@@ -4125,10 +4127,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var tf = skyFlightTime(k.vy, need);
       k.vx = skyClamp((skyPos(nx, S.time + tf).u - k.x) / Math.max(0.28, tf), -1, 1) * SKY_MAXVX;
     }
-    addText(sx(k.x), blockTopY(k.y) - S.BH * 2.6, '🪂 두 번 점프!', '#3f9fd8');
+    k.aimLock = 0.30;              // 이 짧은 동안은 손가락 방향보다 다음 발판 쪽을 먼저 본다
+    k.ring = { t: 0, u: k.x, y: k.y, col: '#9fd8ff' };
+    skyAirBurst(k.x, k.y, '#bfe6ff');
+    addText(sx(k.x), blockTopY(k.y) - S.BH * 2.6, k.airJumps > 1 ? '🪂 또 한 번 점프!' : '🪂 두 번 점프!', '#3f9fd8');
     S.abGlow = { t: 0.5, color: '#9fd8ff' };
     sfx('jump');
     return true;
+  }
+  // 2단 점프의 짧은 피드백 — 발밑에서 퍼지는 작은 빛 부스러기
+  function skyAirBurst(u, y, col){
+    var cx = sx(u), cy = blockTopY(y) + S.BH * 0.42, i, a, r;
+    for (i = 0; i < 9; i++){
+      a = Math.PI * 2 * i / 9 + Math.random() * 0.3;
+      r = S.BH * (0.18 + Math.random() * 0.26);
+      sparkleShape(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.42, 2.2 + Math.random() * 2.4, col);
+    }
   }
 
   function skyPointerDown(e){
@@ -4193,6 +4207,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (k.walked > 0.05) aim = skyClamp(aim * 0.85 + k.dir * 0.15, -1, 1);   // 톡(바로 떼기)은 발판 쪽으로 곧게
     k.vx = aim * SKY_MAXVX;
     k.aimT = tf;
+    k.aimLock = 0.20;                             // 이 짧은 동안은 손가락 방향보다 발판 쪽을 먼저 본다
     dismissHint();
     sfx('jump');
     return true;
@@ -4220,6 +4235,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (k.pullT > 0){ k.pullT = Math.max(0, k.pullT - dt); if (k.pullT === 0) k.pullI = -1; }
     if (k.skillT > 0) k.skillT = Math.max(0, k.skillT - dt);
     if (k.glow > 0) k.glow = Math.max(0, k.glow - dt);
+    if (k.aimLock > 0) k.aimLock = Math.max(0, k.aimLock - dt);
+    if (k.ring){ k.ring.t += dt; if (k.ring.t > 0.46) k.ring = null; }
     if (k.helper){
       k.helper.t += dt;
       if (k.helper.t >= k.helper.max) k.helper = null;
@@ -4253,7 +4270,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     /* 2) 공중 — 좌우·중력·착지 */
     if (!k.plat){
-      var want = k.hold ? k.dir : 0;
+      var want = (k.hold && !(k.aimLock > 0)) ? k.dir : 0;
       if (k.aim > 0){                          // 솜사탕 바람 스킬 — 다음 발판 쪽으로 살짝
         var an = skyNext();
         if (an){ var ap = skyPos(an, t + 0.25); want = skyClamp(want + (ap.u - k.x) * 3.2, -1, 1); }
@@ -5857,6 +5874,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
     }
     skyDrawFireflies(t, dark);
+    // 2단 점프 — 발밑에서 퍼지는 얇은 빛 고리(짧게, 한 번만)
+    if (SKY.ring){
+      var R = SKY.ring, kr = Math.min(1, R.t / 0.46), ar = Math.max(0, 1 - kr);
+      ctx.save();
+      ctx.globalAlpha = ar * 0.85;
+      ctx.strokeStyle = R.col || '#9fd8ff';
+      ctx.lineWidth = 3.2 * ar + 0.8;
+      ctx.beginPath();
+      ctx.ellipse(sx(R.u), blockTopY(R.y) + S.BH * 0.45,
+                  S.BH * (0.30 + kr * 1.05), S.BH * (0.13 + kr * 0.42), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = ar * 0.45;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.ellipse(sx(R.u), blockTopY(R.y) + S.BH * 0.45,
+                  S.BH * (0.30 + kr * 1.55), S.BH * (0.13 + kr * 0.62), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
     // 계단 꼭대기 — '별의 문' (마지막 발판 위에 열려 있다)
     var gtop = null;
     for (i = 0; i < SKY.plats.length; i++) if (SKY.plats[i].floor >= FIELD_TOP){ gtop = SKY.plats[i]; break; }
@@ -5972,232 +6008,544 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.restore();
   }
 
-  // ① 별빛 판 — 빛나는 둥근 디딤돌 (1~9레벨의 각진 블록과 확실히 다른 모양)
-  function skyDrawIsle(cx, sy, w, col, p, dark){
-    var rx = w * 0.5, h = Math.max(9, S.BH * 0.30), ry = h * 0.46;
+  /* ============================================================================
+     하늘 계단 발판 — 입체(3D) 모양 (2026-12-13)
+     ----------------------------------------------------------------------------
+     발판마다 ① 밝은 윗면(밟는 자리) ② 앞면 두께 ③ 아래로 떨어지는 그림자
+     ④ 베벨·광택을 넣어 '허공에 떠 있는 입체 계단'으로 보이게 한다.
+     캐릭터가 서는 자리(윗면 맨 뒤 = sy)와 판정 폭(p.hit)·코인 자리는 예전 그대로.
+     색은 늘 hex로 계산한다(파스텔이 회색으로 죽지 않게 보랏빛 그늘을 섞는다).
+     ========================================================================= */
+
+  function skyLit(col, k){ return mixHex(col, '#ffffff', k); }        // 밝게
+  function skyDeep(col, k){ return mixHex(col, '#3a2b56', k); }       // 그늘(보랏빛)
+
+  // 발판 아래로 떨어지는 부드러운 그림자 — 떠 있다는 느낌
+  function sky3DShadow(cx, sy, w, below, dark){
+    var cy = sy + below + S.BH * 0.05;
+    var rx = w * 0.55, ry = Math.max(3, S.BH * 0.095);
     ctx.save();
-    // 아래로 번지는 빛
-    var glow = ctx.createRadialGradient(cx, sy + ry + h * 0.4, 2, cx, sy + ry + h * 0.4, w * 0.72);
-    glow.addColorStop(0, 'rgba(255,250,220,.30)');
-    glow.addColorStop(0.45, 'rgba(220,232,255,.12)');
-    glow.addColorStop(1, 'rgba(210,225,255,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(cx - w * 0.8, sy - 10, w * 1.6, h * 4.2);
-    // 판 몸통 — 위는 둥근 타원, 아래는 납작한 원기둥
-    ctx.beginPath();
-    ctx.ellipse(cx, sy + ry, rx, ry, 0, Math.PI, Math.PI * 2);
-    ctx.lineTo(cx + rx, sy + ry + h * 0.42);
-    ctx.ellipse(cx, sy + ry + h * 0.42, rx, ry, 0, 0, Math.PI);
-    ctx.lineTo(cx - rx, sy + ry);
-    ctx.closePath();
-    var g = ctx.createLinearGradient(0, sy, 0, sy + ry + h * 0.95);
-    g.addColorStop(0, mixColor(col, '#ffffff', 0.92));
-    g.addColorStop(0.38, mixColor(col, '#ffffff', 0.52));
-    g.addColorStop(0.72, shadeColor(col, 0.92));
-    g.addColorStop(1, shadeColor(col, 0.72));
-    ctx.globalAlpha = 0.97;
-    ctx.fillStyle = g; ctx.fill();
-    ctx.globalAlpha = 1;
-    // 윗면 — 밟는 자리
-    ctx.beginPath();
-    ctx.ellipse(cx, sy + ry, rx * 0.96, ry * 0.86, 0, 0, Math.PI * 2);
-    var tg = ctx.createLinearGradient(0, sy + ry * 0.1, 0, sy + ry * 1.9);
-    tg.addColorStop(0, 'rgba(255,255,255,.92)');
-    tg.addColorStop(1, mixColor(col, '#ffffff', 0.30));
-    ctx.fillStyle = tg; ctx.fill();
-    // 테두리 빛
-    ctx.save();
-    ctx.globalAlpha = 0.85;
-    ctx.strokeStyle = 'rgba(255,255,255,.95)';
-    ctx.lineWidth = Math.max(1.4, h * 0.10);
-    ctx.beginPath(); ctx.ellipse(cx, sy + ry, rx * 0.99, ry * 0.92, 0, Math.PI, Math.PI * 2); ctx.stroke();
+    var g = ctx.createRadialGradient(cx, cy, 1, cx, cy, rx);
+    g.addColorStop(0, dark ? 'rgba(3,2,12,.60)' : 'rgba(58,40,86,.30)');
+    g.addColorStop(0.50, dark ? 'rgba(3,2,12,.28)' : 'rgba(58,40,86,.13)');
+    g.addColorStop(1, 'rgba(58,40,86,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    // 아래로 내려오는 빛 세 줄
-    ctx.save();
-    ctx.globalAlpha = 0.28;
-    ctx.strokeStyle = mixColor(col, '#ffffff', 0.7);
-    ctx.lineWidth = 1.6;
-    for (var i = -1; i <= 1; i++){
-      ctx.beginPath();
-      ctx.moveTo(cx + i * rx * 0.46, sy + ry + h * 0.55);
-      ctx.lineTo(cx + i * rx * 0.40, sy + ry + h * (0.95 + (i === 0 ? 0.25 : 0)));
-      ctx.stroke();
-    }
-    ctx.restore();
+    return cy;
   }
 
-  // ② 솜구름 — 받침 없는 솜 세 덩이(1~9레벨 '구름 생크림'의 반듯한 받침과 다르다)
-  function skyDrawPuff(cx, sy, w, col, p, dark){
-    var r = w * 0.21, cy = sy + r * 0.94, i;
+  // 윗면 — 밟는 자리. 가장 밝은 면 + 베벨 + 광택
+  function sky3DTopFace(cx, sy, rx, ry, col, dark, o){
+    o = o || {};
+    var ty = sy + ry;
     ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(92,66,118,.10)';
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 1.12, w * 0.40, r * 0.30, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    var g = ctx.createLinearGradient(0, sy - r * 0.2, 0, cy + r * 1.10);
-    g.addColorStop(0, '#ffffff');
-    g.addColorStop(0.38, mixColor(col, '#ffffff', 0.72));
-    g.addColorStop(0.86, mixColor(col, '#ffffff', 0.16));
-    g.addColorStop(1, shadeColor(col, 0.84));
-    var xs = [-0.30, 0.02, 0.31], rs = [0.86, 1.00, 0.80];
-    ctx.beginPath();
-    for (i = 0; i < 3; i++){
-      var px = cx + w * xs[i], rr = r * rs[i];
-      ctx.moveTo(px + rr, cy);
-      ctx.arc(px, cy, rr, 0, Math.PI * 2);
+    if (o.rect) roundRect(ctx, cx - rx, sy, rx * 2, ry * 2, o.r != null ? o.r : Math.max(3, S.BH * 0.06));
+    else { ctx.beginPath(); ctx.ellipse(cx, ty, rx, ry, 0, 0, Math.PI * 2); }
+    var gt = ctx.createLinearGradient(0, sy, 0, sy + ry * 2);
+    gt.addColorStop(0, skyLit(col, o.lit != null ? o.lit : 0.50));
+    gt.addColorStop(0.50, skyLit(col, (o.lit != null ? o.lit : 0.50) * 0.58));
+    gt.addColorStop(1, skyLit(col, 0.12));
+    if (o.soft) ctx.globalAlpha = o.alpha != null ? o.alpha : 0.62;
+    ctx.fillStyle = gt; ctx.fill();
+    ctx.globalAlpha = 1;
+    // 광택 — 왼쪽 위에서 들어오는 빛
+    if (o.gloss !== false){
+      ctx.save();
+      ctx.clip();
+      ctx.globalAlpha = 0.52;
+      var hg = ctx.createRadialGradient(cx - rx * 0.30, sy + ry * 0.34, 1, cx - rx * 0.30, sy + ry * 0.34, rx * 0.88);
+      hg.addColorStop(0, 'rgba(255,255,255,.98)');
+      hg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = hg;
+      ctx.beginPath(); ctx.ellipse(cx - rx * 0.26, sy + ry * 0.32, rx * 0.50, ry * 0.86, -0.14, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
-    ctx.fillStyle = g; ctx.fill();
+    // 베벨 — 뒤쪽 가장자리는 환하게, 앞쪽 가장자리는 살짝 그늘
+    ctx.lineWidth = Math.max(1.1, S.BH * 0.020);
+    if (o.rect){
+      ctx.strokeStyle = 'rgba(255,255,255,.92)';
+      ctx.beginPath(); ctx.moveTo(cx - rx + 2, sy + 1.3); ctx.lineTo(cx + rx - 2, sy + 1.3); ctx.stroke();
+      ctx.strokeStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(86,58,118,.18)';
+      ctx.beginPath(); ctx.moveTo(cx - rx + 2, sy + ry * 2 - 1.3); ctx.lineTo(cx + rx - 2, sy + ry * 2 - 1.3); ctx.stroke();
+    } else {
+      ctx.globalAlpha = o.soft ? 0.55 : 1;
+      ctx.strokeStyle = 'rgba(255,255,255,.94)';
+      ctx.beginPath(); ctx.ellipse(cx, ty, rx, ry, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+      if (!o.soft){
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(86,58,118,.20)';
+        ctx.beginPath(); ctx.ellipse(cx, ty, rx, ry, 0, Math.PI * 0.03, Math.PI * 0.97); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    return { ty: ty };
+  }
+
+  // 둥근 판(원기둥) 3D — 별빛 판·솜구름·열기구 바구니가 함께 쓴다
+  function sky3DCylinder(cx, sy, w, col, dark, o){
+    o = o || {};
+    var rx = w * 0.5;
+    var ry = o.ry != null ? o.ry : Math.max(3.2, S.BH * 0.120);   // 윗면 타원의 세로 반지름
+    var th = o.th != null ? o.th : Math.max(8, S.BH * 0.30);      // 앞면 두께
+    var ty = sy + ry;
+    var by = ty + th + ry;                                        // 실루엣 맨 아래
+    if (!o.noShadow) sky3DShadow(cx, sy, w, th + ry * 2, dark);
+
+    // 1) 몸통 — 윗면 앞 가장자리부터 아래로 떨어지는 앞면
     ctx.save();
-    ctx.globalAlpha = 0.52;
-    ctx.strokeStyle = 'rgba(255,255,255,.88)';
-    ctx.lineWidth = Math.max(1.2, r * 0.10);
     ctx.beginPath();
-    ctx.moveTo(cx - w * 0.26, cy - r * 0.16);
-    ctx.quadraticCurveTo(cx - w * 0.05, cy - r * 0.52, cx + w * 0.22, cy - r * 0.22);
+    ctx.moveTo(cx - rx, ty);
+    ctx.lineTo(cx - rx, by - ry);
+    ctx.ellipse(cx, by - ry, rx, ry, 0, Math.PI, 0, true);      // 아랫면 앞쪽(왼→아래→오른)
+    ctx.lineTo(cx + rx, ty);
+    ctx.ellipse(cx, ty, rx, ry, 0, 0, Math.PI);                 // 윗면 앞쪽(오른→아래→왼)
+    ctx.closePath();
+    var gv = ctx.createLinearGradient(0, ty, 0, by + ry);
+    gv.addColorStop(0, skyLit(col, 0.08));
+    gv.addColorStop(0.18, col);
+    gv.addColorStop(0.55, skyDeep(col, 0.30));
+    gv.addColorStop(1, skyDeep(col, 0.56));
+    ctx.fillStyle = gv; ctx.fill();
+    // 둥근 면 — 왼쪽은 빛, 오른쪽은 그늘
+    ctx.save();
+    ctx.clip();
+    var gh = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+    gh.addColorStop(0, 'rgba(255,255,255,.34)');
+    gh.addColorStop(0.26, 'rgba(255,255,255,.08)');
+    gh.addColorStop(0.56, 'rgba(26,12,42,0)');
+    gh.addColorStop(1, 'rgba(26,12,42,.34)');
+    ctx.fillStyle = gh;
+    ctx.fillRect(cx - rx - 2, sy - ry - 2, rx * 2 + 4, by - sy + ry + 6);
+    // 윗면 바로 아래 옅은 그늘 — 앞면과 윗면이 맞닿는 자리
+    var ga = ctx.createLinearGradient(0, ty, 0, ty + ry * 1.6);
+    ga.addColorStop(0, dark ? 'rgba(0,0,0,.26)' : 'rgba(58,34,88,.18)');
+    ga.addColorStop(1, 'rgba(58,34,88,0)');
+    ctx.fillStyle = ga;
+    ctx.fillRect(cx - rx, ty, rx * 2, ry * 1.6);
+    ctx.restore();
+    // 앞면 세로 광택 한 줄
+    ctx.save();
+    ctx.globalAlpha = 0.30;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1.4, S.BH * 0.024);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - rx * 0.60, ty + ry * 0.75);
+    ctx.lineTo(cx - rx * 0.60, by - ry * 0.95);
     ctx.stroke();
     ctx.restore();
-    ctx.fillStyle = mixColor(col, '#ffffff', 0.62);
-    ctx.beginPath(); ctx.arc(cx + w * 0.34, cy + r * 0.94, Math.max(1.8, r * 0.10), 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx - w * 0.36, cy + r * 1.04, Math.max(1.4, r * 0.075), 0, Math.PI * 2); ctx.fill();
-    skyRim(cx, sy, w, dark);
+    // 바닥 가장자리 — 두께의 끝을 살짝 어둡게
+    ctx.save();
+    ctx.globalAlpha = dark ? 0.55 : 0.32;
+    ctx.strokeStyle = skyDeep(col, 0.62);
+    ctx.lineWidth = Math.max(1.1, S.BH * 0.020);
+    ctx.beginPath(); ctx.ellipse(cx, by - ry, rx * 0.99, ry, 0, Math.PI * 0.06, Math.PI * 0.94); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+
+    // 2) 윗면 — 밟는 자리
+    sky3DTopFace(cx, sy, rx * 0.985, ry * 0.97, col, dark, o);
+    return { rx: rx, ry: ry, th: th, ty: ty, by: by };
   }
 
-  // ③ 진주 — 윗면을 살짝 깎아 밟기 좋게 만든 구슬
+  // 네모 판(상자) 3D — 윗면 + 앞면 + 오른쪽 옆면(원근)
+  function sky3DBox(cx, sy, w, col, dark, o){
+    o = o || {};
+    var rx = w * 0.5;
+    var ry = o.ry != null ? o.ry : Math.max(3, S.BH * 0.105);
+    var th = o.th != null ? o.th : Math.max(7, S.BH * 0.24);
+    var rr = o.r != null ? o.r : Math.max(3, S.BH * 0.06);
+    var ey = sy + ry * 2;            // 윗면 앞 가장자리
+    var by = ey + th;                // 아랫면
+    var dx = Math.min(w * 0.045, S.BH * 0.075);
+    if (!o.noShadow) sky3DShadow(cx, sy, w, ry * 2 + th, dark);
+    // 오른쪽 옆면 — 오른쪽·아래로 살짝 비껴 그려 두께를 만든다
+    ctx.save();
+    roundRect(ctx, cx - rx + dx, sy + dx * 0.42, w, ry * 2 + th, rr);
+    ctx.fillStyle = skyDeep(col, 0.34);
+    ctx.fill();
+    ctx.strokeStyle = skyDeep(col, 0.52);
+    ctx.lineWidth = Math.max(1, S.BH * 0.014);
+    ctx.stroke();
+    ctx.restore();
+    // 앞면
+    ctx.save();
+    roundRect(ctx, cx - rx, ey, w, th, rr);
+    var gv = ctx.createLinearGradient(0, ey, 0, by);
+    gv.addColorStop(0, skyLit(col, 0.10));
+    gv.addColorStop(0.40, skyDeep(col, 0.16));
+    gv.addColorStop(1, skyDeep(col, 0.40));
+    ctx.fillStyle = gv; ctx.fill();
+    // 앞면 왼쪽 빛
+    ctx.save();
+    ctx.clip();
+    var gh = ctx.createLinearGradient(cx - rx, 0, cx + rx, 0);
+    gh.addColorStop(0, 'rgba(255,255,255,.24)');
+    gh.addColorStop(0.45, 'rgba(26,12,42,0)');
+    gh.addColorStop(1, 'rgba(26,12,42,.24)');
+    ctx.fillStyle = gh;
+    ctx.fillRect(cx - rx, ey, w, th);
+    ctx.restore();
+    ctx.restore();
+    // 윗면
+    sky3DTopFace(cx, sy, rx, ry, col, dark, { rect: true, r: rr, lit: o.lit });
+    return { rx: rx, ry: ry, th: th, ey: ey, by: by, rr: rr };
+  }
+
+  // ① 별빛 판 — 빛나는 둥근 디딤돌 (1~9레벨의 각진 블록과 확실히 다른 모양)
+  function skyDrawIsle(cx, sy, w, col, p, dark){
+    var S3 = sky3DCylinder(cx, sy, w, col, dark, {});
+    ctx.save();
+    // 판 아래로 번지는 빛
+    ctx.globalAlpha = dark ? 0.50 : 0.62;
+    var g = ctx.createRadialGradient(cx, S3.by, 2, cx, S3.by, w * 0.68);
+    g.addColorStop(0, 'rgba(255,250,214,.34)');
+    g.addColorStop(0.55, 'rgba(214,230,255,.14)');
+    g.addColorStop(1, 'rgba(206,224,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(cx, S3.by + S.BH * 0.03, w * 0.60, S.BH * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+    // 판 밑동에서 짧게 떨어지는 빛 — 길게 늘어지지 않게
+    ctx.globalAlpha = 0.26;
+    ctx.strokeStyle = skyLit(col, 0.80);
+    ctx.lineWidth = Math.max(1.2, S.BH * 0.022);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx, S3.by - S.BH * 0.02);
+    ctx.lineTo(cx, S3.by + S.BH * 0.12);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ② 솜구름 — 밟는 윗면은 반듯하고 아래는 솜덩이가 뭉게뭉게
+  function skyDrawPuff(cx, sy, w, col, p, dark){
+    var h = Math.max(12, S.BH * 0.34);
+    sky3DShadow(cx, sy, w, h * 1.32, dark);
+    var g = ctx.createLinearGradient(0, sy, 0, sy + h * 1.30);
+    g.addColorStop(0, skyLit(col, 0.90));
+    g.addColorStop(0.30, skyLit(col, 0.54));
+    g.addColorStop(0.72, skyLit(col, 0.16));
+    g.addColorStop(1, skyDeep(col, 0.18));
+    ctx.save();
+    ctx.fillStyle = g;
+    // 가운데 넓은 솜 — 꼭대기가 밟는 자리(sy)
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 0.46, w * 0.50, h * 0.46, 0, 0, Math.PI * 2); ctx.fill();
+    // 아래·좌우로 뭉게뭉게 — 솜덩이 네 개
+    var b = [[-0.33, 0.185, 0.68], [-0.09, 0.150, 0.92], [0.14, 0.175, 0.78], [0.34, 0.135, 0.90]];
+    for (var i = 0; i < b.length; i++){
+      var bx = cx + w * b[i][0], br = w * b[i][1];
+      ctx.beginPath(); ctx.arc(bx, sy + h * b[i][2] + br * 0.42, br, 0, Math.PI * 2); ctx.fill();
+    }
+    // 윗면 — 눈처럼 앉은 밝은 솜
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 0.30, w * 0.475, h * 0.30, 0, 0, Math.PI * 2);
+    var gp = ctx.createLinearGradient(0, sy, 0, sy + h * 0.64);
+    gp.addColorStop(0, 'rgba(255,255,255,.90)');
+    gp.addColorStop(0.62, 'rgba(255,255,255,.42)');
+    gp.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gp; ctx.fill();
+    ctx.restore();
+    // 밟는 윗면의 테 — 반듯하게
+    ctx.save();
+    ctx.globalAlpha = 0.92;
+    ctx.lineWidth = Math.max(1.2, S.BH * 0.022);
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 0.16, w * 0.455, h * 0.16, 0, Math.PI * 1.02, Math.PI * 1.98); ctx.stroke();
+    ctx.strokeStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(86,58,118,.18)';
+    ctx.beginPath(); ctx.ellipse(cx, sy + h * 0.16, w * 0.455, h * 0.16, 0, Math.PI * 0.04, Math.PI * 0.96); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ③ 진주 — 위를 살짝 깎아 밟기 좋게 만든 구슬(깎인 자리가 곧 윗면)
   function skyDrawPearl(cx, sy, r, col, p, dark){
-    var ry = r * 0.92, cy = sy + ry;
+    var rad = r * 0.93;                               // 구슬 반지름
+    var capRy = Math.max(3.0, rad * 0.235);           // 깎인 윗면의 세로 반지름(원근)
+    var capRx = Math.sqrt(Math.max(0.01, 2 * rad * capRy - capRy * capRy));   // 구슬 둘레와 만나는 폭
+    var cy = sy + rad;
+    sky3DShadow(cx, sy, r * 2, rad * 1.92, dark);
+    // 몸통 — 꼭대기를 깎아 낸 구슬(깎인 자리 밖으로 솟지 않는다)
+    var aa = Math.atan2(-(rad - capRy), -capRx);
+    var ab = Math.atan2(-(rad - capRy),  capRx) - Math.PI * 2;
     ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.24)' : 'rgba(92,66,118,.12)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + ry * 1.92, r * 0.66, ry * 0.22, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
-    var g = ctx.createRadialGradient(cx - r * 0.36, cy - ry * 0.40, r * 0.05, cx + r * 0.10, cy + ry * 0.22, r * 1.25);
-    g.addColorStop(0, mixColor(col, '#ffffff', 0.82));
-    g.addColorStop(0.34, mixColor(col, '#ffffff', 0.26));
-    g.addColorStop(0.78, col);
-    g.addColorStop(1, shadeColor(col, 0.56));
+    ctx.beginPath();
+    ctx.arc(cx, cy, rad, aa, ab, true);               // 왼쪽 → 아래 → 오른쪽
+    ctx.ellipse(cx, sy + capRy, capRx, capRy, 0, 0, Math.PI);
+    ctx.closePath();
+    var g = ctx.createRadialGradient(cx - rad * 0.40, cy - rad * 0.46, rad * 0.04, cx + rad * 0.14, cy + rad * 0.40, rad * 1.18);
+    g.addColorStop(0, skyLit(col, 0.88));
+    g.addColorStop(0.30, skyLit(col, 0.48));
+    g.addColorStop(0.72, col);
+    g.addColorStop(1, skyDeep(col, 0.34));
     ctx.fillStyle = g; ctx.fill();
+    // 아래쪽 반사광 — 되비치는 빛
     ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = 'rgba(255,255,255,.9)';
-    ctx.lineWidth = Math.max(2, r * 0.09);
-    ctx.beginPath(); ctx.ellipse(cx, sy + ry * 0.18, r * 0.90, ry * 0.30, 0, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
-    ctx.globalAlpha = 0.30;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.ellipse(cx, sy + ry * 0.10, r * 0.86, ry * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.clip();
+    ctx.globalAlpha = 0.24;
+    var rb = ctx.createRadialGradient(cx + rad * 0.12, cy + rad * 0.76, 1, cx + rad * 0.12, cy + rad * 0.76, rad * 0.60);
+    rb.addColorStop(0, 'rgba(255,255,255,.95)');
+    rb.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rb;
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
+    // 오른쪽 아래 가장자리 빛 — 둥근 면을 살린다
+    ctx.globalAlpha = 0.36;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1.4, rad * 0.065);
+    ctx.beginPath(); ctx.arc(cx, cy, rad * 0.91, Math.PI * 0.16, Math.PI * 0.54); ctx.stroke();
+    ctx.restore();
+    // 또렷한 하이라이트 두 점
     ctx.save();
-    ctx.globalAlpha = 0.78;
+    ctx.globalAlpha = 0.86;
     ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.arc(cx - r * 0.42, cy + ry * 0.22, r * 0.11, 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 0.52;
-    ctx.beginPath(); ctx.arc(cx + r * 0.30, cy + ry * 0.52, r * 0.06, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(cx - rad * 0.38, cy - rad * 0.34, rad * 0.16, rad * 0.10, -0.5, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.44;
+    ctx.beginPath(); ctx.arc(cx + rad * 0.36, cy + rad * 0.50, rad * 0.065, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // 깎인 윗면 — 밟는 자리(구슬과 같은 빛으로 이어지게)
+    ctx.save();
+    ctx.beginPath(); ctx.ellipse(cx, sy + capRy, capRx, capRy, 0, 0, Math.PI * 2);
+    var gt = ctx.createLinearGradient(0, sy, 0, sy + capRy * 2);
+    gt.addColorStop(0, skyLit(col, 0.72));
+    gt.addColorStop(0.48, skyLit(col, 0.44));
+    gt.addColorStop(1, skyLit(col, 0.22));
+    ctx.fillStyle = gt; ctx.fill();
+    // 뒤쪽 테만 아주 옅게 — 앞쪽엔 테를 두지 않는다(뚜껑처럼 보이지 않게)
+    ctx.globalAlpha = 0.17;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1, rad * 0.040);
+    ctx.beginPath(); ctx.ellipse(cx, sy + capRy, capRx, capRy, 0, Math.PI * 1.10, Math.PI * 1.90); ctx.stroke();
     ctx.restore();
   }
 
   // ④ 열기구 바구니 — 밟는 판(바구니) 아래로 열기구가 매달린다
   function skyDrawAirBasket(cx, sy, w, col, p, dark){
-    var h = Math.max(9, S.BH * 0.30), x0 = cx - w / 2;
-    var r = w * 0.34, eh = S.BH * 0.46, by = sy + h + eh * 1.16, i;
+    var o = sky3DCylinder(cx, sy, w, col, dark, { ry: Math.max(3, S.BH * 0.105), th: Math.max(6, S.BH * 0.22) });
+    // 바구니 엮은 결 — 앞면 세로줄과 가로줄
     ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(92,66,118,.10)';
-    ctx.beginPath(); ctx.ellipse(cx, by + eh * 0.92, r * 0.84, eh * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = dark ? 'rgba(240,236,255,.40)' : 'rgba(118,94,148,.40)';
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(x0 + w * 0.16, sy + h * 0.92);
-    ctx.lineTo(cx - r * 0.40, sy + h + eh * 0.70);
-    ctx.moveTo(x0 + w * 0.84, sy + h * 0.92);
-    ctx.lineTo(cx + r * 0.40, sy + h + eh * 0.70);
-    ctx.stroke();
-    ctx.restore();
-    ctx.beginPath();
-    ctx.ellipse(cx, by, r, eh, 0, 0, Math.PI * 2);
-    var g = ctx.createRadialGradient(cx - r * 0.36, by - eh * 0.42, r * 0.05, cx + r * 0.10, by + eh * 0.18, r * 1.30);
-    g.addColorStop(0, mixColor(col, '#ffffff', 0.80));
-    g.addColorStop(0.36, mixColor(col, '#ffffff', 0.22));
-    g.addColorStop(0.80, col);
-    g.addColorStop(1, shadeColor(col, 0.60));
-    ctx.fillStyle = g; ctx.fill();
-    roundRect(ctx, x0, sy, w, h, h * 0.32);
-    var bg = ctx.createLinearGradient(0, sy, 0, sy + h);
-    bg.addColorStop(0, mixColor(col, '#ffffff', 0.88));
-    bg.addColorStop(0.55, mixColor(col, '#ffffff', 0.44));
-    bg.addColorStop(1, shadeColor(col, 0.86));
-    ctx.fillStyle = bg; ctx.fill();
-    ctx.save();
-    ctx.globalAlpha = 0.38;
-    ctx.strokeStyle = shadeColor(col, 0.80);
-    ctx.lineWidth = Math.max(1, h * 0.10);
+    ctx.globalAlpha = 0.26;
+    ctx.strokeStyle = skyDeep(col, 0.50);
+    ctx.lineWidth = Math.max(1, S.BH * 0.016);
+    var i, vx;
     for (i = 1; i <= 2; i++){
+      vx = cx + (i - 1.5) * w * 0.29;
       ctx.beginPath();
-      ctx.moveTo(x0 + w * i / 3, sy + h * 0.16);
-      ctx.lineTo(x0 + w * i / 3, sy + h * 0.84);
+      ctx.moveTo(vx, o.ty + o.ry * 0.35);
+      ctx.lineTo(vx, o.by - o.ry * 0.60);
       ctx.stroke();
     }
-    ctx.restore();
-    skyRim(cx, sy, w, dark);
-  }
-
-  // ⑤ 나뭇잎 — 좌우로 뾰족한 잎(가운데 잎맥 하나)
-  function skyDrawLeaf(cx, sy, w, col, p, dark){
-    var h = Math.max(10, S.BH * 0.44), rx = w * 0.5;
-    ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.20)' : 'rgba(92,66,118,.10)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.28, rx * 0.52, h * 0.16, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
     ctx.beginPath();
-    ctx.moveTo(cx - rx, sy + h * 0.46);
-    ctx.quadraticCurveTo(cx, sy - h * 0.30, cx + rx, sy + h * 0.46);
-    ctx.quadraticCurveTo(cx, sy + h * 1.28, cx - rx, sy + h * 0.46);
+    ctx.moveTo(cx - w * 0.42, o.ty + o.th * 0.52);
+    ctx.quadraticCurveTo(cx, o.ty + o.th * 0.66, cx + w * 0.42, o.ty + o.th * 0.52);
+    ctx.stroke();
+    ctx.restore();
+    // 공 — 위가 둥글고 아래는 좀아지는 열기구 모양
+    var r = w * 0.315, eh = S.BH * 0.30;
+    var byc = o.by + eh * 0.86;
+    // 줄 — 바구니 밑동에서 공 위쪽으로
+    ctx.save();
+    ctx.strokeStyle = dark ? 'rgba(240,236,255,.50)' : 'rgba(112,88,142,.50)';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.15, o.by - o.ry * 0.40);
+    ctx.lineTo(cx - r * 0.34, byc - eh * 1.10);
+    ctx.moveTo(cx + w * 0.15, o.by - o.ry * 0.40);
+    ctx.lineTo(cx + r * 0.34, byc - eh * 1.10);
+    ctx.stroke();
+    ctx.restore();
+    // 공 — 위가 둥글게 부풀고 아래는 입구로 오므라든다
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx - r * 0.30, byc + eh * 1.30);
+    ctx.bezierCurveTo(cx - r * 0.80, byc + eh * 1.14, cx - r * 1.02, byc + eh * 0.30, cx - r * 1.02, byc - eh * 0.30);
+    ctx.bezierCurveTo(cx - r * 1.02, byc - eh * 1.02, cx - r * 0.60, byc - eh * 1.26, cx, byc - eh * 1.26);
+    ctx.bezierCurveTo(cx + r * 0.60, byc - eh * 1.26, cx + r * 1.02, byc - eh * 1.02, cx + r * 1.02, byc - eh * 0.30);
+    ctx.bezierCurveTo(cx + r * 1.02, byc + eh * 0.30, cx + r * 0.80, byc + eh * 1.14, cx + r * 0.30, byc + eh * 1.30);
     ctx.closePath();
-    var g = ctx.createLinearGradient(0, sy - h * 0.3, 0, sy + h * 1.28);
-    g.addColorStop(0, mixColor(col, '#ffffff', 0.74));
-    g.addColorStop(0.46, col);
-    g.addColorStop(1, shadeColor(col, 0.74));
+    var g = ctx.createRadialGradient(cx - r * 0.42, byc - eh * 0.52, r * 0.04, cx + r * 0.14, byc + eh * 0.30, r * 1.34);
+    g.addColorStop(0, skyLit(col, 0.90));
+    g.addColorStop(0.34, skyLit(col, 0.50));
+    g.addColorStop(0.78, col);
+    g.addColorStop(1, skyDeep(col, 0.32));
     ctx.fillStyle = g; ctx.fill();
-    ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = 'rgba(255,255,255,.92)';
-    ctx.lineWidth = Math.max(1.2, h * 0.10);
+    // 공의 이음선(고어) — 둥근 면을 한 번 더 살린다
+    ctx.globalAlpha = 0.24;
+    ctx.strokeStyle = skyDeep(col, 0.56);
+    ctx.lineWidth = Math.max(1, r * 0.050);
     ctx.beginPath();
-    ctx.moveTo(cx - rx * 0.80, sy + h * 0.46);
-    ctx.quadraticCurveTo(cx, sy + h * 0.54, cx + rx * 0.80, sy + h * 0.46);
+    ctx.moveTo(cx - r * 0.76, byc - eh * 1.02);
+    ctx.bezierCurveTo(cx - r * 0.40, byc - eh * 0.20, cx - r * 0.26, byc + eh * 0.60, cx - r * 0.30, byc + eh * 1.26);
+    ctx.moveTo(cx + r * 0.76, byc - eh * 1.02);
+    ctx.bezierCurveTo(cx + r * 0.40, byc - eh * 0.20, cx + r * 0.26, byc + eh * 0.60, cx + r * 0.30, byc + eh * 1.26);
+    ctx.stroke();
+    // 입구 — 아래 좁은 테두리
+    ctx.globalAlpha = 0.30;
+    ctx.strokeStyle = skyDeep(col, 0.50);
+    ctx.lineWidth = Math.max(1.2, r * 0.07);
+    ctx.beginPath(); ctx.ellipse(cx, byc + eh * 1.28, r * 0.32, eh * 0.20, 0, 0, Math.PI); ctx.stroke();
+    // 위쪽 반사광
+    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1.2, r * 0.09);
+    ctx.beginPath();
+    ctx.ellipse(cx - r * 0.06, byc - eh * 0.42, r * 0.66, eh * 0.52, 0.18, Math.PI * 1.04, Math.PI * 1.52);
     ctx.stroke();
     ctx.restore();
   }
 
-  // ⑥ 그네 — 판 하나에 위로 이어진 두 줄과 작은 고리
-  function skyDrawSwing(cx, sy, w, col, p, dark){
-    var h = Math.max(7, S.BH * 0.24), rope = S.BH * 0.82, x0 = cx - w / 2, i, rx;
+  // ⑤ 나뭇잎 — 두께를 준 잎(가운데 잎맥 능선 + 광택)
+  function skyDrawLeaf(cx, sy, w, col, p, dark){
+    var rx = w * 0.5;
+    var h = Math.max(9, S.BH * 0.36);
+    var th = Math.max(3, S.BH * 0.065);
+    sky3DShadow(cx, sy, w, h * 1.02, dark);
+    function leafPath(dy){
+      ctx.beginPath();
+      ctx.moveTo(cx - rx, sy + h * 0.38 + dy);
+      ctx.bezierCurveTo(cx - rx * 0.44, sy - h * 0.16 + dy, cx + rx * 0.44, sy - h * 0.16 + dy, cx + rx, sy + h * 0.38 + dy);
+      ctx.bezierCurveTo(cx + rx * 0.44, sy + h * 0.98 + dy, cx - rx * 0.44, sy + h * 0.98 + dy, cx - rx, sy + h * 0.38 + dy);
+      ctx.closePath();
+    }
+    // 잎자루 — 오른쪽 뾰족한 끝에서 짧게
     ctx.save();
     ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = dark ? 'rgba(240,236,255,.55)' : 'rgba(120,96,150,.55)';
-    ctx.lineWidth = Math.max(1.2, h * 0.16);
-    for (i = -1; i <= 1; i += 2){
-      rx = cx + i * w * 0.34;
+    ctx.strokeStyle = skyDeep(col, 0.34);
+    ctx.lineWidth = Math.max(1.6, h * 0.10);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx + rx * 0.94, sy + h * 0.40);
+    ctx.quadraticCurveTo(cx + rx * 1.06, sy + h * 0.46, cx + rx * 1.12, sy + h * 0.56);
+    ctx.stroke();
+    ctx.restore();
+    // 두께 — 잎을 아래로 살짝 내린 어두운 면
+    leafPath(th);
+    ctx.fillStyle = skyDeep(col, 0.40);
+    ctx.fill();
+    // 잎 윗면
+    leafPath(0);
+    var g = ctx.createLinearGradient(0, sy - h * 0.16, 0, sy + h * 1.00);
+    g.addColorStop(0, skyLit(col, 0.66));
+    g.addColorStop(0.34, skyLit(col, 0.32));
+    g.addColorStop(0.80, col);
+    g.addColorStop(1, skyDeep(col, 0.22));
+    ctx.fillStyle = g; ctx.fill();
+    // 가운데 잎맥을 따라 위·아래로 접힌 면 — 접힌 잎처럼
+    ctx.save();
+    leafPath(0);
+    ctx.clip();
+    ctx.beginPath();
+    ctx.moveTo(cx - rx * 1.05, sy + h * 0.34);
+    ctx.quadraticCurveTo(cx, sy + h * 0.48, cx + rx * 1.05, sy + h * 0.32);
+    ctx.lineTo(cx + rx * 1.05, sy + h * 1.3);
+    ctx.lineTo(cx - rx * 1.05, sy + h * 1.3);
+    ctx.closePath();
+    var gs = ctx.createLinearGradient(0, sy + h * 0.34, 0, sy + h * 1.02);
+    gs.addColorStop(0, dark ? 'rgba(0,0,0,.06)' : 'rgba(58,34,88,.04)');
+    gs.addColorStop(1, dark ? 'rgba(0,0,0,.30)' : 'rgba(58,34,88,.20)');
+    ctx.fillStyle = gs; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - rx * 1.05, sy + h * 0.34);
+    ctx.quadraticCurveTo(cx, sy + h * 0.46, cx + rx * 1.05, sy + h * 0.32);
+    ctx.lineTo(cx + rx * 1.05, sy - h * 0.4);
+    ctx.lineTo(cx - rx * 1.05, sy - h * 0.4);
+    ctx.closePath();
+    var gl = ctx.createLinearGradient(0, sy - h * 0.10, 0, sy + h * 0.40);
+    gl.addColorStop(0, 'rgba(255,255,255,.30)');
+    gl.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = gl; ctx.fill();
+    ctx.restore();
+    // 앞쪽 가장자리 빛 — 입체의 테
+    ctx.save();
+    ctx.globalAlpha = 0.50;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1.2, h * 0.070);
+    ctx.beginPath();
+    ctx.moveTo(cx - rx * 0.84, sy + h * 0.40);
+    ctx.bezierCurveTo(cx - rx * 0.40, sy + h * 0.90, cx + rx * 0.40, sy + h * 0.90, cx + rx * 0.84, sy + h * 0.40);
+    ctx.stroke();
+    ctx.restore();
+    // 잎맥 — 가운데 능선과 잔맥
+    ctx.save();
+    ctx.globalAlpha = 0.42;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1.5, h * 0.080);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - rx * 0.84, sy + h * 0.36);
+    ctx.quadraticCurveTo(cx, sy + h * 0.46, cx + rx * 0.90, sy + h * 0.36);
+    ctx.stroke();
+    ctx.globalAlpha = 0.20;
+    ctx.strokeStyle = skyDeep(col, 0.42);
+    ctx.lineWidth = Math.max(1, h * 0.050);
+    var i, bx;
+    for (i = -2; i <= 2; i++){
+      bx = cx + i * rx * 0.30;
       ctx.beginPath();
-      ctx.moveTo(rx - i * w * 0.06, sy - rope);
-      ctx.quadraticCurveTo(rx, sy - rope * 0.45, rx, sy + h * 0.40);
+      ctx.moveTo(bx, sy + h * 0.42);
+      ctx.lineTo(bx + i * rx * 0.07, sy + h * (0.16 - Math.abs(i) * 0.02));
       ctx.stroke();
       ctx.beginPath();
-      ctx.arc(rx - i * w * 0.06, sy - rope - S.BH * 0.05, Math.max(2, S.BH * 0.05), 0, Math.PI * 2);
+      ctx.moveTo(bx, sy + h * 0.42);
+      ctx.lineTo(bx + i * rx * 0.07, sy + h * (0.80 - Math.abs(i) * 0.05));
       ctx.stroke();
     }
     ctx.restore();
+    // 광택 — 잎 한쪽에 모인 빛
     ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(92,66,118,.10)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.5, w * 0.46, h * 0.28, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.30;
+    var hg = ctx.createRadialGradient(cx - rx * 0.34, sy + h * 0.28, 1, cx - rx * 0.34, sy + h * 0.28, rx * 0.52);
+    hg.addColorStop(0, 'rgba(255,255,255,.95)');
+    hg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.ellipse(cx - rx * 0.30, sy + h * 0.30, rx * 0.32, h * 0.22, -0.28, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    roundRect(ctx, x0, sy, w, h, h * 0.30);
-    var g = ctx.createLinearGradient(0, sy, 0, sy + h);
-    g.addColorStop(0, mixColor(col, '#ffffff', 0.88));
-    g.addColorStop(0.48, mixColor(col, '#ffffff', 0.44));
-    g.addColorStop(1, shadeColor(col, 0.80));
-    ctx.fillStyle = g; ctx.fill();
+  }
+
+  // ⑥ 그네(선물 상자) — 위로 이어진 두 줄에 매달린 입체 상자
+  function skyDrawSwing(cx, sy, w, col, p, dark){
+    var rope = S.BH * 0.68, i, rx;
+    // 두 줄 — 상자 뒤로 올라간다
     ctx.save();
-    ctx.globalAlpha = 0.55;
-    ctx.strokeStyle = 'rgba(255,255,255,.90)';
-    ctx.lineWidth = Math.max(1, h * 0.12);
-    ctx.beginPath(); ctx.moveTo(x0 + w * 0.10, sy + h * 0.32); ctx.lineTo(x0 + w * 0.42, sy + h * 0.32); ctx.stroke();
+    ctx.globalAlpha = 0.62;
+    ctx.strokeStyle = dark ? 'rgba(240,236,255,.62)' : 'rgba(112,88,142,.62)';
+    ctx.lineWidth = Math.max(1.3, S.BH * 0.020);
+    ctx.lineCap = 'round';
+    for (i = -1; i <= 1; i += 2){
+      rx = cx + i * w * 0.30;
+      ctx.beginPath();
+      ctx.moveTo(rx - i * w * 0.05, sy - rope);
+      ctx.quadraticCurveTo(rx, sy - rope * 0.45, rx, sy + S.BH * 0.05);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(rx - i * w * 0.05, sy - rope - S.BH * 0.04, Math.max(2, S.BH * 0.045), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+    // 상자 — 윗면·앞면·옆면이 있는 입체
+    var o = sky3DBox(cx, sy, w, col, dark, { ry: Math.max(3, S.BH * 0.10), th: Math.max(7, S.BH * 0.22) });
+    // 리본 — 윗면 가운데 띠 + 앞면 세로 띠 (윗면보다 한 단 진하게)
+    ctx.save();
+    var rw = Math.max(5, w * 0.090);
+    ctx.globalAlpha = 0.70;
+    ctx.fillStyle = skyDeep(col, 0.18);
+    ctx.fillRect(cx - rw / 2, sy + 1.5, rw, o.ry * 2 - 3);
+    ctx.fillStyle = skyDeep(col, 0.34);
+    ctx.fillRect(cx - rw / 2, o.ey - 1, rw, o.th + 1);
+    ctx.globalAlpha = 0.45;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(cx - rw / 2, sy + 2.5); ctx.lineTo(cx - rw / 2, o.ey - 2);
+    ctx.stroke();
+    ctx.restore();
+    // 앞면 광택 한 줄
+    ctx.save();
+    ctx.globalAlpha = 0.20;
+    ctx.strokeStyle = 'rgba(255,255,255,.95)';
+    ctx.lineWidth = Math.max(1.2, S.BH * 0.020);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(cx - w * 0.31, o.ey + o.th * 0.30);
+    ctx.lineTo(cx - w * 0.31, o.by - o.th * 0.22);
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -7884,6 +8232,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     // 하늘 발판 — 발판·캐릭터 이동과 카메라 목표를 여기서 정한다
+    // (2026-12-13) 밤 초원을 붙이면서 이 줄이 빠져 하늘 계단이 통째로 얼어붙었다 — 반드시 여기서 돈다
+    if (skyOn()) skyUpdate(dt);
     if (skyOn() || fieldOn()) updateSkillCoolEveryFrame();
     // 밤 초원 — 걸어 다니며 별 조각 줍기
     if (fieldOn()) fieldUpdate(dt);
@@ -13494,7 +13844,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       e.preventDefault();
       if (S.state === 'playing'){
         if (fieldOn()) fieldAttack();
-        else if (skyOn()){ if (SKY.plat) skyJump(); }
+        else if (skyOn()){ if (SKY.plat) skyJump(); else skyAirJump(); }   // 공중이면 한 번 더 — 2단 점프
         else petJumpStart();
       }
     }

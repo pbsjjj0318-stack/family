@@ -4731,6 +4731,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateHud();
     updateStartBtn();
     if (scene !== 'quiet') showHint(true);
+    // 첫 계단이 들어오기 전 1초 남짓 — '준비!' 한마디로 기다리는 시간을 알린다
+    if (scene !== 'quiet' && !skyOn() && S.level === 0){
+      addText(sx(pet.u), blockTopY(pet.k) - S.BH * 2.4, '준비!', '#7a4fb0');
+    }
   }
 
   // 새 블록은 화면 밖에서부터 탑을 향해 멈추지 않고 미끄러져 들어온다(끝까지 지나가면 반대편에서 다시).

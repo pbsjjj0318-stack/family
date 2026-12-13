@@ -63,39 +63,53 @@
   }
   body.panel-open .hud{opacity:0;transform:translateY(-8px)}
   body.panel-open .hint{opacity:0 !important}
-  .hud-left{display:flex;align-items:center;gap:6px;padding-top:1px;flex-wrap:wrap;min-width:0}
+  .hud-left{display:flex;align-items:center;gap:5px;padding-top:1px;flex-wrap:wrap;min-width:0}
   .block-chip{
     display:inline-flex;align-items:center;gap:4px;
-    font-size:12px;font-weight:700;letter-spacing:.1px;color:var(--ink-soft);
-    background:var(--pill);border-radius:999px;padding:6px 12px 6px 10px;
+    font-size:13px;font-weight:700;letter-spacing:.1px;color:var(--ink-soft);
+    background:var(--pill);border-radius:999px;padding:7px 13px 7px 11px;
     box-shadow:0 3px 9px rgba(120,90,140,.10);white-space:nowrap;
   }
-  .block-chip .ico{font-size:12px;line-height:1;opacity:.9}
+  .block-chip .ico{font-size:13px;line-height:1;opacity:.9}
   .block-chip[hidden]{display:none}
-  .block-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16px;line-height:1;color:var(--ink)}
+  .block-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:19px;line-height:1;color:var(--ink)}
+  .block-chip .bc-u{font-size:13px;font-weight:800;color:var(--ink-soft);line-height:1;display:inline-block;transform:translateY(.5px)}
   .lv-chip{
     display:inline-flex;align-items:center;gap:3px;
-    font-size:12px;font-weight:700;letter-spacing:.1px;color:#8a5a3a;
-    background:linear-gradient(180deg,#fff8ea,#ffe8c8);border-radius:999px;padding:6px 11px;
+    font-size:13px;font-weight:700;letter-spacing:.1px;color:#8a5a3a;
+    background:linear-gradient(180deg,#fff8ea,#ffe8c8);border-radius:999px;padding:7px 12px;
     box-shadow:0 3px 9px rgba(190,140,90,.18);white-space:nowrap;
   }
-  .lv-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16px;line-height:1;color:#c2703a}
+  .lv-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:19px;line-height:1;color:#c2703a}
   .lv-chip.pop{animation:lvPop .7s ease}
   .block-chip.pop{animation:lvPop .7s ease}
   @keyframes lvPop{0%{transform:scale(1)}28%{transform:scale(1.24)}58%{transform:scale(.95)}100%{transform:scale(1)}}
   @media (max-width:340px){
-    .block-chip{padding:5px 10px 5px 9px;font-size:11.5px}
-    .block-chip b{font-size:15px}
-    .lv-chip{padding:5px 9px;font-size:11.5px}
-    .lv-chip b{font-size:15px}
+    .block-chip{padding:6px 10px 6px 9px;font-size:12px}
+    .block-chip b{font-size:17px}
+    .block-chip .bc-u{font-size:12px}
+    .lv-chip{padding:6px 10px;font-size:12px}
+    .lv-chip b{font-size:17px}
   }
-  .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+  .hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   .best-pill{
-    font-size:12.5px;font-weight:600;color:var(--ink);
-    background:var(--pill);border-radius:999px;padding:7px 12px;
+    font-size:13px;font-weight:600;color:var(--ink);
+    background:var(--pill);border-radius:999px;padding:8px 13px;
     box-shadow:0 4px 12px rgba(120,90,140,.12);white-space:nowrap;
   }
-  .best-pill b{font-family:Jua,sans-serif;font-weight:400;font-size:15px}
+  .best-pill b{font-family:Jua,sans-serif;font-weight:400;font-size:18px}
+  /* 연속 콤보 — 딱 맞춰 쌓을 때만 특기 칩 옆에 뜨는 작은 배지 */
+  .combo-chip{
+    display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;
+    font-size:11.5px;font-weight:800;color:#c94f7c;letter-spacing:-.2px;
+    background:linear-gradient(180deg,#fff0f5,#ffd6e5);border-radius:999px;padding:5px 10px;
+    box-shadow:0 3px 10px rgba(210,110,150,.24);white-space:nowrap;
+    animation:comboPop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  .combo-chip[hidden]{display:none}
+  .combo-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:15px;line-height:1;color:#d6336c}
+  body.panel-open .combo-chip{display:none}
+  @keyframes comboPop{0%{transform:scale(.7)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
   .icon-btn{
     pointer-events:auto;width:38px;height:38px;border-radius:999px;border:0;
     background:var(--pill);font-size:17px;line-height:1;cursor:pointer;
@@ -119,19 +133,30 @@
   .hint.hide{opacity:0;transform:translateX(-50%) translateY(8px)}
 
   /* ---------- 날씨·미션 표시 ---------- */
+  /* 소리·일시정지 단추는 시작 화면에서도 카드 위로 떠서 눌린다(z-index 14 > panel 10)
+     — 시작·결과 화면에서는 화면 맨 위 모서리에, 플레이 중에는 HUD 둘째 줄에 둔다 */
   .wx-strip{
     position:absolute;left:18px;right:18px;
-    top:calc(50px + env(safe-area-inset-top));
-    z-index:5;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
+    top:calc(8px + env(safe-area-inset-top));
+    z-index:14;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
     pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
   }
+  body:not(.panel-open) .wx-strip{top:calc(56px + env(safe-area-inset-top))}
   .wx-strip .block-chip.star{align-self:center}
-  .wx-strip .icon-btn{
-    pointer-events:auto;flex:0 0 auto;width:34px;height:34px;font-size:15px;
-    margin-top:-3px;
+  .wx-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto;pointer-events:auto;margin-top:-3px}
+  .wx-btns .icon-btn{pointer-events:auto;flex:0 0 auto;width:36px;height:36px;font-size:16px}
+  .wx-btns .icon-btn[hidden]{display:none}
+  .wx-btns #pause-btn{background:linear-gradient(180deg,#fff6fb,#ffe0ee);box-shadow:0 4px 12px rgba(210,110,150,.22)}
+  @media (prefers-color-scheme: dark){
+    .wx-btns #pause-btn{background:rgba(70,52,80,.9)}
   }
-  body.panel-open .wx-strip{opacity:0;transform:translateY(-8px)}
+  /* 시작·결과 화면에서는 미션·날씨 칩만 숨기고 단추는 그대로 둔다 */
+  body.panel-open .wx-strip::after{content:''}
+  body.panel-open .wx-strip > *:not(.wx-btns){opacity:0;pointer-events:none}
+  body.panel-open .wx-strip .wx-btns{opacity:1;transform:none;transition:opacity .2s ease}
+  /* 카드 안을 스크봘하면 단추를 잠시 숨간다 — 스크롤해서 올라온 글자를 가리지 않게 */
+  body.panel-open.panel-scrolled .wx-btns{opacity:0;pointer-events:none}
   /* 게임 중 — 지금 함께 뛰는 친구의 특기(아이콘 + 이름 + 남은 횟수) */
   .ab-strip{
     position:absolute;left:18px;bottom:calc(66px + env(safe-area-inset-bottom));
@@ -164,10 +189,10 @@
     .ab-chip{font-size:10.5px;padding:4px 9px 4px 8px}
   }
   .mission-chip{
-    display:inline-flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto;max-width:100%;
-    font-size:11.5px;font-weight:700;color:var(--ink);
+    display:inline-flex;align-items:center;gap:4px;min-width:0;flex:0 1 auto;max-width:66%;
+    font-size:10.5px;font-weight:700;color:var(--ink);
     background:linear-gradient(180deg,rgba(255,255,255,.93),rgba(255,246,228,.9));
-    border-radius:999px;padding:5px 10px;white-space:nowrap;overflow:hidden;
+    border-radius:999px;padding:4px 9px;white-space:nowrap;overflow:hidden;
     box-shadow:0 3px 10px rgba(120,90,140,.14);
   }
   .mission-chip[hidden]{display:none}
@@ -223,7 +248,8 @@
     .block-chip.jelly-chip b{color:#ffc07a}
   }
   @media (max-width:340px){
-    .wx-strip{left:12px;right:12px;top:calc(76px + env(safe-area-inset-top))}
+    .wx-strip{left:12px;right:12px;top:calc(6px + env(safe-area-inset-top))}
+    body:not(.panel-open) .wx-strip{top:calc(74px + env(safe-area-inset-top))}
     .mission-chip{font-size:10.5px;padding:4px 8px}
     .mission-chip b{font-size:12px}
     .wx-chip{font-size:10.5px;padding:4px 8px}
@@ -284,27 +310,47 @@
   }
   .duel-toast[hidden]{display:none}
 
+  /* ---------- 일시정지 ---------- */
+  .pause-modal{
+    position:absolute;inset:0;z-index:26;display:flex;align-items:center;justify-content:center;
+    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    background:rgba(56,42,74,.42);
+    -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+    animation:panelIn .18s ease both;
+  }
+  .pause-modal[hidden]{display:none}
+  .pause-card{
+    width:100%;max-width:290px;border-radius:26px;padding:22px 20px 18px;text-align:center;
+    background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);
+    animation:cardIn .26s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .pause-ico{font-size:32px;line-height:1;margin:0 0 6px}
+  .pause-t{margin:0 0 4px;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:24px;color:var(--ink)}
+  .pause-s{margin:0 0 16px;font-size:13.5px;font-weight:600;color:var(--ink-soft)}
+  .pause-card .btn{margin:0 0 8px}
+  .pause-card .btn:last-child{margin-bottom:0}
+
   /* ---------- 시작 단추 고정 줄 ---------- */
   /* 두 단추가 맞닿아 겹쳐 보이지 않게 — 넉넉한 폭은 좌우 2열(gap 10px),
      좁은 폭(359px 이하)은 세로로 내려놓고 gap 12px */
   .start-bar{
     position:absolute;left:0;right:0;bottom:0;z-index:12;
-    display:flex;flex-direction:row;align-items:stretch;gap:10px;
-    padding:12px 20px calc(16px + env(safe-area-inset-bottom));
+    display:flex;flex-direction:row;align-items:stretch;gap:8px;
+    padding:12px 16px calc(14px + env(safe-area-inset-bottom));
     background:linear-gradient(180deg, rgba(246,242,255,0) 0%, rgba(246,242,255,.9) 42%, rgba(244,240,255,.97) 100%);
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   }
   .start-bar[hidden]{display:none}
   .start-bar .btn{
     margin:0;flex:1 1 0;min-width:0;
-    font-size:18px;padding:16px 10px;white-space:nowrap;letter-spacing:-.2px;
+    font-size:clamp(13.5px, 4.05vw, 18px);padding:16px 7px;white-space:nowrap;letter-spacing:-.5px;
   }
-  .start-bar .btn-primary{font-size:20px;box-shadow:0 5px 0 #e87b9a, 0 10px 16px rgba(232,123,154,.26)}
+  .start-bar .btn-primary{font-size:clamp(15px, 4.6vw, 20px);box-shadow:0 5px 0 #e87b9a, 0 10px 16px rgba(232,123,154,.26)}
   .start-bar .btn-live{box-shadow:0 5px 0 #4f3fbe, 0 10px 16px rgba(94,74,210,.24)}
   .start-bar .btn-live:active{box-shadow:0 2px 0 #4f3fbe, 0 5px 10px rgba(94,74,210,.24)}
   .start-bar .btn-primary:active{box-shadow:0 2px 0 #e87b9a, 0 5px 10px rgba(232,123,154,.26)}
   @media (max-width:359px){
-    .start-bar{flex-direction:column;gap:12px}
+    .start-bar{flex-direction:column;gap:10px}
     .start-bar .btn{font-size:19px;padding:15px 20px;letter-spacing:0}
     .start-bar .btn-primary{font-size:22px}
   }
@@ -313,10 +359,11 @@
   }
 
   /* ---------- panels ---------- */
-  /* 스크롤 영역의 아래 여백은 단추 줄 높이에 맞춘다 — 2열 76px→98px, 세로 134px→152px */
-  #panel-start{padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+  /* 스크롤 영역의 아래 여백은 단추 줄 높이에 맞춘다 — 위에는 소리·일시정지 단추 자리(52px)를 비워 둔다 */
+  #panel-start{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  #panel-over{padding-top:calc(64px + env(safe-area-inset-top))}
   @media (max-width:359px){
-    #panel-start{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+    #panel-start{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
   }
   .panel{
     position:absolute;inset:0;z-index:10;
@@ -354,6 +401,10 @@
   }
   .over-score b{font-size:38px;font-weight:400;vertical-align:-4px;margin-right:2px}
   .best-line{font-size:14.5px;color:var(--ink-soft);font-weight:600;margin:8px 0 0;min-height:20px}
+  /* PC 조작 안내 — 한 줄 */
+  .pc-tip{margin:-8px 0 12px;font-size:12.5px;font-weight:600;color:var(--ink-soft);letter-spacing:-.2px}
+  .pc-tip b{color:#7a4fb0;font-weight:800}
+  @media (prefers-color-scheme: dark){ .pc-tip b{color:#d3b8ff} }
   /* 레벨별 찐빵 미리보기 */
   .bun-peek{margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:5px}
   .bun-peek canvas{display:block;width:100%;max-width:320px;height:88px}
@@ -369,13 +420,13 @@
   }
 
   .chars{
-    display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 0 6px;
+    display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:0 0 4px;
   }
   .char{
-    flex:0 0 calc(33.33% - 5px);width:calc(33.33% - 5px);box-sizing:border-box;
+    flex:0 0 calc(33.33% - 4px);width:calc(33.33% - 4px);box-sizing:border-box;
     min-width:0;border:0;background:rgba(255,255,255,.42);cursor:pointer;
     display:flex;flex-direction:column;align-items:center;gap:2px;
-    padding:7px 2px 6px;border-radius:16px;
+    padding:6px 2px 5px;border-radius:15px;
     font-family:Pretendard,system-ui,sans-serif;font-size:12.5px;font-weight:700;
     color:var(--ink-soft);letter-spacing:-.2px;
     box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.13);
@@ -423,7 +474,7 @@
     .char.is-on{background:rgba(255,150,185,.22);box-shadow:inset 0 0 0 1.6px rgba(255,170,200,.42)}
   }
   .char-cap{
-    margin:0 0 12px;font-size:12.5px;font-weight:600;color:var(--ink-soft);
+    margin:0 0 10px;font-size:12.5px;font-weight:600;color:var(--ink-soft);
     min-height:15px;letter-spacing:-.2px;line-height:1.45;
   }
   .char-cap b{color:var(--ink)}
@@ -443,7 +494,7 @@
 
   /* ---------- 내 별명 ---------- */
   .who{
-    margin:0 0 12px;padding:8px;border-radius:16px;
+    margin:0 0 10px;padding:8px;border-radius:16px;
     background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.14);
   }
   .who-form{display:flex;gap:6px;align-items:center}
@@ -475,6 +526,26 @@
   }
   .who-chg:active{transform:scale(.96)}
   .who-msg{margin:6px 3px 1px;font-size:13px;font-weight:700;color:#e0668b;text-align:left}
+  .who-guest{
+    display:block;width:100%;margin:8px 0 1px;border:0;cursor:pointer;border-radius:12px;
+    padding:10px 10px;font-family:Pretendard,system-ui,sans-serif;font-size:13px;font-weight:800;
+    color:#6d5a86;background:rgba(255,255,255,.72);
+    box-shadow:inset 0 0 0 1.4px rgba(140,120,165,.22);letter-spacing:-.2px;
+  }
+  .who-guest[hidden]{display:none}
+  .who-guest:active{transform:scale(.99);background:rgba(255,255,255,.95)}
+  @media (prefers-color-scheme: dark){
+    .who-guest{color:#e2d8f6;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.16)}
+  }
+  /* 별명을 비운 채 시작하려 할 때 — 칸을 붉게 두르고 흔든다 */
+  .who-input.err{box-shadow:inset 0 0 0 2.2px #e0668b, 0 0 0 4px rgba(224,102,139,.14);background:#fff6f9}
+  .who.need{background:rgba(255,224,233,.6);box-shadow:inset 0 0 0 1.8px rgba(224,102,139,.45)}
+  .who.shake{animation:whoShake .42s ease}
+  @keyframes whoShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+  @media (prefers-color-scheme: dark){
+    .who-input.err{background:rgba(255,120,150,.14)}
+    .who.need{background:rgba(255,120,150,.12)}
+  }
   .who-tip{margin:6px 3px 1px;font-size:12.5px;font-weight:600;color:var(--ink-soft);text-align:left}
   .who-tip[hidden]{display:none}
   @media (prefers-color-scheme: dark){
@@ -485,7 +556,7 @@
   }
 
   /* ---------- 친구 순위 ---------- */
-  .board{margin:14px 0 0;text-align:left}
+  .board{margin:12px 0 0;text-align:left}
   .board-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 3px 6px}
   .board-head .bh-t{font-family:Jua,Pretendard,sans-serif;font-size:16.5px;color:var(--ink)}
   .board-head .bh-s{font-size:12px;font-weight:600;color:var(--ink-soft)}
@@ -498,6 +569,19 @@
   .board-row.me{background:rgba(255,176,203,.4);box-shadow:inset 0 0 0 1.5px rgba(255,150,185,.62);font-weight:800}
   .board-rank{text-align:center;font-family:Jua,Pretendard,sans-serif;font-size:14px;color:var(--ink-soft)}
   .board-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .board-nmc{display:flex;align-items:center;gap:4px;min-width:0}
+  .board-nmc .board-nm{flex:1 1 auto;min-width:0}
+  .board-tag{
+    font-size:10px;font-weight:800;letter-spacing:-.2px;line-height:1;white-space:nowrap;
+    padding:3px 6px;border-radius:999px;color:#6f6a86;background:rgba(140,120,170,.14);
+  }
+  .board-tag.t-easy{color:#2f7d5f;background:rgba(106,188,142,.18)}
+  .board-tag.t-hard{color:#b0562f;background:rgba(255,148,105,.20)}
+  @media (prefers-color-scheme: dark){
+    .board-tag{color:#cdc4e2;background:rgba(255,255,255,.10)}
+    .board-tag.t-easy{color:#a8e8c9;background:rgba(126,200,155,.18)}
+    .board-tag.t-hard{color:#ffc0a0;background:rgba(255,160,120,.18)}
+  }
   .board-sc{font-family:Jua,Pretendard,sans-serif;font-size:15.5px;color:var(--ink);white-space:nowrap}
   .board-dt{font-size:11.5px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
   .board-empty{margin:8px 2px 0;font-size:13px;font-weight:600;color:var(--ink-soft);text-align:center}
@@ -506,9 +590,15 @@
     .board-row.me{background:rgba(255,150,185,.22);box-shadow:inset 0 0 0 1.5px rgba(255,170,200,.45)}
   }
   .over-mine{font-weight:700}
+  /* 결과 카드 — 다시 쌓기·처음으로를 내 기록 바로 아래로 */
+  .over-gap{font-size:13px;font-weight:700;color:#8a6fb0;margin:6px 0 0}
+  .over-gap.is-done{color:#d9435e}
+  .over-actions{margin:12px 0 4px;display:flex;flex-direction:column;gap:8px}
+  .over-actions .btn{margin:0}
+  @media (prefers-color-scheme: dark){ .over-gap{color:#d3b8ff} .over-gap.is-done{color:#ffa8c3} }
 
   /* ---------- 난이도 ---------- */
-  .diffs{display:flex;gap:6px;margin:0 0 12px}
+  .diffs{display:flex;gap:6px;margin:0 0 10px}
   .dif{
     flex:1 1 0;min-width:0;border:0;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
@@ -921,7 +1011,7 @@
 
   <div class="hud" id="hud">
     <div class="hud-left">
-      <span class="block-chip"><span class="ico">🧱</span>블록 <b id="block-num">0</b>개</span>
+      <span class="block-chip"><span class="ico">🧱</span><b id="block-num">0</b><span class="bc-u">층</span></span>
       <span class="lv-chip" id="lv-chip">🥟 <span class="lv-word">레벨 </span><b id="lv-num">1</b></span>
       <span class="block-chip" id="shield-chip" hidden>🛡 <b id="shield-num">0</b></span>
       <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 <b id="box-num">0</b></span>
@@ -931,15 +1021,20 @@
     </div>
   </div>
 
+
   <div class="wx-strip" id="wx-strip">
     <div class="mission-chip" id="mission-chip" hidden><span class="mc-ico">🎯</span><span class="mc-t" id="mission-text">미션</span><b id="mission-prog"></b></div>
     <span class="block-chip gold-time" id="gold-chip" hidden>✨ <span id="gold-label">황금</span> <b id="gold-num">10</b>s</span>
     <div class="wx-chip" id="wx-chip" hidden><span class="wx-ico" id="wx-ico">❄</span><span id="wx-name">눈</span></div>
-    <button id="sound-btn" class="icon-btn" type="button" aria-label="소리 켜고 끄기">🔊</button>
+    <div class="wx-btns">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="일시정지" hidden>⏸</button>
+      <button id="sound-btn" class="icon-btn" type="button" aria-label="소리 켜고 끄기">🔊</button>
+    </div>
   </div>
 
   <div class="ab-strip" id="ab-strip">
     <span class="ab-chip" id="ab-chip"><span class="ab-ico" id="ab-ico">✨</span><span id="ab-nm">특기</span><i class="ab-use" id="ab-use" hidden>1</i></span>
+    <span class="combo-chip" id="combo-chip" hidden>🔥 <b id="combo-n">2</b> 콤보</span>
   </div>
 
   <div class="live-strip" id="live-strip" hidden></div>
@@ -958,13 +1053,14 @@
       <canvas class="illo" id="title-illo" width="440" height="320" aria-hidden="true"></canvas>
       <h1 class="title">블록타워 게임</h1>
       <p class="sub">블록이 다가올 때 톡! 눌러<br>폴짝 뛰어 올라가요</p>
+      <p class="pc-tip">PC는 <b>스페이스바</b>로 점프해요</p>
       <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
       <p class="char-cap" id="char-cap"></p>
       <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
       <div class="diffs" id="diffs" role="group" aria-label="난이도 고르기">
-        <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">느긋해요</span></button>
-        <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">알맞게</span></button>
-        <button class="dif" type="button" data-diff="hard" aria-pressed="false"><span class="dif-nm">🔥 어려움</span><span class="dif-sub">빠르게</span></button>
+        <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">0.7x · 느긋해요</span></button>
+        <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">1.0x · 알맞게</span></button>
+        <button class="dif" type="button" data-diff="hard" aria-pressed="false"><span class="dif-nm">🔥 어려움</span><span class="dif-sub">1.4x · 빠르게</span></button>
       </div>
       <div class="who" id="who">
         <form class="who-form" id="who-form" autocomplete="off">
@@ -976,12 +1072,13 @@
           <button class="who-chg" id="who-change" type="button">바꾸기</button>
         </div>
         <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
+        <button class="who-guest" id="who-guest" type="button">🙂 손님으로 바로 시작 (순위표에 저장 안 함)</button>
         <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
       </div>
-      <p class="best-line" id="start-best">전체 최고 기록 0층</p>
+      <p class="best-line" id="start-best">내 최고 기록 0층</p>
       <p class="best-line over-chance" id="start-chance" hidden></p>
       <div class="board">
-        <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">상위 10명</span></div>
+        <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">난이도 통합 순위</span></div>
         <ol class="board-list" id="board-start"></ol>
         <p class="board-empty" id="board-empty-start" hidden>아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>
       </div>
@@ -998,17 +1095,19 @@
       <h2 class="title title--sm" id="over-title">앗, 탑이 흔들렸어요</h2>
       <p class="over-score"><b id="over-score">0</b>층 쌓았어요</p>
       <p class="best-line" id="over-cheer"></p>
-      <p class="best-line" id="over-best">전체 최고 기록 0층</p>
+      <p class="best-line" id="over-best">내 최고 기록 0층</p>
       <p class="best-line over-chance" id="over-chance" hidden></p>
       <p class="best-line over-mine" id="over-mine" hidden></p>
+      <p class="best-line over-gap" id="over-gap" hidden></p>
+      <div class="over-actions">
+        <button id="btn-again" class="btn btn-primary" type="button">다시 쌓기</button>
+        <button id="btn-home" class="btn btn-ghost" type="button">처음으로</button>
+      </div>
       <div class="board">
-        <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">상위 10명</span></div>
+        <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">난이도 통합 순위</span></div>
         <ol class="board-list" id="board-over"></ol>
         <p class="board-empty" id="board-empty-over" hidden>아직 기록이 없어요</p>
       </div>
-      <div style="height:16px"></div>
-      <button id="btn-again" class="btn btn-primary" type="button">다시 쌓기</button>
-      <button id="btn-home" class="btn btn-ghost" type="button">처음으로</button>
     </div>
   </section>
 
@@ -1052,9 +1151,9 @@
       <input id="lv-room-name" class="lv-input lv-name" type="text" maxlength="18"
              placeholder="방 이름 (비우면 내 이름의 방)" aria-label="방 이름" autocomplete="off" spellcheck="false">
       <div class="diffs" id="lv-diffs" role="group" aria-label="대결 난이도 고르기">
-        <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">느긋해요</span></button>
-        <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">알맞게</span></button>
-        <button class="dif" type="button" data-diff="hard" aria-pressed="false"><span class="dif-nm">🔥 어려움</span><span class="dif-sub">빠르게</span></button>
+        <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">0.7x · 느긋해요</span></button>
+        <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">1.0x · 알맞게</span></button>
+        <button class="dif" type="button" data-diff="hard" aria-pressed="false"><span class="dif-nm">🔥 어려움</span><span class="dif-sub">1.4x · 빠르게</span></button>
       </div>
       <button id="lv-make" class="btn btn-primary" type="button">방 만들기</button>
       <button id="lv-new-back" class="btn btn-ghost" type="button">뒤로</button>
@@ -1140,6 +1239,16 @@
         <button id="lv-send" class="btn btn-ghost duel-send" type="button">결과 보내기</button>
         <button id="lv-home" class="btn btn-ghost" type="button">나가기</button>
       </div>
+    </div>
+  </div>
+
+  <div class="pause-modal" id="pause-modal" hidden>
+    <div class="pause-card" role="dialog" aria-modal="true" aria-labelledby="pause-t">
+      <div class="pause-ico">⏸</div>
+      <p class="pause-t" id="pause-t">잠깐 쉬는 중</p>
+      <p class="pause-s">이어서 쌓을까요?</p>
+      <button id="pause-resume" class="btn btn-primary" type="button">계속하기</button>
+      <button id="pause-home" class="btn btn-ghost" type="button">처음으로</button>
     </div>
   </div>
 
@@ -1257,6 +1366,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var overEmoji  = document.getElementById('over-emoji');
   var hintEl     = document.getElementById('hint');
   var soundBtn   = document.getElementById('sound-btn');
+  var pauseBtn   = document.getElementById('pause-btn');
+  var pauseModal = document.getElementById('pause-modal');
+  var pauseResume= document.getElementById('pause-resume');
+  var pauseHome  = document.getElementById('pause-home');
+  var comboChip  = document.getElementById('combo-chip');
+  var comboNum   = document.getElementById('combo-n');
   var charCap    = document.getElementById('char-cap');
   var elCharLockTip = document.getElementById('char-lock-tip');
   var charBox    = document.getElementById('chars');
@@ -1268,11 +1383,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var whoMsg     = document.getElementById('who-msg');
   var whoChange  = document.getElementById('who-change');
   var whoTip     = document.getElementById('who-tip');
+  var whoBox     = document.getElementById('who');
+  var whoGuest   = document.getElementById('who-guest');
   var boardStart = document.getElementById('board-start');
   var boardOver  = document.getElementById('board-over');
   var emptyStart = document.getElementById('board-empty-start');
   var emptyOver  = document.getElementById('board-empty-over');
   var overMine   = document.getElementById('over-mine');
+  var overGap    = document.getElementById('over-gap');
 
   var startBar   = document.getElementById('start-bar');
 
@@ -1363,6 +1481,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var FAIL_PREFIX = KEY_PREFIX + 'fail.';          // 레벨 단계 실패 횟수 — 별명 하나에 키 하나
   var GIFT_PREFIX = KEY_PREFIX + 'gifts.';        // 별명별 작은 젤리 개수(예전 판본의 '선물' 키를 그대로 쓴다)
   var BOX_PREFIX  = KEY_PREFIX + 'boxes.';        // 별명별 큰 선물 상자 개수
+  var SAVE_MIN_FLOORS = 5;                       // 순위표(scores)·친구 기록은 5층부터만 남긴다(0~1층 짜증나는 기록 방지)
   function migrateStorage(){
     try {
       var move = [], i;
@@ -1407,12 +1526,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 예전에는 첫 33층에서 최고 속도까지 한꺼번에 올랐고(10층마다 +18~27%),
        10층·50층 경계마다 단계 가속이 붙어 속도가 툭 튀었다.
      · 지금은 이어지는 한 곡선이라 10층마다 +1~2%만 오르고 경계에서 튀지 않는다.
-     · 레벨 10(451층~ 하늘 발판)부터는 최고 속도를 그대로 쓴다. */
+     · 레벨 10(451층~ 하늘 발판)부터는 최고 속도를 그대로 쓴다.
+     2026-12-13 보완: 첫 1~5층은 시작 버퍼 — 0.6x·0.72x·0.84x·0.93x·1.0x 로
+     천천히 들어와 첫 판에 바로 죽지 않게 한다(6층부터는 원래 속도). */
+  var WARM_SPD = [0.60, 0.72, 0.84, 0.93, 1.0];
   function speedAtFloor(n){
     var d = diff();
     var span = FINE_LEVELS * LEVEL_STEP;                      // 450 — 1~9레벨 전체 층수
     var p = Math.max(0, Math.min(1, ((n || 1) - 1) / span));
-    return (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;     // 전체 한 노치 느리게
+    var v = (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;    // 전체 한 노치 느리게
+    if (n >= 1 && n <= WARM_SPD.length) v *= WARM_SPD[n - 1];  // 첫 몇 층은 완만하게
+    return v;
   }
 
   var S = {
@@ -1427,6 +1551,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pieces: [], sparks: [], texts: [],
     shake: 0, squash: 0, time: 0, levelPop: 0, upFx: null,
     best: 0, streak: 0, newBest: false,
+    paused: false, guest: false,
     sound: true, hintDone: false,
     clouds: [], stars: [],
     overShown: false,
@@ -1817,12 +1942,42 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   /* ---------------- 게임 상태 ---------------- */
-  function loadBest(){
+  // 이 폰에 저장된 예전 최고 기록 — 별명이 없을 때만 쓴다
+  function deviceBest(){
     var v = 0;
     try { v = parseInt(localStorage.getItem(BEST_KEY) || '0', 10) || 0; } catch(e){ v = 0; }
-    S.best = v;
-    elBestHud.textContent = String(v);
-    startBest.textContent = '전체 최고 기록 ' + v + '층';
+    return v;
+  }
+  // 내 별명의 최고 층수 — 이 폰 기록과 서버 기록 중 높은 것(없으면 0)
+  function myBestFloors(){
+    if (!playerName) return 0;
+    var all = allRecords();
+    for (var i = 0; i < all.length; i++) if (all[i].n === playerName) return all[i].s || 0;
+    return 0;
+  }
+  // 시작·결과 화면의 기록 줄 — 순위표 1위와 내 최고를 나눠 보여 준다
+  function bestLineText(){
+    var all = allRecords(), top = all.length ? all[0] : null;
+    var mine = myBestFloors();
+    if (top && top.s > 0){
+      return '전체 1위 ' + top.n + ' ' + top.s + '층 · ' + (mine > 0 ? ('내 최고 ' + mine + '층') : '내 기록 없어요');
+    }
+    return mine > 0 ? ('내 최고 기록 ' + mine + '층') : '아직 내 기록이 없어요';
+  }
+  function updateBestLines(){
+    if (startBest) startBest.textContent = bestLineText();
+    if (overBest){
+      var all = allRecords(), top = all.length ? all[0] : null, mine = myBestFloors();
+      var t = (top && top.s > 0) ? ('전체 1위 ' + top.n + ' ' + top.s + '층')
+                                 : (mine > 0 ? ('내 최고 기록 ' + mine + '층') : '');
+      overBest.textContent = t;
+      overBest.hidden = !t;
+    }
+  }
+  function loadBest(){
+    S.best = playerName ? myBestFloors() : deviceBest();
+    elBestHud.textContent = String(S.best);
+    updateBestLines();
   }
   function saveBest(){
     try { localStorage.setItem(BEST_KEY, String(S.best)); } catch(e){}
@@ -1924,10 +2079,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (!nm || !(sc > 0)) continue;
         var had = byName[nm];
         if (had){
-          if (sc > had.s){ had.s = sc; had.d = String(o.d || had.d); }
+          if (sc > had.s){ had.s = sc; had.d = String(o.d || had.d); had.g = String(o.g || ''); }
           continue;
         }
-        var rec = { n: nm, s: sc, d: String(o.d || '') };
+        var rec = { n: nm, s: sc, d: String(o.d || ''), g: String(o.g || '') };
         byName[nm] = rec;
         out.push(rec);
       }
@@ -1939,17 +2094,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return out;
   }
 
-  // 이번 판 기록을 그 별명의 키에 저장 — 이미 더 높은 기록이 있으면 건드리지 않는다
-  function recordScore(name, floors){
-    if (!name || !(floors > 0)) return { saved:false, best:0 };
+  // 이번 판 기록을 그 별명의 키에 저장 — 5층부터, 이미 더 높은 기록이 있으면 건드리지 않는다
+  function recordScore(name, floors, diffTag){
+    if (!name || !(floors >= SAVE_MIN_FLOORS)) return { saved:false, best:0 };
     var key = recKey(name), prev = null;
     try { prev = JSON.parse(localStorage.getItem(key) || 'null'); } catch(e){ prev = null; }
     var prevS = prev ? (parseInt(prev.s, 10) || 0) : 0;
     if (prevS >= floors) return { saved:false, best: prevS };
+    var g = (diffTag && DIFFS[diffTag]) ? diffTag : (DIFFS[diffId] ? diffId : 'normal');
     try {
-      localStorage.setItem(key, JSON.stringify({ n: name, s: floors, d: todayStr() }));
+      localStorage.setItem(key, JSON.stringify({ n: name, s: floors, d: todayStr(), g: g }));
     } catch(e){ return { saved:false, best: prevS }; }
-    return { saved:true, best: floors, prev: prevS };
+    return { saved:true, best: floors, prev: prevS, g: g };
   }
 
   function renderBoard(listEl, emptyEl){
@@ -1966,22 +2122,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var rk = document.createElement('span');
       rk.className = 'board-rank';
       rk.textContent = i < 3 ? medals[i] : String(i + 1);
+      var nmCell = document.createElement('span');
+      nmCell.className = 'board-nmc';
       var nm = document.createElement('span');
       nm.className = 'board-nm';
       nm.textContent = r.n;
+      nmCell.appendChild(nm);
+      if (r.g && DIFFS[r.g]){                 // 어떤 난이도로 쌓은 기록인지 — 예전 기록은 배지 없이
+        var tg = document.createElement('span');
+        tg.className = 'board-tag t-' + r.g;
+        tg.textContent = DIFFS[r.g].name;
+        nmCell.appendChild(tg);
+      }
       var sc = document.createElement('span');
       sc.className = 'board-sc';
       sc.textContent = r.s + '층';
       var dt = document.createElement('span');
       dt.className = 'board-dt';
       dt.textContent = fmtDay(r.d);
-      li.appendChild(rk); li.appendChild(nm); li.appendChild(sc); li.appendChild(dt);
+      li.appendChild(rk); li.appendChild(nmCell); li.appendChild(sc); li.appendChild(dt);
       listEl.appendChild(li);
     }
   }
   function renderBoards(){
     renderBoard(boardStart, emptyStart);
     renderBoard(boardOver, emptyOver);
+    updateBestLines();
   }
 
 
@@ -2094,8 +2260,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       saveBest();
       if (elBestHud) elBestHud.textContent = String(S.best);
     }
-    var rec = recordScore(playerName, lvl);       // 이 폰 기록 — 더 높을 때만
-    if (rec && rec.saved && (opts.server || lvl % 10 === 0)) srvSave(playerName, lvl);
+    if (lvl < SAVE_MIN_FLOORS) return;            // 5층부터만 순위표·기록에 남긴다
+    var rec = recordScore(playerName, lvl, diffId);       // 이 폰 기록 — 더 높을 때만
+    if (rec && rec.saved && (opts.server || lvl % 10 === 0)) srvSave(playerName, lvl, diffId);
   }
 
   // 별명별 최고 층수 하나만 남긴다(같은 층수면 날짜가 이른 쪽)
@@ -2105,11 +2272,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var o = list[i] || {};
       var n = normName(o.n), s = parseInt(o.s, 10);
       if (!n || !(s > 0)) continue;
-      var d = String(o.d || '');
+      var d = String(o.d || ''), g = String(o.g || '');
       var had = byName[n];
-      if (!had){ var rec = { n: n, s: s, d: d }; byName[n] = rec; out.push(rec); continue; }
-      if (s > had.s){ had.s = s; had.d = d; }
-      else if (s === had.s && d && (!had.d || d < had.d)){ had.d = d; }
+      if (!had){ var rec = { n: n, s: s, d: d, g: g }; byName[n] = rec; out.push(rec); continue; }
+      if (s > had.s){ had.s = s; had.d = d; had.g = g; }
+      else if (s === had.s){
+        if (d && (!had.d || d < had.d)) had.d = d;
+        if (!had.g && g) had.g = g;
+      }
     }
     return out;
   }
@@ -2133,7 +2303,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var n = normName(f.n && f.n.stringValue);
       var s = parseInt(f.s && f.s.integerValue, 10);
       if (!n || isNaN(s) || !(s > 0)) continue;
-      out.push({ n: n, s: s, d: (f.d && f.d.stringValue) || '' });
+      out.push({ n: n, s: s, d: (f.d && f.d.stringValue) || '', g: (f.g && f.g.stringValue) || '' });
     }
     return out;
   }
@@ -2176,17 +2346,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 내 기록을 서버에도 올린다 — 서버의 지금 값을 먼저 확인하고, 더 높을 때만 쓴다.
   // (목록을 못 받아온 상태에서 낮은 기록으로 남의 기록을 덮어쓰지 않게)
-  function srvSave(name, floors){
+  function srvSave(name, floors, diffTag){
     if (srvMode === 'off' || typeof fetch !== 'function') return;
     var n = normName(name), s = Math.floor(floors);
-    if (!n || !(s > 0) || s >= 100000) return;
-    var rec = { n: n, s: s, d: todayStr() };
+    if (!n || !(s >= SAVE_MIN_FLOORS) || s >= 100000) return;   // 5층부터만 올린다
+    var g = DIFFS[diffTag] ? diffTag : (DIFFS[diffId] ? diffId : 'normal');
+    var rec = { n: n, s: s, d: todayStr(), g: g };
 
     function writeApi(){
       return getJSON('api/scores', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(rec) }, 7000);
     }
     function writeDirect(){
-      var body = { fields: { n: { stringValue: rec.n }, s: { integerValue: String(rec.s) }, d: { stringValue: rec.d } } };
+      var body = { fields: { n: { stringValue: rec.n }, s: { integerValue: String(rec.s) }, d: { stringValue: rec.d }, g: { stringValue: rec.g } } };
       return getJSON(FS_BASE + '/' + srvDocId(rec.n), { method:'PATCH', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body) }, 7000);
     }
     function afterSent(sent){
@@ -2209,7 +2380,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     if (!srvMode){                       // 어떤 경로인지 아직 모른다 — 목록을 한 번 받아 본다
-      srvReadList().then(function(){ if (srvMode) srvSave(n, s); }, function(){});
+      srvReadList().then(function(){ if (srvMode) srvSave(n, s, g); }, function(){});
       return;
     }
     if (srvMode === 'api'){ writeApi().then(afterSent, function(){}); return; }
@@ -3351,6 +3522,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (whoSet)  whoSet.hidden = edit;
     if (whoNameEl && has) whoNameEl.textContent = playerName;
     if (whoTip) whoTip.hidden = !edit;
+    if (whoGuest) whoGuest.hidden = !edit;
     if (whoInput && edit) whoInput.value = has ? playerName : '';
     if (whoMsg) whoMsg.hidden = true;
     if (edit && mode === 'edit' && whoInput){
@@ -3360,13 +3532,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function commitName(raw){
     var n = normName(raw);
     if (!n){
-      if (whoMsg) whoMsg.hidden = false;
-      if (whoInput){ try { whoInput.focus(); } catch(e){} }
+      whoWarn();
       return false;
     }
     saveName(n);
+    S.guest = false;
     loadGifts();
     loadSecretProgress();     // 별명이 바뀌면 그 별명의 비밀 친구 진행도로
+    loadBest();               // 최고 기록도 그 별명 것으로
     showWho();
     renderBoards();
     updateStartBtn();
@@ -4584,6 +4757,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               ? randBlockKind() : dessertKindForLevel(levelOf(S.level + 1)),
       shape: blockShapeForFloor(S.level + 1),
       seed: Math.random() * Math.PI * 2,
+      hold: (S.level === 0) ? 1.1 : 0,   // 첫 계단 — 1.1초 기다렸다가 들어온다
       gold: goldBonus || (S.level >= 5 && Math.random() < (S.mission && S.mission.def.id === 'gold' && !S.mission.done ? 0.38 : 0.12)),   // 가끔 황금 블록(황금 미션 중엔 자주)
       shield: S.level >= 8 && Math.random() < 0.10,         // 가끔 방어 블록
       slowFired: false, slowT: 0                            // 젤리 특기(말랑 감속)용
@@ -4614,6 +4788,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 쌓은 블록 개수 = 바닥 베이스 블록을 뺀 실제 쌓인 블록 수 (1층 = 블록 1개)
     elBlockNum.textContent = String(Math.max(0, S.blocks.length - 1));
     elBestHud.textContent = String(S.best);
+    refreshPauseBtn();
 
     // 레벨 표시 + 한 단계 올라가면 칩이 톡 튀어 오른다
     var lv = levelOf(Math.max(0, S.blocks.length - 1));
@@ -4641,30 +4816,49 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     hintEl.classList.remove('show'); hintEl.classList.add('hide');
   }
 
-  function startGame(){
-    if (!playerName){
-      showWho('edit');
-      if (whoMsg) whoMsg.hidden = false;
-      if (whoInput){ try { whoInput.scrollIntoView({ block:'center' }); whoInput.focus(); } catch(e){} }
-      return;
-    }
+  function startGame(guest){
+    if (!guest && !playerName){ whoWarn(); return; }
+    S.guest = !!guest;
+    if (S.guest){ S.best = 0; if (elBestHud) elBestHud.textContent = '0'; }   // 손님은 내 기록 없이 0부터
     if (startBar) startBar.hidden = true;
     panelStart.hidden = true;
     panelOver.hidden = true;
+    if (pauseModal) pauseModal.hidden = true;
     document.body.classList.remove('panel-open');
-    reset();
+    document.body.classList.remove('panel-scrolled');
+    reset(null, guest ? 0 : undefined);
     S.state = 'playing';
+    S.paused = false;
     S.time = 0;
+    setCombo(0);
+    refreshPauseBtn();
     // 시작할 때 “○○의 특기: △△”를 1~2초 먼저 띄워 처음 하는 사람도 알게 한다
     announceAbility();
+    if (guest) banner('🙂 손님으로 놀아요 · 순위표에는 저장되지 않아요', '#6f6a86', 2.8);
     if (HOLIDAY) banner(HOLIDAY.name + ' 특별 이벤트! ' + (HOLIDAY.line || ''), HOLIDAY.c2 || '#d9435e', 3.6);
     sfx('place');
     bgmStart();
   }
 
+  // 별명을 비운 채 시작하려 할 때 — 칸을 붉게 두르고 흔들면서 크게 알린다
+  function whoWarn(){
+    showWho('edit');
+    if (whoMsg){ whoMsg.hidden = false; whoMsg.textContent = '별명을 넣거나 아래 ‘손님으로 바로 시작’을 눌러 주세요'; }
+    if (whoInput){
+      whoInput.classList.add('err');
+      if (whoBox){ whoBox.classList.remove('shake'); void whoBox.offsetWidth; whoBox.classList.add('shake'); whoBox.classList.add('need'); }
+      try { whoInput.scrollIntoView({ block:'center' }); whoInput.focus(); } catch(e){}
+      setTimeout(function(){
+        if (whoInput) whoInput.classList.remove('err');
+        if (whoBox) whoBox.classList.remove('need');
+      }, 2600);
+    }
+    sfx('fail');
+  }
+
   /* ---------------- 조작: 톡 누르면 점프 ---------------- */
   function pointerDown(e){
-    if (S.state !== 'playing') return;
+    if (S.state !== 'playing' || S.paused) return;
     e.preventDefault();
     if (S.evoShow){ evoShowClose(); return; }     // 레벨업 확대 연출은 톡 누르면 바로 닫힌다
     if (skyOn()){ skyPointerDown(e); return; }
@@ -4701,7 +4895,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     S.level++;
-    var perfect = !rescued && ow >= Math.min(m.w, below.w) - 0.012; // 잘 맞췄으면 완벽
+    // 딱 맞춤 — 블록 가운데에서 15% 안쪽으로 떨어뜨리면 '퍼펙트'(연속 콤보)
+    var offC = Math.abs((m.x + m.w / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
+    var perfect = !rescued && offC <= 0.15;
     var nextStreak = perfect ? S.streak + 1 : 0;
     var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 : 0;   // 완벽 3연속 — 폭 보너스
     var goldBonus = m.gold ? 0.03 : 0;                     // 황금 블록 — 폭이 조금 늘어난다
@@ -4772,12 +4968,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.flash = Math.max(S.flash || 0, bonus ? 1 : 0.55);
       sfx('perfect');
       burst(cx, y - S.BH * 0.5, true, S.streak > 1);
-      if (S.streak > 1) addText(cx, y - S.BH * 5.6, '완벽! x' + S.streak, theme().stars ? '#ffc6da' : '#e8618b');
-      if (bonus) addText(cx, y - S.BH * 6.6, '3연속! 폭 회복', '#3aa07a');
+      dustBurst(cx, y - S.BH * 0.2, S.streak > 1 ? 12 : 9, true);
+      addText(cx, y - S.BH * 5.2, '딱 맞았어요!' + (S.streak > 1 ? (' x' + S.streak) : ''), theme().stars ? '#ffd0e2' : '#e8618b');
+      if (bonus) addText(cx, y - S.BH * 6.5, '3연속! 계단이 넓어져요', '#3aa07a');
+      setCombo(S.streak);
     } else {
       S.streak = 0;
       sfx('place');
       burst(cx, y - 3, false, false);
+      dustBurst(cx, y - 2, 7, false);
+      setCombo(0);
     }
 
     updateHud();
@@ -4904,17 +5104,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.mover = null;
     }
     S.streak = 0;
+    setCombo(0);
     S.shake = 7;
     sfx('fail');
 
     var prevBest = (S.roundBest == null ? S.best : S.roundBest);
-    if (S.level > prevBest){ S.best = Math.max(S.best, S.level); S.newBest = true; saveBest(); sfx('best'); }
+    if (playerName && S.level > prevBest){ S.best = Math.max(S.best, S.level); S.newBest = true; saveBest(); sfx('best'); }
+    else S.newBest = false;          // 손님은 기기 최고 기록도 건드리지 않는다
     updateHud();
 
-    // 이번 층수를 내 별명의 기록으로 저장(이미 더 높은 기록이 있으면 그대로)
+    // 이번 층수를 내 별명의 기록으로 저장(이미 더 높은 기록이 있으면 그대로, 5층부터만)
     // → 이 폰에 먼저 저장하고, 서버(친구 순위)에도 같은 기록을 올린다
-    var rec = playerName ? recordScore(playerName, S.level) : null;
-    if (playerName) srvSave(playerName, S.level);
+    var canSave = !!playerName && S.level >= SAVE_MIN_FLOORS;
+    var rec = canSave ? recordScore(playerName, S.level, diffId) : null;
+    if (canSave) srvSave(playerName, S.level, diffId);
     S.cloneGrab = false;
     checkSecrets();                                  // 최고 100층을 넘으면 용이 열린다
 
@@ -4957,27 +5160,36 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (S.newBest){
         overTitle.textContent = '새 최고 기록이에요!';
         overEmoji.textContent = '🎉';
-        overBest.textContent = '전체 최고 기록 ' + S.best + '층';
         overBest.classList.add('is-new');
       } else {
         overTitle.textContent = skyOn() ? '앗, 발판을 놓쳤어요' : '앗, 블록에 부딪혔어요';
         overEmoji.textContent = '🌤️';
-        overBest.textContent = '전체 최고 기록 ' + S.best + '층';
         overBest.classList.remove('is-new');
       }
-      startBest.textContent = '전체 최고 기록 ' + S.best + '층';
-      if (overCheer) overCheer.style.display = '';
-      if (S.newBest){ if (overCheer) overCheer.textContent = '방금 최고 기록을 넘었어요!'; }
-      else if (rec && rec.saved && rec.prev > 0 && overCheer){ overCheer.textContent = '내 최고 기록을 넘었어요!'; }
-      else if (overCheer){
-        var goal = Math.max(10, Math.ceil((S.level + 1) / 10) * 10);
-        var cheers = [
-          '다음엔 ' + goal + '층까지 가 보자!',
-          '손맛이 좋아요. 한 번 더!',
-          '아깝다! 다음엔 될 거예요.',
-          goal + '층 도전해 볼까요?'
-        ];
-        overCheer.textContent = cheers[Math.floor(Math.random() * cheers.length)];
+      updateBestLines();                 // 기록 줄 — 전체 1위는 위, 내 최고는 아래
+      var gapBase = prevBest || 0;
+      if (overCheer){
+        overCheer.style.display = '';
+        if (S.newBest) overCheer.textContent = '🎉 내 최고 기록을 넘었어요!';
+        else if (gapBase > S.level) overCheer.textContent = '내 최고 기록까지 ' + (gapBase - S.level) + '층 남았어요';
+        else if (!playerName) overCheer.textContent = '손님으로 놀았어요 · 기록은 저장되지 않아요';
+        else if (!canSave) overCheer.textContent = '5층부터 순위표에 내 기록이 남아요';
+        else overCheer.textContent = '손맛이 좋아요. 한 번 더! ';
+      }
+      // 최고를 넘었으면 몇 층에서 몇 층으로 올랐는지 한 줄 더
+      if (overGap){
+        if (S.newBest && gapBase > 0){
+          overGap.hidden = false;
+          overGap.classList.add('is-done');
+          overGap.textContent = '내 최고 ' + gapBase + '층 → ' + S.level + '층';
+        } else if (S.newBest && gapBase === 0){
+          overGap.hidden = false;
+          overGap.classList.add('is-done');
+          overGap.textContent = '첫 기록이에요! ' + S.level + '층';
+        } else {
+          overGap.hidden = true;
+          overGap.textContent = '';
+        }
       }
       panelOver.hidden = false;
       document.body.classList.add('panel-open');
@@ -5076,6 +5288,41 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function addText(x, y, t, color){
     S.texts.push({ x: x, y: y, t: t, life: 0, max: 0.85, color: color || '#4b3f5e',
                    cx: S.camX, cc: S.cam });   // 카메라가 움직여도 탑을 따라가게
+  }
+
+  /* 착지 먼지 — 발밑에서 좌우로 퍼지며 사라지는 부드러운 알갱이 */
+  function dustBurst(cx, cy, n, strong){
+    for (var i = 0; i < n; i++){
+      var dir = (i % 2 === 0) ? -1 : 1;
+      S.sparks.push({
+        type: 'dust',
+        x: cx + (Math.random() - 0.5) * S.BH * 0.9,
+        y: cy + (Math.random() - 0.5) * 4,
+        vx: dir * (16 + Math.random() * (strong ? 76 : 48)),
+        vy: -(5 + Math.random() * (strong ? 36 : 22)),
+        g: 85,
+        life: 0,
+        max: 0.32 + Math.random() * 0.22,
+        size: (strong ? 4.2 : 3.2) + Math.random() * 2.4,
+        rot: 0, vrot: 0,
+        alpha: 0.55,
+        color: '#ffffff'
+      });
+    }
+  }
+
+  /* 연속 콤보 — 2연속부터 오른쪽 위 HUD에 작은 배지로 센다 */
+  function setCombo(n){
+    if (!comboChip) return;
+    if (n >= 2){
+      if (comboNum) comboNum.textContent = String(n);
+      comboChip.hidden = false;
+      comboChip.classList.remove('pop');
+      void comboChip.offsetWidth;
+      comboChip.classList.add('pop');
+    } else {
+      comboChip.hidden = true;
+    }
   }
 
   /* ---------------- 업데이트 ---------------- */
@@ -5593,6 +5840,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function update(dt){
     S.time += dt;
     var i;
+    refreshPauseBtn();
 
     // 구름
     for (i = 0; i < S.clouds.length; i++){
@@ -5684,6 +5932,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 새 블록은 멈추지 않고 화면 끝에서 끝으로 미끄러진다
     var m = skyOn() ? null : S.mover;
     if (m && S.state === 'playing' && !(S.celebrate > 0)){
+      if (m.hold > 0){ m.hold = Math.max(0, m.hold - dt); }   // 첫 계단이 들어오기 전 반짝 쉬는 시간
+      else {
       // 말랑 감속 — 젤리의 특기: 계단이 코앞에 오면 잠깐 느려진다
       if (hasAb('slowNear') && !m.slowFired){
         var edge = (m.dir > 0) ? (m.x + m.w) : m.x;
@@ -5697,6 +5947,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       m.x += m.dir * sp * dt;
       if (m.dir > 0 && m.x + m.w >= m.hi){ m.x = m.hi - m.w; m.dir = -1; }
       else if (m.dir < 0 && m.x <= m.lo){ m.x = m.lo; m.dir = 1; }
+      }
     }
 
     if (S.state === 'playing' && !(S.celebrate > 0) && !skyOn()) checkHit();
@@ -10868,6 +11119,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.scale(1.55, 0.72);
         ctx.fillStyle = grd || ('rgba(255,140,50,' + (0.45 * k).toFixed(3) + ')');
         ctx.beginPath(); ctx.arc(0, 0, fr, 0, Math.PI * 2); ctx.fill();
+      } else if (s.type === 'dust'){
+        ctx.fillStyle = 'rgba(255,255,255,' + (0.55 * k).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, s.size * (0.7 + (1 - k) * 0.8), Math.max(0.8, s.size * 0.55 * k), 0, 0, Math.PI * 2);
+        ctx.fill();
       } else {
         ctx.fillStyle = s.color;
         ctx.beginPath();
@@ -10929,6 +11185,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.save();
     if (S.shake > 0.3){
       ctx.translate((Math.random() - 0.5) * S.shake, (Math.random() - 0.5) * S.shake);
+    }
+    // 30층부터 탑이 아주 미세하게 흔들린다 — 판정은 그대로, 보기에만 아슬아슬하게
+    if (!skyOn() && S.state === 'playing' && S.level >= 30){
+      var swayK = Math.min(1, (S.level - 29) / 70);
+      var swayAmp = 0.7 + 2.1 * swayK;
+      ctx.translate(Math.sin(S.time * 1.35) * swayAmp + Math.sin(S.time * 2.9 + 1.2) * swayAmp * 0.35, 0);
     }
     drawBaseCloud(th);
     drawTower(th);
@@ -11011,6 +11273,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!last) last = now;
     var dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (S.paused){ requestAnimationFrame(frame); return; }   // 일시정지 — 화면도 시간도 그대로 멈춘다
     update(dt);
     S.flash = Math.max(0, (S.flash || 0) - dt * 3.0);
     render();
@@ -11029,6 +11292,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     if (e.code === 'Space' || e.code === 'Enter'){
       e.preventDefault();
+      if (S.paused){ resumeGame(); return; }
       if (S.state === 'playing'){ if (skyOn()){ if (SKY.plat) skyJump(); } else petJumpStart(); }
     }
     if (e.code === 'ArrowLeft' || e.code === 'ArrowRight'){
@@ -11266,13 +11530,23 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     })(difBtns[di]);
   }
 
-  document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(); });
+  document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
+  if (whoGuest) whoGuest.addEventListener('click', function(e){ e.stopPropagation(); startGame(true); });
   document.getElementById('btn-again').addEventListener('click', function(){
-    panelOver.hidden = true; document.body.classList.remove('panel-open'); reset(); S.state = 'playing'; announceAbility(); bgmStart();
+    panelOver.hidden = true; document.body.classList.remove('panel-open');
+    if (pauseModal) pauseModal.hidden = true;
+    S.paused = false;
+    reset(null, S.guest ? 0 : undefined);
+    S.state = 'playing';
+    setCombo(0); refreshPauseBtn();
+    announceAbility(); bgmStart();
   });
   document.getElementById('btn-home').addEventListener('click', function(){
     panelOver.hidden = true; panelStart.hidden = false; document.body.classList.add('panel-open');
-    S.state = 'ready'; reset('quiet'); showHint(false); bgmHush();
+    S.state = 'ready'; S.paused = false; S.guest = false;
+    if (pauseModal) pauseModal.hidden = true;
+    reset('quiet'); showHint(false); bgmHush();
+    setCombo(0); loadBest(); refreshPauseBtn();
     if (startBar) startBar.hidden = false;
   });
   if (duelCopyClose) duelCopyClose.addEventListener('click', function(e){ e.stopPropagation(); if (duelCopyBox) duelCopyBox.hidden = true; });
@@ -11330,6 +11604,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   })();
 
   soundBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  if (pauseBtn) pauseBtn.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
   function toggleSound(){
     S.sound = !S.sound;
     soundBtn.textContent = S.sound ? '🔊' : '🔇';
@@ -11340,7 +11615,56 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     toggleSound();
   });
 
+  /* ---- 일시정지 — 게임 루프·소리를 멈추고 [계속하기]/[처음으로] ---- */
+  function refreshPauseBtn(){
+    if (!pauseBtn) return;
+    var show = (S.state === 'playing' && !(LIVE.on && LIVE.phase === 'play'));
+    if (pauseBtn.hidden === show) pauseBtn.hidden = !show;   // 바뀔 때만 건드린다
+  }
+  function pauseGame(){
+    if (S.state !== 'playing' || S.paused) return;
+    if (LIVE.on && LIVE.phase === 'play') return;        // 실시간 대결은 혼자 멈출 수 없다
+    S.paused = true;
+    if (pauseModal) pauseModal.hidden = false;
+    bgmPause();
+    sfx('grab', true);
+  }
+  function resumeGame(){
+    if (!S.paused) return;
+    S.paused = false;
+    if (pauseModal) pauseModal.hidden = true;
+    last = 0;
+    if (S.sound) bgmPlay();
+  }
+  function pauseGoHome(){
+    S.paused = false;
+    if (pauseModal) pauseModal.hidden = true;
+    panelOver.hidden = true;
+    panelStart.hidden = false;
+    document.body.classList.add('panel-open');
+    S.state = 'ready';
+    S.guest = false;
+    reset('quiet');
+    showHint(false);
+    bgmHush();
+    setCombo(0);
+    loadBest();
+    refreshPauseBtn();
+    if (startBar) startBar.hidden = false;
+  }
+  if (pauseBtn) pauseBtn.addEventListener('click', function(e){ e.stopPropagation(); pauseGame(); });
+  if (pauseResume) pauseResume.addEventListener('click', function(e){ e.stopPropagation(); resumeGame(); });
+  if (pauseHome) pauseHome.addEventListener('click', function(e){ e.stopPropagation(); pauseGoHome(); });
+  if (pauseModal) pauseModal.addEventListener('click', function(e){ if (e.target === pauseModal) resumeGame(); });
+
   window.addEventListener('resize', resize);
+  /* 카드 안을 스크롤하면 맨 위 단추들을 잠시 숨긴다(글자를 가리지 않게) */
+  function panelScrollWatch(e){
+    var st = (e.target && e.target.scrollTop) || 0;
+    document.body.classList.toggle('panel-scrolled', st > 6);
+  }
+  if (panelStart) panelStart.addEventListener('scroll', panelScrollWatch, { passive: true });
+  if (panelOver) panelOver.addEventListener('scroll', panelScrollWatch, { passive: true });
   window.addEventListener('orientationchange', function(){ setTimeout(resize, 120); });
   window.addEventListener('pagehide', function(){ saveProgress({ server:true }); });
   window.addEventListener('beforeunload', function(){ saveProgress({ server:true }); });
@@ -11350,6 +11674,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   document.addEventListener('visibilitychange', function(){
     last = 0;
     if (document.hidden) saveProgress({ server:true });      // 앱이 정리되기 전에 기록을 남긴다
+    // 화면을 벗어나면 게임을 멈춰 두고, 돌아오면 [계속하기]로 이어 간다(혼자 놀 때만)
+    if (document.hidden && S.state === 'playing' && !LIVE.on) pauseGame();
     // 화면을 벗어나면 배경음악을 멈추고, 돌아오면 이어서 흐르게 한다
     if (document.hidden) bgmPause(); else bgmPlay();
     // 다시 화면으로 돌아오면 친구 기록을 새로 받아 둔다(1분에 한 번까지만)

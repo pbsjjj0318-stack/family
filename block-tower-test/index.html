@@ -1176,7 +1176,6 @@
       <p class="cs-evo" id="cs-evo"></p>
       <p class="cs-sub" id="cs-sub"></p>
       <div class="cs-scroll">
-        <div class="cs-block cs-story" id="cs-story"></div>
         <div class="cs-stages" id="cs-stages"></div>
         <div class="cs-stats" id="cs-stats"></div>
         <div class="cs-block" id="cs-abil"></div>
@@ -1341,7 +1340,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var csStages   = document.getElementById('cs-stages');
   var csAbil     = document.getElementById('cs-abil');
   var csLock     = document.getElementById('cs-lock');
-  var csStory    = document.getElementById('cs-story');
   var csPick     = document.getElementById('cs-pick');
   var csClose    = document.getElementById('cs-close');
   var csPrev     = document.getElementById('cs-prev');
@@ -10472,7 +10470,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   (function(){
     function stop(e){ e.preventDefault(); e.stopPropagation(); }
     if (!charSheet || !csClose) return;
-    [charSheet, csClose, csPick, csPrev, csNext, csStory].forEach(function(el){
+    [charSheet, csClose, csPick, csPrev, csNext].forEach(function(el){
       if (!el) return;
       el.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
     });

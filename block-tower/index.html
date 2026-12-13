@@ -348,6 +348,32 @@
   .start-bar .btn-primary{font-size:clamp(15px, 4.6vw, 20px);box-shadow:0 5px 0 #e87b9a, 0 10px 16px rgba(232,123,154,.26)}
   .start-bar .btn-live{box-shadow:0 5px 0 #4f3fbe, 0 10px 16px rgba(94,74,210,.24)}
   .start-bar .btn-live:active{box-shadow:0 2px 0 #4f3fbe, 0 5px 10px rgba(94,74,210,.24)}
+  /* 별빛 코인 — 모은 개수와 바로 쓰는 단추 */
+  .coin-bar{
+    position:absolute;left:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:11;
+    display:flex;align-items:center;gap:5px;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 110px);
+  }
+  @media (max-width: 360px){
+    .coin-bar{gap:4px}
+    .coin-has{padding:5px 9px;font-size:12.5px}
+    .coin-buy{padding:6px 8px;font-size:11px}
+  }
+  .coin-bar[hidden]{display:none}
+  .coin-has{
+    /* 정보만 — 화면을 눌러 점프할 때 이 칩이 터치를 가로채지 않는다 */
+    pointer-events:none;display:inline-flex;align-items:center;gap:4px;
+    padding:6px 11px;border-radius:999px;background:rgba(24,18,44,.66);
+    color:#ffe9a8;font-weight:800;font-size:14px;
+  }
+  .coin-buy{
+    pointer-events:auto;padding:7px 10px;border-radius:999px;border:0;
+    background:rgba(255,255,255,.92);color:#5b4a7e;font-weight:800;font-size:12px;
+    font-family:inherit;box-shadow:0 2px 6px rgba(60,40,90,.18);
+  }
+  .coin-buy i{font-style:normal;color:#c08a1e}
+  .coin-buy:disabled{opacity:.45}
+  .coin-info{pointer-events:none;background:rgba(255,255,255,.60);color:#6f5f92}
+  .coin-info[hidden]{display:none}
   .start-bar .btn-primary:active{box-shadow:0 2px 0 #e87b9a, 0 5px 10px rgba(232,123,154,.26)}
   @media (max-width:359px){
     .start-bar{flex-direction:column;gap:10px}
@@ -1000,6 +1026,12 @@
     .cs-block{background:rgba(255,255,255,.06)}
     .cs-stat .bar{background:rgba(255,255,255,.12)}
   }
+  /* 9레벨 완주 창 */
+  #panel-clear .panel-inner{background:linear-gradient(180deg,#fffdf6,#fff2f7 62%,#ffeef6);
+    box-shadow:0 22px 50px rgba(150,90,120,.24), inset 0 0 0 1px rgba(255,255,255,.9)}
+  @media (prefers-color-scheme: dark){
+    #panel-clear .panel-inner{background:linear-gradient(180deg,#2e2744,#3a2b4d)}
+  }
 </style>
 </head>
 <body>
@@ -1038,6 +1070,13 @@
   </div>
 
   <div class="live-strip" id="live-strip" hidden></div>
+
+  <div id="coin-bar" class="coin-bar" hidden>
+    <span class="coin-has">🪙 <b id="coin-num">0</b></span>
+    <button id="coin-shield" class="coin-buy" type="button">보호막 <i>5</i></button>
+    <span id="coin-revive" class="coin-buy coin-info">이어하기 <i>5</i></span>
+  </div>
+
 
   <!-- 레벨 10부터 열리는 고유 스킬 — 한 손으로 누르는 단추 하나 -->
   <button id="skill-btn" class="skill-btn" type="button" hidden>
@@ -1107,6 +1146,19 @@
         <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">난이도 통합 순위</span></div>
         <ol class="board-list" id="board-over"></ol>
         <p class="board-empty" id="board-empty-over" hidden>아직 기록이 없어요</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="panel-clear" class="panel" hidden>
+    <div class="panel-inner">
+      <div class="over-emoji">🏆</div>
+      <h2 class="title title--sm">완주!</h2>
+      <p class="over-score"><b id="clear-score">450</b>층 · 9레벨 끝까지 올라왔어요</p>
+      <p class="best-line" id="clear-best">전체 최고 기록 0층</p>
+      <div class="over-actions">
+        <button id="btn-clear-again" class="btn btn-primary" type="button">한 번 더</button>
+        <button id="btn-clear-home" class="btn btn-ghost" type="button">처음으로</button>
       </div>
     </div>
   </section>
@@ -3614,6 +3666,382 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   /* ============================================================================
+     별빛 코인 (2026-12-13)
+     · 2~3층마다 다가오는 블록 위에 코인이 하나(가끔 둘) 떠 있고, 밟거나 지나가면 주워진다.
+     · 계단을 놓쳐 떨어질 때 5개로 그 층에서 이어서 오른다. 보호막을 사는 데도 쓴다.
+     ========================================================================= */
+  var coinTotal = 0;
+  var COIN_KEY2 = 'blockTower.coins';
+  var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 5;
+  var coinBarEl = document.getElementById('coin-bar');
+  var coinNumEl = document.getElementById('coin-num');
+  var coinShieldEl = document.getElementById('coin-shield');
+  var coinReviveEl = document.getElementById('coin-revive');
+
+  function coinLoad(){
+    try { coinTotal = Math.max(0, parseInt(localStorage.getItem(COIN_KEY2) || '0', 10) || 0); } catch(e){ coinTotal = 0; }
+    coinHud();
+  }
+  function coinSave(){
+    try { localStorage.setItem(COIN_KEY2, String(coinTotal)); } catch(e){}
+    coinHud();
+  }
+  function coinAdd(n){ coinTotal = Math.max(0, coinTotal + n); coinSave(); }
+
+  // 코인 줄 — 노는 동안에만 보인다. 1~9레벨에도 같은 줄이 그대로 뜬다.
+  function coinHud(){
+    var playing = (S.state === 'playing');
+    if (coinNumEl) coinNumEl.textContent = String(coinTotal);
+    if (coinBarEl) coinBarEl.hidden = !playing;
+    if (coinShieldEl) coinShieldEl.disabled = coinTotal < COIN_SHIELD_PRICE;
+    if (coinReviveEl) coinReviveEl.hidden = false;  // 떨어질 때 쓸 이어하기
+  }
+
+  // 별빛 코인 하나 — 살짝 돌아가며 반짝인다
+  function drawCoin19(cx, cy, t, big){
+    var r = big ? 10.5 : 7.5;
+    var sw = 0.45 + 0.55 * Math.cos(t * 2.6 + cx * 0.02);   // 돌아가는 느낌 — 동전이 얇아져 사라지지 않게
+    var bob = Math.sin(t * 2.2 + cx * 0.01) * 2.4;
+    var y = cy + bob;
+    ctx.save();
+    var g0 = ctx.createRadialGradient(cx, y, 0, cx, y, r * 3.2);
+    g0.addColorStop(0, 'rgba(255,244,180,.55)');
+    g0.addColorStop(1, 'rgba(255,226,120,0)');
+    ctx.fillStyle = g0;
+    ctx.beginPath(); ctx.arc(cx, y, r * 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = big ? '#ffd34d' : '#ffdf72';
+    ctx.beginPath(); ctx.ellipse(cx, y, Math.max(1.6, r * Math.abs(sw)), r, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)';
+    ctx.lineWidth = Math.max(1, r * 0.22);
+    ctx.beginPath(); ctx.ellipse(cx, y, Math.max(1.4, r * Math.abs(sw) * 0.72), r * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
+    if (big){
+      ctx.fillStyle = 'rgba(255,255,255,.95)';
+      ctx.beginPath();
+      for (var i = 0; i < 10; i++){
+        var ang = -Math.PI / 2 + i * Math.PI / 5;
+        var rr = (i % 2 === 0) ? r * 0.46 : r * 0.20;
+        var px = cx + Math.cos(ang) * rr * Math.abs(sw || 0.3), py = y + Math.sin(ang) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---- 1~9레벨 코인 — 다가오는 블록 위에 떠 있다가 밟거나 지나가면 주워진다 ---- */
+  function coinMoverY(){ return blockTopY(S.level + 1) - S.BH * 0.58; }
+  function coinMoverCX(m){ return sx(m.x + m.w / 2); }
+  function coinTakeMover(m, cx, cy){
+    if (!m || !m.coin || m.coinTaken) return 0;
+    m.coinTaken = true;
+    coinAdd(m.coin);
+    addText(cx, cy - 6, '+' + m.coin, '#ffe9a8');
+    sparkleShape(cx, cy, 5, '#fff0b8');
+    sfx('grab');
+    return m.coin;
+  }
+  function coinTouch19(){
+    var m = S.mover;
+    if (!m || !m.coin || m.coinTaken) return;
+    if (S.state !== 'playing') return;
+    if (Math.abs(pet.u - (m.x + m.w / 2)) > m.w * 0.5 + 0.05) return;
+    coinTakeMover(m, coinMoverCX(m), coinMoverY());
+  }
+  // 계단을 놓쳐 떨어질 때 — 코인 5개로 그 층에서 이어서 오른다
+  function coinRescue19(){
+    if (coinTotal < COIN_REVIVE_PRICE) return false;
+    coinTotal -= COIN_REVIVE_PRICE; coinSave();
+    abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
+    S.flash = Math.max(S.flash || 0, 0.8);
+    return true;
+  }
+  // 계단이 몸을 들이받으려는 순간 — 코인 5개로 한 번 넘긴다(그 계단은 부서져 날아간다)
+  function coinHitRescue(m){
+    if (coinTotal < COIN_REVIVE_PRICE) return false;
+    coinTotal -= COIN_REVIVE_PRICE; coinSave();
+    pushPiece(m.x, m.w, S.level + 1, m.dir, m.kind, m.seed, m.shape);
+    S.mover = null;
+    pet.grace = 1.15; pet.squash = 1; pet.ring = 1;
+    abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
+    S.flash = Math.max(S.flash || 0, 0.8); S.shake = 3;
+    spawnMover();
+    return true;
+  }
+
+
+  // 코인 상점 — 한 번 눌러 바로 쓴다
+  function coinBuyShield(){
+    if (coinTotal < COIN_SHIELD_PRICE) return false;
+    if (S.state !== 'playing') return false;
+    if ((S.shield || 0) >= shieldMax()){ abilPing('방어가 가득 찼어요', '#8a7aa8'); return false; }
+    coinTotal -= COIN_SHIELD_PRICE; coinSave();
+    addShield(1);
+    abilPing('🛡️ 코인으로 보호막 +1', '#2f9d8a', true);
+    return true;
+  }
+  if (coinShieldEl) coinShieldEl.addEventListener('click', function(e){ e.stopPropagation(); coinBuyShield(); });
+
+
+  /* ============================================================================
+     레벨 끝 수호자 — 작은 보스 한 판 (2026-12-14)
+     ----------------------------------------------------------------------------
+     1~9레벨의 마지막 계단(50·100·…·450층)에 수호자가 서 있다. 톡(스페이스바)으로
+     공격해 쓰러뜨리면 그 레벨을 통과하고 다음 레벨 첫 계단이 이어진다.
+     · 수호자는 2.6초마다 가볍게 반격한다 — 보호막 하나를 깎거나 코인 2개를 가져간다.
+     · 지는 판이 없다. 계속 톡 누르면 언제든 이기므로 진행이 막히지 않는다.
+     · 이기면 코인 +10~30과 보호막 +1(가득이면 코인 +5), 5·7·9레벨은 선물 상자 +1.
+     · 9레벨 수호자까지 이기면 완주 연출로 한 판을 마무리한다.
+     ========================================================================= */
+  var BOSS = [
+    { id:'bun',     name:'찐빵 수호자',   line:'여기서 한 판 붙자!',       hp:3, coin:10 },
+    { id:'macaron', name:'마카롱 수호자', line:'톡톡! 나를 이겨 봐!',      hp:3, coin:12 },
+    { id:'donut',   name:'도넛 수호자',   line:'동그란 방어는 못 뚫지!',   hp:4, coin:14 },
+    { id:'bear',    name:'곰 수호자',     line:'으르렁! 한 번에 못 넘어!',  hp:4, coin:16 },
+    { id:'cat',     name:'고양이 수호자', line:'살금살금… 잡히면 끝이야!',  hp:5, coin:18 },
+    { id:'rabbit',  name:'토끼 수호자',   line:'깡총! 이번엔 내가 높아!',  hp:5, coin:20 },
+    { id:'jelly',   name:'젤리 수호자',   line:'말랑말랑, 잘 맞혀 봐!',    hp:6, coin:22 },
+    { id:'fluffy',  name:'몽실이 수호자', line:'몽실몽실~ 도망칠 수 없어!', hp:6, coin:24 },
+    { id:'dragon',  name:'용 수호자',     line:'여기가 마지막 계단이야!',  hp:6, coin:30 }
+  ];
+  function bossForLevel(lv){
+    return BOSS[Math.max(0, Math.min(BOSS.length - 1, (lv | 0) - 1))];
+  }
+  // 지금 층이 레벨의 마지막 계단이면 그 레벨 번호, 아니면 0
+  function bossFloor(){
+    if (LIVE.on && LIVE.phase === 'play') return 0;    // 친구 대결은 층 경쟁 — 수호자를 세우지 않는다
+    if (S.state !== 'playing' || S.level <= 0) return 0;
+    if (S.level % LEVEL_STEP !== 0) return 0;
+    var lv = Math.round(S.level / LEVEL_STEP);
+    return (lv >= 1 && lv <= FINE_LEVELS) ? lv : 0;
+  }
+  // 위쪽 HUD·안내 띠의 아래 끝 — 이름·체력 줄이 그 밑에 오도록
+  function bossHudBottom(){
+    var el = document.getElementById('wx-strip') || document.getElementById('hud');
+    var stage = document.getElementById('stage');
+    if (!el || !stage) return Math.min(S.H * 0.24, 150);
+    var r = el.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    var y = r.bottom - st.top + 26;
+    return Math.max(96, Math.min(200, y));
+  }
+  function bossSpot(){
+    var top = S.blocks[S.level] || S.blocks[0];
+    var gy = blockTopY(S.level) - S.BH * 0.90;
+    var h = S.BH * 3.2;
+    var lim = (S.boss && S.boss.lim) || bossHudBottom();
+    var maxH = gy - lim - S.BH * 1.10;          // 이름·체력 줄까지 화면 안에 들어오게
+    if (h > maxH) h = Math.max(S.BH * 1.4, maxH);
+    return { cx: sx(top ? top.x + top.w / 2 : 0.5), gy: gy, h: h, lim: lim };
+  }
+  function bossStart(lv){
+    var d = bossForLevel(lv);
+    S.boss = { lv: lv, def: d, hp: d.hp, hpMax: d.hp,
+               t: 0, hurt: 0, lunge: 0, atkT: 2.4, cool: 0, winT: -1, lim: bossHudBottom() };
+    S.mover = null;
+    S.streak = 0; setCombo(0);
+    S.gift = null; S.star = null;          // 수호자 앞에서는 떠 있던 선물·별을 걷어 화면을 비운다
+    banner('⚔️ ' + d.name + ' — 톡톡! 눌러서 이겨요', '#8a5cd0', 2.6);
+    sfx('level');
+    S.flash = Math.max(S.flash || 0, 0.5);
+  }
+  function bossAttack(){
+    var B = S.boss;
+    if (!B || B.winT >= 0) return false;
+    if (B.cool > 0) return false;
+    B.hp = Math.max(0, B.hp - 1);
+    B.hurt = 0.34; B.cool = 0.09;
+    var p = bossSpot();
+    var cx = p.cx + (Math.random() - 0.5) * S.BH * 1.1;
+    var cy = p.gy - p.h * (0.45 + Math.random() * 0.35);
+    burst(cx, cy, true, false);
+    addText(cx, cy - S.BH * 0.5, '톡!', '#ffffff');
+    sfx('perfect');
+    if (B.hp <= 0) bossWin();
+    return true;
+  }
+  function bossCounter(){
+    var B = S.boss;
+    if (!B) return;
+    B.lunge = 0.5;
+    S.shake = Math.max(S.shake || 0, 5);
+    var p = bossSpot();
+    if ((S.shield || 0) > 0){
+      S.shield--; updateShieldHud();
+      addText(p.cx, p.gy - S.BH * 1.3, '보호막 -1', '#2f9d8a');
+    } else if (coinTotal >= 2){
+      coinTotal -= 2; coinSave();
+      addText(p.cx, p.gy - S.BH * 1.3, '코인 -2', '#c08a1e');
+    } else {
+      addText(p.cx, p.gy - S.BH * 1.3, '앗!', '#8a7aa8');
+    }
+    sfx('fail');
+  }
+  function bossWin(){
+    var B = S.boss;
+    if (!B) return;
+    var d = B.def;
+    B.winT = 0;
+    coinAdd(d.coin);
+    if ((S.shield || 0) < shieldMax()) addShield(1);
+    else coinAdd(5);
+    if (d.id === 'jelly' || d.id === 'fluffy' || d.id === 'dragon'){   // 7·8·9레벨 — 선물 상자 하나
+      saveBoxes(boxTotal + 1);
+      refreshCharLocks();
+      checkSecrets();
+    }
+    var p = bossSpot(), i;
+    for (i = 0; i < 4; i++){
+      burst(p.cx + (i - 1.5) * S.BH * 1.1, p.gy - p.h * 0.55, true, i === 1 || i === 2);
+    }
+    addText(p.cx, p.gy - p.h * 1.15, '이겼다! 코인 +' + d.coin, '#c08a1e');
+    S.banner = null; S.bannerQ = [];      // 승리 소식이 바로 뜨도록 앞의 안내는 접는다
+    banner('🎉 ' + d.name + ' 물리쳤어요! 코인 +' + d.coin, '#3aa07a', 2.4);
+    S.flash = 1;
+    pet.dance = 1.6; pet.danceT = 0;
+    sfx('best');
+    updateHud();
+  }
+  function bossEnd(){
+    var B = S.boss;
+    if (!B) return;
+    var lv = B.lv;
+    S.boss = null;
+    if (lv >= FINE_LEVELS){ clearRun(); return; }
+    banner('레벨 ' + lv + ' 통과! 다음 계단으로', '#3aa07a', 2.2);
+    S.levelPop = 1;
+    spawnMover();
+  }
+  function bossUpdate(dt){
+    var B = S.boss;
+    if (!B) return;
+    B.t += dt;
+    if (B.cool > 0) B.cool = Math.max(0, B.cool - dt);
+    if (B.hurt > 0) B.hurt = Math.max(0, B.hurt - dt);
+    if (B.lunge > 0) B.lunge = Math.max(0, B.lunge - dt);
+    if (B.winT >= 0){
+      B.winT += dt;
+      if (B.winT > 1.7) bossEnd();
+      return;
+    }
+    B.atkT -= dt;
+    if (B.atkT <= 0){ B.atkT = 2.6; bossCounter(); }
+  }
+  // 9레벨 수호자까지 이겼을 때 — 완주 연출
+  function clearRun(){
+    S.boss = null;
+    S.state = 'clear';
+    S.celebrate = 3.0;
+    var prevBest = (S.roundBest == null ? S.best : S.roundBest);
+    if (S.level > prevBest) S.best = Math.max(S.best, S.level);
+    if (!S.guest && S.level > prevBest) saveBest();          // 손님은 기기 최고 기록도 건드리지 않는다
+    if (!S.guest && playerName && S.level >= SAVE_MIN_FLOORS){
+      recordScore(playerName, S.level, diffId); srvSave(playerName, S.level, diffId);
+    }
+    updateHud();
+    pet.dance = 3.0; pet.danceT = 0;
+    S.flash = 1;
+    sfx('best');
+    for (var i = 0; i < 7; i++) burst(S.W * (0.08 + i * 0.14), S.H * (0.20 + (i % 3) * 0.13), true, i === 3);
+    banner('🏆 9레벨 완주! 정말 끝까지 올라왔어요', '#b07a1e', 3.4);
+    setTimeout(function(){
+      if (S.state !== 'clear') return;
+      var cb = document.getElementById('clear-score');
+      if (cb) cb.textContent = String(S.level);
+      var cbest = document.getElementById('clear-best');
+      if (cbest) cbest.textContent = bestLineText();
+      var box = document.getElementById('panel-clear');
+      if (box){ box.hidden = false; document.body.classList.add('panel-open'); }
+    }, 1000);
+  }
+  function drawBoss(th){
+    var B = S.boss;
+    if (!B) return;
+    var p = bossSpot();
+    var C = charById(B.def.id) || CHARS[0];
+    var bob = Math.sin(S.time * 2.1) * S.BH * 0.16;
+    var shake = B.hurt > 0 ? Math.sin(B.hurt * 52) * 5 : 0;
+    var lunge = B.lunge > 0 ? Math.sin((1 - B.lunge / 0.5) * Math.PI) * S.BH * 0.45 : 0;
+    var cx = p.cx + shake, gy = p.gy + bob + lunge, h = p.h;
+    ctx.save();
+    ctx.globalAlpha = 0.20;
+    ctx.fillStyle = '#2a1d46';
+    ctx.beginPath(); ctx.ellipse(p.cx, p.gy + 4, h * 0.30, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    var g = ctx.createRadialGradient(cx, gy - h * 0.48, h * 0.10, cx, gy - h * 0.48, h * 0.74);
+    g.addColorStop(0, 'rgba(255,214,150,0.28)');
+    g.addColorStop(1, 'rgba(255,214,150,0)');
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(cx, gy - h * 0.48, h * 0.74, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    var im = spriteOf(C);
+    ctx.save();
+    ctx.translate(cx, gy);
+    if (B.winT >= 0){
+      var k = 1 - Math.min(1, B.winT / 1.6);
+      ctx.globalAlpha = Math.max(0, k);
+      ctx.rotate((1 - k) * 0.9);
+      ctx.scale(0.6 + k * 0.4, 0.6 + k * 0.4);
+    }
+    if (im){
+      var sc = h / (130 * (C.sprScale || 1));
+      ctx.scale(sc, sc);
+      drawSpritePet(ctx, C, im);
+    } else {
+      ctx.fillStyle = (C.body && C.body[1]) || '#ffd6e6';
+      ctx.beginPath(); ctx.arc(0, -h * 0.45, h * 0.30, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+    if (B.winT < 0) drawBossBubble(B, p);
+  }
+  // 수호자 이름·체력 줄 — 안내 띠·배너보다 위에 또렷하게 보이도록 맨 나중에 그린다
+  function drawBossHud(th){
+    var B = S.boss;
+    if (!B || B.winT >= 0) return;
+    var p = bossSpot();
+    var bw = Math.min(S.W * 0.58, 210), bx = p.cx - bw / 2;
+    // 위쪽 HUD(미션·날씨 줄) 아래로 이름 줄을 내린다 — 작은 화면에서 겹치지 않게
+    var by = Math.max(p.lim + 24, p.gy - p.h - S.BH * 1.30);
+    ctx.save();
+    ctx.fillStyle = th.stars ? 'rgba(28,20,50,.76)' : 'rgba(255,255,255,.88)';
+    roundRect(ctx, bx - 10, by - 23, bw + 20, 40, 13); ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.font = '800 13px Pretendard, system-ui, sans-serif';
+    ctx.fillStyle = th.stars ? '#fff4d2' : '#4b2f6e';
+    ctx.fillText(B.def.name, p.cx, by - 6);
+    ctx.fillStyle = 'rgba(28,20,48,.55)';
+    roundRect(ctx, bx, by, bw, 11, 6); ctx.fill();
+    var fw = bw * (B.hp / B.hpMax);
+    if (fw > 0.6){
+      var hg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+      hg.addColorStop(0, '#ff9dbb'); hg.addColorStop(1, '#ff6f8f');
+      ctx.fillStyle = hg;
+      roundRect(ctx, bx, by, fw, 11, 6); ctx.fill();
+    }
+    ctx.font = '800 8.5px Pretendard, system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    ctx.fillText(B.hp + ' / ' + B.hpMax, p.cx, by + 8.4);
+    ctx.restore();
+  }
+  // 등장 대사 — 잠깐만 뜨는 말풍선
+  function drawBossBubble(B, p){
+    if (!(B.t < 2.6)) return;
+    var a = Math.min(1, Math.min(B.t / 0.22, (2.6 - B.t) / 0.45));
+    if (a <= 0.01) return;
+    var by = Math.max(p.lim + 24, p.gy - p.h - S.BH * 1.30);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = '800 12px Pretendard, system-ui, sans-serif';
+    var tw = Math.min(S.W - 16, ctx.measureText(B.def.line).width + 24);
+    var tx = Math.max(8, Math.min(S.W - 8 - tw, p.cx - tw / 2)), ty = by - 50;
+    if (ty < p.lim + 2) ty = by + 24;      // 위가 HUD에 가리면 이름 줄 아래로 내린다
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    roundRect(ctx, tx, ty, tw, 27, 13); ctx.fill();
+    ctx.fillStyle = '#5b3f86';
+    ctx.textAlign = 'center';
+    ctx.fillText(B.def.line, tx + tw / 2, ty + 18);
+    ctx.restore();
+  }
+  /* ============================================================================
      레벨 10(451층)부터 — '하늘 발판'
      ----------------------------------------------------------------------------
      쌓기(겹친 만큼 남기기)는 450층에서 끝나고, 그 위로는 허공에 떠서 움직이는
@@ -4695,6 +5123,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = 0; S.squash = 0;
     S.streak = 0; S.newBest = false; S.hintDone = false;
     S.celebrate = 0;                 // 레벨업 축하 동안 다음 계단을 잠깐 멈춘다
+    S.boss = null;                   // 수호자와의 한 판도 새로 시작한다
+    S.coinGap = 0;                   // 코인은 첫 계단부터 보여 준다
+    var cbox = document.getElementById('panel-clear');
+    if (cbox) cbox.hidden = true;
     S.roundBest = S.best;            // 이 판을 시작할 때의 최고 기록(새 기록 판정용)
     S.shield = 0; S.flash = 0;
     updateShieldHud();
@@ -4740,6 +5172,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 새 블록은 화면 밖에서부터 탑을 향해 멈추지 않고 미끄러져 들어온다(끝까지 지나가면 반대편에서 다시).
   function spawnMover(){
     if (skyOn()){ S.mover = null; return; }        // 발판 모드에서는 미끄러지는 블록이 없다
+    if (S.boss){ S.mover = null; return; }         // 수호자와 한 판 중에는 다음 계단을 만들지 않는다
     var top = S.blocks[S.blocks.length - 1];
     var w = top.w;
     if (S.wideSteps > 0){                                     // 해피 버거 — 다음 계단이 활짝 넓게 들어온다
@@ -4753,6 +5186,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var cam = S.camXTarget;
     var goldBonus = (S.goldBonus > 0);                        // 황금 축제 뒤 — 금빛 블록이 이어진다
     if (goldBonus) S.goldBonus--;
+    // 1~9레벨 — 2~3층마다 다가오는 블록 위에 별빛 코인(가끔 둘)이 떠 있다
+    var coinN = 0;
+    if (S.state !== 'over'){   // 별·선물은 캐릭터 머리 위, 코인은 다음 블록 위 — 겹치지 않는다
+      if (S.level <= 1) S.coinGap = 0;                  // 새 판 — 첫 계단부터 보여 준다
+      S.coinGap = (S.coinGap || 0) + 1;
+      if (S.coinGap >= 2 || S.level <= 1 || Math.random() < 0.55){
+        coinN = (Math.random() < 0.16) ? 2 : 1;
+        S.coinGap = 0;
+      }
+    }
     S.mover = {
       x: (dir > 0) ? (cam - w) : (cam + 1),
       lo: cam - w, hi: cam + 1,
@@ -4764,6 +5207,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       hold: (S.level === 0) ? 1.1 : 0,   // 첫 계단 — 1.1초 기다렸다가 들어온다
       gold: goldBonus || (S.level >= 5 && Math.random() < (S.mission && S.mission.def.id === 'gold' && !S.mission.done ? 0.38 : 0.12)),   // 가끔 황금 블록(황금 미션 중엔 자주)
       shield: S.level >= 8 && Math.random() < 0.10,         // 가끔 방어 블록
+      coin: coinN, coinTaken: false,                        // 위에 떠 있는 별빛 코인
       slowFired: false, slowT: 0                            // 젤리 특기(말랑 감속)용
     };
   }
@@ -4805,6 +5249,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       void elLvChip.offsetWidth;
       elLvChip.classList.add('pop');
     }
+    coinHud();                       // 모은 코인 줄
   }
 
   function showHint(on){
@@ -4835,6 +5280,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.paused = false;
     S.time = 0;
     setCombo(0);
+    coinHud();                       // 코인 줄을 처음부터 보여 준다
     refreshPauseBtn();
     // 시작할 때 “○○의 특기: △△”를 1~2초 먼저 띄워 처음 하는 사람도 알게 한다
     announceAbility();
@@ -4865,6 +5311,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (S.state !== 'playing' || S.paused) return;
     e.preventDefault();
     if (S.evoShow){ evoShowClose(); return; }     // 레벨업 확대 연출은 톡 누르면 바로 닫힌다
+    if (S.boss){ bossAttack(); return; }          // 수호자 앞에서는 톡이 공격
     if (skyOn()){ skyPointerDown(e); return; }
     petJumpStart();
   }
@@ -4885,7 +5332,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var left = Math.max(m.x, below.x);
     var right = Math.min(m.x + m.w, below.x + below.w);
     var ow = right - left;
-    var rescued = false;
+    var rescued = false, coinRescued = false;
     var landX = m.x;
     var baseW = m.w;
     if (!(ow > 0.035)){
@@ -4895,6 +5342,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         rescued = true;
       } else if (catRescue()){
         return;                                              // 고양이 착지 — 공중에서 되돌아와 살아난다
+      } else if (coinRescue19()){                             // 코인 5개 — 그 층에서 이어서 오른다
+        landX = below.x + below.w / 2 - baseW / 2;
+        rescued = true; coinRescued = true;
       } else { fail(); return; }
     }
 
@@ -4950,6 +5400,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     var cx = (nb.x + nb.w / 2 - S.camX) * S.W;
     var y  = blockTopY(S.level) + S.BH;
+    if (m.coin && !m.coinTaken) coinTakeMover(m, cx, y - S.BH * 1.55);   // 밟은 블록 위의 코인
     if (m.gold){
       burst(cx, y - S.BH * 0.5, true, true);
       addText(cx, y - S.BH * 4.7, '황금 블록! 폭 +', theme().stars ? '#ffd88f' : '#c08a1e');
@@ -4963,7 +5414,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(cx, y - S.BH * 4.7, '방어 +1', '#2f9d8a');
     }
     if (rescued){
-      addText(cx, y - S.BH * 3.7, '방어 발동!', '#2f9d8a');
+      addText(cx, y - S.BH * 3.7, coinRescued ? '🪙 코인 이어하기!' : '방어 발동!', coinRescued ? '#c08a1e' : '#2f9d8a');
       S.flash = 1;
     }
 
@@ -5070,6 +5521,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     S.levelPop = 1;
     if (!skyOn() && S.level >= SKY_FROM) skyEnter();   // 451층 — 하늘 발판으로
+    var bfl = bossFloor();                 // 50·100·…·450층 — 레벨 끝 수호자
+    if (bfl){ bossStart(bfl); return; }    // 이기면 bossEnd 가 다음 계단을 부른다
     spawnMover();
     // 용의 승천 — 10층마다 계단을 박차고 솟아 한 층 더 올라간다
     if (hasAb('ascend') && totalNow > 0 && totalNow % 10 === 0) dragonAscend();
@@ -5719,6 +6172,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           // 콩이의 응원 — 따라오는 콩이가 팔을 뽑어 별을 대신 잡는다
           else if (hasAb('clone') && Math.abs(p.u - S.star.u) < 0.27 && p.arc > bh * 0.30){ S.cloneGrab = true; collectStar(); }
         }
+        if (p.arc > bh * 0.50) coinTouch19();          // 뛰어오르며 코인을 지나가면 줍는다
         // 내려오면서 새 블록 윗면 높이를 지나는 순간, 발밑에 블록이 있으면 착지!
         if (!skipLand && q > 0.5 && prevArc > bh && p.arc <= bh){
           if (tryLandOnMover()) return;
@@ -5740,6 +6194,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (m.x < pet.u + hw && m.x + m.w > pet.u - hw){
       if (tailSwipe(m)) return;          // 여우 — 꼬리로 밀어낸다
       if (catRescue()) return;           // 고양이 — 공중에서 되돌아온다
+      if (coinHitRescue(m)) return;      // 코인 5개 — 부딪히기 직전 한 번 넘긴다
       fail();
     }
   }
@@ -5935,6 +6390,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 레벨업 축하 중 — 계단을 잠깐 멈춰 축하를 볼 수 있게 한다
     if (S.celebrate > 0) S.celebrate = Math.max(0, S.celebrate - dt);
+
+    // 레벨 끝 수호자 — 반격 박자와 쓰러진 뒤 다음 계단
+    if (S.boss) bossUpdate(dt);
 
     // 새 블록은 멈추지 않고 화면 끝에서 끝으로 미끄러진다
     var m = skyOn() ? null : S.mover;
@@ -9805,6 +10263,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     ctx.restore();
 
+    // 별빛 코인 — 다가오는 블록 위에 떠 있다(밟으면 주워진다)
+    if (m.coin && !m.coinTaken){
+      var cyc = y - Math.max(3, bh * 0.14) - S.BH * 0.46;
+      ctx.save();                                  // 1~9레벨 캐릭터에 맞춰 조금 크게
+      ctx.translate(cx, cyc); ctx.scale(1.35, 1.35); ctx.translate(-cx, -cyc);
+      drawCoin19(cx, cyc, S.time, m.coin >= 2);
+      ctx.restore();
+    }
+
     // 처음 몇 층에는 “여기를 톡!” 안내 링
     if (S.state === 'playing' && S.level < 2){
       var pulse = 0.5 + 0.5 * Math.sin(S.time * 3.4);
@@ -11206,6 +11673,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawPieces(th);
     drawMover(th);
     drawLevelTag(th);
+    drawBoss(th);
     drawPet();
     drawGift();
     drawStar();
@@ -11215,6 +11683,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawTexts(th);
     drawBanner();
     drawEvoShow();
+    drawBossHud(th);                 // 수호자 이름·체력은 안내 위에 또렷하게
 
     // 황금 10초·황금 축제 — 화면 가장자리가 금빛으로 빛난다(가운데는 비워 캐릭터·블록을 가리지 않는다)
     if (goldenOn()){
@@ -11300,7 +11769,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (e.code === 'Space' || e.code === 'Enter'){
       e.preventDefault();
       if (S.paused){ resumeGame(); return; }
-      if (S.state === 'playing'){ if (skyOn()){ if (SKY.plat) skyJump(); } else petJumpStart(); }
+      if (S.state === 'playing'){
+        if (S.boss) bossAttack();        // 수호자 앞에서는 스페이스바도 공격
+        else if (skyOn()){ if (SKY.plat) skyJump(); } else petJumpStart();
+      }
     }
     if (e.code === 'ArrowLeft' || e.code === 'ArrowRight'){
       if (S.state === 'playing' && skyOn()){ e.preventDefault(); skyKeyDown(e.code === 'ArrowLeft' ? -1 : 1); }
@@ -11539,13 +12011,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
   if (whoGuest) whoGuest.addEventListener('click', function(e){ e.stopPropagation(); startGame(true); });
+  document.getElementById('btn-clear-again').addEventListener('click', function(){
+    document.getElementById('panel-clear').hidden = true;
+    document.body.classList.remove('panel-open');
+    if (pauseModal) pauseModal.hidden = true;
+    S.paused = false;
+    reset(null, S.guest ? 0 : undefined);
+    S.state = 'playing';
+    setCombo(0); refreshPauseBtn(); coinHud();
+    announceAbility(); bgmStart();
+  });
+  document.getElementById('btn-clear-home').addEventListener('click', function(){
+    document.getElementById('panel-clear').hidden = true;
+    panelStart.hidden = false; document.body.classList.add('panel-open');
+    S.state = 'ready'; S.paused = false; S.guest = false;
+    if (pauseModal) pauseModal.hidden = true;
+    reset('quiet'); showHint(false); bgmHush();
+    setCombo(0); loadBest(); refreshPauseBtn();
+    if (startBar) startBar.hidden = false;
+  });
   document.getElementById('btn-again').addEventListener('click', function(){
     panelOver.hidden = true; document.body.classList.remove('panel-open');
     if (pauseModal) pauseModal.hidden = true;
     S.paused = false;
     reset(null, S.guest ? 0 : undefined);
     S.state = 'playing';
-    setCombo(0); refreshPauseBtn();
+    setCombo(0); refreshPauseBtn(); coinHud();
     announceAbility(); bgmStart();
   });
   document.getElementById('btn-home').addEventListener('click', function(){
@@ -11715,6 +12206,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   renderBoards();
   srvLoad();                 // 친구 기록은 이 폰 기록을 먼저 그린 뒤에 받아 온다
   loadBest();
+  coinLoad();                // 별빛 코인 — 이 브라우저에 모아 둔 개수
   loadChar();
   loadDiff();
   updateAbHud(false);
@@ -11755,6 +12247,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     collectGift: collectGift,
     landBlock: landBlock,
     addShield: addShield,
+    coins: function(){
+      return { total: coinTotal, bar: !!(coinBarEl && !coinBarEl.hidden),
+               shieldBtn: coinShieldEl ? (!coinShieldEl.hidden && !coinShieldEl.disabled) : null,
+               reviveChip: coinReviveEl ? !coinReviveEl.hidden : null,
+               mover: S.mover ? { coin: S.mover.coin || 0, taken: !!S.mover.coinTaken } : null,
+               gap: S.coinGap || 0, saved: (function(){ try { return localStorage.getItem(COIN_KEY2); } catch(e){ return null; } })() };
+    },
+    coinSet: function(n){ coinTotal = Math.max(0, n | 0); coinSave(); return coinTotal; },
+    coinBuyShield: coinBuyShield,
+    boss: function(){
+      var B = S.boss;
+      if (!B) return { on: false, level: S.level, state: S.state };
+      return { on: true, lv: B.lv, name: B.def.name, line: B.def.line, hp: B.hp, hpMax: B.hpMax,
+               win: B.winT >= 0, winT: +B.winT.toFixed(2), atkT: +B.atkT.toFixed(2), t: +B.t.toFixed(2),
+               floor: S.level, state: S.state };
+    },
+    bossAttack: function(){ return bossAttack(); },
+    bossStart: function(lv){ S.state = 'playing'; bossStart(lv || levelOf(S.level) || 1); return S.boss ? S.boss.lv : 0; },
+    bossTable: function(){ return BOSS.map(function(b){ return b.id + ':' + b.hp + '/' + b.coin; }); },
+    clearInfo: function(){ return { state: S.state, shown: !document.getElementById('panel-clear').hidden,
+                                    score: document.getElementById('clear-score').textContent,
+                                    best: document.getElementById('clear-best').textContent }; },
     giftPos: function(){ var g = S.gift; if (!g) return null;
       return { x: sx(g.u), y: giftY(), big: !!g.big, w: S.W, bh: S.BH }; },
     giftInfo: function(){

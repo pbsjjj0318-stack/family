@@ -3700,18 +3700,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var lv = Math.round(S.level / LEVEL_STEP);
     return (lv >= 1 && lv <= FINE_LEVELS) ? lv : 0;
   }
+  // 위쪽 HUD·안내 띠의 아래 끝 — 이름·체력 줄이 그 밑에 오도록
+  function bossHudBottom(){
+    var el = document.getElementById('wx-strip') || document.getElementById('hud');
+    var stage = document.getElementById('stage');
+    if (!el || !stage) return Math.min(S.H * 0.24, 150);
+    var r = el.getBoundingClientRect(), st = stage.getBoundingClientRect();
+    var y = r.bottom - st.top + 26;
+    return Math.max(96, Math.min(200, y));
+  }
   function bossSpot(){
     var top = S.blocks[S.level] || S.blocks[0];
-    return {
-      cx: sx(top ? top.x + top.w / 2 : 0.5),
-      gy: blockTopY(S.level) - S.BH * 0.90,
-      h: S.BH * 3.5
-    };
+    var gy = blockTopY(S.level) - S.BH * 0.90;
+    var h = S.BH * 3.2;
+    var lim = (S.boss && S.boss.lim) || bossHudBottom();
+    var maxH = gy - lim - S.BH * 1.10;          // 이름·체력 줄까지 화면 안에 들어오게
+    if (h > maxH) h = Math.max(S.BH * 1.4, maxH);
+    return { cx: sx(top ? top.x + top.w / 2 : 0.5), gy: gy, h: h, lim: lim };
   }
   function bossStart(lv){
     var d = bossForLevel(lv);
     S.boss = { lv: lv, def: d, hp: d.hp, hpMax: d.hp,
-               t: 0, hurt: 0, lunge: 0, atkT: 2.4, cool: 0, winT: -1 };
+               t: 0, hurt: 0, lunge: 0, atkT: 2.4, cool: 0, winT: -1, lim: bossHudBottom() };
     S.mover = null;
     S.streak = 0;
     S.gift = null; S.star = null;          // 수호자 앞에서는 떠 있던 선물·별을 걷어 화면을 비운다
@@ -3833,7 +3843,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var shake = B.hurt > 0 ? Math.sin(B.hurt * 52) * 5 : 0;
     var lunge = B.lunge > 0 ? Math.sin((1 - B.lunge / 0.5) * Math.PI) * S.BH * 0.45 : 0;
     var cx = p.cx + shake, gy = p.gy + bob + lunge, h = p.h;
-    var i;
     ctx.save();
     ctx.globalAlpha = 0.20;
     ctx.fillStyle = '#2a1d46';
@@ -3864,15 +3873,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.beginPath(); ctx.arc(0, -h * 0.45, h * 0.30, 0, Math.PI * 2); ctx.fill();
     }
     ctx.restore();
-    if (B.winT >= 0) return;
-    var bw = Math.min(S.W * 0.58, 210), bx = p.cx - bw / 2, by = p.gy - h - S.BH * 1.30;
+    if (B.winT < 0) drawBossBubble(B, p);
+  }
+  // 수호자 이름·체력 줄 — 안내 띠·배너보다 위에 또렷하게 보이도록 맨 나중에 그린다
+  function drawBossHud(th){
+    var B = S.boss;
+    if (!B || B.winT >= 0) return;
+    var p = bossSpot();
+    var bw = Math.min(S.W * 0.58, 210), bx = p.cx - bw / 2;
+    var by = Math.max(p.lim, p.gy - p.h - S.BH * 1.30);
     ctx.save();
+    ctx.fillStyle = th.stars ? 'rgba(28,20,50,.76)' : 'rgba(255,255,255,.88)';
+    roundRect(ctx, bx - 10, by - 23, bw + 20, 40, 13); ctx.fill();
     ctx.textAlign = 'center';
     ctx.font = '800 13px Pretendard, system-ui, sans-serif';
     ctx.fillStyle = th.stars ? '#fff4d2' : '#4b2f6e';
-    ctx.fillText(B.def.name, p.cx, by - 7);
-    ctx.restore();
-    ctx.save();
+    ctx.fillText(B.def.name, p.cx, by - 6);
     ctx.fillStyle = 'rgba(28,20,48,.55)';
     roundRect(ctx, bx, by, bw, 11, 6); ctx.fill();
     var fw = bw * (B.hp / B.hpMax);
@@ -3882,29 +3898,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.fillStyle = hg;
       roundRect(ctx, bx, by, fw, 11, 6); ctx.fill();
     }
-    ctx.textAlign = 'center';
     ctx.font = '800 8.5px Pretendard, system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
     ctx.fillText(B.hp + ' / ' + B.hpMax, p.cx, by + 8.4);
     ctx.restore();
-    if (B.t < 2.6){
-      var a = Math.min(1, Math.min(B.t / 0.22, (2.6 - B.t) / 0.45));
-      if (a > 0.01){
-        ctx.save();
-        ctx.globalAlpha = a;
-        ctx.font = '800 12px Pretendard, system-ui, sans-serif';
-        var tw = Math.min(S.W - 16, ctx.measureText(B.def.line).width + 24);
-        var tx = Math.max(8, Math.min(S.W - 8 - tw, p.cx - tw / 2)), ty = by - 50;
-        ctx.fillStyle = 'rgba(255,255,255,.95)';
-        roundRect(ctx, tx, ty, tw, 27, 13); ctx.fill();
-        ctx.fillStyle = '#5b3f86';
-        ctx.textAlign = 'center';
-        ctx.fillText(B.def.line, tx + tw / 2, ty + 18);
-        ctx.restore();
-      }
-    }
   }
-
+  // 등장 대사 — 잠깐만 뜨는 말풍선
+  function drawBossBubble(B, p){
+    if (!(B.t < 2.6)) return;
+    var a = Math.min(1, Math.min(B.t / 0.22, (2.6 - B.t) / 0.45));
+    if (a <= 0.01) return;
+    var by = Math.max(p.lim, p.gy - p.h - S.BH * 1.30);
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.font = '800 12px Pretendard, system-ui, sans-serif';
+    var tw = Math.min(S.W - 16, ctx.measureText(B.def.line).width + 24);
+    var tx = Math.max(8, Math.min(S.W - 8 - tw, p.cx - tw / 2)), ty = by - 50;
+    ctx.fillStyle = 'rgba(255,255,255,.95)';
+    roundRect(ctx, tx, ty, tw, 27, 13); ctx.fill();
+    ctx.fillStyle = '#5b3f86';
+    ctx.textAlign = 'center';
+    ctx.fillText(B.def.line, tx + tw / 2, ty + 18);
+    ctx.restore();
+  }
   function reset(scene, fromFloor){
     var startLv = loadStartLevel();
     // 레벨 N의 첫 층은 (N-1)*50 + 1 — 이어하기는 그 레벨의 첫 층에서 시작한다
@@ -10364,6 +10380,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawTexts(th);
     drawBanner();
     drawEvoShow();
+    drawBossHud(th);                 // 수호자 이름·체력은 안내 위에 또렷하게
 
     // 황금 10초·황금 축제 — 화면 가장자리가 금빛으로 빛난다(가운데는 비워 캐릭터·블록을 가리지 않는다)
     if (goldenOn()){

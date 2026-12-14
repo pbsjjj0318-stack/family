@@ -4499,6 +4499,11 @@ window.__bt2 = {
       duel: G.duel ? { lv:G.duel.lv, phase:G.duel.phase, hp:G.duel.hp, php:G.duel.php,
                        combo:G.duel.combo, tele: !!G.duel.tele, revived: G.duel.revived } : null,
       topW: b ? Math.round(b.w) : null,
+      incOffset: (G.incoming && G.layers.length)
+        ? Math.round((G.incoming.x + G.incoming.w/2) - (G.layers[G.layers.length-1].x + G.layers[G.layers.length-1].w/2))
+        : null,
+      incOnScreen: G.incoming ? (G.incoming.x + G.incoming.w > 0 && G.incoming.x < W) : false,
+      banner: Math.round(G.bannerT*100)/100,
       W: W, H: H, U: +U.toFixed(3),
       overflowX: document.documentElement.scrollWidth > window.innerWidth + 0.5,
       overflowY: document.documentElement.scrollHeight > window.innerHeight + 0.5

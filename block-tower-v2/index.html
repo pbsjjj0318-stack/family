@@ -1194,7 +1194,7 @@ function drawChar(id, cx, feetY, s, t, st){
   const sx = st.sx || 1, sy = st.sy || 1;
 
   // 접지 그림자
-  softShadowEllipse(cx, feetY + s*0.012, s*0.40, s*0.10, 0.30);
+  softShadowEllipse(cx, feetY + s*0.012, s*0.42, s*0.11, 0.38);
 
   ctx.save();
   ctx.translate(cx, feetY);
@@ -2247,8 +2247,8 @@ function drawBanner(){
   const h = 54*U;
   const hue0 = G.bannerHue || 'gold';
   let c0='#FFF7D2', c1='#FFE08C', c2='#FFC947', c3='#EFA31E', ink='rgba(150,92,10,.42)';
-  if (hue0 === 'violet'){ c0='#F1E6FF'; c1='#DCC8FF'; c2='#BB98F6'; c3='#8E60DE'; ink='rgba(78,38,138,.40)'; }
-  if (hue0 === 'rose'){ c0='#FFE7EF'; c1='#FFC6D6'; c2='#FF92AF'; c3='#E75D86'; ink='rgba(150,40,80,.40)'; }
+  if (hue0 === 'violet'){ c0='#E9DBFF'; c1='#C9A8FF'; c2='#A075EC'; c3='#6F3BC6'; ink='rgba(58,24,108,.42)'; }
+  if (hue0 === 'rose'){ c0='#FFD9E6'; c1='#FFB0C8'; c2='#F97CA2'; c3='#D94C7C'; ink='rgba(140,30,72,.42)'; }
   ctx.save();
   ctx.globalAlpha = Math.min(1, k*1.5);
   ctx.translate(W/2, cy);

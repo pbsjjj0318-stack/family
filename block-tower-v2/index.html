@@ -1304,7 +1304,7 @@ function showOver(isSummit){
     btnCont.disabled = false;
     btnAgain.textContent = '다시 하기';
   } else {
-    btnCont.textContent = '이어하기 (★ 10)';
+    btnCont.textContent = G.coins < 10 ? ('이어하기 (★ 10 · 보유 ' + G.coins + ')') : '이어하기 (★ 10)';
     btnCont.disabled = G.coins < 10;
     btnAgain.textContent = '다시 하기';
   }

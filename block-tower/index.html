@@ -214,6 +214,43 @@
   .wx-chip[hidden]{display:none}
   .wx-chip .wx-ico{font-size:11px;line-height:1}
   .wx-chip.flash{animation:lvPop .8s ease}
+  /* 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 HUD 아래 한 줄로 */
+  .hz-line{
+    position:absolute;left:0;right:0;top:calc(134px + env(safe-area-inset-top));
+    z-index:13;display:flex;justify-content:center;pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .hz-line[hidden]{display:none}
+  body.panel-open .hz-line{opacity:0}
+  .hz-chip{
+    display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 32px);min-width:0;
+    font-size:11.5px;font-weight:800;letter-spacing:-.3px;color:#7a2f5a;
+    background:linear-gradient(180deg,rgba(255,246,252,.95),rgba(255,224,240,.92));
+    border-radius:999px;padding:5px 11px 5px 9px;white-space:nowrap;overflow:hidden;
+    box-shadow:0 4px 12px rgba(170,80,130,.20);
+  }
+  .hz-chip > span{overflow:hidden;text-overflow:ellipsis}
+  .hz-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:13px;color:#c0397b;flex:0 0 auto}
+  .hz-chip.tier1{background:linear-gradient(180deg,rgba(243,240,255,.95),rgba(224,214,255,.92));color:#4a3a8a;box-shadow:0 4px 12px rgba(110,90,190,.20)}
+  .hz-chip.tier1 b{color:#6a4fc0}
+  .hz-chip.tier2{background:linear-gradient(180deg,rgba(255,236,236,.96),rgba(255,208,208,.93));color:#8a2b2b;box-shadow:0 4px 12px rgba(190,80,80,.22)}
+  .hz-chip.tier2 b{color:#c0392b}
+  .hz-chip.warn{animation:hzPulse 1.2s ease-in-out infinite}
+  .hz-chip.pop{animation:lvPop .7s ease}
+  @keyframes hzPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+  @media (prefers-color-scheme: dark){
+    .hz-chip{background:linear-gradient(180deg,rgba(66,40,60,.92),rgba(54,32,52,.92));color:#ffc6e2}
+    .hz-chip b{color:#ff9ecb}
+    .hz-chip.tier1{background:linear-gradient(180deg,rgba(48,42,84,.92),rgba(40,34,72,.92));color:#d5c8ff}
+    .hz-chip.tier1 b{color:#b8a4ff}
+    .hz-chip.tier2{background:linear-gradient(180deg,rgba(74,34,38,.92),rgba(60,28,32,.92));color:#ffb9b9}
+    .hz-chip.tier2 b{color:#ff9a9a}
+  }
+  @media (max-width:340px){
+    .hz-line{top:calc(150px + env(safe-area-inset-top))}
+    .hz-chip{font-size:10.5px;padding:4px 9px 4px 8px}
+    .hz-chip b{font-size:12px}
+  }
   .block-chip.star{color:#8a6a2a;background:linear-gradient(180deg,#fffbea,#ffeec2)}
   .block-chip.star b{color:#b07a1e}
   .block-chip.jelly-chip{color:#a3542c;background:linear-gradient(180deg,#fff4e8,#ffe2c4);padding:5px 9px 5px 8px;font-size:11.5px;gap:3px}
@@ -1151,6 +1188,11 @@
     </div>
   </div>
 
+  <!-- 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 한 줄로 알린다 -->
+  <div class="hz-line" id="hz-line" hidden>
+    <span class="hz-chip" id="hz-chip"><span id="hz-ico">⚠️</span><span id="hz-txt">방해 예고</span><b id="hz-left"></b></span>
+  </div>
+
   <div class="ab-strip" id="ab-strip">
     <span class="ab-chip" id="ab-chip"><span class="ab-ico" id="ab-ico">✨</span><span id="ab-nm">특기</span><i class="ab-use" id="ab-use" hidden>1</i></span>
     <span class="combo-chip" id="combo-chip" hidden>🔥 <b id="combo-n">2</b> 콤보</span>
@@ -1645,6 +1687,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var elAbIco    = document.getElementById('ab-ico');
   var elAbNm     = document.getElementById('ab-nm');
   var elAbUse    = document.getElementById('ab-use');
+  var elHzLine   = document.getElementById('hz-line');
+  var elHzChip   = document.getElementById('hz-chip');
+  var elHzIco    = document.getElementById('hz-ico');
+  var elHzTxt    = document.getElementById('hz-txt');
+  var elHzLeft   = document.getElementById('hz-left');
 
   /* 저장 키는 중립 이름을 쓴다. 예전 이름(yejuBlockTower.*)으로 저장된 기록은
      처음 한 번 새 키로 옮겨서 최고 기록·친구 순위가 그대로 남게 한다. */
@@ -1735,7 +1782,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 이번에 더한 요소들 — 방어 별·날씨·미션
     star: null, starCount: 0,
     mission: null,
-    wx: null, wxP: []
+    wx: null, wxP: [],
+    haz: null                   // 방해모드 — 예고·진행 상태(아래 haz* 함수가 채운다)
   };
 
   /* ---------------- 동물 친구(아기 토끼) ---------------- */
@@ -1771,7 +1819,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (pet.jump){
       if (!hasAb('airJump') || S.airJumped) return false;
       S.airJumped = true;
-      pet.jump = { t: 0, T: diff().air * 0.95, h: S.BH * 1.74 };
+      pet.jump = { t: 0, T: diff().air * 0.95 * hazJumpT(), h: S.BH * 1.74 * hazJumpH() };
       pet.arc = 0; pet.squash = 0; pet.face = 1;
       pet._skipLand = 1;                 // 이 프레임은 착지 판정을 건너뛴다(포물선을 새로 시작했으므로)
       abilPing('🫧 폭신 두 번 점프!', '#3f9fd8', true);
@@ -1786,6 +1834,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 무중력 유영 — 우주인의 특기: 천천히 오래 떠 있다
     if (hasAb('float')) T = diff().air * 1.45 * PACE_AIR;
+    // 중력 이상 — 무겁거나 가볍게(높이·체공 시간만 바뀌고 판정은 그대로)
+    T *= hazJumpT(); h *= hazJumpH();
     pet.jump = { t: 0, T: T, h: h };
     pet.arc = 0; pet.squash = 0;
     pet.face = 1;
@@ -4011,8 +4061,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       monHurt: 0, monLunge: 0, kd: 0, hurtFlash: 0,
       tele: null, blockT: 0, counter: 0, guard: 0,
       monAtkT: 2.0, winT: -1, loseT: -1, loseShown: false,
-      arena: A, fx: [], revived: 0
+      arena: A, fx: [], revived: 0,
+      // 2026-12-15 — 평면 결투를 입체 대전으로. 규칙·HP·데미지는 그대로 두고 연출만 4차원으로
+      cam: { z: 1.16, rot: -0.05, hit: 0 }, trail: [], hitStop: 0, ring: 0, shakeT: 0
     };
+    S.dashArc = 0;
     S.mover = null; S.streak = 0;
     S.gift = null; S.star = null;
     S.texts = []; S.sparks = [];           // 계단을 밟은 축하 글자·반짝이는 걷어 무대를 비운다
@@ -4025,6 +4078,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     S.camTarget = S.level;
     S.camXTarget = A.cx - 0.5;
+    S.banner = null; S.bannerQ = [];          // 방해·날씨 띠지가 결투 입장을 가리지 않게
     banner('⚔️ ' + d.name + ' 등장!', '#8a5cd0', 2.2);
     sfx('level');
     S.flash = Math.max(S.flash || 0, 0.5);
@@ -4065,6 +4119,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (tag) addText(m.cx, m.gy - m.h * 1.02, tag, tagCol);
     S.shake = Math.max(S.shake || 0, crit ? 6 : 3);
     if (crit || B.counter > 0) sfx('perfect'); else sfx('grab');
+    // 입체 연출 — 히트스톱·카메라 흔들림·공간 균열·충격파
+    if (B.cam){ B.cam.hit = crit ? 1 : 0.55; B.cam.rot += (crit ? 0.030 : 0.012) * (Math.random() < 0.5 ? -1 : 1); }
+    B.hitStop = crit ? 0.075 : 0.045;
+    duelFx({ kind:'shock', x: m.cx, y: m.gy - m.h * 0.06, max: 0.46, color: crit ? '#ffe066' : '#ffd9ec' });
+    if (crit){
+      duelFx({ kind:'crack', x: m.cx, y: hy, max: 0.55, color: '#fff6c0', seed: Math.random() * 6.28 });
+      S.flash = Math.max(S.flash || 0, 0.32);
+    }
+    B.ring = 1;
     if (B.hp <= 0) duelWin();
     duelHudTick();
     return true;
@@ -4082,8 +4145,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       B.tele = null;
       B.blockT = 0.46; B.guard = 0.46;
       B.counter = perfect ? 2.6 : 1.8;
-      duelFx({ kind:'shield', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.5,
+      duelFx({ kind:'shield', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.5, hex: true,
                color: perfect ? '#ffdf8a' : '#9fe8ff' });
+      duelFx({ kind:'reflect', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.42,
+               color: perfect ? '#ffe9a8' : '#bdf1ff' });
+      if (B.cam) B.cam.hit = Math.max(B.cam.hit || 0, perfect ? 0.8 : 0.45);
       addText(p.cx, p.gy - S.BH * 2.7, perfect ? '완벽 방어!' : '막았다!', perfect ? '#d99a00' : '#2f9d8a');
       sfx('perfect');
       document.body.classList.remove('tele-on');
@@ -4094,7 +4160,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 예고가 없을 때 — 방패만 들어 보는 자세(피해 없음)
     B.blockT = 0.4; B.guard = 0.4;
-    addText(p.cx, p.gy - S.BH * 2.5, '지금은 방어 자세', theme().inkSoft);
+    addText(Math.max(S.BH * 2.4, Math.min(S.W - S.BH * 2.4, p.cx)), p.gy - S.BH * 2.5, '지금은 방어 자세', theme().inkSoft);
     return false;
   }
 
@@ -4107,6 +4173,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.hp = Math.max(0, B.hp - dmg);
     B.monHurt = 0.3; B.kd = 0.3;
     duelFx({ kind:'slash', x: m.cx, y: m.gy - m.h * 0.5, max: 0.3, dir: 1, color: '#ffe28a' });
+    duelFx({ kind:'shock', x: m.cx, y: m.gy - m.h * 0.06, max: 0.5, color: '#ffe9a8' });
+    B.hitStop = 0.05;
+    if (B.cam) B.cam.hit = 1;
     burst(m.cx, m.gy - m.h * 0.55, true, true);
     addText(m.cx, m.gy - m.h * 0.95, '반격! -' + dmg, '#d99a00');
     S.shake = Math.max(S.shake || 0, 5);
@@ -4135,6 +4204,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.monLunge = 0.5;
     document.body.classList.remove('tele-on');
     S.shake = Math.max(S.shake || 0, B.lv >= FINE_LEVELS ? 13 : 6);
+    // 몬스터의 입체 공격 — 무대를 밀어붙이고 착지 충격파가 퍼진다
+    if (B.cam){ B.cam.hit = 1.15; B.cam.rot += (Math.random() < 0.5 ? -1 : 1) * 0.022; }
+    B.hitStop = 0.05; B.ring = 1;
+    duelFx({ kind:'shock', x: p.cx, y: p.gy - S.BH * 0.08, max: 0.52, color: '#ff9aa8' });
     if (B.lv >= FINE_LEVELS){                     // 최종보스 — 화면이 크게 번쩍인다
       S.flash = Math.max(S.flash || 0, 0.8);
       for (var fb = 0; fb < 6; fb++){
@@ -4207,7 +4280,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var B = S.boss;
     if (!B) return;
     var lv = B.lv, A = B.arena;
-    S.boss = null; S.dashPx = 0;
+    S.boss = null; S.dashPx = 0; S.dashArc = 0;
     S.overDuel = 0;
     duelDomOff();
     if (lv >= FINE_LEVELS){ clearRun(); return; }
@@ -4226,7 +4299,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 10레벨(1000층) 최종보스까지 이겼을 때 — 완주 연출
   function clearRun(){
     S.boss = null;
-    S.dashPx = 0;
+    S.dashPx = 0; S.dashArc = 0;
     document.body.classList.remove('tele-on');
     duelDomOff();
     S.state = 'clear';
@@ -4310,7 +4383,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var B = S.boss;
     if (!B) return;
     var lv = B.lv;
-    S.boss = null; S.dashPx = 0;
+    S.boss = null; S.dashPx = 0; S.dashArc = 0;
     if (duelLoseEl) duelLoseEl.hidden = true;
     duelDomOff();
     S.overDuel = lv;
@@ -4402,6 +4475,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var B = S.boss;
     if (!B) return;
     B.t += dt;
+    // 히트스톱 — 때린 순간 아주 짧게 시간이 멈춘 듯한 맛(규칙·HP는 그대로)
+    if (B.hitStop > 0){ B.hitStop = Math.max(0, B.hitStop - dt); dt *= 0.18; }
     // 무대가 좌우로 길게 펼쳐진다
     var A = B.arena, b = S.blocks[S.level];
     if (A && !A.done && b){
@@ -4429,7 +4504,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (B.dash > 0){
       var dp = 1 - B.dash / DUEL_DASH;
       S.dashPx = Math.sin(Math.PI * dp) * (B.dashPeak || 0);
-    } else S.dashPx = 0;
+      // 공중 도약 — 땅을 박차고 떠서 내리친다
+      S.dashArc = Math.sin(Math.PI * dp) * Math.min(S.BH * 2.1, Math.abs(B.dashPeak || 0) * 0.30);
+      // 잔상 궤적 — 지나간 자리를 남긴다
+      B.trail.push({ x: sx(pet.u) + S.dashPx,
+                     y: blockTopY(pet.k) + sinkAtLevel(pet.k) - (pet.arc || 0) - S.dashArc,
+                     t: 0, face: pet.face });
+      if (B.trail.length > 7) B.trail.shift();
+    } else { S.dashPx = 0; S.dashArc = 0; }
+    for (var ti = B.trail.length - 1; ti >= 0; ti--){
+      B.trail[ti].t += dt;
+      if (B.trail[ti].t > 0.34) B.trail.splice(ti, 1);
+    }
     // 조각 효과
     for (var i = B.fx.length - 1; i >= 0; i--){
       var f = B.fx[i];
@@ -4464,10 +4550,31 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         duelLosePanel();
       }
     }
+    // 입체 카메라 — 단계에 맞춰 줌·틸트를 부드럽게
+    if (B.cam){
+      var cam = B.cam;
+      cam.hit = Math.max(0, (cam.hit || 0) - dt * 3.2);
+      if (B.ring > 0) B.ring = Math.max(0, B.ring - dt * 2.2);
+      var zT = 1, rT = 0;
+      if (B.phase === 'intro'){
+        var iq = Math.min(1, B.t / 1.45), ie = 1 - Math.pow(1 - iq, 3);
+        zT = 1.16 - 0.16 * ie; rT = -0.05 * (1 - ie);
+      } else if (B.phase === 'fight'){
+        zT = 1 + (B.tele ? 0.040 : 0) + cam.hit * 0.055;
+        rT = (B.tele ? -0.014 : 0) + Math.sin(B.t * 26) * cam.hit * 0.012;
+      } else if (B.phase === 'win'){
+        zT = 0.93; rT = Math.sin(B.t * 2.1) * 0.006;
+      } else if (B.phase === 'lose'){
+        zT = 1.05; rT = Math.sin(B.t * 20) * 0.018 * Math.max(0, 1 - B.loseT);
+      }
+      cam.z += (zT - cam.z) * (1 - Math.exp(-dt * 6));
+      cam.rot += (rT - cam.rot) * (1 - Math.exp(-dt * 7));
+    }
     duelHudTick();
   }
 
-  /* ---------- 결투 무대 그리기 ---------- */
+  /* ---------- 결투 무대 그리기 (2026-12-15 — 입체 4차원 대전) ----------
+     규칙·HP는 그대로 두고, 시공간 결계·원근 격자·마법진·입체 발판으로 무대를 세운다. */
   function drawArena(th){
     var B = S.boss;
     if (!B) return;
@@ -4478,96 +4585,177 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var y = blockTopY(S.level) + (S._sinkY[S.level] || 0);
     if (y > S.H + bh * 2 || y < -bh * 3) return;
     var px = sx(b.x), pw = b.w * S.W;
+    var cxA = px + pw / 2;
     var r = Math.min(16, bh * 0.42);
     var pop = Math.min(1, Math.max(0, (B.arena ? B.arena.t : 1) / 0.28));
+    var t = S.time;
+    var tele = B.tele ? Math.min(1, B.tele.t / B.tele.dur) : 0;
 
-    // 무대 뒤 은은한 빛
+    /* 1) 시공간 결계 — 무대 바깥 하늘을 차원 톤으로 가라앉힌다 */
     ctx.save();
-    var g0 = ctx.createRadialGradient(px + pw / 2, y - bh * 0.2, 8, px + pw / 2, y - bh * 0.2, pw * 0.62);
-    g0.addColorStop(0, 'rgba(255,226,160,0.20)');
-    g0.addColorStop(1, 'rgba(255,226,160,0)');
-    ctx.fillStyle = g0;
-    ctx.fillRect(px - pw * 0.2, y - bh * 6, pw * 1.4, bh * 8);
+    var vg = ctx.createRadialGradient(cxA, y - bh * 0.3, pw * 0.30, cxA, y - bh * 0.3, Math.max(S.W, S.H) * 0.9);
+    vg.addColorStop(0, 'rgba(30,12,62,0)');
+    vg.addColorStop(0.52, 'rgba(26,10,58,.28)');
+    vg.addColorStop(1, 'rgba(8,3,22,.56)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(-S.W * 0.6, -S.H * 0.6, S.W * 2.2, S.H * 2.2);      // 카메라 줌아웃에도 결계가 화면 끝까지 덮게
+    for (var si = 0; si < 18; si++){
+      var sxp = ((si * 0.137 + t * 0.010) % 1) * S.W;
+      var syp = ((si * 0.271 + t * 0.018) % 1) * S.H * 0.92;
+      ctx.globalAlpha = 0.10 + 0.16 * (0.5 + 0.5 * Math.sin(t * 1.6 + si));
+      ctx.fillStyle = (si % 3) ? '#c9b6ff' : '#ffe6a8';
+      ctx.beginPath(); ctx.arc(sxp, syp, 1.1 + (si % 3) * 0.7, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 0.18 + 0.10 * pop;
+    ctx.strokeStyle = 'rgba(196,160,255,.9)';
+    ctx.lineWidth = Math.max(1.2, bh * 0.03);
+    ctx.beginPath();
+    ctx.ellipse(cxA, y - bh * 0.1, pw * 0.78, bh * 3.4, 0, 0, Math.PI * 2);
+    ctx.stroke();
     ctx.restore();
 
+    /* 2) 원근 격자 바닥 — 무대 뒤로 사라지는 공간 */
     ctx.save();
-    // 앞면 아래로 이어지는 두께(무대가 묵직하게)
-    var deep = bh * 0.62;
-    var gd = ctx.createLinearGradient(0, y + bh - 2, 0, y + bh + deep);
-    gd.addColorStop(0, '#3a2760');
-    gd.addColorStop(1, 'rgba(24,14,44,0)');
-    ctx.fillStyle = gd;
-    roundRect(ctx, px + 3, y + bh - 2, pw - 6, deep, r * 0.7); ctx.fill();
-    // 아래 받침(돌)
-    var g1 = ctx.createLinearGradient(0, y, 0, y + bh);
-    g1.addColorStop(0, '#6f4f9c');
-    g1.addColorStop(0.16, '#5a3d86');
-    g1.addColorStop(0.55, '#3f2a63');
-    g1.addColorStop(1, '#291a45');
-    ctx.fillStyle = g1;
-    roundRect(ctx, px, y, pw, bh, r); ctx.fill();
-
-    // 윗면(걷는 판)
-    var surfH = bh * 0.34;
-    var g2 = ctx.createLinearGradient(0, y, 0, y + surfH);
-    g2.addColorStop(0, '#f3e6ff');
-    g2.addColorStop(0.55, '#d9c2f6');
-    g2.addColorStop(1, '#a882d8');
-    ctx.fillStyle = g2;
-    roundRect(ctx, px + 1.5, y + 1.5, pw - 3, surfH, Math.max(4, r * 0.75)); ctx.fill();
-
-    // 금빛 테두리
-    ctx.strokeStyle = 'rgba(255,214,120,.9)';
-    ctx.lineWidth = Math.max(1.4, bh * 0.035);
-    ctx.beginPath();
-    ctx.moveTo(px + 9, y + surfH);
-    ctx.lineTo(px + pw - 9, y + surfH);
-    ctx.stroke();
-
-    // 앞면 장식 — 금빛 못과 가운데 문양
-    ctx.save();
-    ctx.globalAlpha = 0.9;
-    var rivN = Math.max(3, Math.min(9, Math.round(pw / 74)));
-    for (var i = 0; i < rivN; i++){
-      var rx = px + pw * ((i + 0.5) / rivN);
-      ctx.fillStyle = 'rgba(255,214,120,.75)';
+    ctx.strokeStyle = 'rgba(178,148,255,.55)';
+    ctx.lineWidth = 1;
+    var vpY = y - Math.max(80, S.H * 0.20), vpX = cxA;
+    ctx.globalAlpha = 0.26 * pop;
+    for (var gi = -4; gi <= 4; gi++){
       ctx.beginPath();
-      ctx.arc(rx, y + surfH + (bh - surfH) * 0.52, Math.max(1.6, bh * 0.045), 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(vpX + gi * pw * 0.06, vpY);
+      ctx.lineTo(px + ((gi + 4) / 8) * pw, y + bh * 1.02);
+      ctx.stroke();
+    }
+    for (var gj = 1; gj <= 4; gj++){
+      var gq = gj / 4, gy2 = vpY + (y + bh - vpY) * (0.38 + 0.62 * gq * gq);
+      ctx.globalAlpha = (0.08 + 0.14 * gq) * pop;
+      ctx.beginPath();
+      ctx.moveTo(px - pw * 0.14, gy2);
+      ctx.lineTo(px + pw * 1.14, gy2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 3) 발밑 마법진 — 천천히 돌아가는 빛의 고리(예고 때는 붉게) */
+    ctx.save();
+    var mcy = y + bh + Math.max(8, bh * 0.22);
+    ctx.translate(cxA, mcy);
+    ctx.scale(1, 0.32);
+    ctx.rotate(t * 0.32);
+    ctx.globalAlpha = 0.38 + 0.12 * Math.sin(t * 2.2) + 0.22 * tele;
+    ctx.strokeStyle = tele > 0 ? 'rgba(255,110,120,.95)' : 'rgba(214,186,255,.95)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(0, 0, pw * 0.62, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, pw * 0.47, 0, Math.PI * 2); ctx.stroke();
+    for (var ri = 0; ri < 6; ri++){
+      var a0 = ri * Math.PI / 3;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * pw * 0.49, Math.sin(a0) * pw * 0.49);
+      ctx.lineTo(Math.cos(a0) * pw * 0.60, Math.sin(a0) * pw * 0.60);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    /* 4) 입체 투기장 — 비스듬히 누운 윗면 + 두께 + 빛나는 테두리 */
+    var backW = pw * 0.92, backX = cxA - backW / 2, backY = y - bh * 0.26;
+    var deep = bh * 0.78;
+    ctx.save();
+    var gTop = ctx.createLinearGradient(0, backY, 0, y + bh);
+    gTop.addColorStop(0, '#f4e9ff');
+    gTop.addColorStop(0.55, '#dcc4f8');
+    gTop.addColorStop(1, '#a97fdc');
+    ctx.fillStyle = gTop;
+    ctx.beginPath();
+    ctx.moveTo(backX, backY);
+    ctx.lineTo(backX + backW, backY);
+    ctx.lineTo(px + pw, y + bh);
+    ctx.lineTo(px, y + bh);
+    ctx.closePath(); ctx.fill();
+    ctx.globalAlpha = 0.18;
+    ctx.strokeStyle = '#5b3f92';
+    ctx.lineWidth = 1;
+    for (var gx = 1; gx < 8; gx++){
+      var k1 = gx / 8;
+      ctx.beginPath();
+      ctx.moveTo(backX + backW * k1, backY);
+      ctx.lineTo(px + pw * k1, y + bh);
+      ctx.stroke();
+    }
+    for (var gy3 = 1; gy3 <= 2; gy3++){
+      var k2 = Math.pow(gy3 / 3, 1.6);
+      var ly = backY + (y + bh - backY) * k2;
+      ctx.beginPath();
+      ctx.moveTo(backX + (px - backX) * k2, ly);
+      ctx.lineTo(backX + backW + (px + pw - backX - backW) * k2, ly);
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    // 가운데 ⚔ 표식
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '700 ' + (bh * 0.42).toFixed(1) + 'px system-ui, sans-serif';
-    ctx.globalAlpha = 0.32 * pop;
+    var gSide = ctx.createLinearGradient(0, y + bh - 2, 0, y + bh + deep);
+    gSide.addColorStop(0, '#4a2d78');
+    gSide.addColorStop(0.45, '#38215c');
+    gSide.addColorStop(1, 'rgba(20,10,40,0)');
+    ctx.fillStyle = gSide;
+    roundRect(ctx, px + 2, y + bh - 2, pw - 4, deep, r * 0.7); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,222,140,' + (0.55 + 0.35 * Math.sin(t * 3.1)).toFixed(2) + ')';
+    ctx.lineWidth = Math.max(1.6, bh * 0.05);
+    ctx.beginPath();
+    ctx.moveTo(backX + backW * 0.06, backY + 1);
+    ctx.lineTo(backX + backW * 0.94, backY + 1);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,236,170,.85)';
+    ctx.beginPath();
+    ctx.moveTo(px + 2, y + bh - 1);
+    ctx.lineTo(px + pw - 2, y + bh - 1);
+    ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + (bh * 0.40).toFixed(1) + 'px system-ui, sans-serif';
+    ctx.globalAlpha = 0.34 * pop;
     ctx.fillStyle = '#ffe6a8';
-    ctx.fillText('⚔', px + pw / 2, y + surfH + (bh - surfH) * 0.56);
+    ctx.fillText('⚔', cxA, y + bh + bh * 0.26);
+    ctx.globalAlpha = 0.85 * pop;
+    var rivN = Math.max(3, Math.min(9, Math.round(pw / 74)));
+    for (var vi = 0; vi < rivN; vi++){
+      var rx = px + pw * ((vi + 0.5) / rivN);
+      ctx.fillStyle = 'rgba(255,214,120,.75)';
+      ctx.beginPath();
+      ctx.arc(rx, y + bh + bh * 0.10, Math.max(1.6, bh * 0.045), 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
 
-    // 양 끝 깃발
-    var flagCol = ['#ff8fb0', '#b58cff'];
-    for (var s = 0; s < 2; s++){
-      var ex = s === 0 ? px + Math.max(10, pw * 0.045) : px + pw - Math.max(10, pw * 0.045);
-      var poleH = bh * 1.15 * pop;
-      ctx.strokeStyle = 'rgba(255,240,205,.9)';
-      ctx.lineWidth = Math.max(1.4, bh * 0.032);
+    /* 5) 떠다니는 에너지 파편 */
+    ctx.save();
+    for (var pi2 = 0; pi2 < 5; pi2++){
+      var pa = t * (0.5 + pi2 * 0.13) + pi2 * 1.7;
+      var fx2 = cxA + Math.sin(pa) * pw * (0.44 + 0.09 * pi2);
+      var fy2 = y - bh * (0.55 + (pi2 * 0.42) % 1.5) - Math.abs(Math.cos(pa * 0.8)) * bh * 1.5;
+      ctx.globalAlpha = 0.28 + 0.22 * Math.sin(t * 2.4 + pi2);
+      ctx.fillStyle = (pi2 % 2) ? '#9fe8ff' : '#ffd9f2';
+      ctx.save();
+      ctx.translate(fx2, fy2);
+      ctx.rotate(pa * 1.4);
       ctx.beginPath();
-      ctx.moveTo(ex, y + surfH * 0.6);
-      ctx.lineTo(ex, y + surfH * 0.6 - poleH);
-      ctx.stroke();
-      var fx0 = s === 0 ? ex + 2 : ex - 2;
-      var dirF = s === 0 ? 1 : -1;
-      var flapV = Math.sin(S.time * 3 + s) * bh * 0.05;
-      ctx.fillStyle = flagCol[s];
-      ctx.beginPath();
-      ctx.moveTo(fx0, y + surfH * 0.6 - poleH + 1);
-      ctx.quadraticCurveTo(fx0 + dirF * bh * 0.34, y + surfH * 0.6 - poleH + bh * 0.10 + flapV,
-                           fx0 + dirF * bh * 0.42, y + surfH * 0.6 - poleH + bh * 0.30);
-      ctx.quadraticCurveTo(fx0 + dirF * bh * 0.26, y + surfH * 0.6 - poleH + bh * 0.30,
-                           fx0, y + surfH * 0.6 - poleH + bh * 0.30);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(0, -bh * 0.16); ctx.lineTo(bh * 0.10, 0);
+      ctx.lineTo(0, bh * 0.16); ctx.lineTo(-bh * 0.10, 0);
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+
+    /* 6) 양 끝 기둥 불빛 */
+    ctx.save();
+    for (var s2 = 0; s2 < 2; s2++){
+      var ex = s2 === 0 ? px + Math.max(10, pw * 0.045) : px + pw - Math.max(10, pw * 0.045);
+      var poleH = bh * 1.30 * pop;
+      var gg2 = ctx.createLinearGradient(0, y + bh - poleH, 0, y + bh);
+      gg2.addColorStop(0, s2 === 0 ? 'rgba(255,160,200,0)' : 'rgba(180,150,255,0)');
+      gg2.addColorStop(1, s2 === 0 ? 'rgba(255,140,190,.55)' : 'rgba(170,140,255,.55)');
+      ctx.fillStyle = gg2;
+      ctx.fillRect(ex - bh * 0.05, y + bh - poleH, bh * 0.10, poleH);
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = s2 === 0 ? '#ffb3d2' : '#c7b0ff';
+      ctx.beginPath(); ctx.arc(ex, y + bh - poleH, Math.max(2.4, bh * 0.09), 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
   }
@@ -5645,12 +5833,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var m = duelMonSpot();
     var t = S.time;
     var intro = B.phase === 'intro' ? Math.min(1, Math.max(0, (B.t - 0.45) / 0.5)) : 1;
-    var bob = Math.sin(t * 2.2) * m.h * 0.022;
+    var bob = Math.sin(t * 2.2) * m.h * 0.022 + Math.sin(t * 5.1) * m.h * 0.007;
     var shake = B.monHurt > 0 ? Math.sin(B.monHurt * 72) * 5 : 0;
     var kb = B.kd > 0 ? Math.sin((1 - B.kd / 0.26) * Math.PI) * m.h * 0.07 : 0;
     var lunge = B.monLunge > 0 ? Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.5 : 0;
+    var lungeY = B.monLunge > 0 ? -Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.30 : 0;
     var cx = m.cx + shake + kb - lunge;
-    var gy = m.gy + bob;
+    var gy = m.gy + bob + lungeY;
 
     // 바닥 그림자
     ctx.save();
@@ -5704,7 +5893,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var lk = Math.sin(t * 8) * 0.05;
       ctx.rotate(lk * 0.3);
     }
-    ctx.scale(m.h, m.h);
+    var br = 1 + 0.018 * Math.sin(t * 1.7);            // 숨쉬기 — 그림만
+    ctx.scale(m.h * br, m.h * (2 - br));
     var fn = FOE_DRAW[B.def.id] || foeSlime;
     var tg = B.tele ? Math.min(1, B.tele.t / 0.18) : 0;
     var o = { hurt: B.monHurt / 0.26, tele: tg, phase: B.phase, win: B.winT,
@@ -5713,9 +5903,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     foeHurt(ctx, o);
     ctx.restore();
 
-    // 공격 예고 — 붉은 고리와 말풍선
+    // 숨쉬기 — 몬스터가 살아 숨쉬는 느낌(그림만, 판정은 그대로)
+    // (본체는 위에서 이미 그렸고, 여기서는 예고 시 붉은 차원 링을 수렴시킨다)
+
+    // 공격 예고 — 붉은 차원 링이 사방에서 몸으로 수렴한다
     if (B.tele && B.phase === 'fight'){
       var pulse = 0.5 + 0.5 * Math.sin(t * 17);
+      for (var dr = 0; dr < 3; dr++){
+        var dk = (B.tele.t / B.tele.dur + dr / 3) % 1;
+        var dR = m.h * (0.60 + (1 - dk) * 0.85);
+        ctx.save();
+        ctx.globalAlpha = 0.24 * dk;
+        ctx.strokeStyle = '#ff6a7a';
+        ctx.lineWidth = Math.max(1.4, m.h * 0.014);
+        ctx.beginPath();
+        ctx.ellipse(cx, gy - m.h * 0.45, dR, dR * 0.62, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      // 몬스터 발밑 붉은 고리와 말풍선
       ctx.save();
       ctx.globalAlpha = 0.30 + 0.50 * pulse;
       ctx.strokeStyle = '#ff4d5e';
@@ -5773,17 +5979,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function drawDuelFx(th){
     var B = S.boss;
     if (!B) return;
-    // 막는 자세 — 캐릭터 앞쪽 반원 보호막
+    // 막는 자세 — 캐릭터 앞쪽으로 육각 에너지 실드가 살짝 떠 있다
     if (B.blockT > 0){
       var gp = { cx: sx(pet.u), gy: blockTopY(S.level) + sinkAtLevel(S.level) };
       var k = B.blockT / 0.46;
+      var gx0 = gp.cx + S.BH * 0.26, gy0 = gp.gy - S.BH * 1.05;
+      var gR = S.BH * (0.72 + 0.10 * (1 - k));
       ctx.save();
-      ctx.globalAlpha = 0.35 + 0.35 * k;
+      ctx.translate(gx0, gy0);
+      ctx.globalAlpha = 0.30 + 0.35 * k;
       ctx.strokeStyle = '#9fe8ff';
-      ctx.lineWidth = 4;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(gp.cx + S.BH * 0.26, gp.gy - S.BH * 1.05, S.BH * (0.85 + 0.12 * (1 - k)), -0.95, 0.95);
+      for (var gh = 0; gh < 6; gh++){
+        var ga = -Math.PI / 2 + gh * Math.PI / 3;
+        var ghx = Math.cos(ga) * gR * 0.68, ghy = Math.sin(ga) * gR;
+        if (gh === 0) ctx.moveTo(ghx, ghy); else ctx.lineTo(ghx, ghy);
+      }
+      ctx.closePath();
       ctx.stroke();
+      ctx.globalAlpha = 0.10 + 0.10 * k;
+      ctx.fillStyle = '#9fe8ff';
+      ctx.fill();
       ctx.restore();
     }
     for (var i = 0; i < B.fx.length; i++){
@@ -5815,21 +6032,76 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         sparkleShape(f.x, f.y, Math.max(4, S.BH * 0.34 * (1 - q * 0.5)), f.color);
         ctx.restore();
       } else if (f.kind === 'shield'){
-        var rs = S.BH * (0.65 + q * 0.55);
+        // 육각형 에너지 실드 — 전개되며 돌아가고 안쪽에 룬 고리가 생긴다
+        var rs = S.BH * (0.62 + q * 0.62);
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate((1 - q) * 0.9);
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = Math.max(2, S.BH * 0.09 * a + 1);
+        ctx.beginPath();
+        for (var hi = 0; hi < 6; hi++){
+          var ha = -Math.PI / 2 + hi * Math.PI / 3;
+          var hxr = Math.cos(ha) * rs * 0.74, hyr = Math.sin(ha) * rs * 0.98;
+          if (hi === 0) ctx.moveTo(hxr, hyr); else ctx.lineTo(hxr, hyr);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.globalAlpha = a * 0.18;
+        ctx.fillStyle = f.color;
+        ctx.fill();
+        ctx.globalAlpha = a * 0.65;
+        ctx.beginPath(); ctx.arc(0, 0, rs * 0.42, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (f.kind === 'shock'){
+        // 지면을 타고 퍼지는 충격파 — 타원으로 눌러 입체감을 낸다
+        var rq = S.BH * (0.2 + q * 1.55);
+        ctx.save();
+        ctx.globalAlpha = a * 0.75;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = Math.max(2, S.BH * 0.09 * a + 1);
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, rq, rq * 0.34, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = a * 0.28;
+        ctx.beginPath(); ctx.ellipse(f.x, f.y, rq * 0.62, rq * 0.21, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      } else if (f.kind === 'reflect'){
+        // 반사 파동 — 막아 낸 힘이 몬스터 쪽으로 되돌아간다
+        var mSpot = duelMonSpot();
+        var rx2 = f.x + (mSpot.cx - f.x) * Math.min(1, q * 1.25);
         ctx.save();
         ctx.globalAlpha = a * 0.85;
         ctx.strokeStyle = f.color;
-        ctx.lineWidth = Math.max(2, S.BH * 0.10 * a + 1);
-        ctx.beginPath(); ctx.arc(f.x, f.y, rs, -1.05, 1.05); ctx.stroke();
-        ctx.globalAlpha = a * 0.22;
-        ctx.fillStyle = f.color;
-        ctx.beginPath(); ctx.arc(f.x, f.y, rs, -1.05, 1.05); ctx.fill();
+        ctx.lineWidth = Math.max(2, S.BH * 0.07);
+        for (var wi = 0; wi < 3; wi++){
+          ctx.beginPath();
+          ctx.arc(rx2 - wi * S.BH * 0.18, f.y, S.BH * (0.26 + wi * 0.07) * (1 - q * 0.3), -0.9, 0.9);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else if (f.kind === 'crack'){
+        // 크리티컬 — 공간이 금 간다
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = f.color;
+        ctx.lineCap = 'round';
+        var sd = f.seed || 0;
+        for (var ci = 0; ci < 7; ci++){
+          var ca = sd + ci * (Math.PI * 2 / 7) + Math.sin(ci * 3.1) * 0.22;
+          var len2 = S.BH * (0.5 + (ci % 3) * 0.30) * (0.55 + q * 0.85);
+          ctx.lineWidth = Math.max(1.4, S.BH * 0.045 * a);
+          ctx.beginPath();
+          ctx.moveTo(f.x, f.y);
+          ctx.lineTo(f.x + Math.cos(ca) * len2 * 0.55, f.y + Math.sin(ca) * len2 * 0.55);
+          ctx.lineTo(f.x + Math.cos(ca + 0.2) * len2, f.y + Math.sin(ca + 0.2) * len2);
+          ctx.stroke();
+        }
         ctx.restore();
       }
     }
     // 빈틈 반격 표시
     if (B.phase === 'fight' && B.counter > 0){
-      var y = Math.max(70, (S.duelTop || 108));
+      var y = Math.max((S.duelTop || 108), S.H * 0.11 + 44);   // 띠지 글자와 겹치지 않게 조금 아래로
       var txt = '빈틈 반격 기회! ' + B.counter.toFixed(1) + '초';
       ctx.save();
       ctx.font = '800 12.5px Pretendard, system-ui, sans-serif';
@@ -6924,6 +7196,472 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return added;
   }
 
+  /* ============================================================================
+     방해모드 15종 — 2026-12-15 사용자 요청
+     · 첫 방해는 15~20층, 시작 3층 전에 예고 — 한 번에 하나씩 4~6층만 지속
+     · 기본 7종 / 28층부터 중급 4종 / 50층부터 강급 4종
+     · 방해 중 완벽 착지 → 보너스 사탕 2~3개, 그 두 번마다 별 1개
+     · 속도는 speedAtFloor 곡선 위에서만 ±20% 안쪽으로 완만하게 흔든다(누적 없음,
+       끝나면 곧바로 원래 속도)
+     ========================================================================== */
+  var HAZ_FIRST_MIN = 15, HAZ_FIRST_MAX = 20;    // 첫 방해 층
+  var HAZ_WARN = 3;                              // 시작 3층 전 예고
+  var HAZ_DUR_MIN = 4, HAZ_DUR_MAX = 6;          // 한 번에 4~6층
+  var HAZ_REST_MIN = 7, HAZ_REST_MAX = 10;       // 끝난 뒤 7~10층 쉼
+  var HAZ_MID_FROM = 28, HAZ_STRONG_FROM = 50;   // 중급 28층부터, 강급 50층부터
+  var HAZ_DEFS = [
+    { id:'gust',    name:'돌풍',        ico:'🌬️', tier:0, line:'바람이 계단과 캐릭터를 밀어요' },
+    { id:'fog',     name:'안개',        ico:'🌫️', tier:0, line:'안개가 시야를 가려요' },
+    { id:'slip',    name:'미끄럼',      ico:'🧊', tier:0, line:'착지하면 살짝 미끄러져요' },
+    { id:'speed',   name:'속도 변화',   ico:'🎚️', tier:0, line:'계단이 조금 느려졌다 빨라져요' },
+    { id:'wobble',  name:'흔들리는 블록', ico:'〰️', tier:0, line:'계단이 좌우로 출렁여요' },
+    { id:'dark',    name:'어둠',        ico:'🌑', tier:0, line:'캐릭터 주변만 밝아요' },
+    { id:'rain',    name:'비/눈',       ico:'🌧️', tier:0, line:'비와 눈이 세차게 내려요' },
+    { id:'split',   name:'분열 블록',   ico:'✂️', tier:1, line:'계단이 둘로 갈라져 와요' },
+    { id:'gravity', name:'중력 이상',   ico:'🪐', tier:1, line:'점프가 무겁거나 가벼워져요' },
+    { id:'magnet',  name:'자석 방해',   ico:'🧲', tier:1, line:'계단이 캐릭터 쪽으로 끌려요' },
+    { id:'quake',   name:'지진',        ico:'🌋', tier:1, line:'탑이 울렁이며 흔들려요' },
+    { id:'fake',    name:'가짜 블록',   ico:'👻', tier:2, line:'반투명 가짜 계단이 섞여 와요' },
+    { id:'bomb',    name:'폭탄 블록',   ico:'💣', tier:2, line:'폭탄 자리를 밟으면 터져요' },
+    { id:'mirror',  name:'거울 모드',   ico:'🪞', tier:2, line:'반대편에 잔상이 비쳐요' },
+    { id:'warp',    name:'시간 왜곡',   ico:'⏳', tier:2, line:'시간이 느려졌다 빨라져요' }
+  ];
+  var _hazHudSig = '';
+  function hazDef(id){
+    for (var i = 0; i < HAZ_DEFS.length; i++) if (HAZ_DEFS[i].id === id) return HAZ_DEFS[i];
+    return null;
+  }
+  function hazPool(atFloor){
+    var pool = [], i, d;
+    for (i = 0; i < HAZ_DEFS.length; i++){
+      d = HAZ_DEFS[i];
+      if (d.tier === 1 && atFloor < HAZ_MID_FROM) continue;
+      if (d.tier === 2 && atFloor < HAZ_STRONG_FROM) continue;
+      pool.push(d);
+    }
+    return pool;
+  }
+  function hazPick(atFloor){
+    var pool = hazPool(atFloor);
+    if (!pool.length) return HAZ_DEFS[0];
+    var last = S.haz ? S.haz.lastId : '';
+    for (var tryN = 0; tryN < 6; tryN++){
+      var d = pool[Math.floor(Math.random() * pool.length)];
+      if (d.id !== last || pool.length === 1) return d;
+    }
+    return pool[0];
+  }
+  // 지금 방해가 실제로 돌고 있나 — 결투·결과 화면에서는 쉰다
+  function hazOn(){ return !!(S.haz && S.haz.on && S.haz.id && !S.boss && S.state === 'playing'); }
+  function hazBusy(){ return !!(S.haz && (S.haz.on || S.haz.pending)); }
+
+  function hazReset(startFloor){
+    var f0 = Math.max(0, startFloor | 0);
+    var at = (f0 < HAZ_FIRST_MIN)
+      ? (HAZ_FIRST_MIN + Math.floor(Math.random() * (HAZ_FIRST_MAX - HAZ_FIRST_MIN + 1)))
+      : (f0 + 3 + Math.floor(Math.random() * 2));      // 이어하기는 몇 층 뒤 바로
+    S.haz = { on:false, id:'', tier:0, t:0, at:at, warnStep:-1, pending:null,
+              startFloor:0, endFloor:0, perfect:0, lastId:'', grav:'heavy',
+              p:[], wisps:[], qT:2.0, qAmp:0, seed:Math.random() * 6.28 };
+    _hazHudSig = '';
+    hazHud();
+  }
+
+  // 층이 하나 늘 때마다 — 예고(3·2·1층) → 발동 → 지속 → 종료 → 쉼을 여기서 정한다
+  function hazFloorTick(){
+    var H = S.haz;
+    if (!H) return;
+    if (skyOn()){ if (H.on) hazEnd(); return; }
+    if (S.boss) return;                          // 결투 중에는 방해 시계를 멈춘다
+    if (H.on){
+      if (S.level >= H.endFloor) hazEnd(); else hazHud();
+      return;
+    }
+    if (!H.pending && S.level >= H.at - HAZ_WARN) H.pending = hazPick(H.at);
+    if (H.pending){
+      var left = H.at - S.level;
+      if (left > 0 && H.warnStep !== left){
+        H.warnStep = left;
+        banner('⚠️ ' + left + '층 뒤 ' + H.pending.name + ' 방해 예고!', '#c04a86', 1.9);
+        sfx('grab');
+        hazHud(true);
+      }
+    }
+    if (S.level >= H.at) hazStart();
+  }
+
+  function hazStart(){
+    var H = S.haz;
+    if (!H || H.on) return;
+    var d = H.pending || hazPick(S.level + 1);
+    H.pending = null; H.on = true; H.id = d.id; H.tier = d.tier; H.t = 0;
+    H.startFloor = S.level;
+    H.endFloor = S.level + HAZ_DUR_MIN + Math.floor(Math.random() * (HAZ_DUR_MAX - HAZ_DUR_MIN + 1));
+    H.perfect = 0; H.qT = 2.0; H.qAmp = 0;
+    H.grav = (Math.random() < 0.5) ? 'light' : 'heavy';
+    hazBuildP();
+    if (S.mover) hazDecorateMover(S.mover);
+    var col = d.tier === 2 ? '#c0392b' : (d.tier === 1 ? '#6a4fc0' : '#a83f7c');
+    banner(d.ico + ' ' + d.name + ' 방해 시작! ' + d.line, col, 2.4);
+    burst(sx(pet.u), blockTopY(pet.k) - S.BH * 1.2, true, false);
+    sfx('level');
+    S.flash = Math.max(S.flash || 0, 0.32);
+    hazHud(true);
+  }
+
+  function hazEnd(){
+    var H = S.haz;
+    if (!H || !H.on) return;
+    var d = hazDef(H.id);
+    H.on = false; H.id = ''; H.tier = 0; H.t = 0; H.p = []; H.wisps = []; H.qAmp = 0;
+    H.lastId = d ? d.id : '';
+    H.at = S.level + HAZ_REST_MIN + Math.floor(Math.random() * (HAZ_REST_MAX - HAZ_REST_MIN + 1));
+    H.warnStep = -1; H.pending = null; H.perfect = 0;
+    hazClearMover(S.mover);
+    banner('✅ ' + (d ? d.name : '방해') + ' 끝! 잠시 숨을 고르세요', '#2f9d8a', 1.8);
+    sfx('grab');
+    hazHud();
+  }
+
+  function hazBuildP(){
+    var H = S.haz; if (!H) return;
+    H.p = []; H.wisps = [];
+    if (H.id === 'rain'){
+      var n = 72, i;
+      for (i = 0; i < n; i++){
+        H.p.push({ x: ((i * 0.6137 + 0.11) % 1) * S.W, y: ((i * 0.4213 + 0.07) % 1) * S.H,
+                   len: 18 + ((i * 0.77) % 18), spd: S.H * (1.15 + ((i * 0.23) % 0.55)),
+                   snow: (i % 3 === 0), r: 1.4 + ((i * 0.37) % 1.9), ph: (i * 1.7) % 6.28 });
+      }
+    } else if (H.id === 'fog'){
+      for (var k = 0; k < 3; k++) H.wisps.push({ ph: Math.random() * 6.28, y: 0.52 + k * 0.15,
+                                                r: 0.36 + k * 0.06, sp: 0.10 + k * 0.05 });
+    }
+  }
+
+  function hazUpdate(dt){
+    var H = S.haz;
+    if (!H || !H.on || S.boss) return;
+    H.t += dt;
+    if (H.id === 'rain'){
+      for (var i = 0; i < H.p.length; i++){
+        var p = H.p[i];
+        p.y += p.spd * dt;
+        if (p.snow) p.x += Math.sin(S.time * 1.4 + p.ph) * 9 * dt;
+        else p.x -= p.spd * 0.22 * dt;
+        if (p.y > S.H + 16){ p.y = -14; p.x = Math.random() * S.W; }
+        if (p.x < -18) p.x = S.W + 14; else if (p.x > S.W + 18) p.x = -14;
+      }
+    } else if (H.id === 'quake'){
+      H.qT -= dt;
+      if (H.qT <= 0){ H.qT = 1.5 + Math.random() * 1.5; H.qAmp = 1; S.shake = Math.max(S.shake || 0, 2.2); }
+      if (H.qAmp > 0) H.qAmp = Math.max(0, H.qAmp - dt * 2.4);
+    }
+  }
+
+  /* 속도 — speedAtFloor 곡선에 곱하는 값. 시작은 늘 1(툭 튀지 않게), 끝나면 곧바로 1 */
+  function hazSpeedMul(){
+    if (!hazOn()) return 1;
+    var H = S.haz;
+    if (H.id === 'speed') return 1 + 0.15 * Math.sin(H.t * 1.35);   // 0.85 ~ 1.15
+    if (H.id === 'warp')  return 1 + 0.20 * Math.sin(H.t * 0.85);   // 0.80 ~ 1.20
+    return 1;
+  }
+  function hazWind(){
+    if (!hazOn() || S.haz.id !== 'gust') return 0;
+    var H = S.haz;
+    return 0.085 * Math.sin(H.t * 0.95) + 0.035 * Math.sin(H.t * 2.3 + 1.1);   // ±0.12 화면폭/초
+  }
+  function hazJumpH(){
+    if (!hazOn() || S.haz.id !== 'gravity') return 1;
+    return (S.haz.grav === 'light') ? 1.20 : 0.86;
+  }
+  function hazJumpT(){
+    if (!hazOn() || S.haz.id !== 'gravity') return 1;
+    return (S.haz.grav === 'light') ? 1.14 : 0.84;
+  }
+
+  // 분열 블록 — 가운데 틈이 벌렸다 합쳐진다(합쳐질 때가 착지 타이밍)
+  function hazGapW(m){
+    if (!m || !m.split || !hazOn() || S.haz.id !== 'split') return 0;
+    var span = Math.max(0.001, (m.hi - m.w) - m.lo);
+    var p = Math.max(0, Math.min(1, (m.x - m.lo) / span));
+    return m.split.gap * (0.5 - 0.5 * Math.cos(p * Math.PI * 2));
+  }
+  function hazFakeX(m){
+    if (!m || !m.fake) return m ? m.x : 0;
+    var x = m.x + m.fake.off;
+    if (x < m.lo) x = m.lo + (m.lo - x);
+    if (x + m.fake.w > m.hi) x = m.hi - m.fake.w;
+    return x;
+  }
+  function hazBombZone(m){
+    if (!m || !m.bomb) return null;
+    var z0 = m.x + m.bomb.from * m.w;
+    return { x0: z0, x1: z0 + m.bomb.w * m.w };
+  }
+  function hazBombHit(m){
+    var z = hazBombZone(m);
+    return !!(z && pet.u >= z.x0 && pet.u <= z.x1);
+  }
+
+  function hazDecorateMover(m){
+    if (!m) return;
+    hazClearMover(m);
+    if (!hazOn()) return;
+    var H = S.haz;
+    if (H.id === 'split') m.split = { gap: 0.055 + Math.random() * 0.03 };
+    if (H.id === 'fake')  m.fake  = { off: (Math.random() < 0.5 ? -1 : 1) * (0.19 + Math.random() * 0.11),
+                                      w: Math.max(0.14, m.w * 0.92) };
+    if (H.id === 'bomb'){
+      var bw = Math.min(0.36, Math.max(0.22, m.w * 0.44));
+      m.bomb = { from: (Math.random() < 0.5) ? 0.05 : Math.max(0.05, 1 - bw - 0.05), w: bw };
+    }
+    if (H.id === 'magnet') m.magDir = (Math.random() < 0.5) ? 1 : -1;
+  }
+  function hazClearMover(m){
+    if (!m) return;
+    m.split = null; m.fake = null; m.bomb = null; m.magDir = 0;
+  }
+
+  /* 보상 — 방해 중 완벽 착지: 사탕 2~3개, 그 두 번마다 별 1개 */
+  function hazPerfectReward(cx, y){
+    var H = S.haz;
+    if (!H || !H.on) return;
+    var n = (Math.random() < 0.55) ? 2 : 3;
+    var was = jellyTotal;
+    saveJelly(was + n);
+    var hitFest = Math.floor(jellyTotal / JELLY_FESTIVAL_EVERY) > Math.floor(was / JELLY_FESTIVAL_EVERY);
+    var hitGold = Math.floor(jellyTotal / JELLY_GOLDEN_EVERY) > Math.floor(was / JELLY_GOLDEN_EVERY);
+    addText(cx, y - S.BH * 6.2, '+' + n + '🍬', '#d97706');
+    if (hitFest) startFestival(cx, y - S.BH * 1.4);
+    else if (hitGold) startGolden(cx, y - S.BH * 1.4);
+    H.perfect = (H.perfect || 0) + 1;
+    if (H.perfect % 2 === 0){
+      var gained = addShield(1);
+      starTotal++; saveSecretProgress(); checkSecrets();       // 별 누적도 그대로 센다(콩이 해금)
+      addText(cx, y - S.BH * 7.4, '+1★' + (gained ? ' 방어 +1' : ''), '#c08a1e');
+      burst(cx, y - S.BH * 3.0, true, false);
+      sfx('grab');
+    }
+  }
+
+  function hazFakeLand(){
+    var top = S.blocks[S.level] || S.blocks[0];
+    pet.jump = null; pet.arc = 0;
+    if (top){ pet.u = top.x + top.w / 2; pet.uTarget = pet.u; }
+    pet.grace = Math.max(pet.grace || 0, diff().grace + 0.28);
+    pet.squash = 0.7; pet.ring = 1;
+    addText(sx(pet.u), blockTopY(pet.k) - S.BH * 3.2, '👻 가짜 블록이에요!', '#8a5cd0');
+    sfx('grab');
+  }
+  function hazGapMiss(){
+    pet.grace = Math.max(pet.grace || 0, diff().grace + 0.28);
+    addText(sx(pet.u), blockTopY(pet.k) - S.BH * 3.2, '✂️ 틈이에요!', '#a83f7c');
+    sfx('grab');
+  }
+  function hazBomb(cx, y){
+    if ((S.shield || 0) > 0){
+      S.shield--; updateShieldHud(true);
+      addText(cx, y - S.BH * 4.4, '💥 폭탄! 보호막 -1', '#c0392b');
+    } else {
+      // 보호막이 없으면 '한 번 실수' — 계단이 조금 깨지고 판은 이어진다(불합리한 즉사 없음)
+      addText(cx, y - S.BH * 4.4, '💥 폭탄! 계단이 깨졌어요', '#c0392b');
+    }
+    S.shake = Math.max(S.shake || 0, 4);
+    burst(cx, y - S.BH * 0.6, false, false);
+    sfx('fail');
+  }
+
+  /* HUD — 예고·진행 알약 */
+  function hazHud(pop){
+    if (!elHzLine) return;
+    var H = S.haz;
+    var show = !!(H && S.state === 'playing' && !S.boss && (H.on || H.pending));
+    elHzLine.hidden = !show;
+    if (!show) return;
+    var d = H.on ? hazDef(H.id) : H.pending;
+    if (!d){ elHzLine.hidden = true; return; }
+    if (H.on){
+      elHzIco.textContent = d.ico;
+      elHzTxt.textContent = d.name;
+      elHzLeft.textContent = Math.max(1, H.endFloor - S.level) + '층';
+      elHzChip.className = 'hz-chip ' + (H.tier === 2 ? 'tier2' : (H.tier === 1 ? 'tier1' : 'tier0'));
+    } else {
+      elHzIco.textContent = '⚠️';
+      elHzTxt.textContent = d.name + ' 예고';
+      elHzLeft.textContent = Math.max(1, H.at - S.level) + '층 뒤';
+      elHzChip.className = 'hz-chip warn';
+    }
+    if (pop){
+      elHzChip.classList.remove('pop');
+      void elHzChip.offsetWidth;
+      elHzChip.classList.add('pop');
+    }
+  }
+  function hazHudTick(){
+    var H = S.haz;
+    var sig = (S.state || '') + '|' + (S.boss ? 'b' : '') + '|' +
+              (H ? (H.on ? (H.id + ':' + (H.endFloor - S.level))
+                         : (H.pending ? 'p' + H.pending.id + ':' + (H.at - S.level) : '')) : '');
+    if (sig === _hazHudSig) return;
+    _hazHudSig = sig;
+    hazHud();
+  }
+
+  /* ---------- 방해 그림 ---------- */
+  function hazDrawGust(dark){
+    var H = S.haz; if (!H) return;
+    var w = hazWind();
+    var dir = w >= 0 ? 1 : -1;
+    ctx.save();
+    ctx.strokeStyle = dark ? 'rgba(190,220,255,.75)' : 'rgba(150,196,232,.95)';
+    ctx.shadowColor = dark ? 'rgba(180,210,255,.5)' : 'rgba(120,170,220,.35)';
+    ctx.shadowBlur = 5;
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 13; i++){
+      var ph = (H.t * (0.55 + i * 0.06) + i * 0.37) % 1;
+      var y = S.H * (0.16 + ((i * 0.117 + 0.05) % 0.74));
+      var len = S.W * (0.16 + ((i * 0.29) % 0.22));
+      var x = (dir > 0 ? (ph * (S.W + len) - len) : (S.W - ph * (S.W + len)));
+      ctx.globalAlpha = Math.min(1, 0.38 + 0.42 * Math.abs(w) / 0.12) * (0.45 + 0.55 * Math.sin(ph * Math.PI));
+      ctx.lineWidth = 2.0 + (i % 3) * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + dir * len * 0.5, y - 6, x + dir * len, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function hazDrawFog(th){
+    var H = S.haz; if (!H) return;
+    var dark = !!th.stars;
+    var top = S.H * 0.40;
+    var g = ctx.createLinearGradient(0, top, 0, S.H);
+    if (dark){
+      g.addColorStop(0, 'rgba(96,104,138,0)');
+      g.addColorStop(0.4, 'rgba(100,110,146,.50)');
+      g.addColorStop(1, 'rgba(84,92,124,.70)');
+    } else {
+      g.addColorStop(0, 'rgba(246,249,255,0)');
+      g.addColorStop(0.4, 'rgba(244,247,255,.60)');
+      g.addColorStop(1, 'rgba(236,242,252,.80)');
+    }
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.fillRect(0, top, S.W, S.H - top);
+    for (var i = 0; i < H.wisps.length; i++){
+      var w = H.wisps[i];
+      var x = S.W * (0.5 + 0.42 * Math.sin(H.t * w.sp * 2.2 + w.ph));
+      var y = S.H * (w.y + 0.03 * Math.sin(H.t * 0.7 + w.ph));
+      var r = S.W * w.r;
+      var rg = ctx.createRadialGradient(x, y, 2, x, y, r);
+      rg.addColorStop(0, dark ? 'rgba(140,150,190,.28)' : 'rgba(255,255,255,.62)');
+      rg.addColorStop(1, dark ? 'rgba(140,150,190,0)' : 'rgba(255,255,255,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function hazDrawRain(dark){
+    var H = S.haz; if (!H) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (var i = 0; i < H.p.length; i++){
+      var p = H.p[i];
+      if (p.snow){
+        ctx.globalAlpha = 0.80;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 1.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        ctx.globalAlpha = 0.70;
+        ctx.strokeStyle = dark ? 'rgba(196,224,255,.95)' : 'rgba(132,170,220,.95)';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + p.len * 0.26, p.y + p.len);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+    var vg = ctx.createLinearGradient(0, 0, 0, S.H * 0.30);
+    vg.addColorStop(0, dark ? 'rgba(40,56,86,.34)' : 'rgba(170,200,230,.22)');
+    vg.addColorStop(1, 'rgba(170,200,230,0)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, S.W, S.H * 0.30);
+    ctx.restore();
+  }
+  function hazDrawDark(){
+    var H = S.haz; if (!H) return;
+    var cx = sx(pet.u), cy = blockTopY(pet.k) + S.BH * 0.45 - (pet.arc || 0);
+    var r = Math.max(S.W * 0.22, S.BH * 2.6);
+    var g = ctx.createRadialGradient(cx, cy, r * 0.32, cx, cy, r * 1.62);
+    g.addColorStop(0, 'rgba(4,3,14,0)');
+    g.addColorStop(0.45, 'rgba(5,4,16,.60)');
+    g.addColorStop(1, 'rgba(2,2,8,.93)');
+    ctx.save();
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, S.W, S.H);
+    ctx.globalAlpha = 0.22 + 0.10 * Math.sin(H.t * 3.4);
+    ctx.strokeStyle = 'rgba(255,240,190,.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, r * 0.86, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  function hazDrawWarp(dark){
+    var H = S.haz; if (!H) return;
+    var k = 0.5 + 0.5 * Math.sin(H.t * 0.85);
+    ctx.save();
+    var g = ctx.createRadialGradient(S.W / 2, S.H * 0.5, S.W * 0.18, S.W / 2, S.H * 0.5, S.W * 0.92);
+    g.addColorStop(0, 'rgba(150,120,255,0)');
+    g.addColorStop(0.7, 'rgba(150,120,255,' + (0.07 + 0.07 * k).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(96,66,200,' + (0.20 + 0.14 * k).toFixed(3) + ')');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S.W, S.H);
+    for (var i = 0; i < 3; i++){
+      var rr = S.W * (0.20 + i * 0.13) * (1 + 0.06 * Math.sin(H.t * 2 + i));
+      ctx.globalAlpha = 0.10 + 0.08 * k;
+      ctx.strokeStyle = dark ? '#d9ccff' : '#8a6cf0';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(S.W / 2, S.H * 0.48, rr, rr * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  function hazDrawQuakeDust(dark){
+    var H = S.haz; if (!H || H.qAmp <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = 0.16 * H.qAmp;
+    ctx.fillStyle = dark ? '#d8ccff' : '#9a7fb8';
+    for (var i = 0; i < 12; i++){
+      var x = S.W * ((i * 0.137 + H.t * 0.23) % 1);
+      var y = S.H * (0.62 + ((i * 0.211) % 0.34));
+      ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+  function hazDrawMirrorLine(dark){
+    var H = S.haz; if (!H) return;
+    ctx.save();
+    ctx.globalAlpha = 0.16 + 0.06 * Math.sin(H.t * 2.2);
+    var g = ctx.createLinearGradient(S.W / 2, 0, S.W / 2, S.H);
+    g.addColorStop(0, 'rgba(180,200,255,0)');
+    g.addColorStop(0.5, dark ? 'rgba(200,215,255,.5)' : 'rgba(160,190,255,.55)');
+    g.addColorStop(1, 'rgba(180,200,255,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(S.W / 2 - 1, 0, 2, S.H);
+    ctx.restore();
+  }
+  function hazDrawFront(th){
+    if (!hazOn()) return;
+    var dark = !!th.stars;
+    var id = S.haz.id;
+    if (id === 'gust') hazDrawGust(dark);
+    else if (id === 'rain') hazDrawRain(dark);
+    else if (id === 'dark') hazDrawDark();
+    else if (id === 'warp') hazDrawWarp(dark);
+    else if (id === 'quake') hazDrawQuakeDust(dark);
+    else if (id === 'mirror') hazDrawMirrorLine(dark);
+  }
+
   function reset(scene, fromFloor){
     var startLv = loadStartLevel();
     // 레벨 N의 첫 층은 (N-1)*50 + 1 — 이어하기는 그 레벨의 첫 층에서 시작한다
@@ -6946,7 +7684,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.streak = 0; S.newBest = false; S.hintDone = false;
     S.celebrate = 0;                 // 레벨업 축하 동안 다음 계단을 잠깐 멈춘다
     S.boss = null;                   // 결투도 새로 시작한다
-    S.dashPx = 0; S.overDuel = 0; S.duelLift = 0;
+    S.dashPx = 0; S.dashArc = 0; S.overDuel = 0; S.duelLift = 0;
     duelDomOff();
     S.coinGap = 0;                   // 코인은 첫 계단부터 보여 준다
     var cbox = document.getElementById('panel-clear');
@@ -6967,7 +7705,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.goldBonus = 0;
     S.wideSteps = 0;                                 // 해피 버거 — 넓어질 다음 계단 수
     S.evNext = 6 + Math.floor(Math.random() * 4);   // 몇 층마다 깜짝 이벤트가 하나씩
-    S.speedBoost = 0;
+    hazReset(startFloor);                            // 방해모드 — 예고·발동 시계를 새로 건다
     S._lvShown = startLv;
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false;
@@ -6995,6 +7733,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 새 블록은 화면 밖에서부터 탑을 향해 멈추지 않고 미끄러져 들어온다(끝까지 지나가면 반대편에서 다시).
   function spawnMover(){
+    hazFloorTick();                                // 방해모드 — 층이 늘 때마다 예고·발동·종료를 센다
     if (skyOn()){ S.mover = null; return; }        // 발판 모드에서는 미끄러지는 블록이 없다
     if (S.boss){ S.mover = null; return; }         // 결투 중에는 다음 계단을 만들지 않는다
     var top = S.blocks[S.blocks.length - 1];
@@ -7006,7 +7745,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     w = Math.min(w, stageWidthCap(S.level + 1));              // 1~9레벨 — 10층마다 계단이 좁아진다
     var dir = (S.level % 2 === 0) ? 1 : -1;
     var speed = speedAtFloor(S.level + 1);                    // 레벨이 올라가도 층마다 조금씩만 빨라진다
-    if (S.speedBoost > 0){ S.speedBoost--; speed *= 1.55; }   // 이벤트: 스피드 업 구간
+    // (예전의 6~10층 '스피드 업'은 없앴다 — 갑자기 연속으로 빨라져 불공평했다)
     var cam = S.camXTarget;
     var goldBonus = (S.goldBonus > 0);                        // 황금 축제 뒤 — 금빛 블록이 이어진다
     if (goldBonus) S.goldBonus--;
@@ -7034,6 +7773,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       coin: coinN, coinTaken: false,                        // 위에 떠 있는 별빛 코인
       slowFired: false, slowT: 0                            // 젤리 특기(말랑 감속)용
     };
+    hazDecorateMover(S.mover);                              // 분열·가짜·폭탄·자석 표시
   }
 
   function updateShieldHud(pop){
@@ -7145,7 +7885,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function tryLandOnMover(){
     var m = S.mover;
     if (!m) return false;
-    if (pet.u < m.x || pet.u > m.x + m.w) return false;      // 발밑에 블록이 없음
+    if (pet.u < m.x || pet.u > m.x + m.w) {
+      // 가짜 블록 — 진짜 블록 밖이어도 신기루 위에 내려오면 속아 넘어진다(죽지는 않는다)
+      if (hazOn() && m.fake){
+        var fx = hazFakeX(m);
+        if (pet.u >= fx && pet.u <= fx + m.fake.w) hazFakeLand();
+      }
+      return false;
+    }
+    // 분열 블록 — 벌어진 틈에 떨어지면 계단을 놓친다(합쳐질 때를 노린다)
+    if (hazOn() && m.split){
+      var gw = hazGapW(m);
+      if (gw > 0.012 && Math.abs(pet.u - (m.x + m.w / 2)) < gw / 2){ hazGapMiss(); return false; }
+    }
     landBlock(m);
     return true;
   }
@@ -7219,11 +7971,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.jump = null; pet.arc = 0; pet.grace = 0;
     pet.squash = 1; pet.ring = 1; pet.hopT = 0;
     S.camXTarget = pet.uTarget - 0.5;
+    // 미끄럼 — 착지 관성으로 계단 위에서 살짝 밀린다(계단 밖으로는 나가지 않는다)
+    if (hazOn() && S.haz.id === 'slip'){
+      pet.u = Math.max(nb.x + nb.w * 0.06, Math.min(nb.x + nb.w * 0.94, pet.u + m.dir * 0.05));
+      pet.uTarget = pet.u;
+      S.camXTarget = pet.u - 0.5;
+    }
     S.airJumped = false;                 // 착지하면 공중 점프가 다시 준비된다(찐빵)
     updateAbHud(false);
 
     var cx = (nb.x + nb.w / 2 - S.camX) * S.W;
     var y  = blockTopY(S.level) + S.BH;
+    // 폭탄 블록 — 폭탄 자리를 밟으면 보호막 하나를 잃거나 계단이 조금 깨진다(즉사 없음)
+    if (hazOn() && m.bomb && hazBombHit(m)){
+      var oldW = nb.w;
+      nb.w = Math.max(0.06, nb.w * 0.72);
+      nb.x += (oldW - nb.w) / 2;
+      hazBomb(cx, y);
+    }
     if (m.coin && !m.coinTaken) coinTakeMover(m, cx, y - S.BH * 1.55);   // 밟은 블록 위의 코인
     if (m.gold){
       burst(cx, y - S.BH * 0.5, true, true);
@@ -7251,6 +8016,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(cx, y - S.BH * 5.2, '딱 맞았어요!' + (S.streak > 1 ? (' x' + S.streak) : ''), theme().stars ? '#ffd0e2' : '#e8618b');
       if (bonus) addText(cx, y - S.BH * 6.5, '3연속! 계단이 넓어져요', '#3aa07a');
       setCombo(S.streak);
+      if (hazOn()) hazPerfectReward(cx, y);        // 방해 중 완벽 착지 — 사탕 +2~3, 두 번마다 별
     } else {
       S.streak = 0;
       sfx('place');
@@ -7280,9 +8046,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (Math.random() < sRate) spawnStar(nb);
     }
 
-    // 몇 층마다 깜짝 이벤트 — 너무 심플하면 재미없으니까
+    // 몇 층마다 깜짝 이벤트 — 너무 심플하면 재미없으니까(방해 예고·진행 중에는 겹치지 않게 쉰다)
     var evFloor = S.blocks.length - 1;
-    if (evFloor > 0 && evFloor >= (S.evNext || 0)){
+    if (evFloor > 0 && evFloor >= (S.evNext || 0) && !hazBusy()){
       triggerEvent(nb, cx, y);
       S.evNext = evFloor + 6 + Math.floor(Math.random() * 5);
     }
@@ -7355,9 +8121,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var pick = Math.floor(Math.random() * 4);
     var stars = theme().stars;
     if (pick === 0){
-      // 스피드 업 — 다음 네 칸은 계단이 빨라진다
-      S.speedBoost = 4;
-      addText(cx, y - S.BH * 4.2, '이벤트! 계단이 빨라져요', stars ? '#9fd8ff' : '#2f7d9d');
+      // 반짝 이벤트 — 예전의 '스피드 업'은 없앴다(갑자기 연속으로 빨라져 억울했다)
+      burst(cx, y - S.BH * 0.5, true, false);
+      addText(cx, y - S.BH * 4.2, '이벤트! 계단이 반짝반짝', stars ? '#ffe6a4' : '#c08a1e');
     } else if (pick === 1){
       // 보너스 계단 — 지금 계단 폭이 넓어진다
       var addW = Math.min(MAX_W, nb.w + 0.06) - nb.w;
@@ -7991,6 +8757,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         p.grace = diff().grace;             // 헛점프로 내려온 직후엔 잠깐 부딪히지 않음
       } else {
         p.arc = 4 * j.h * q * (1 - q);          // 포물선
+        var hzW = hazWind();                    // 돌풍 — 뛰는 동안 캐릭터도 바람에 밀린다
+        if (hzW) p.u = Math.max(0.03, Math.min(0.97, p.u + hzW * 0.9 * dt));
         var skipLand = p._skipLand > 0;        // 공중 점프로 포물선을 새로 그린 직후
         if (skipLand) p._skipLand = 0;
         // 기념일 선물 받기 — 뛰어오른 순간 가까이에 있으면 받는다(종류별 크기에 맞춘 판정)
@@ -8242,7 +9010,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       var sp = m.speed;
       if (m.slowT > 0){ m.slowT = Math.max(0, m.slowT - dt); sp *= 0.32; }
-      m.x += m.dir * sp * dt;
+      sp *= hazSpeedMul();                     // 방해 — ±15~20% 안쪽의 완만한 완급(누적 없음)
+      var hzWnd = hazWind();                   // 돌풍 — 오른쪽이 +
+      if (hazOn()){
+        var hzId = S.haz.id;
+        if (hzId === 'wobble') hzWnd += Math.sin(S.time * 3.2 + m.seed) * 0.085;          // 흔들리는 블록
+        else if (hzId === 'magnet'){                                                     // 자석 — 살짝 끌리거나 밀린다
+          var mdx = (pet.u - (m.x + m.w / 2)) * (m.magDir || 1);
+          hzWnd += mdx * 0.30;
+        }
+      }
+      m.x += (m.dir * sp + hzWnd) * dt;
       if (m.dir > 0 && m.x + m.w >= m.hi){ m.x = m.hi - m.w; m.dir = -1; }
       else if (m.dir < 0 && m.x <= m.lo){ m.x = m.lo; m.dir = 1; }
       }
@@ -8304,6 +9082,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
     }
     updateWeather(dt);
+    hazUpdate(dt);
+    hazHudTick();
     if (S.state === 'playing'){ if (elWx && elWx.hidden) updateWxHud(false); }
     else if (elWx && !elWx.hidden) updateWxHud(false);
   }
@@ -10901,11 +11681,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     var bw = ctx.measureText(b.text).width + 36;
+    // 좁은 화면(320)에서는 위 HUD 띠와 겹치지 않게 띠지를 조금 아래로
+    var by = S.H * 0.11 + (S.W < 360 ? 46 : 0);
     ctx.fillStyle = 'rgba(255,255,255,.86)';
-    roundRect(ctx, S.W / 2 - bw / 2, S.H * 0.11, bw, 32, 16);
+    roundRect(ctx, S.W / 2 - bw / 2, by, bw, 32, 16);
     ctx.fill();
     ctx.fillStyle = b.color || '#d9435e';
-    ctx.fillText(b.text, S.W / 2, S.H * 0.11 + 17);
+    ctx.fillText(b.text, S.W / 2, by + 17);
     ctx.restore();
   }
 
@@ -12072,6 +12854,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var ph = S.BH;
     var bh = ph - Math.max(3, ph * 0.14);   // 허공에 뜬 계단 한 칸
     var hover = Math.sin(S.time * 2.6) * ph * 0.05;          // 살짝 떠 있는 느낌
+    var hzId = hazOn() ? S.haz.id : '';
+    if (hzId === 'wobble') hover += Math.sin(S.time * 4.4 + m.seed) * ph * 0.07;
+    if (hzId === 'quake' && S.haz.qAmp > 0) hover += Math.sin(S.time * 34) * ph * 0.035 * S.haz.qAmp;
     var y = blockTopY(S.level + 1) + sinkAtLevel(S.level + 1) - hover;
     var px = sx(m.x), pw = m.w * S.W;
     var cx = px + pw / 2;
@@ -12079,8 +12864,58 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.save();
     var mcol = m.gold ? (dark ? '#e6bf58' : '#ffd76a') : (m.shield ? (dark ? '#6fc7b6' : '#9fe8d8') : th.palette[(S.level + 1) % th.palette.length]);
     var mMat = (goldenOn() || m.gold) ? 'gold' : (m.shield ? 'glass' : null);
-    drawBlockShape(px, y, pw, bh, mcol, dark, m.kind, m.seed, mMat, m.shape);
-    if (pw > 40 && bh > 14){
+
+    // 거울 모드 — 반대편에 비치는 대칭 잔상과 잔상 꼬리(판정은 진짜 블록만)
+    if (hzId === 'mirror'){
+      var mx0 = S.W - (px + pw);
+      ctx.save();
+      ctx.globalAlpha = 0.34;
+      ctx.setLineDash([6, 6]);
+      drawBlockShape(mx0, y, pw, bh, mcol, dark, m.kind, m.seed, mMat, m.shape);
+      ctx.setLineDash([]);
+      ctx.restore();
+      for (var ei = 1; ei <= 3; ei++){
+        ctx.save();
+        ctx.globalAlpha = 0.18 / ei;
+        drawBlockShape(px - m.dir * ei * pw * 0.22, y + ei * 1.2, pw * (1 - ei * 0.04), bh * (1 - ei * 0.05),
+                       mcol, dark, m.kind, m.seed, mMat, m.shape);
+        ctx.restore();
+      }
+    }
+    // 가짜 블록 — 반투명 신기루가 옆에서 같이 미끄러진다
+    if (hzId === 'fake' && m.fake){
+      var gx = sx(hazFakeX(m)), gfw = m.fake.w * S.W;
+      ctx.save();
+      ctx.globalAlpha = 0.42 + 0.10 * Math.sin(S.time * 5 + m.seed);
+      drawBlockShape(gx, y, gfw, bh, dark ? '#b9a6e0' : '#e8dcff', dark, m.kind, m.seed, 'glass', m.shape);
+      ctx.globalAlpha = 0.60;
+      ctx.strokeStyle = dark ? 'rgba(220,205,255,.85)' : 'rgba(150,120,220,.75)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      roundRect(ctx, gx, y, gfw, bh, Math.min(10, bh * 0.3));
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+    // 분열 블록 — 가운데가 갈라져 두 조각으로 온다
+    var hzGap = hazGapW(m), hzGapPx = hzGap * S.W;
+    if (hzGap > 0.004){
+      var holeL = cx - hzGapPx / 2, holeR = cx + hzGapPx / 2;
+      drawBlockShape(px, y, Math.max(2, holeL - px), bh, mcol, dark, m.kind, m.seed, mMat, m.shape);
+      drawBlockShape(holeR, y, Math.max(2, px + pw - holeR), bh, mcol, dark, m.kind, m.seed, mMat, m.shape);
+      ctx.save();
+      ctx.globalAlpha = 0.55;
+      var cg = ctx.createLinearGradient(holeL, y, holeR, y);
+      cg.addColorStop(0, 'rgba(255,180,230,0)');
+      cg.addColorStop(0.5, 'rgba(255,220,245,.9)');
+      cg.addColorStop(1, 'rgba(255,180,230,0)');
+      ctx.fillStyle = cg;
+      ctx.fillRect(holeL, y + bh * 0.15, Math.max(1, hzGapPx), bh * 0.7);
+      ctx.restore();
+    } else {
+      drawBlockShape(px, y, pw, bh, mcol, dark, m.kind, m.seed, mMat, m.shape);
+    }
+    if (pw > 40 && bh > 14 && hzGap <= 0.004){
       // 토끼가 바로 앞을 가리고 있으면 얼굴은 부드럽게 감춤 (얼굴이 옆으로 삐져나와 보이지 않게)
       var petX = sx(pet.u);
       var d0 = Math.max(20, pet.size * 0.30);
@@ -12092,6 +12927,31 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                  { dark: dark, gaze: m.dir });
         ctx.restore();
       }
+    }
+    // 폭탄 블록 — 위험 구간을 붉은 줄무늬와 💣로 표시한다
+    if (hzId === 'bomb' && m.bomb){
+      var bz = hazBombZone(m);
+      var bx = sx(bz.x0), bwpx = (bz.x1 - bz.x0) * S.W;
+      var blink = 0.55 + 0.45 * Math.sin(S.time * 9);
+      ctx.save();
+      ctx.globalAlpha = 0.55 * blink;
+      ctx.fillStyle = '#e8446a';
+      roundRect(ctx, bx, y + 1, bwpx, bh - 2, Math.min(8, bh * 0.26));
+      ctx.fill();
+      ctx.globalAlpha = 0.9;
+      ctx.strokeStyle = 'rgba(255,220,120,.9)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bx + bwpx * 0.14, y + bh - 4);
+      ctx.lineTo(bx + bwpx * 0.40, y + 4);
+      ctx.moveTo(bx + bwpx * 0.58, y + bh - 4);
+      ctx.lineTo(bx + bwpx * 0.84, y + 4);
+      ctx.stroke();
+      ctx.font = '700 ' + Math.max(11, bh * 0.60).toFixed(1) + 'px system-ui, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff3c4';
+      ctx.fillText('💣', bx + bwpx / 2, y + bh * 0.52);
+      ctx.restore();
     }
     ctx.restore();
 
@@ -12752,7 +13612,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
     }
 
-    var fy = groundY - p.arc - hop;
+    var fy = groundY - p.arc - hop - (S.dashArc || 0);
     var scx = (1 + sq * 0.20 - stretch * 0.55) * p.face;
     var scy = 1 - sq * 0.24 + stretch;
 
@@ -12782,6 +13642,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.translate(cx + swayX, fy);
     if (tilt) ctx.rotate(tilt);
     ctx.scale(s * scx, s * scy);
+
+    // 결투 잔상 — 공중 도약 궤적을 따라 흐릿한 몸이 남는다
+    if (S.boss && S.boss.trail && S.boss.trail.length){
+      var Cg = charDef();
+      for (var ti2 = 0; ti2 < S.boss.trail.length; ti2++){
+        var tr = S.boss.trail[ti2];
+        var tk = 1 - tr.t / 0.34;
+        if (tk <= 0) continue;
+        ctx.save();
+        ctx.globalAlpha = 0.24 * tk;
+        ctx.translate((tr.x - (cx + swayX)) / Math.max(0.0001, s * scx), (tr.y - fy) / Math.max(0.0001, s * scy));
+        ctx.scale((tr.face || 1) / scx, 1 / scy);
+        paintPet(ctx, Cg, 0, 1);
+        ctx.restore();
+      }
+    }
 
     var wig = Math.sin(S.time * 1.9 + p.danceT * 12) * (0.05 + 0.12 * danceEnv);
     var C = charDef();
@@ -13503,17 +14379,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var swayAmp = 0.7 + 2.1 * swayK;
       ctx.translate(Math.sin(S.time * 1.35) * swayAmp + Math.sin(S.time * 2.9 + 1.2) * swayAmp * 0.35, 0);
     }
+    // 결투 — 입체 카메라(줌·틸트). 무대 가운데를 기준으로 화면 전체를 밀고 당긴다
+    if (S.boss && S.boss.cam){
+      var dc = S.boss.cam;
+      var acx = S.W * 0.5, acy = blockTopY(S.level) + S.BH * 0.5;
+      ctx.translate(acx, acy);
+      ctx.rotate(dc.rot || 0);
+      ctx.scale(dc.z || 1, dc.z || 1);
+      ctx.translate(-acx, -acy);
+    }
     drawBaseCloud(th);
     drawTower(th);
     drawSteam(th);
     skyDraw(th);
     drawPieces(th);
     drawMover(th);
+    if (hazOn() && S.haz.id === 'fog') hazDrawFog(th);   // 안개 — 계단은 흐릿하게, 캐릭터는 위에
     drawLevelTag(th);
     drawBoss(th);
     drawPet();
     drawGift();
     drawStar();
+    hazDrawFront(th);                // 방해 — 비/눈·바람·어둠·시간 왜곡·지진 먼지
     ctx.restore();
 
     drawSparks();
@@ -14204,6 +15091,53 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     spritesLoaded: function(){ return Object.keys(sprites).length; },
     candyLoaded: function(){ return !!candySprite; },
     setWeather: setWeather,
+    // ---- 방해모드 검사 ----
+    hazTable: function(){
+      return HAZ_DEFS.map(function(d){ return d.tier + ':' + d.id + ':' + d.name; });
+    },
+    hazInfo: function(){
+      var H = S.haz;
+      if (!H) return { on:false };
+      var d = hazDef(H.id) || H.pending || null;
+      return { on: !!H.on, id: H.id, name: d ? d.name : '', tier: d ? d.tier : -1,
+               left: H.on ? Math.max(0, H.endFloor - S.level) : 0,
+               at: H.at, toStart: H.at - S.level,
+               pending: H.pending ? H.pending.id : '', warnStep: H.warnStep,
+               perfect: H.perfect || 0, speedMul: +hazSpeedMul().toFixed(3),
+               wind: +hazWind().toFixed(3), jumpH: +hazJumpH().toFixed(2), jumpT: +hazJumpT().toFixed(2),
+               gap: S.mover ? +(hazGapW(S.mover)).toFixed(3) : 0,
+               bomb: S.mover && S.mover.bomb ? 1 : 0,
+               fake: S.mover && S.mover.fake ? 1 : 0,
+               jelly: jellyTotal, stars: S.starCount || 0, starTotal: starTotal,
+               shield: S.shield || 0, t: +(H.t || 0).toFixed(2),
+               chip: elHzChip ? elHzChip.textContent : '', hidden: elHzLine ? elHzLine.hidden : null,
+               state: S.state, level: S.level };
+    },
+    hazSetAt: function(n){
+      if (!S.haz) hazReset(S.level);
+      S.haz.at = Math.max(S.level, n | 0);
+      S.haz.pending = null; S.haz.warnStep = -1;
+      hazHud(); return S.haz.at;
+    },
+    hazForce: function(id, dur){
+      var d = hazDef(id);
+      if (!d) return null;
+      if (!S.haz) hazReset(S.level);
+      if (S.haz.on) hazEnd();
+      S.haz.at = S.level; S.haz.pending = d; S.haz.warnStep = -1;
+      hazStart();
+      if (dur) S.haz.endFloor = S.level + Math.max(1, dur | 0);
+      hazHud(true);
+      return S.haz.id;
+    },
+    hazEnd: function(){ hazEnd(); return !!S.haz.on; },
+    hazPickAt: function(f){ var d = hazPick(f || S.level); return d ? d.id : ''; },
+    hazPoolAt: function(f){ return hazPool(f || S.level).map(function(d){ return d.id; }); },
+    hazTick: function(){ hazFloorTick(); return S.haz ? (S.haz.on ? S.haz.id : (S.haz.pending ? 'p:' + S.haz.pending.id : '')) : ''; },
+    hazPerfect: function(){ var b = S.blocks[S.level]; if (!b) return 0;
+      var n = jellyTotal, st = starTotal;
+      hazPerfectReward(sx(b.x + b.w / 2), blockTopY(S.level));
+      return { jelly: jellyTotal - n, stars: starTotal - st, shield: S.shield || 0 }; },
     // ---- 레벨업 캐릭터 강화 ----
     upg: function(level){ return upgInfo(level == null ? upgLevelNow() : level); },
     // 대결 명단 미리보기(검사용) — 네 사람 자리를 가짜로 채워 진화 모습을 확인한다

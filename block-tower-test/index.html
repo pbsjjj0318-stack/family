@@ -5721,7 +5721,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!dtGrid) return;
     var html = '', i;
     for (i = 0; i < DUEL_FOES.length; i++){
-      var fin = (i + 1) >= FINE_LEVELS;
+      var fin = (i === DUEL_FOES.length - 1);      // 마지막 칸 = 10레벨 최종보스
       html += '<button class="dt-cell' + (fin ? ' is-final' : '') + '" type="button" data-lv="' + (i + 1) + '">' +
               '<b>' + (fin ? '🏆 ' : '') + (i + 1) + '레벨</b><span>' + DUEL_FOES[i].name + '</span></button>';
     }

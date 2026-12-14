@@ -8782,7 +8782,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         for (var bi = 0; bi < all.length; bi++){
           if (all[bi].n === playerName){ mine = all[bi]; rank = bi + 1; break; }
         }
-        if (mine){
+        if (mine && S.otherOwner){ overMine.hidden = true; }   // 다른 기기 기록 — 아래 보호 안내가 대신 알린다
+        else if (mine){
           overMine.hidden = false;
           var topS = all.length ? all[0].s : mine.s;
           var gapTxt = (rank === 1) ? '🏆 현재 1등!' : ('내 순위 ' + rank + '위 · 1등까지 ' + Math.max(0, topS - mine.s) + '층');
@@ -15822,6 +15823,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var R = myRankInfo();
     if (!playerName) return '<span class="bm-rk">🙂</span><span class="bm-tx">별명을 정하면 내 등수가 여기에 보여요</span>';
     if (!R.rank) return '<span class="bm-rk">🙂</span><span class="bm-tx">아직 내 기록이 없어요 <i>· 5층부터 순위표에 남아요</i></span>';
+    // 그 별명의 기록을 다른 기기가 쓰고 있으면 내 등수로 세지 않는다
+    if (R.owned && ownerId && R.owned !== ownerId && !nameAdopted(playerName))
+      return '<span class="bm-rk">⚠️</span><span class="bm-tx">이 별명 기록은 <b>다른 기기</b>가 쓰고 있어요 <i>· ' + R.mine + '층 · 아래에서 이어받을 수 있어요</i></span>';
     if (R.rank === 1) return '<span class="bm-rk">🏆</span><span class="bm-tx"><b>현재 1등!</b> 내 기록 ' + R.mine + '층<i> · 🔒 내 기록</i></span>';
     var gap = Math.max(0, R.top - R.mine);
     return '<span class="bm-rk">' + R.rank + '</span><span class="bm-tx">내 순위 <b>' + R.rank + '위</b> <i>· 1등 ' + escHtml(R.topName) + ' ' + R.top + '층까지</i> <b>' + gap + '층</b> 남았어요</span>';

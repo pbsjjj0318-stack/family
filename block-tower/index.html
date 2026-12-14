@@ -1026,11 +1026,98 @@
     .cs-block{background:rgba(255,255,255,.06)}
     .cs-stat .bar{background:rgba(255,255,255,.12)}
   }
-  /* 9레벨 완주 창 */
+  /* 10레벨(1000층) 완주 창 */
   #panel-clear .panel-inner{background:linear-gradient(180deg,#fffdf6,#fff2f7 62%,#ffeef6);
     box-shadow:0 22px 50px rgba(150,90,120,.24), inset 0 0 0 1px rgba(255,255,255,.9)}
   @media (prefers-color-scheme: dark){
     #panel-clear .panel-inner{background:linear-gradient(180deg,#2e2744,#3a2b4d)}
+  }
+  /* ---------- 레벨 끝 결투 모드 (2026-12-14) ---------- */
+
+  .duel-hud{
+    position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:8;
+    pointer-events:none;
+  }
+  /* 결투 동안에는 타워 HUD·미션·날씨 줄을 걷어 무대를 비운다(체력 줄이 맨 위) */
+  body.duel-on #hud{opacity:0 !important;pointer-events:none}
+  body.duel-on #wx-strip{opacity:0 !important;pointer-events:none}
+  .duel-hud[hidden]{display:none}
+  .dh-row{display:flex;align-items:center;gap:7px}
+  .dh-side{flex:1 1 0;min-width:0}
+  .dh-top{display:flex;align-items:baseline;gap:5px;margin-bottom:3px;min-width:0}
+  .dh-r .dh-top{justify-content:flex-end}
+  .dh-name{
+    font-family:Jua,Pretendard,sans-serif;font-size:13px;color:var(--ink);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    text-shadow:0 1px 0 rgba(255,255,255,.65);
+  }
+  .dh-hp{font-size:10px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+  .dh-bar{
+    height:9px;border-radius:999px;background:rgba(90,70,120,.24);overflow:hidden;
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.18);
+  }
+  .dh-r .dh-bar{display:flex;justify-content:flex-end}
+  .dh-bar i{display:block;height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,#7ee0a0,#2f9d6a);transition:width .16s ease}
+  .dh-r .dh-bar i{background:linear-gradient(270deg,#ffb3c7,#e8446a)}
+  .dh-mid{flex:0 0 auto;text-align:center;padding:0 1px}
+  .dh-mid b{font-family:Jua,Pretendard,sans-serif;font-size:15px;color:#8a5cd0;letter-spacing:.4px}
+  .dh-mid span{display:block;font-size:9px;font-weight:800;color:var(--ink-soft);margin-top:-2px;white-space:nowrap}
+  .dh-combo{
+    margin:6px auto 0;width:max-content;font-family:Jua,Pretendard,sans-serif;font-size:13px;color:#fff;
+    background:linear-gradient(180deg,#ffb03a,#e8446a);padding:3px 12px;border-radius:999px;
+    box-shadow:0 3px 9px rgba(232,68,106,.32);
+  }
+  .dh-combo[hidden]{display:none}
+
+  .duel-actions{
+    position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;
+    display:flex;gap:10px;align-items:stretch;
+  }
+  .duel-actions[hidden]{display:none}
+  .dbtn{
+    flex:1 1 0;border:0;border-radius:20px;padding:9px 6px 8px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;color:#fff;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    box-shadow:0 5px 0 rgba(0,0,0,.18), 0 8px 18px rgba(80,50,120,.22);
+    transition:transform .06s ease, box-shadow .06s ease, filter .2s ease, opacity .2s ease;
+  }
+  .dbtn .db-ico{font-size:19px;line-height:1}
+  .dbtn b{font-size:17px;line-height:1.05}
+  .dbtn i{font-style:normal;font-size:9.5px;font-weight:700;opacity:.9}
+  .dbtn-atk{flex:1.35 1 0;background:linear-gradient(180deg,#ff9d6e,#e8563e)}
+  .dbtn-def{background:linear-gradient(180deg,#7fc4ff,#2f6fd0)}
+  .dbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
+  .duel-actions:not(.ready) .dbtn{filter:grayscale(.6) brightness(.96);opacity:.55}
+  body.tele-on .dbtn-def{animation:defPulse .40s ease-in-out infinite alternate}
+  @keyframes defPulse{
+    from{box-shadow:0 5px 0 rgba(0,0,0,.18), 0 0 0 0 rgba(255,90,110,.0)}
+    to{box-shadow:0 5px 0 rgba(0,0,0,.18), 0 0 0 7px rgba(255,90,110,.38)}
+  }
+  body.duel-on .hint{opacity:0 !important}
+  body.duel-on .ab-strip{display:none}
+  @media (max-width:359px){
+    .dh-name{font-size:11.5px}
+    .dh-hp{font-size:9px}
+    .dh-mid b{font-size:13px}
+    .dh-mid span{font-size:8px}
+  }
+  @media (max-height:660px){
+    .dbtn b{font-size:15px}
+    .dbtn .db-ico{font-size:17px}
+    .dbtn{padding:7px 6px 6px;border-radius:17px}
+  }
+
+  .dl-btns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .dl-btns .btn{font-size:17px;padding:13px 16px}
+  @media (prefers-color-scheme: dark){
+    .dh-bar{background:rgba(255,255,255,.18)}
+  }
+  /* 10레벨(1000층) 완주 창 — 금빛 */
+  #panel-clear .over-emoji{filter:drop-shadow(0 6px 14px rgba(220,170,40,.5))}
+  #panel-clear .title--sm{color:#a8760a}
+  @media (prefers-color-scheme: dark){
+    #panel-clear .title--sm{color:#ffd76e}
   }
 </style>
 </head>
@@ -1123,7 +1210,7 @@
       </div>
       <div class="bun-peek" id="bun-peek">
         <canvas id="bun-cv" aria-label="레벨별 블록 모양 미리보기"></canvas>
-        <p class="bp-cap">50층마다 레벨이 오르고, 레벨마다 블록 모양이 새로 바뀌어요</p>
+        <p class="bp-cap">100층마다 레벨이 오르고, 레벨 끝 계단에서 결투가 기다려요</p>
       </div>
     </div>
   </section>
@@ -1154,8 +1241,9 @@
     <div class="panel-inner">
       <div class="over-emoji">🏆</div>
       <h2 class="title title--sm">완주!</h2>
-      <p class="over-score"><b id="clear-score">450</b>층 · 9레벨 끝까지 올라왔어요</p>
+      <p class="over-score"><b id="clear-score">1000</b>층 · 10레벨 끝판 마왕까지 물리쳤어요</p>
       <p class="best-line" id="clear-best">전체 최고 기록 0층</p>
+      <p class="best-line" id="clear-loot">보상 · 🪙 코인 0 · 🎁 선물 상자 0</p>
       <div class="over-actions">
         <button id="btn-clear-again" class="btn btn-primary" type="button">한 번 더</button>
         <button id="btn-clear-home" class="btn btn-ghost" type="button">처음으로</button>
@@ -1304,6 +1392,43 @@
     </div>
   </div>
 
+  <!-- 레벨 끝 결투 모드 — 양쪽 이름·체력 줄과 공격·방어 단추 (2026-12-14) -->
+  <div id="duel-hud" class="duel-hud" hidden aria-live="polite">
+    <div class="dh-row">
+      <div class="dh-side">
+        <div class="dh-top"><span class="dh-name" id="dh-me-name">찐빵</span><span class="dh-hp" id="dh-me-hp">HP 5/5</span></div>
+        <div class="dh-bar"><i id="dh-me-fill" style="width:100%"></i></div>
+      </div>
+      <div class="dh-mid"><b>VS</b><span id="dh-lv">레벨 1</span></div>
+      <div class="dh-side dh-r">
+        <div class="dh-top"><span class="dh-hp" id="dh-foe-hp">HP 120/120</span><span class="dh-name" id="dh-foe-name">말랑 슬라임</span></div>
+        <div class="dh-bar"><i id="dh-foe-fill" style="width:100%"></i></div>
+      </div>
+    </div>
+    <div class="dh-combo" id="dh-combo" hidden>연속 x2</div>
+  </div>
+
+  <div id="duel-actions" class="duel-actions" hidden>
+    <button id="duel-def" class="dbtn dbtn-def" type="button">
+      <span class="db-ico">🛡️</span><b>방어</b><i>예고가 뜨면!</i>
+    </button>
+    <button id="duel-atk" class="dbtn dbtn-atk" type="button">
+      <span class="db-ico">⚔️</span><b>공격</b><i>톡톡 눌러요</i>
+    </button>
+  </div>
+
+  <!-- 결투에서 졌을 때 — 다시 싸우기(코인 5개) 또는 정산 -->
+  <div class="duel-modal" id="panel-duel-lose" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="dl-title">
+      <div class="duel-card-ico">⚔️</div>
+      <p class="duel-card-t" id="dl-title">아쉬워요!</p>
+      <p class="duel-card-s" id="dl-sub">조금만 더였어요!</p>
+      <div class="dl-btns">
+        <button id="dl-revive" class="btn btn-primary" type="button">🪙 코인 5개로 다시 싸우기</button>
+        <button id="dl-settle" class="btn btn-ghost" type="button">여기서 정산하기</button>
+      </div>
+    </div>
+  </div>
   <div class="start-bar" id="start-bar">
     <button id="btn-live" class="btn btn-live" type="button">🤝 친구와 실시간 대결</button>
     <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
@@ -1554,7 +1679,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 난이도 — 시작 화면에서 고르고, 고른 값은 폰에 저장된다
   //  spd0   : 블록이 처음 들어오는 속도(화면폭/초) — 1레벨 첫 계단
-  //  spdMax : 9레벨(451층)까지 조금씩 올라 닿는 최고 속도
+  //  spdMax : 10레벨(1000층)까지 조금씩 올라 닿는 최고 속도
   //  air    : 한 번 뛰었을 때 허공에 머무는 시간(초)
   //  hit    : 옆면 충돌 판정 폭(캐릭터 키 대비 비율, 작을수록 너그러움)
   //  grace  : 헛점프로 내려온 직후 부딪혀도 넘어가는 여유(초)
@@ -1573,18 +1698,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var diffId = 'normal';
   function diff(){ return DIFFS[diffId] || DIFFS.normal; }
   /* 레벨별 블록 속도 — 2026-12-13 '레벨마다 갑자기 너무 빨리 움직인다' 반영
-     1레벨 첫 계단 속도(spd0)는 그대로 두고, 451층(10레벨)까지 층마다
+     1레벨 첫 계단 속도(spd0)는 그대로 두고, 1000층(10레벨 끝)까지 층마다
      똑같이 아주 조금씩만 올려 최고 속도(spdMax)에 닿게 한다.
      · 예전에는 첫 33층에서 최고 속도까지 한꺼번에 올랐고(10층마다 +18~27%),
        10층·50층 경계마다 단계 가속이 붙어 속도가 툭 튀었다.
      · 지금은 이어지는 한 곡선이라 10층마다 +1~2%만 오르고 경계에서 튀지 않는다.
-     · 레벨 10(451층~ 하늘 발판)부터는 최고 속도를 그대로 쓴다.
+     · 1000층(10레벨 끝)에서 최고 속도에 닿는다.
      2026-12-13 보완: 첫 1~5층은 시작 버퍼 — 0.6x·0.72x·0.84x·0.93x·1.0x 로
      천천히 들어와 첫 판에 바로 죽지 않게 한다(6층부터는 원래 속도). */
   var WARM_SPD = [0.60, 0.72, 0.84, 0.93, 1.0];
   function speedAtFloor(n){
     var d = diff();
-    var span = FINE_LEVELS * LEVEL_STEP;                      // 450 — 1~9레벨 전체 층수
+    var span = FINE_LEVELS * LEVEL_STEP;                      // 1000 — 1~10레벨 전체 층수
     var p = Math.max(0, Math.min(1, ((n || 1) - 1) / span));
     var v = (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;    // 전체 한 노치 느리게
     if (n >= 1 && n <= WARM_SPD.length) v *= WARM_SPD[n - 1];  // 첫 몇 층은 완만하게
@@ -1938,6 +2063,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.topBaseY = S.H * 0.615;
     buildSky();
     drawBunPeek();
+    if (S.boss) duelPlace();                        // 화면이 바뀌면 결투 체력 줄 자리도 다시
     if (charSheet && !charSheet.hidden) renderCharSheet();   // 창을 돌리거나 크기가 바뀌면 확대 시트도 다시 맞춘다
   }
 
@@ -3604,8 +3730,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return true;
   }
 
-  // 레벨 — 50층마다 한 단계 (1~50층 레벨 1, 51~100층 레벨 2 …)
-  var LEVEL_STEP = 50;
+  // 레벨 — 100계단마다 한 단계 (1~100층 레벨 1, 101~200층 레벨 2 … 901~1000층 레벨 10)
+  var LEVEL_STEP = 100;
   /* 전체 진행 난이도 — 2026-12-12 '한 노치 낮춰 주세요' 반영
      PACE_SPD: 계단이 미끄러지는 속도 배율(0.90 = 10% 느리게)
      PACE_AIR: 한 번 뛰었을 때 허공에 머무는 시간 배율(1.06 = 6% 여유) */
@@ -3783,38 +3909,60 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
 
   /* ============================================================================
-     레벨 끝 수호자 — 작은 보스 한 판 (2026-12-14)
+     레벨 끝 결투 모드 (2026-12-14 · 본 게임)
      ----------------------------------------------------------------------------
-     1~9레벨의 마지막 계단(50·100·…·450층)에 수호자가 서 있다. 톡(스페이스바)으로
-     공격해 쓰러뜨리면 그 레벨을 통과하고 다음 레벨 첫 계단이 이어진다.
-     · 수호자는 2.6초마다 가볍게 반격한다 — 보호막 하나를 깎거나 코인 2개를 가져간다.
-     · 지는 판이 없다. 계속 톡 누르면 언제든 이기므로 진행이 막히지 않는다.
-     · 이기면 코인 +10~30과 보호막 +1(가득이면 코인 +5), 5·7·9레벨은 선물 상자 +1.
-     · 9레벨 수호자까지 이기면 완주 연출로 한 판을 마무리한다.
+     1~10레벨의 마지막 계단(100·200·…·1000층)에 올라서면 그 계단이 좌우로 길게
+     펼쳐져 결투 무대가 되고, 고른 본 캐릭터(왼쪽)와 레벨마다 다른 몬스터(오른쪽)가
+     한 번씩 맞붙는다. 이기면 다음 레벨 첫 계단(예: 101층)이 이어진다.
+     · [⚔️ 공격] — 화면 톡 / 스페이스바. 캐릭터가 몬스터 앞까지 돌진해 때린다.
+       연속으로 맞히면 '연속 x', 가끔 '크리티컬!'로 더 아프게 들어간다.
+     · 몬스터가 붉게 빛나며 '⚡ 공격 예고!'를 띄우면 [🛡️ 방어] — 막아 내고
+       빈틈 반격 기회를 얻는다(예고 끝자락에 누르면 '완벽 방어!').
+       보호막을 들고 있으면 방어를 누르지 않아도 한 번은 자동으로 막아 준다.
+     · 지면 코인 5개로 그 자리에서 다시 싸우거나, 기록을 정산하고 마칠 수 있다.
      ========================================================================= */
-  var BOSS = [
-    { id:'bun',     name:'찐빵 수호자',   line:'여기서 한 판 붙자!',       hp:3, coin:10 },
-    { id:'macaron', name:'마카롱 수호자', line:'톡톡! 나를 이겨 봐!',      hp:3, coin:12 },
-    { id:'donut',   name:'도넛 수호자',   line:'동그란 방어는 못 뚫지!',   hp:4, coin:14 },
-    { id:'bear',    name:'곰 수호자',     line:'으르렁! 한 번에 못 넘어!',  hp:4, coin:16 },
-    { id:'cat',     name:'고양이 수호자', line:'살금살금… 잡히면 끝이야!',  hp:5, coin:18 },
-    { id:'rabbit',  name:'토끼 수호자',   line:'깡총! 이번엔 내가 높아!',  hp:5, coin:20 },
-    { id:'jelly',   name:'젤리 수호자',   line:'말랑말랑, 잘 맞혀 봐!',    hp:6, coin:22 },
-    { id:'fluffy',  name:'몽실이 수호자', line:'몽실몽실~ 도망칠 수 없어!', hp:6, coin:24 },
-    { id:'dragon',  name:'용 수호자',     line:'여기가 마지막 계단이야!',  hp:6, coin:30 }
+
+  var DUEL_PHP   = 5;        // 본 캐릭터 체력
+  var ARENA_W    = 1.06;     // 결투 무대(마지막 계단) 너비 — 화면 폭 대비
+  var DUEL_TAP   = 0.28;     // 공격 사이 간격
+  var DUEL_DASH  = 0.30;     // 돌진 한 번의 길이
+
+  // 레벨별 몬스터 10종 — 9종에 10레벨 최종보스까지, 플레이어블 캐릭터(찐빵·마카롱…)와 겹치지 않는 상대
+  var DUEL_FOES = [
+    { id:'slime',  name:'말랑 슬라임', line:'말랑말랑~ 한 판 붙자!',   atk:'몸통 박치기',
+      hp:300, coin:14, gift:false, c1:'#9bf0b6', c2:'#2e9b64', aura:'#7fe0a0' },
+    { id:'bat',    name:'밤박쥐',      line:'끼익! 밤을 조심해!',      atk:'날개 후리기',
+      hp:325, coin:16, gift:false, c1:'#8a6cbe', c2:'#33204f', aura:'#b58cff' },
+    { id:'mush',   name:'버섯도깨비',  line:'내 버섯밭에서 나가!',     atk:'도깨비 방망이',
+      hp:350, coin:18, gift:false, c1:'#ff7a63', c2:'#a52a2a', aura:'#ff8f6e' },
+    { id:'scorp',  name:'모래전갈',    line:'집게에 잡히면 끝이야!',   atk:'꼬리 찌르기',
+      hp:375, coin:20, gift:false, c1:'#ecc87c', c2:'#8a6320', aura:'#f0c46a' },
+    { id:'knight', name:'유령기사',    line:'이 계단은 내가 지킨다',   atk:'혼령 베기',
+      hp:400, coin:22, gift:true,  c1:'#bfe3ff', c2:'#3a5a94', aura:'#8fd0ff' },
+    { id:'golem',  name:'바위골렘',    line:'쿠웅… 못 지나간다',       atk:'바위 주먹',
+      hp:425, coin:24, gift:false, c1:'#b9b2a6', c2:'#585048', aura:'#d8c9a0' },
+    { id:'mage',   name:'호박마법사',  line:'후후, 마법을 보여 줄까',  atk:'호박 불꽃',
+      hp:450, coin:26, gift:true,  c1:'#ffa94d', c2:'#7a3fb0', aura:'#ffb347' },
+    { id:'ice',    name:'얼음정령',    line:'얼려 버리겠어!',          atk:'서리 창',
+      hp:475, coin:28, gift:false, c1:'#d6f3ff', c2:'#3f8fbf', aura:'#a8e8ff' },
+    { id:'dragon', name:'심연드래곤',  line:'여기가 마지막 계단이다!', atk:'심연의 불꽃',
+      hp:500, coin:34, gift:true,  c1:'#8c6bd8', c2:'#241043', aura:'#c07bff' },
+    // 10레벨(1000층) 끝판 최종보스 — 덩치도 연출도 한 차원 크다
+    { id:'final',  name:'별을 삼킨 마왕', line:'여기까지 왔구나. 마지막 시험이다!', atk:'종말의 별빛',
+      hp:880, coin:150, gift:true, c1:'#9f7bff', c2:'#1b0b38', aura:'#ffd76e' }
   ];
-  function bossForLevel(lv){
-    return BOSS[Math.max(0, Math.min(BOSS.length - 1, (lv | 0) - 1))];
+  function duelForLevel(lv){
+    return DUEL_FOES[Math.max(0, Math.min(DUEL_FOES.length - 1, (lv | 0) - 1))];
   }
   // 지금 층이 레벨의 마지막 계단이면 그 레벨 번호, 아니면 0
   function bossFloor(){
-    if (LIVE.on && LIVE.phase === 'play') return 0;    // 친구 대결은 층 경쟁 — 수호자를 세우지 않는다
+    if (LIVE.on && LIVE.phase === 'play') return 0;    // 친구 대결은 층 경쟁 — 결투를 열지 않는다
     if (S.state !== 'playing' || S.level <= 0) return 0;
     if (S.level % LEVEL_STEP !== 0) return 0;
     var lv = Math.round(S.level / LEVEL_STEP);
     return (lv >= 1 && lv <= FINE_LEVELS) ? lv : 0;
   }
-  // 위쪽 HUD·안내 띠의 아래 끝 — 이름·체력 줄이 그 밑에 오도록
+  // 위쪽 HUD·안내 띠의 아래 끝 — 결투 이름·체력 줄을 그 밑에 두려고
   function bossHudBottom(){
     var el = document.getElementById('wx-strip') || document.getElementById('hud');
     var stage = document.getElementById('stage');
@@ -3823,111 +3971,264 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var y = r.bottom - st.top + 26;
     return Math.max(96, Math.min(200, y));
   }
-  function bossSpot(){
-    var top = S.blocks[S.level] || S.blocks[0];
-    var gy = blockTopY(S.level) - S.BH * 0.90;
-    var h = S.BH * 3.2;
-    var lim = (S.boss && S.boss.lim) || bossHudBottom();
-    var maxH = gy - lim - S.BH * 1.10;          // 이름·체력 줄까지 화면 안에 들어오게
-    if (h > maxH) h = Math.max(S.BH * 1.4, maxH);
-    return { cx: sx(top ? top.x + top.w / 2 : 0.5), gy: gy, h: h, lim: lim };
+
+  /* ---------- 결투 무대 좌표 ---------- */
+  function duelBlock(){ return S.blocks[S.level] || S.blocks[S.blocks.length - 1] || null; }
+  function duelArena(){ return (S.boss && S.boss.arena) || null; }
+  function duelMonSpot(){
+    var A = duelArena(), b = duelBlock();
+    var x = b ? b.x : (A ? A.x : 0);
+    var w = b ? b.w : (A ? A.w : 1);
+    var h = Math.max(84, Math.min(150, S.W * 0.35));
+    var cx = sx(x + w * 0.80);
+    var B = S.boss;
+    if (B && B.def && B.def.id === 'final'){      // 최종보스는 더 크고 화면 안쪽으로
+      h *= 1.26;
+      cx -= h * 0.14;
+    }
+    return {
+      cx: cx,
+      gy: blockTopY(S.level) + sinkAtLevel(S.level),
+      h: h,
+      heroX: sx(x + w * 0.20)
+    };
   }
+
+  /* ---------- 결투 시작 · 무대 펼치기 ---------- */
   function bossStart(lv){
-    var d = bossForLevel(lv);
-    S.boss = { lv: lv, def: d, hp: d.hp, hpMax: d.hp,
-               t: 0, hurt: 0, lunge: 0, atkT: 2.4, cool: 0, winT: -1, lim: bossHudBottom() };
-    S.mover = null;
-    S.streak = 0; setCombo(0);
-    S.gift = null; S.star = null;          // 수호자 앞에서는 떠 있던 선물·별을 걷어 화면을 비운다
-    banner('⚔️ ' + d.name + ' — 톡톡! 눌러서 이겨요', '#8a5cd0', 2.6);
+    var d = duelForLevel(lv);
+    var b = duelBlock();
+    var cx = b ? b.x + b.w / 2 : (S.camXTarget + 0.5);
+    var A = { k: S.level, cx: cx, t: 0, dur: 0.72, done: false,
+              fromX: b ? b.x : cx - ARENA_W / 2, fromW: b ? b.w : ARENA_W,
+              x: cx - ARENA_W / 2, w: ARENA_W };
+    if (b){ b.sq = 0; b.waveT = -1; b.waveAmp = 0; b.wob = 0; }   // 펼쳐지는 동안 블록은 흔들리지 않게
+    S.boss = {
+      lv: lv, def: d, hp: d.hp, hpMax: d.hp,
+      php: DUEL_PHP, phpMax: DUEL_PHP,
+      phase: 'intro', t: 0,
+      atkCd: 0, dash: 0, dashPeak: 0, combo: 0, comboT: 0, hits: 0,
+      monHurt: 0, monLunge: 0, kd: 0, hurtFlash: 0,
+      tele: null, blockT: 0, counter: 0, guard: 0,
+      monAtkT: 2.0, winT: -1, loseT: -1, loseShown: false,
+      arena: A, fx: [], revived: 0
+    };
+    S.mover = null; S.streak = 0;
+    S.gift = null; S.star = null;
+    S.texts = []; S.sparks = [];           // 계단을 밟은 축하 글자·반짝이는 걷어 무대를 비운다
+    S.dashPx = 0;
+    if (b){
+      pet.k = S.level;
+      pet.uTarget = A.x + ARENA_W * 0.20;
+      pet.jump = null; pet.arc = 0; pet.grace = 0;
+      pet.face = 1; pet.dance = 0; pet.danceT = 0;
+    }
+    S.camTarget = S.level;
+    S.camXTarget = A.cx - 0.5;
+    banner('⚔️ ' + d.name + ' 등장!', '#8a5cd0', 2.2);
     sfx('level');
     S.flash = Math.max(S.flash || 0, 0.5);
+    document.body.classList.add('duel-on');
+    duelDomOn();
+    duelHudSync(true);
   }
+
+  /* ---------- 공격 · 방어 ---------- */
   function bossAttack(){
     var B = S.boss;
-    if (!B || B.winT >= 0) return false;
-    if (B.cool > 0) return false;
-    B.hp = Math.max(0, B.hp - 1);
-    B.hurt = 0.34; B.cool = 0.09;
-    var p = bossSpot();
-    var cx = p.cx + (Math.random() - 0.5) * S.BH * 1.1;
-    var cy = p.gy - p.h * (0.45 + Math.random() * 0.35);
-    burst(cx, cy, true, false);
-    addText(cx, cy - S.BH * 0.5, '톡!', '#ffffff');
-    sfx('perfect');
-    if (B.hp <= 0) bossWin();
+    if (!B || B.phase !== 'fight' || B.atkCd > 0) return false;
+    var m = duelMonSpot();
+    B.atkCd = DUEL_TAP;
+    B.dash = DUEL_DASH;
+    B.dashPeak = Math.max(0, m.cx - sx(pet.u) - S.W * 0.13);
+    var crit = Math.random() < 0.18;
+    var base = 6.5 + B.lv * 0.85;
+    var comboAdd = Math.min(10, Math.max(0, B.combo)) * 0.045;
+    var dmg = base * (1 + comboAdd);
+    var tag = '', tagCol = '#ffffff';
+    if (B.counter > 0){ dmg *= 1.8; tag = '빈틈 반격!'; tagCol = '#ffd166'; }
+    if (crit){ dmg *= 1.9; tag = tag ? '빈틈 크리티컬!' : '크리티컬!'; tagCol = '#ffe066'; }
+    dmg = Math.max(1, Math.round(dmg));
+    B.hp = Math.max(0, B.hp - dmg);
+    B.hits++;
+    B.combo = (B.comboT > 0 ? B.combo + 1 : 1);
+    B.comboT = 1.25;
+    B.monHurt = 0.26;
+    B.kd = 0.26;
+    var hy = m.gy - m.h * (0.42 + Math.random() * 0.24);
+    duelFx({ kind:'slash', x: m.cx + (Math.random() - 0.5) * m.h * 0.3, y: hy,
+             max: 0.26, dir: 1, color: crit ? '#fff3a8' : '#ffffff' });
+    duelFx({ kind:'impact', x: m.cx, y: hy, max: 0.32, color: crit ? '#ffd166' : '#ffe3ef' });
+    burst(m.cx, hy, crit, crit);
+    addText(m.cx + (Math.random() - 0.5) * 26, hy - m.h * 0.30, '-' + dmg,
+            (crit || B.counter > 0) ? '#d98a00' : '#e8446a');
+    if (tag) addText(m.cx, m.gy - m.h * 1.02, tag, tagCol);
+    S.shake = Math.max(S.shake || 0, crit ? 6 : 3);
+    if (crit || B.counter > 0) sfx('perfect'); else sfx('grab');
+    if (B.hp <= 0) duelWin();
+    duelHudTick();
     return true;
   }
-  function bossCounter(){
+
+  function duelDefend(){
     var B = S.boss;
-    if (!B) return;
-    B.lunge = 0.5;
-    S.shake = Math.max(S.shake || 0, 5);
-    var p = bossSpot();
-    if ((S.shield || 0) > 0){
-      S.shield--; updateShieldHud();
-      addText(p.cx, p.gy - S.BH * 1.3, '보호막 -1', '#2f9d8a');
-    } else if (coinTotal >= 2){
-      coinTotal -= 2; coinSave();
-      addText(p.cx, p.gy - S.BH * 1.3, '코인 -2', '#c08a1e');
-    } else {
-      addText(p.cx, p.gy - S.BH * 1.3, '앗!', '#8a7aa8');
+    if (!B || B.phase !== 'fight') return false;
+    if (B.blockT > 0.12) return false;                 // 이미 막는 자세
+    var T = B.tele;
+    var p = { cx: sx(pet.u), gy: blockTopY(S.level) + sinkAtLevel(S.level) };
+    if (T && !T.done){
+      var perfect = (T.dur - T.t) <= 0.30;
+      T.done = true; T.blocked = true;
+      B.tele = null;
+      B.blockT = 0.46; B.guard = 0.46;
+      B.counter = perfect ? 2.6 : 1.8;
+      duelFx({ kind:'shield', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.5,
+               color: perfect ? '#ffdf8a' : '#9fe8ff' });
+      addText(p.cx, p.gy - S.BH * 2.7, perfect ? '완벽 방어!' : '막았다!', perfect ? '#d99a00' : '#2f9d8a');
+      sfx('perfect');
+      document.body.classList.remove('tele-on');
+      B.monAtkT = Math.max(1.15, 2.05 - B.lv * 0.045);
+      if (perfect) duelCounterStrike();                // 완벽 방어 — 곧바로 한 대
+      duelHudTick();
+      return true;
     }
-    sfx('fail');
+    // 예고가 없을 때 — 방패만 들어 보는 자세(피해 없음)
+    B.blockT = 0.4; B.guard = 0.4;
+    addText(p.cx, p.gy - S.BH * 2.5, '지금은 방어 자세', theme().inkSoft);
+    return false;
   }
-  function bossWin(){
+
+  // 완벽 방어 뒤 자동 반격
+  function duelCounterStrike(){
+    var B = S.boss;
+    if (!B || B.phase !== 'fight') return;
+    var m = duelMonSpot();
+    var dmg = Math.max(1, Math.round((6.5 + B.lv * 0.85) * 1.6));
+    B.hp = Math.max(0, B.hp - dmg);
+    B.monHurt = 0.3; B.kd = 0.3;
+    duelFx({ kind:'slash', x: m.cx, y: m.gy - m.h * 0.5, max: 0.3, dir: 1, color: '#ffe28a' });
+    burst(m.cx, m.gy - m.h * 0.55, true, true);
+    addText(m.cx, m.gy - m.h * 0.95, '반격! -' + dmg, '#d99a00');
+    S.shake = Math.max(S.shake || 0, 5);
+    sfx('perfect');
+    if (B.hp <= 0) duelWin();
+    duelHudTick();
+  }
+
+  /* ---------- 몬스터의 예고와 공격 ---------- */
+  function duelMonTelegraph(){
+    var B = S.boss;
+    if (!B || B.phase !== 'fight') return;
+    var dur = Math.max(0.70, 1.00 - B.lv * 0.03);
+    B.tele = { t: 0, dur: dur, done: false, atk: B.def.atk };
+    B.monLunge = 0;
+    document.body.classList.add('tele-on');
+    tone ? tone(392, 0.09, 'square', 0.05) : 0;
+    tone ? tone(587, 0.09, 'square', 0.045, 0.10) : 0;
+  }
+  function duelMonStrike(){
     var B = S.boss;
     if (!B) return;
+    var m = duelMonSpot();
+    var p = { cx: sx(pet.u), gy: blockTopY(S.level) + sinkAtLevel(S.level) };
+    B.tele = null;
+    B.monLunge = 0.5;
+    document.body.classList.remove('tele-on');
+    S.shake = Math.max(S.shake || 0, B.lv >= FINE_LEVELS ? 13 : 6);
+    if (B.lv >= FINE_LEVELS){                     // 최종보스 — 화면이 크게 번쩍인다
+      S.flash = Math.max(S.flash || 0, 0.8);
+      for (var fb = 0; fb < 6; fb++){
+        duelFx({ kind:'impact', x: p.cx + (Math.random() - 0.5) * S.W * 0.4,
+                 y: p.gy - S.BH * (0.6 + Math.random() * 2.2), max: 0.5, color: '#ffd76e' });
+      }
+    }
+    duelFx({ kind:'slash', x: p.cx + S.BH * 0.20, y: p.gy - S.BH * 1.05, max: 0.3, dir: -1, color: B.def.aura });
+    if ((S.shield || 0) > 0){                      // 보호막이 대신 막아 준다(한 번)
+      S.shield--; updateShieldHud();
+      duelFx({ kind:'shield', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.55, color: '#9fe8ff' });
+      addText(p.cx, p.gy - S.BH * 2.7, '🛡 보호막이 막았어요!', '#2f9d8a');
+      B.counter = Math.max(B.counter, 1.2);
+      B.blockT = 0.4;
+      sfx('perfect');
+    } else {
+      B.php = Math.max(0, B.php - 1);
+      B.hurtFlash = 0.55;
+      duelFx({ kind:'impact', x: p.cx, y: p.gy - S.BH * 1.05, max: 0.4, color: '#ff8fa3' });
+      addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, '앗! HP -1', '#e8446a');
+      burst(p.cx, p.gy - S.BH * 1.05, false, false);
+      sfx('fail');
+      if (B.php <= 0){ duelLose(); return; }
+    }
+    B.monAtkT = Math.max(1.2, 2.05 - B.lv * 0.045) + Math.random() * 0.45;
+    duelHudTick();
+  }
+
+  /* ---------- 이김 · 다음 레벨 ---------- */
+  function duelWin(){
+    var B = S.boss;
+    if (!B || B.phase === 'win' || B.phase === 'lose') return;
+    B.phase = 'win'; B.winT = 0;
+    B.tele = null; B.dash = 0; S.dashPx = 0;
+    document.body.classList.remove('tele-on');
     var d = B.def;
-    B.winT = 0;
     coinAdd(d.coin);
-    if ((S.shield || 0) < shieldMax()) addShield(1);
+    var gotShield = 0;
+    if ((S.shield || 0) < shieldMax()) gotShield = addShield(1);
     else coinAdd(5);
-    if (d.id === 'jelly' || d.id === 'fluffy' || d.id === 'dragon'){   // 7·8·9레벨 — 선물 상자 하나
-      saveBoxes(boxTotal + 1);
-      refreshCharLocks();
-      checkSecrets();
+    if (d.gift){ saveBoxes(boxTotal + 1); refreshCharLocks(); checkSecrets(); }
+    var m = duelMonSpot(), i;
+    var nBurst = B.lv >= FINE_LEVELS ? 11 : 5;
+    if (B.lv >= FINE_LEVELS){                     // 최종보스 — 보상도 크다
+      coinAdd(50);
+      saveBoxes(boxTotal + 1);               // 최종보스 — 선물 상자 모두 합쳐 2개
+      while ((S.shield || 0) < shieldMax()) { if (!addShield(1)) break; }
+      refreshCharLocks(); checkSecrets();
     }
-    var p = bossSpot(), i;
-    for (i = 0; i < 4; i++){
-      burst(p.cx + (i - 1.5) * S.BH * 1.1, p.gy - p.h * 0.55, true, i === 1 || i === 2);
+    for (i = 0; i < nBurst; i++){
+      burst(m.cx + (i - nBurst / 2) * S.BH * 0.72, m.gy - m.h * (0.20 + (i % 3) * 0.28), true, i === (nBurst >> 1));
     }
-    addText(p.cx, p.gy - p.h * 1.15, '이겼다! 코인 +' + d.coin, '#c08a1e');
-    S.banner = null; S.bannerQ = [];      // 승리 소식이 바로 뜨도록 앞의 안내는 접는다
-    banner('🎉 ' + d.name + ' 물리쳤어요! 코인 +' + d.coin, '#3aa07a', 2.4);
+    addText(S.W * 0.5, m.gy - m.h * 1.10,
+            B.lv >= FINE_LEVELS
+              ? ('코인 +' + (d.coin + 50) + ' · 선물 +2')
+              : ('코인 +' + d.coin + (d.gift ? ' · 선물 +1' : (gotShield ? ' · 보호막 +1' : ''))),
+            '#c08a1e');
+    S.banner = null; S.bannerQ = [];
+    banner(B.lv >= FINE_LEVELS ? '🏆 최종보스 격파! 전설의 완주!' : ('🎉 ' + d.name + ' 물리쳤어요! 코인 +' + d.coin),
+           B.lv >= FINE_LEVELS ? '#b07a1e' : '#3aa07a', 2.6);
     S.flash = 1;
-    pet.dance = 1.6; pet.danceT = 0;
+    S.shake = Math.max(S.shake || 0, 4);
+    pet.dance = 1.8; pet.danceT = 0;
     sfx('best');
     updateHud();
+    duelActOn(false);
+    duelHudTick();
   }
-  function bossEnd(){
+  function duelEnd(){
     var B = S.boss;
     if (!B) return;
-    var lv = B.lv;
-    S.boss = null;
+    var lv = B.lv, A = B.arena;
+    S.boss = null; S.dashPx = 0;
+    S.overDuel = 0;
+    duelDomOff();
     if (lv >= FINE_LEVELS){ clearRun(); return; }
+    if (A){
+      pet.uTarget = A.cx;
+      S.camXTarget = A.cx - 0.5;
+    }
+    S.camTarget = S.level;
     banner('레벨 ' + lv + ' 통과! 다음 계단으로', '#3aa07a', 2.2);
     S.levelPop = 1;
+    S.mover = null;
     spawnMover();
+    updateHud();
   }
-  function bossUpdate(dt){
-    var B = S.boss;
-    if (!B) return;
-    B.t += dt;
-    if (B.cool > 0) B.cool = Math.max(0, B.cool - dt);
-    if (B.hurt > 0) B.hurt = Math.max(0, B.hurt - dt);
-    if (B.lunge > 0) B.lunge = Math.max(0, B.lunge - dt);
-    if (B.winT >= 0){
-      B.winT += dt;
-      if (B.winT > 1.7) bossEnd();
-      return;
-    }
-    B.atkT -= dt;
-    if (B.atkT <= 0){ B.atkT = 2.6; bossCounter(); }
-  }
-  // 9레벨 수호자까지 이겼을 때 — 완주 연출
+
+  // 10레벨(1000층) 최종보스까지 이겼을 때 — 완주 연출
   function clearRun(){
     S.boss = null;
+    S.dashPx = 0;
+    document.body.classList.remove('tele-on');
+    duelDomOff();
     S.state = 'clear';
     S.celebrate = 3.0;
     var prevBest = (S.roundBest == null ? S.best : S.roundBest);
@@ -3939,110 +4240,1631 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateHud();
     pet.dance = 3.0; pet.danceT = 0;
     S.flash = 1;
+    S.shake = Math.max(S.shake || 0, 7);
     sfx('best');
-    for (var i = 0; i < 7; i++) burst(S.W * (0.08 + i * 0.14), S.H * (0.20 + (i % 3) * 0.13), true, i === 3);
-    banner('🏆 9레벨 완주! 정말 끝까지 올라왔어요', '#b07a1e', 3.4);
+    for (var i = 0; i < 11; i++){
+      burst(S.W * (0.05 + i * 0.09), S.H * (0.16 + (i % 4) * 0.13), true, i === 5);
+    }
+    banner('🏆 10레벨 완주! 별을 삼킨 마왕을 물리쳤어요', '#b07a1e', 3.4);
     setTimeout(function(){
       if (S.state !== 'clear') return;
       var cb = document.getElementById('clear-score');
       if (cb) cb.textContent = String(S.level);
       var cbest = document.getElementById('clear-best');
       if (cbest) cbest.textContent = bestLineText();
+      var cloot = document.getElementById('clear-loot');
+      if (cloot) cloot.textContent = '보상 · 🪙 코인 ' + coinTotal + ' · 🎁 선물 상자 ' + boxTotal;
       var box = document.getElementById('panel-clear');
       if (box){ box.hidden = false; document.body.classList.add('panel-open'); }
     }, 1000);
   }
+
+  /* ---------- 지면 · 이어서 싸우기 · 정산 ---------- */
+  function duelLose(){
+    var B = S.boss;
+    if (!B || B.phase === 'lose') return;
+    B.phase = 'lose'; B.loseT = 0; B.loseShown = false;
+    B.php = 0; B.tele = null; B.dash = 0; S.dashPx = 0;
+    document.body.classList.remove('tele-on');
+    S.shake = Math.max(S.shake || 0, 8);
+    S.flash = Math.max(S.flash || 0, 0.45);
+    sfx('fail');
+    banner('😵 본 캐릭터가 쓰러졌어요', '#d9435e', 2.0);
+    duelActOn(false);
+    duelHudTick();
+  }
+  function duelLosePanel(){
+    if (!duelLoseEl || !S.boss) return;
+    var B = S.boss;
+    var can = coinTotal >= COIN_REVIVE_PRICE;
+    if (dlTitle) dlTitle.textContent = '아쉬워요! ' + B.def.name + '에게 졌어요';
+    if (dlSub){
+      dlSub.innerHTML = B.def.name + ' 체력 <b>' + Math.max(0, Math.ceil(B.hp)) + ' / ' + B.hpMax +
+                        '</b> — 조금만 더였어요!';
+    }
+    if (dlRevive){
+      dlRevive.disabled = !can;
+      dlRevive.textContent = can ? '🪙 코인 ' + COIN_REVIVE_PRICE + '개로 다시 싸우기'
+                                 : '🪙 코인이 모자라요 (' + coinTotal + '/' + COIN_REVIVE_PRICE + ')';
+    }
+    duelLoseEl.hidden = false;
+  }
+  function duelRevive(){
+    var B = S.boss;
+    if (!B || B.phase !== 'lose') return false;
+    if (coinTotal < COIN_REVIVE_PRICE) return false;
+    coinTotal -= COIN_REVIVE_PRICE; coinSave(); coinHud();
+    B.php = B.phpMax; B.phase = 'fight'; B.loseT = -1; B.loseShown = false;
+    B.monAtkT = 1.9; B.tele = null; B.counter = 0; B.blockT = 0; B.hurtFlash = 0.4;
+    B.revived++;
+    if (duelLoseEl) duelLoseEl.hidden = true;
+    duelActOn(true);
+    banner('다시 간다! 힘내요', '#8a5cd0', 1.6);
+    pet.dance = 0.9; pet.danceT = 0;
+    S.flash = 1;
+    sfx('level');
+    duelHudSync(true);
+    return true;
+  }
+  function duelSettle(){
+    var B = S.boss;
+    if (!B) return;
+    var lv = B.lv;
+    S.boss = null; S.dashPx = 0;
+    if (duelLoseEl) duelLoseEl.hidden = true;
+    duelDomOff();
+    S.overDuel = lv;
+    fail();                                  // 지금 층에서 기록을 정산하고 한 판을 마친다
+  }
+
+  /* ---------- 결투 UI(DOM) ---------- */
+  var duelHudEl   = document.getElementById('duel-hud');
+  var duelActEl   = document.getElementById('duel-actions');
+  var duelLoseEl  = document.getElementById('panel-duel-lose');
+  var dhMeName    = document.getElementById('dh-me-name');
+  var dhMeHp      = document.getElementById('dh-me-hp');
+  var dhMeFill    = document.getElementById('dh-me-fill');
+  var dhFoeName   = document.getElementById('dh-foe-name');
+  var dhFoeHp     = document.getElementById('dh-foe-hp');
+  var dhFoeFill   = document.getElementById('dh-foe-fill');
+  var dhLv        = document.getElementById('dh-lv');
+  var dhCombo     = document.getElementById('dh-combo');
+  var duelAtkEl   = document.getElementById('duel-atk');
+  var duelDefEl   = document.getElementById('duel-def');
+  var dlTitle     = document.getElementById('dl-title');
+  var dlSub       = document.getElementById('dl-sub');
+  var dlRevive    = document.getElementById('dl-revive');
+  var dlSettle    = document.getElementById('dl-settle');
+
+  function duelPlace(){                     // 결투 체력 줄의 아래 끝 — 캔버스 글자가 겹치지 않게
+    var st = document.getElementById('stage');
+    if (!duelHudEl || !st || duelHudEl.hidden) return;
+    var r = duelHudEl.getBoundingClientRect(), s0 = st.getBoundingClientRect();
+    S.duelTop = Math.max(90, r.bottom - s0.top + 8);
+  }
+  function duelDomOn(){
+    if (duelHudEl){ duelHudEl.hidden = false; }
+    if (duelActEl){ duelActEl.hidden = false; }
+    duelPlace();
+    duelActOn(false);
+  }
+  function duelDomOff(){
+    if (duelHudEl) duelHudEl.hidden = true;
+    if (duelActEl) duelActEl.hidden = true;
+    if (duelLoseEl) duelLoseEl.hidden = true;
+    document.body.classList.remove('duel-on');
+    document.body.classList.remove('tele-on');
+  }
+  function duelActOn(on){
+    if (duelActEl) duelActEl.classList.toggle('ready', !!on);
+    if (duelAtkEl) duelAtkEl.disabled = !on;
+    if (duelDefEl) duelDefEl.disabled = !on;
+  }
+  function duelHudSync(force){
+    var B = S.boss;
+    if (!B) return;
+    var C = charDef();
+    if (dhMeName) dhMeName.textContent = C ? C.name : '나';
+    if (dhFoeName) dhFoeName.textContent = B.def.name;
+    if (dhLv) dhLv.textContent = '레벨 ' + B.lv;
+    var pf = Math.max(0, Math.min(1, B.php / B.phpMax));
+    var mf = Math.max(0, Math.min(1, B.hp / B.hpMax));
+    if (dhMeFill) dhMeFill.style.width = (pf * 100).toFixed(1) + '%';
+    if (dhFoeFill) dhFoeFill.style.width = (mf * 100).toFixed(1) + '%';
+    if (dhMeHp) dhMeHp.textContent = 'HP ' + Math.max(0, B.php) + '/' + B.phpMax;
+    if (dhFoeHp) dhFoeHp.textContent = 'HP ' + Math.max(0, Math.ceil(B.hp)) + '/' + B.hpMax;
+    if (dhCombo){
+      var show = B.combo >= 2 && B.comboT > 0 && B.phase === 'fight';
+      dhCombo.hidden = !show;
+      if (show) dhCombo.textContent = '연속 x' + B.combo;
+    }
+    if (force) duelPlace();
+  }
+  function duelHudTick(){
+    var B = S.boss;
+    if (!B) return;
+    var key = B.php + '|' + Math.ceil(B.hp) + '|' + B.combo + '|' + (B.comboT > 0 ? 1 : 0) + '|' +
+              B.phase + '|' + B.lv;
+    if (key === B._hudKey) return;
+    B._hudKey = key;
+    duelHudSync(false);
+  }
+
+  /* ---------- 결투 진행 ---------- */
+  function duelFx(o){
+    var B = S.boss;
+    if (!B) return;
+    o.t = 0;
+    B.fx.push(o);
+    if (B.fx.length > 22) B.fx.shift();
+  }
+  function bossUpdate(dt){
+    var B = S.boss;
+    if (!B) return;
+    B.t += dt;
+    // 무대가 좌우로 길게 펼쳐진다
+    var A = B.arena, b = S.blocks[S.level];
+    if (A && !A.done && b){
+      A.t += dt;
+      var q = Math.min(1, A.t / A.dur);
+      var e = 1 - Math.pow(1 - q, 3);
+      b.x = A.fromX + (A.x - A.fromX) * e;
+      b.w = A.fromW + (A.w - A.fromW) * e;
+      if (q >= 1){ A.done = true; b.x = A.x; b.w = A.w; }
+    }
+    if (B.monHurt > 0)   B.monHurt   = Math.max(0, B.monHurt - dt);
+    if (B.monLunge > 0)  B.monLunge  = Math.max(0, B.monLunge - dt);
+    if (B.kd > 0)        B.kd        = Math.max(0, B.kd - dt);
+    if (B.blockT > 0)    B.blockT    = Math.max(0, B.blockT - dt);
+    if (B.guard > 0)     B.guard     = Math.max(0, B.guard - dt);
+    if (B.hurtFlash > 0) B.hurtFlash = Math.max(0, B.hurtFlash - dt);
+    if (B.atkCd > 0)     B.atkCd     = Math.max(0, B.atkCd - dt);
+    if (B.dash > 0)      B.dash      = Math.max(0, B.dash - dt);
+    if (B.comboT > 0){
+      B.comboT = Math.max(0, B.comboT - dt);
+      if (B.comboT <= 0) B.combo = 0;
+    }
+    if (B.counter > 0) B.counter = Math.max(0, B.counter - dt);
+    // 돌진 위치(캐릭터를 몬스터 쪽으로)
+    if (B.dash > 0){
+      var dp = 1 - B.dash / DUEL_DASH;
+      S.dashPx = Math.sin(Math.PI * dp) * (B.dashPeak || 0);
+    } else S.dashPx = 0;
+    // 조각 효과
+    for (var i = B.fx.length - 1; i >= 0; i--){
+      var f = B.fx[i];
+      f.t += dt;
+      if (f.t >= f.max) B.fx.splice(i, 1);
+    }
+
+    if (B.phase === 'intro'){
+      if (B.t > 1.45){
+        B.phase = 'fight';
+        B.t = 0;
+        B.monAtkT = 1.5;
+        duelActOn(true);
+        banner('⚔️ 결투 시작!', '#8a5cd0', 1.6);
+        sfx('level');
+      }
+    } else if (B.phase === 'fight'){
+      if (B.tele){
+        B.tele.t += dt;
+        if (B.tele.t >= B.tele.dur) duelMonStrike();
+      } else {
+        B.monAtkT -= dt;
+        if (B.monAtkT <= 0) duelMonTelegraph();
+      }
+    } else if (B.phase === 'win'){
+      B.winT += dt;
+      if (B.winT > 2.45) duelEnd();
+    } else if (B.phase === 'lose'){
+      B.loseT += dt;
+      if (B.loseT > 1.0 && !B.loseShown){
+        B.loseShown = true;
+        duelLosePanel();
+      }
+    }
+    duelHudTick();
+  }
+
+  /* ---------- 결투 무대 그리기 ---------- */
+  function drawArena(th){
+    var B = S.boss;
+    if (!B) return;
+    var b = S.blocks[S.level];
+    if (!b) return;
+    var gap = Math.max(3, S.BH * 0.14);
+    var bh = S.BH - gap;
+    var y = blockTopY(S.level) + (S._sinkY[S.level] || 0);
+    if (y > S.H + bh * 2 || y < -bh * 3) return;
+    var px = sx(b.x), pw = b.w * S.W;
+    var r = Math.min(16, bh * 0.42);
+    var pop = Math.min(1, Math.max(0, (B.arena ? B.arena.t : 1) / 0.28));
+
+    // 무대 뒤 은은한 빛
+    ctx.save();
+    var g0 = ctx.createRadialGradient(px + pw / 2, y - bh * 0.2, 8, px + pw / 2, y - bh * 0.2, pw * 0.62);
+    g0.addColorStop(0, 'rgba(255,226,160,0.20)');
+    g0.addColorStop(1, 'rgba(255,226,160,0)');
+    ctx.fillStyle = g0;
+    ctx.fillRect(px - pw * 0.2, y - bh * 6, pw * 1.4, bh * 8);
+    ctx.restore();
+
+    ctx.save();
+    // 앞면 아래로 이어지는 두께(무대가 묵직하게)
+    var deep = bh * 0.62;
+    var gd = ctx.createLinearGradient(0, y + bh - 2, 0, y + bh + deep);
+    gd.addColorStop(0, '#3a2760');
+    gd.addColorStop(1, 'rgba(24,14,44,0)');
+    ctx.fillStyle = gd;
+    roundRect(ctx, px + 3, y + bh - 2, pw - 6, deep, r * 0.7); ctx.fill();
+    // 아래 받침(돌)
+    var g1 = ctx.createLinearGradient(0, y, 0, y + bh);
+    g1.addColorStop(0, '#6f4f9c');
+    g1.addColorStop(0.16, '#5a3d86');
+    g1.addColorStop(0.55, '#3f2a63');
+    g1.addColorStop(1, '#291a45');
+    ctx.fillStyle = g1;
+    roundRect(ctx, px, y, pw, bh, r); ctx.fill();
+
+    // 윗면(걷는 판)
+    var surfH = bh * 0.34;
+    var g2 = ctx.createLinearGradient(0, y, 0, y + surfH);
+    g2.addColorStop(0, '#f3e6ff');
+    g2.addColorStop(0.55, '#d9c2f6');
+    g2.addColorStop(1, '#a882d8');
+    ctx.fillStyle = g2;
+    roundRect(ctx, px + 1.5, y + 1.5, pw - 3, surfH, Math.max(4, r * 0.75)); ctx.fill();
+
+    // 금빛 테두리
+    ctx.strokeStyle = 'rgba(255,214,120,.9)';
+    ctx.lineWidth = Math.max(1.4, bh * 0.035);
+    ctx.beginPath();
+    ctx.moveTo(px + 9, y + surfH);
+    ctx.lineTo(px + pw - 9, y + surfH);
+    ctx.stroke();
+
+    // 앞면 장식 — 금빛 못과 가운데 문양
+    ctx.save();
+    ctx.globalAlpha = 0.9;
+    var rivN = Math.max(3, Math.min(9, Math.round(pw / 74)));
+    for (var i = 0; i < rivN; i++){
+      var rx = px + pw * ((i + 0.5) / rivN);
+      ctx.fillStyle = 'rgba(255,214,120,.75)';
+      ctx.beginPath();
+      ctx.arc(rx, y + surfH + (bh - surfH) * 0.52, Math.max(1.6, bh * 0.045), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 가운데 ⚔ 표식
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 ' + (bh * 0.42).toFixed(1) + 'px system-ui, sans-serif';
+    ctx.globalAlpha = 0.32 * pop;
+    ctx.fillStyle = '#ffe6a8';
+    ctx.fillText('⚔', px + pw / 2, y + surfH + (bh - surfH) * 0.56);
+    ctx.restore();
+
+    // 양 끝 깃발
+    var flagCol = ['#ff8fb0', '#b58cff'];
+    for (var s = 0; s < 2; s++){
+      var ex = s === 0 ? px + Math.max(10, pw * 0.045) : px + pw - Math.max(10, pw * 0.045);
+      var poleH = bh * 1.15 * pop;
+      ctx.strokeStyle = 'rgba(255,240,205,.9)';
+      ctx.lineWidth = Math.max(1.4, bh * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(ex, y + surfH * 0.6);
+      ctx.lineTo(ex, y + surfH * 0.6 - poleH);
+      ctx.stroke();
+      var fx0 = s === 0 ? ex + 2 : ex - 2;
+      var dirF = s === 0 ? 1 : -1;
+      var flapV = Math.sin(S.time * 3 + s) * bh * 0.05;
+      ctx.fillStyle = flagCol[s];
+      ctx.beginPath();
+      ctx.moveTo(fx0, y + surfH * 0.6 - poleH + 1);
+      ctx.quadraticCurveTo(fx0 + dirF * bh * 0.34, y + surfH * 0.6 - poleH + bh * 0.10 + flapV,
+                           fx0 + dirF * bh * 0.42, y + surfH * 0.6 - poleH + bh * 0.30);
+      ctx.quadraticCurveTo(fx0 + dirF * bh * 0.26, y + surfH * 0.6 - poleH + bh * 0.30,
+                           fx0, y + surfH * 0.6 - poleH + bh * 0.30);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* ---------- 몬스터 그리기 도우미 ---------- */
+  function foeGrad(g, x0, y0, x1, y1, stops){
+    var gr = g.createLinearGradient(x0, y0, x1, y1);
+    for (var i = 0; i < stops.length; i++) gr.addColorStop(stops[i][0], stops[i][1]);
+    return gr;
+  }
+  function foeEll(g, x, y, rx, ry, rot){
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2);
+  }
+  function foeEye(g, x, y, rx, ry, glow, o){
+    g.save();
+    if (glow){
+      var gg = g.createRadialGradient(x, y, 0, x, y, rx * 3.2);
+      gg.addColorStop(0, glow);
+      gg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 0.85;
+      g.fillStyle = gg;
+      foeEll(g, x, y, rx * 3.2, ry * 3.2); g.fill();
+      g.globalAlpha = 1;
+      g.fillStyle = glow;
+      foeEll(g, x, y, rx, ry); g.fill();
+    } else {
+      g.fillStyle = '#ffffff';
+      foeEll(g, x, y, rx, ry); g.fill();
+      g.fillStyle = '#241a33';
+      foeEll(g, x + rx * 0.05, y + ry * 0.10, rx * 0.55, ry * 0.62); g.fill();
+      g.fillStyle = 'rgba(255,255,255,.95)';
+      foeEll(g, x - rx * 0.26, y - ry * 0.30, rx * 0.22, ry * 0.26); g.fill();
+    }
+    g.restore();
+  }
+  function foeHurt(g, o){
+    if (!o.hurt || o.hurt <= 0) return;
+    g.save();
+    g.globalAlpha = Math.min(0.62, o.hurt * 0.8);
+    var gg = g.createRadialGradient(0, -0.45, 0.02, 0, -0.45, 0.62);
+    gg.addColorStop(0, 'rgba(255,255,255,.95)');
+    gg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gg;
+    foeEll(g, 0, -0.45, 0.62, 0.62); g.fill();
+    g.restore();
+  }
+
+  /* ---------- 몬스터 9종 ---------- */
+  function foeSlime(g, t, o){
+    var wob = Math.sin(t * 2.4) * 0.035;
+    var sq = o.tele ? 0.14 : 0;
+    g.save();
+    g.scale(1 + wob - sq * 0.55, 1 - wob + sq);
+    g.beginPath();
+    g.moveTo(-0.40, 0);
+    g.bezierCurveTo(-0.45, -0.34, -0.31, -0.66, 0, -0.68);
+    g.bezierCurveTo(0.31, -0.66, 0.45, -0.34, 0.40, 0);
+    g.closePath();
+    g.fillStyle = foeGrad(g, 0, -0.68, 0, 0, [[0, '#e6fff0'], [0.42, o.c1], [1, o.c2]]);
+    g.fill();
+    g.lineWidth = 0.010;
+    g.strokeStyle = 'rgba(24,84,56,.35)';
+    g.stroke();
+    g.save();
+    g.globalAlpha = 0.42;
+    g.fillStyle = '#2e9b64';
+    foeEll(g, 0.08, -0.16, 0.17, 0.09); g.fill();
+    g.globalAlpha = 0.75;
+    g.fillStyle = '#ffffff';
+    foeEll(g, -0.17, -0.47, 0.075, 0.045, -0.5); g.fill();
+    g.globalAlpha = 0.5;
+    foeEll(g, -0.05, -0.58, 0.035, 0.022, -0.4); g.fill();
+    g.restore();
+    foeEye(g, -0.17, -0.37, 0.055, 0.062, null, o);
+    foeEye(g, -0.03, -0.38, 0.055, 0.062, null, o);
+    g.strokeStyle = 'rgba(18,70,48,.75)';
+    g.lineWidth = 0.012;
+    g.beginPath();
+    g.arc(-0.10, -0.27, 0.048, 0.25, Math.PI - 0.25);
+    g.stroke();
+    // 옆 방울
+    g.fillStyle = 'rgba(210,255,228,.75)';
+    foeEll(g, 0.20, -0.30, 0.035, 0.05); g.fill();
+    // 공격 예고 — 몸이 앞뒤로 까딱
+    if (o.tele) g.translate(-o.tele * 0.05, 0);
+    g.restore();
+  }
+  function foeBat(g, t, o){
+    var flap = Math.sin(t * 7.5) * 0.30 + (o.tele ? 0.25 : 0);
+    var lift = -0.10 + Math.sin(t * 3.1) * 0.02;
+    g.save();
+    g.translate(0, lift);
+    // 날개
+    for (var s = -1; s <= 1; s += 2){
+      g.save();
+      g.translate(s * 0.06, -0.44);
+      g.rotate(s * flap);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(s * 0.22, -0.30, s * 0.50, -0.20);
+      g.quadraticCurveTo(s * 0.40, -0.08, s * 0.36, -0.02);
+      g.quadraticCurveTo(s * 0.30, -0.10, s * 0.24, 0.02);
+      g.quadraticCurveTo(s * 0.18, -0.06, s * 0.10, 0.06);
+      g.quadraticCurveTo(s * 0.05, -0.02, 0, 0);
+      g.closePath();
+      g.fillStyle = foeGrad(g, 0, -0.2, 0, 0.06, [[0, '#5c4185'], [1, '#2a1a45']]);
+      g.fill();
+      g.strokeStyle = 'rgba(20,10,34,.55)';
+      g.lineWidth = 0.008;
+      g.stroke();
+      g.restore();
+    }
+    // 몸통
+    g.fillStyle = foeGrad(g, 0, -0.62, 0, -0.10, [[0, '#6a4b96'], [1, '#33204f']]);
+    foeEll(g, 0, -0.38, 0.21, 0.24); g.fill();
+    g.fillStyle = 'rgba(255,210,235,.35)';
+    foeEll(g, -0.05, -0.32, 0.11, 0.13); g.fill();
+    // 귀
+    for (var e = -1; e <= 1; e += 2){
+      g.beginPath();
+      g.moveTo(e * 0.06, -0.55);
+      g.lineTo(e * 0.14, -0.80);
+      g.lineTo(e * 0.19, -0.54);
+      g.closePath();
+      g.fillStyle = '#4a3166'; g.fill();
+      g.beginPath();
+      g.moveTo(e * 0.09, -0.57);
+      g.lineTo(e * 0.14, -0.74);
+      g.lineTo(e * 0.16, -0.56);
+      g.closePath();
+      g.fillStyle = 'rgba(240,150,190,.75)'; g.fill();
+    }
+    // 눈 (붉게 빛난다)
+    foeEye(g, -0.13, -0.41, 0.032, 0.040, '#ff5d6c', o);
+    foeEye(g, -0.01, -0.42, 0.032, 0.040, '#ff5d6c', o);
+    // 이빨
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(-0.12, -0.29); g.lineTo(-0.09, -0.21); g.lineTo(-0.06, -0.29); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-0.05, -0.29); g.lineTo(-0.02, -0.22); g.lineTo(0.01, -0.29); g.closePath(); g.fill();
+    // 발
+    g.strokeStyle = '#3a2659'; g.lineWidth = 0.014;
+    g.beginPath(); g.moveTo(-0.03, -0.16); g.lineTo(-0.05, -0.10); g.stroke();
+    g.beginPath(); g.moveTo(0.07, -0.16); g.lineTo(0.09, -0.10); g.stroke();
+    g.restore();
+  }
+  function foeMush(g, t, o){
+    var bob = Math.sin(t * 2.0) * 0.012;
+    g.save();
+    g.translate(0, bob);
+    // 몸통(버섯 줄기)
+    g.fillStyle = foeGrad(g, -0.16, -0.55, 0.16, 0, [[0, '#f7e6c8'], [1, '#c3a476']]);
+    g.beginPath();
+    g.moveTo(-0.15, -0.52);
+    g.quadraticCurveTo(-0.21, -0.26, -0.18, -0.02);
+    g.lineTo(0.18, -0.02);
+    g.quadraticCurveTo(0.21, -0.26, 0.15, -0.52);
+    g.closePath();
+    g.fill();
+    // 팔
+    g.strokeStyle = '#d8bd93'; g.lineWidth = 0.045; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-0.14, -0.34); g.quadraticCurveTo(-0.30, -0.30, -0.31, -0.16); g.stroke();
+    g.beginPath(); g.moveTo(0.14, -0.34); g.quadraticCurveTo(0.30, -0.30, 0.31, -0.16); g.stroke();
+    g.fillStyle = '#e8d0a8';
+    foeEll(g, -0.32, -0.14, 0.055, 0.05); g.fill();
+    foeEll(g, 0.32, -0.14, 0.055, 0.05); g.fill();
+    // 발
+    g.fillStyle = '#b99468';
+    foeEll(g, -0.10, -0.02, 0.075, 0.035); g.fill();
+    foeEll(g, 0.10, -0.02, 0.075, 0.035); g.fill();
+    // 얼굴
+    foeEye(g, -0.10, -0.38, 0.040, 0.048, null, o);
+    foeEye(g, 0.01, -0.39, 0.040, 0.048, null, o);
+    g.strokeStyle = 'rgba(90,50,30,.85)'; g.lineWidth = 0.016; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-0.15, -0.45); g.lineTo(-0.05, -0.42); g.stroke();
+    g.beginPath(); g.moveTo(0.06, -0.43); g.lineTo(-0.02, -0.46); g.stroke();
+    g.fillStyle = '#5a3320';
+    g.beginPath(); g.moveTo(-0.10, -0.28); g.quadraticCurveTo(-0.04, -0.22, 0.02, -0.28); g.closePath(); g.fill();
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(-0.07, -0.28); g.lineTo(-0.05, -0.22); g.lineTo(-0.03, -0.28); g.closePath(); g.fill();
+    // 갓(빨간 버섯)
+    g.beginPath();
+    g.moveTo(-0.40, -0.52);
+    g.bezierCurveTo(-0.42, -0.86, -0.20, -0.99, 0, -0.99);
+    g.bezierCurveTo(0.20, -0.99, 0.42, -0.86, 0.40, -0.52);
+    g.quadraticCurveTo(0.20, -0.46, 0, -0.46);
+    g.quadraticCurveTo(-0.20, -0.46, -0.40, -0.52);
+    g.closePath();
+    g.fillStyle = foeGrad(g, 0, -0.99, 0, -0.46, [[0, '#ff8f74'], [0.55, '#e8453c'], [1, '#a41f2a']]);
+    g.fill();
+    g.strokeStyle = 'rgba(90,10,20,.35)'; g.lineWidth = 0.009; g.stroke();
+    // 갓 점
+    g.fillStyle = 'rgba(255,248,235,.92)';
+    foeEll(g, -0.20, -0.72, 0.060, 0.048); g.fill();
+    foeEll(g, 0.02, -0.84, 0.052, 0.042); g.fill();
+    foeEll(g, 0.21, -0.70, 0.045, 0.037); g.fill();
+    foeEll(g, 0.12, -0.58, 0.030, 0.025); g.fill();
+    // 갓 아래 그늘
+    g.fillStyle = 'rgba(80,20,30,.22)';
+    g.beginPath();
+    g.moveTo(-0.40, -0.52);
+    g.quadraticCurveTo(0, -0.42, 0.40, -0.52);
+    g.quadraticCurveTo(0, -0.50, -0.40, -0.52);
+    g.closePath(); g.fill();
+    g.restore();
+  }
+  function foeScorp(g, t, o){
+    var sway = Math.sin(t * 2.6) * 0.02;
+    var tailP = o.tele ? 1 : 0;
+    g.save();
+    // 다리
+    g.strokeStyle = '#8a6320'; g.lineWidth = 0.026; g.lineCap = 'round';
+    for (var s = -1; s <= 1; s += 2){
+      for (var l = 0; l < 3; l++){
+        var bx = 0.02 + l * 0.11, by = -0.22;
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(bx + 0.05 * s, by + 0.10);
+        g.lineTo(bx + 0.11 * s, by + 0.20);
+        g.stroke();
+      }
+    }
+    // 몸통 마디
+    var segs = [[-0.10, -0.26, 0.17, 0.13], [0.06, -0.25, 0.16, 0.12], [0.22, -0.24, 0.14, 0.11]];
+    for (var i = 0; i < segs.length; i++){
+      var sg = segs[i];
+      g.fillStyle = foeGrad(g, 0, sg[1] - sg[3], 0, sg[1] + sg[3],
+                            [[0, '#f5dda4'], [0.6, o.c1], [1, o.c2]]);
+      foeEll(g, sg[0], sg[1], sg[2], sg[3]); g.fill();
+      g.strokeStyle = 'rgba(110,74,20,.35)'; g.lineWidth = 0.007; g.stroke();
+      g.fillStyle = 'rgba(120,80,25,.20)';
+      foeEll(g, sg[0], sg[1] + sg[3] * 0.35, sg[2] * 0.72, sg[3] * 0.22); g.fill();
+    }
+    // 등 돌기
+    g.fillStyle = 'rgba(140,96,30,.5)';
+    for (var d = 0; d < 3; d++){
+      g.beginPath();
+      g.moveTo(-0.02 + d * 0.09, -0.34);
+      g.lineTo(0.03 + d * 0.09, -0.42);
+      g.lineTo(0.07 + d * 0.09, -0.33);
+      g.closePath(); g.fill();
+    }
+    // 꼬리 — 등 위로 말려 올라간다
+    var tg = g.createLinearGradient(0.28, -0.30, 0.10, -0.86);
+    tg.addColorStop(0, o.c1); tg.addColorStop(1, o.c2);
+    g.strokeStyle = tg;
+    g.lineWidth = 0.075; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0.30, -0.28);
+    g.quadraticCurveTo(0.46, -0.50, 0.36, -0.70);
+    g.quadraticCurveTo(0.28, -0.86, 0.10 + sway * 2, -0.80 - tailP * 0.04);
+    g.stroke();
+    // 꼬리 침
+    g.fillStyle = '#7a1f2e';
+    g.beginPath();
+    g.moveTo(0.10 + sway * 2, -0.86 - tailP * 0.06);
+    g.lineTo(0.02 + sway * 2, -0.78 - tailP * 0.04);
+    g.lineTo(0.13 + sway * 2, -0.74);
+    g.closePath(); g.fill();
+    // 집게발 — 손바닥에서 두 갈래로 벌어진 집게
+    for (var c = 0; c < 2; c++){
+      var cy = -0.27 - c * 0.11, cx2 = -0.20 - c * 0.03;
+      g.strokeStyle = '#a8792a'; g.lineWidth = 0.034; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-0.10, cy + 0.03); g.lineTo(cx2 + 0.03, cy); g.stroke();
+      g.save();
+      g.translate(cx2, cy);
+      g.rotate(-0.22 + c * 0.40);
+      g.fillStyle = foeGrad(g, 0, -0.09, 0, 0.09, [[0, '#ffeec4'], [1, '#b98a30']]);
+      foeEll(g, 0, 0, 0.072, 0.056); g.fill();
+      g.strokeStyle = 'rgba(110,74,20,.55)'; g.lineWidth = 0.007;
+      foeEll(g, 0, 0, 0.072, 0.056); g.stroke();
+      g.fillStyle = '#f2d79c';
+      g.beginPath();
+      g.moveTo(-0.02, -0.035);
+      g.quadraticCurveTo(-0.17, -0.075, -0.20, -0.005);
+      g.quadraticCurveTo(-0.12, -0.012, -0.03, 0.012);
+      g.closePath(); g.fill();
+      g.beginPath();
+      g.moveTo(-0.02, 0.035);
+      g.quadraticCurveTo(-0.17, 0.075, -0.20, 0.010);
+      g.quadraticCurveTo(-0.12, 0.016, -0.03, -0.008);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(110,74,20,.45)'; g.lineWidth = 0.006;
+      g.beginPath();
+      g.moveTo(-0.02, -0.035); g.quadraticCurveTo(-0.17, -0.075, -0.20, -0.005);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(-0.02, 0.035); g.quadraticCurveTo(-0.17, 0.075, -0.20, 0.010);
+      g.stroke();
+      g.restore();
+    }
+    // 눈
+    foeEye(g, -0.17, -0.30, 0.026, 0.030, '#ffd166', o);
+    foeEye(g, -0.09, -0.31, 0.026, 0.030, '#ffd166', o);
+    g.restore();
+  }
+  function foeKnight(g, t, o){
+    var fl = Math.sin(t * 1.9) * 0.03;
+    g.save();
+    g.translate(0, -0.06 + fl);
+    // 혼령 잔상
+    g.save();
+    g.globalAlpha = 0.16;
+    g.fillStyle = '#8fd0ff';
+    g.beginPath();
+    g.moveTo(-0.24, -0.34); g.quadraticCurveTo(0, -0.52, 0.24, -0.34);
+    g.quadraticCurveTo(0.18, 0.02, 0, 0.10);
+    g.quadraticCurveTo(-0.18, 0.02, -0.24, -0.34);
+    g.fill();
+    g.restore();
+    // 망토(뒤)
+    g.fillStyle = foeGrad(g, 0, -0.72, 0, 0.10, [[0, '#2f4d80'], [1, '#16233c']]);
+    g.beginPath();
+    g.moveTo(0.02, -0.66);
+    g.quadraticCurveTo(0.34, -0.52, 0.30, 0.02);
+    g.quadraticCurveTo(0.20, -0.06, 0.12, 0.04);
+    g.quadraticCurveTo(0.06, -0.04, 0.02, 0.02);
+    g.closePath(); g.fill();
+    // 아래로 흐르는 혼령 자락
+    g.save();
+    g.globalAlpha = 0.75;
+    g.fillStyle = foeGrad(g, 0, -0.30, 0, 0.14, [[0, 'rgba(190,230,255,.85)'], [1, 'rgba(150,210,255,0)']]);
+    g.beginPath();
+    g.moveTo(-0.18, -0.30);
+    g.quadraticCurveTo(-0.20, 0.02, -0.06, 0.14);
+    g.quadraticCurveTo(0.02, 0.02, 0.02, 0.12);
+    g.quadraticCurveTo(0.12, 0.02, 0.14, 0.14);
+    g.quadraticCurveTo(0.20, 0.00, 0.18, -0.30);
+    g.closePath(); g.fill();
+    g.restore();
+    // 갑옷 몸통
+    g.fillStyle = foeGrad(g, 0, -0.58, 0, -0.10, [[0, '#dff0ff'], [0.5, '#9fc4e8'], [1, '#5b7fa8']]);
+    g.beginPath();
+    g.moveTo(-0.18, -0.56);
+    g.quadraticCurveTo(-0.24, -0.34, -0.16, -0.14);
+    g.lineTo(0.16, -0.14);
+    g.quadraticCurveTo(0.24, -0.34, 0.18, -0.56);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(40,70,110,.45)'; g.lineWidth = 0.009; g.stroke();
+    // 가슴 보석
+    g.save();
+    g.globalAlpha = 0.9;
+    g.fillStyle = '#6fe8ff';
+    g.beginPath(); g.moveTo(0, -0.46); g.lineTo(0.045, -0.38); g.lineTo(0, -0.30); g.lineTo(-0.045, -0.38); g.closePath(); g.fill();
+    g.restore();
+    // 어깨 갑주
+    g.fillStyle = foeGrad(g, 0, -0.62, 0, -0.48, [[0, '#f2fbff'], [1, '#8fb4d8']]);
+    foeEll(g, -0.20, -0.55, 0.085, 0.070, -0.3); g.fill();
+    foeEll(g, 0.20, -0.55, 0.085, 0.070, 0.3); g.fill();
+    // 검 — 앞쪽으로 비껴 든다
+    g.save();
+    g.translate(-0.22, -0.30);
+    g.rotate(-0.55 + (o.tele ? -0.25 : 0));
+    g.fillStyle = foeGrad(g, 0, -0.30, 0, 0.30, [[0, '#ffffff'], [0.5, '#cfe6ff'], [1, '#8fb4d8']]);
+    g.beginPath();
+    g.moveTo(-0.022, 0);
+    g.lineTo(-0.016, -0.52);
+    g.lineTo(0, -0.58);
+    g.lineTo(0.016, -0.52);
+    g.lineTo(0.022, 0);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(60,90,130,.5)'; g.lineWidth = 0.007; g.stroke();
+    g.fillStyle = '#c9a24a';
+    roundRect(g, -0.075, -0.02, 0.15, 0.035, 0.015); g.fill();
+    g.fillStyle = '#4a3a2a';
+    roundRect(g, -0.018, 0.012, 0.036, 0.10, 0.012); g.fill();
+    g.restore();
+    // 투구
+    g.fillStyle = foeGrad(g, 0, -0.88, 0, -0.58, [[0, '#f4fbff'], [0.55, '#b9d6f0'], [1, '#7898bd']]);
+    g.beginPath();
+    g.moveTo(-0.15, -0.60);
+    g.quadraticCurveTo(-0.17, -0.86, 0, -0.90);
+    g.quadraticCurveTo(0.17, -0.86, 0.15, -0.60);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(50,80,120,.4)'; g.lineWidth = 0.008; g.stroke();
+    // 깃 장식
+    g.fillStyle = '#7ad0ff';
+    g.beginPath();
+    g.moveTo(0.02, -0.88);
+    g.quadraticCurveTo(0.16, -1.02, 0.10, -0.80);
+    g.quadraticCurveTo(0.06, -0.84, 0.02, -0.88);
+    g.fill();
+    // 바이저 — 푸른 빛
+    g.save();
+    g.globalAlpha = 0.95;
+    g.fillStyle = '#16243a';
+    roundRect(g, -0.125, -0.79, 0.25, 0.075, 0.03); g.fill();
+    var vg = g.createLinearGradient(-0.12, 0, 0.12, 0);
+    vg.addColorStop(0, 'rgba(120,230,255,.15)');
+    vg.addColorStop(0.5, '#9ff0ff');
+    vg.addColorStop(1, 'rgba(120,230,255,.15)');
+    g.fillStyle = vg;
+    roundRect(g, -0.11, -0.775, 0.22, 0.038, 0.018); g.fill();
+    g.restore();
+    g.restore();
+  }
+  function foeGolem(g, t, o){
+    var br = Math.sin(t * 1.6) * 0.012;
+    g.save();
+    g.translate(0, br);
+    // 몸통(바위 덩어리)
+    g.fillStyle = foeGrad(g, 0, -0.72, 0, -0.02, [[0, '#a9a39a'], [0.5, '#7d776e'], [1, '#4c4741']]);
+    g.beginPath();
+    g.moveTo(-0.30, -0.10);
+    g.lineTo(-0.34, -0.46);
+    g.lineTo(-0.16, -0.68);
+    g.lineTo(0.10, -0.66);
+    g.lineTo(0.30, -0.48);
+    g.lineTo(0.28, -0.10);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(30,26,22,.5)'; g.lineWidth = 0.010; g.stroke();
+    // 금 간 자리
+    g.strokeStyle = 'rgba(40,34,28,.55)'; g.lineWidth = 0.008;
+    g.beginPath(); g.moveTo(-0.12, -0.58); g.lineTo(-0.04, -0.40); g.lineTo(-0.12, -0.26); g.stroke();
+    g.beginPath(); g.moveTo(0.14, -0.54); g.lineTo(0.08, -0.34); g.stroke();
+    // 이끼
+    g.fillStyle = 'rgba(110,160,90,.55)';
+    foeEll(g, -0.22, -0.20, 0.07, 0.04); g.fill();
+    foeEll(g, 0.16, -0.12, 0.05, 0.03); g.fill();
+    // 팔
+    for (var s = -1; s <= 1; s += 2){
+      g.save();
+      g.translate(s * 0.30, -0.46);
+      g.rotate(s * (0.12 + (o.tele ? 0.30 : 0)));
+      g.fillStyle = foeGrad(g, 0, -0.06, 0, 0.34, [[0, '#9a948b'], [1, '#575049']]);
+      roundRect(g, -0.075, -0.04, 0.15, 0.26, 0.05); g.fill();
+      g.strokeStyle = 'rgba(30,26,22,.45)'; g.lineWidth = 0.008; g.stroke();
+      g.fillStyle = foeGrad(g, 0, 0.18, 0, 0.40, [[0, '#a9a39a'], [1, '#5d564e']]);
+      g.beginPath();
+      g.moveTo(-0.11, 0.18); g.lineTo(0.11, 0.18); g.lineTo(0.09, 0.34);
+      g.lineTo(-0.09, 0.34); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(30,26,22,.45)'; g.stroke();
+      g.restore();
+    }
+    // 머리
+    g.fillStyle = foeGrad(g, 0, -0.92, 0, -0.62, [[0, '#b3ada4'], [1, '#6a645c']]);
+    g.beginPath();
+    g.moveTo(-0.16, -0.66); g.lineTo(-0.12, -0.90); g.lineTo(0.12, -0.92);
+    g.lineTo(0.17, -0.66); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(30,26,22,.45)'; g.lineWidth = 0.009; g.stroke();
+    // 눈 — 파인 눈구멍 속에서 호박색으로 빛난다
+    g.fillStyle = 'rgba(22,18,14,.62)';
+    foeEll(g, -0.068, -0.805, 0.034, 0.026); g.fill();
+    foeEll(g, 0.068, -0.805, 0.034, 0.026); g.fill();
+    var eg = g.createRadialGradient(0, -0.805, 0.005, 0, -0.805, 0.17);
+    eg.addColorStop(0, 'rgba(255,200,90,.55)');
+    eg.addColorStop(1, 'rgba(255,200,90,0)');
+    g.fillStyle = eg;
+    foeEll(g, 0, -0.805, 0.17, 0.10); g.fill();
+    g.fillStyle = '#ffd277';
+    foeEll(g, -0.068, -0.805, 0.018, 0.014); g.fill();
+    foeEll(g, 0.068, -0.805, 0.018, 0.014); g.fill();
+    // 입 자리 — 금 간 틈
+    g.strokeStyle = 'rgba(40,34,28,.55)'; g.lineWidth = 0.008;
+    g.beginPath(); g.moveTo(-0.05, -0.735); g.lineTo(-0.01, -0.72); g.lineTo(0.05, -0.73); g.stroke();
+    // 발
+    g.fillStyle = '#514b44';
+    roundRect(g, -0.24, -0.05, 0.16, 0.07, 0.03); g.fill();
+    roundRect(g, 0.08, -0.05, 0.16, 0.07, 0.03); g.fill();
+    g.restore();
+  }
+  function foeMage(g, t, o){
+    var fl = Math.sin(t * 1.8) * 0.02;
+    g.save();
+    g.translate(0, fl);
+    // 로브
+    g.fillStyle = foeGrad(g, 0, -0.62, 0, 0.02, [[0, '#8a4fd0'], [0.55, '#5b2f96'], [1, '#2c1449']]);
+    g.beginPath();
+    g.moveTo(-0.34, 0.02);
+    g.quadraticCurveTo(-0.26, -0.34, -0.10, -0.56);
+    g.lineTo(0.10, -0.56);
+    g.quadraticCurveTo(0.26, -0.34, 0.34, 0.02);
+    g.quadraticCurveTo(0, 0.08, -0.34, 0.02);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(220,180,255,.35)'; g.lineWidth = 0.009; g.stroke();
+    // 로브 금장식
+    g.fillStyle = 'rgba(255,206,110,.85)';
+    roundRect(g, -0.06, -0.40, 0.12, 0.28, 0.03); g.fill();
+    // 지팡이
+    g.save();
+    g.translate(0.30, -0.06);
+    g.rotate(0.10);
+    g.fillStyle = '#6b4a2a';
+    roundRect(g, -0.014, -0.86, 0.028, 0.90, 0.012); g.fill();
+    var orb = 0.55 + 0.45 * Math.sin(t * 5);
+    var og = g.createRadialGradient(0, -0.92, 0.01, 0, -0.92, 0.18);
+    og.addColorStop(0, 'rgba(255,240,180,' + (0.95 * orb).toFixed(2) + ')');
+    og.addColorStop(0.45, 'rgba(255,150,60,' + (0.75 * orb).toFixed(2) + ')');
+    og.addColorStop(1, 'rgba(255,120,40,0)');
+    g.fillStyle = og;
+    foeEll(g, 0, -0.92, 0.18, 0.18); g.fill();
+    g.fillStyle = '#ffe9a8';
+    foeEll(g, 0, -0.92, 0.045, 0.045); g.fill();
+    g.restore();
+    // 손
+    g.fillStyle = '#f0d0a0';
+    foeEll(g, 0.26, -0.24, 0.045, 0.05); g.fill();
+    foeEll(g, -0.24, -0.26, 0.045, 0.05); g.fill();
+    // 호박 머리
+    g.save();
+    g.translate(0, -0.66);
+    var pg = g.createRadialGradient(-0.05, -0.06, 0.02, 0, -0.02, 0.26);
+    pg.addColorStop(0, '#ffc46b');
+    pg.addColorStop(0.55, o.c1);
+    pg.addColorStop(1, '#b4561a');
+    g.fillStyle = pg;
+    foeEll(g, 0, -0.02, 0.24, 0.20); g.fill();
+    g.strokeStyle = 'rgba(150,70,10,.55)'; g.lineWidth = 0.012; g.stroke();
+    // 골
+    g.strokeStyle = 'rgba(160,80,15,.45)'; g.lineWidth = 0.008;
+    g.beginPath(); g.moveTo(-0.09, -0.19); g.quadraticCurveTo(-0.13, -0.02, -0.09, 0.15); g.stroke();
+    g.beginPath(); g.moveTo(0.09, -0.19); g.quadraticCurveTo(0.13, -0.02, 0.09, 0.15); g.stroke();
+    // 꼭지
+    g.fillStyle = '#6b7a2a';
+    roundRect(g, -0.02, -0.26, 0.045, 0.08, 0.015); g.fill();
+    // 새겨진 얼굴 — 노랗게 빛난다
+    g.save();
+    g.globalAlpha = 0.95;
+    g.fillStyle = '#ffe36a';
+    g.beginPath(); g.moveTo(-0.15, -0.09); g.lineTo(-0.04, -0.10); g.lineTo(-0.09, -0.01); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0.13, -0.09); g.lineTo(0.02, -0.10); g.lineTo(0.07, -0.01); g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(-0.10, 0.07); g.lineTo(0.10, 0.07); g.lineTo(0.06, 0.13); g.lineTo(0.02, 0.08);
+    g.lineTo(-0.02, 0.14); g.lineTo(-0.06, 0.08); g.closePath(); g.fill();
+    g.restore();
+    g.restore();
+    // 마법사 모자
+    g.fillStyle = foeGrad(g, 0, -1.10, 0, -0.78, [[0, '#7b3fd0'], [1, '#3d1a6b']]);
+    g.beginPath();
+    g.moveTo(-0.24, -0.82);
+    g.quadraticCurveTo(-0.02, -0.86, 0.24, -0.82);
+    g.quadraticCurveTo(0.16, -0.98, 0.02, -1.22);
+    g.quadraticCurveTo(-0.02, -1.00, -0.24, -0.82);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,214,120,.5)'; g.lineWidth = 0.010; g.stroke();
+    // 모자 별
+    g.fillStyle = '#ffe36a';
+    g.save();
+    g.translate(0.03, -1.02);
+    g.beginPath();
+    for (var k = 0; k < 10; k++){
+      var ang = -Math.PI / 2 + k * Math.PI / 5;
+      var rr = (k % 2 === 0) ? 0.038 : 0.016;
+      g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+    }
+    g.closePath(); g.fill();
+    g.restore();
+    g.restore();
+  }
+  function foeIce(g, t, o){
+    var fl = Math.sin(t * 1.5) * 0.025;
+    var spin = t * 0.9;
+    g.save();
+    g.translate(0, -0.10 + fl);
+    // 핵 — 밝은 얼음 빛
+    var cg = g.createRadialGradient(0, -0.42, 0.02, 0, -0.42, 0.34);
+    cg.addColorStop(0, 'rgba(255,255,255,.98)');
+    cg.addColorStop(0.35, 'rgba(190,245,255,.85)');
+    cg.addColorStop(1, 'rgba(120,200,240,0)');
+    g.fillStyle = cg;
+    foeEll(g, 0, -0.42, 0.34, 0.34); g.fill();
+    // 몸 — 얼음 결정
+    g.fillStyle = foeGrad(g, 0, -0.78, 0, -0.06, [[0, '#f0fdff'], [0.5, o.c1], [1, o.c2]]);
+    g.beginPath();
+    g.moveTo(0, -0.82);
+    g.lineTo(0.16, -0.56);
+    g.lineTo(0.12, -0.22);
+    g.lineTo(0, -0.04);
+    g.lineTo(-0.12, -0.22);
+    g.lineTo(-0.16, -0.56);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.010; g.stroke();
+    // 결정 면
+    g.save();
+    g.globalAlpha = 0.55;
+    g.fillStyle = '#ffffff';
+    g.beginPath();
+    g.moveTo(0, -0.82); g.lineTo(-0.16, -0.56); g.lineTo(0, -0.34); g.closePath(); g.fill();
+    g.restore();
+    g.save();
+    g.globalAlpha = 0.30;
+    g.fillStyle = '#2f7fa8';
+    g.beginPath();
+    g.moveTo(0, -0.34); g.lineTo(0.16, -0.56); g.lineTo(0.12, -0.22); g.closePath(); g.fill();
+    g.restore();
+    // 옆 결정들
+    for (var s = -1; s <= 1; s += 2){
+      g.save();
+      g.translate(s * 0.22, -0.34);
+      g.rotate(s * 0.45);
+      g.fillStyle = 'rgba(200,245,255,.85)';
+      g.beginPath();
+      g.moveTo(0, -0.20); g.lineTo(0.055, 0); g.lineTo(0, 0.16); g.lineTo(-0.055, 0);
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 0.007; g.stroke();
+      g.restore();
+    }
+    // 눈 — 하얗게 빛난다
+    foeEye(g, -0.075, -0.50, 0.026, 0.030, '#d8fbff', o);
+    foeEye(g, 0.030, -0.50, 0.026, 0.030, '#d8fbff', o);
+    // 입
+    g.strokeStyle = 'rgba(120,200,230,.8)'; g.lineWidth = 0.010;
+    g.beginPath(); g.arc(-0.02, -0.40, 0.035, 0.2, Math.PI - 0.2); g.stroke();
+    // 떠도는 눈꽃
+    for (var k = 0; k < 5; k++){
+      var a2 = spin + k * 1.257;
+      var rr = 0.30 + 0.05 * Math.sin(t * 2 + k);
+      var px = Math.cos(a2) * rr, py = -0.42 + Math.sin(a2) * rr * 0.55;
+      g.save();
+      g.globalAlpha = 0.55 + 0.35 * Math.sin(t * 3 + k);
+      g.fillStyle = '#eafcff';
+      g.beginPath(); g.arc(px, py, 0.016, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+  function foeDragon(g, t, o){
+    var br = Math.sin(t * 1.4) * 0.014;
+    var wing = Math.sin(t * 3.2) * 0.14 + (o.tele ? 0.25 : 0);
+    g.save();
+    g.translate(0, br);
+    // 날개
+    for (var s = -1; s <= 1; s += 2){
+      g.save();
+      g.translate(s * 0.08, -0.56);
+      g.rotate(s * (0.15 + wing));
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(s * 0.30, -0.34, s * 0.56, -0.24);
+      g.quadraticCurveTo(s * 0.44, -0.06, s * 0.40, 0.02);
+      g.quadraticCurveTo(s * 0.30, -0.10, s * 0.22, 0.04);
+      g.quadraticCurveTo(s * 0.14, -0.06, s * 0.04, 0.08);
+      g.closePath();
+      g.fillStyle = foeGrad(g, 0, -0.34, 0, 0.08, [[0, '#3a2360'], [1, '#180c2e']]);
+      g.fill();
+      g.strokeStyle = 'rgba(190,130,255,.35)'; g.lineWidth = 0.008; g.stroke();
+      g.restore();
+    }
+    // 꼬리
+    g.strokeStyle = o.c2; g.lineWidth = 0.075; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(0.18, -0.18);
+    g.quadraticCurveTo(0.46, -0.12, 0.42, -0.02);
+    g.stroke();
+    g.fillStyle = o.c1;
+    g.beginPath();
+    g.moveTo(0.42, -0.08); g.lineTo(0.54, -0.02); g.lineTo(0.42, 0.03); g.closePath(); g.fill();
+    // 몸통
+    g.fillStyle = foeGrad(g, 0, -0.62, 0, -0.02, [[0, o.c1], [0.55, o.c2], [1, '#140826']]);
+    g.beginPath();
+    g.moveTo(-0.16, -0.02);
+    g.quadraticCurveTo(-0.24, -0.34, -0.10, -0.56);
+    g.quadraticCurveTo(0.10, -0.66, 0.22, -0.40);
+    g.quadraticCurveTo(0.26, -0.12, 0.16, -0.02);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(200,140,255,.30)'; g.lineWidth = 0.008; g.stroke();
+    // 배 — 밝은 비늘
+    g.save();
+    g.globalAlpha = 0.5;
+    g.fillStyle = '#c9a6ff';
+    g.beginPath();
+    g.moveTo(-0.14, -0.10);
+    g.quadraticCurveTo(-0.18, -0.34, -0.06, -0.50);
+    g.quadraticCurveTo(-0.02, -0.30, -0.04, -0.10);
+    g.closePath(); g.fill();
+    g.restore();
+    // 가슴 빛
+    var hg = g.createRadialGradient(-0.10, -0.34, 0.01, -0.10, -0.34, 0.20);
+    hg.addColorStop(0, 'rgba(255,160,255,.55)');
+    hg.addColorStop(1, 'rgba(255,120,255,0)');
+    g.fillStyle = hg;
+    foeEll(g, -0.10, -0.34, 0.20, 0.20); g.fill();
+    // 목과 머리
+    g.fillStyle = foeGrad(g, 0, -1.00, 0, -0.50, [[0, o.c1], [1, o.c2]]);
+    g.beginPath();
+    g.moveTo(-0.06, -0.52);
+    g.quadraticCurveTo(-0.20, -0.72, -0.24, -0.88);
+    g.quadraticCurveTo(-0.10, -0.96, 0.02, -0.86);
+    g.quadraticCurveTo(0.02, -0.66, 0.04, -0.52);
+    g.closePath(); g.fill();
+    // 머리
+    g.save();
+    g.translate(-0.26, -0.92);
+    g.beginPath();
+    g.moveTo(0.06, 0.06);
+    g.quadraticCurveTo(-0.10, 0.08, -0.20, -0.02);
+    g.quadraticCurveTo(-0.24, -0.10, -0.12, -0.14);
+    g.quadraticCurveTo(0.02, -0.16, 0.09, -0.06);
+    g.closePath();
+    g.fillStyle = foeGrad(g, 0, -0.16, 0, 0.08, [[0, o.c1], [1, o.c2]]);
+    g.fill();
+    g.strokeStyle = 'rgba(200,140,255,.35)'; g.lineWidth = 0.007; g.stroke();
+    // 뿔
+    g.fillStyle = '#e6d2ff';
+    g.beginPath();
+    g.moveTo(0.02, -0.12); g.quadraticCurveTo(0.16, -0.24, 0.20, -0.10); g.closePath(); g.fill();
+    g.beginPath();
+    g.moveTo(0.08, -0.08); g.quadraticCurveTo(0.24, -0.12, 0.22, 0.00); g.closePath(); g.fill();
+    // 눈 — 마젠타로 빛난다
+    foeEye(g, -0.10, -0.06, 0.026, 0.018, '#ff7bff', o);
+    // 이빨
+    g.fillStyle = '#ffffff';
+    g.beginPath(); g.moveTo(-0.16, -0.02); g.lineTo(-0.14, 0.04); g.lineTo(-0.11, -0.02); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(-0.10, -0.02); g.lineTo(-0.08, 0.03); g.lineTo(-0.05, -0.02); g.closePath(); g.fill();
+    // 콧김
+    if (o.tele){
+      g.save();
+      g.globalAlpha = 0.35;
+      g.fillStyle = '#ff9bff';
+      foeEll(g, -0.26, 0.00, 0.05, 0.03); g.fill();
+      g.restore();
+    }
+    g.restore();
+    // 등 가시
+    g.fillStyle = 'rgba(255,170,255,.7)';
+    for (var i = 0; i < 3; i++){
+      g.beginPath();
+      g.moveTo(0.02 + i * 0.01, -0.60 + i * 0.14);
+      g.lineTo(0.10 + i * 0.02, -0.66 + i * 0.14);
+      g.lineTo(0.08 + i * 0.01, -0.54 + i * 0.14);
+      g.closePath(); g.fill();
+    }
+    // 발
+    g.fillStyle = o.c2;
+    roundRect(g, -0.16, -0.06, 0.14, 0.07, 0.03); g.fill();
+    roundRect(g, 0.06, -0.06, 0.14, 0.07, 0.03); g.fill();
+    g.restore();
+  }
+
+  /* 10레벨(1000층) 끝판 최종보스 — 겹겹 마법진·여섯 날개·왕관·별빛 번개 오라 */
+  function foeFinal(g, t, o){
+    var hover = -0.08 + Math.sin(t * 1.25) * 0.03;
+    var tg = o.tele || 0;
+    var i, k, a, rr, px, py;
+    g.save();
+    g.translate(0, hover);
+
+    // 아래로 퍼지는 빛기둥
+    var beam = g.createLinearGradient(0, -1.20, 0, 0.14);
+    beam.addColorStop(0, 'rgba(255,236,170,0)');
+    beam.addColorStop(0.42, 'rgba(214,172,255,' + (0.30 + tg * 0.16).toFixed(2) + ')');
+    beam.addColorStop(1, 'rgba(140,90,240,0)');
+    g.fillStyle = beam;
+    g.beginPath();
+    g.moveTo(-0.30, 0.14); g.lineTo(-0.52, -1.20); g.lineTo(0.52, -1.20); g.lineTo(0.30, 0.14);
+    g.closePath(); g.fill();
+
+    // 맴돌며 겹치는 마법진 3겹
+    for (var c = 0; c < 3; c++){
+      var ry = -0.34 - c * 0.11;
+      var rx = 0.70 - c * 0.10;
+      var spin = t * (0.55 - c * 0.13) * (c % 2 ? -1 : 1);
+      g.save();
+      g.translate(0, ry);
+      g.rotate(Math.sin(t * 0.4 + c) * 0.05);
+      g.strokeStyle = c === 0 ? 'rgba(255,214,120,.85)' : (c === 1 ? 'rgba(200,160,255,.80)' : 'rgba(255,248,214,.95)');
+      g.lineWidth = 0.014;
+      g.beginPath(); g.ellipse(0, 0, rx, rx * 0.40, 0, 0, Math.PI * 2); g.stroke();
+      // 룬 눈금
+      for (i = 0; i < 14; i++){
+        a = spin + i * (Math.PI * 2 / 14);
+        px = Math.cos(a) * rx; py = Math.sin(a) * rx * 0.40;
+        g.save();
+        g.translate(px, py);
+        g.rotate(a);
+        g.fillStyle = 'rgba(255,244,196,.98)';
+        g.fillRect(-0.016, -0.016, 0.032, 0.032);
+        g.restore();
+      }
+      g.restore();
+    }
+    // 한 번씩 퍼지는 빛의 고리
+    var ring = (t * 0.6) % 1;
+    g.save();
+    g.globalAlpha = 0.55 * (1 - ring);
+    g.strokeStyle = '#ffe9a8';
+    g.lineWidth = 0.014;
+    g.beginPath(); g.ellipse(0, -0.36, 0.24 + ring * 0.52, (0.24 + ring * 0.52) * 0.40, 0, 0, Math.PI * 2); g.stroke();
+    g.restore();
+
+    // 빛의 날개 3쌍 — 어두운 막 위에 날카로운 빛깃
+    for (var s = -1; s <= 1; s += 2){
+      // 날개 뒤 어두운 막(하늘과 확실히 갈라지게)
+      g.save();
+      g.globalAlpha = 0.34;
+      g.fillStyle = '#2a1250';
+      g.beginPath();
+      g.moveTo(s * 0.04, -0.52);
+      g.quadraticCurveTo(s * 0.52, -0.92, s * 0.78, -0.60);
+      g.quadraticCurveTo(s * 0.50, -0.34, s * 0.04, -0.40);
+      g.closePath(); g.fill();
+      g.restore();
+      for (var w = 0; w < 3; w++){
+        var ang = (-0.34 + w * 0.34) * s + Math.sin(t * 1.8 + w * 1.1) * 0.05;
+        var wl = 0.78 - w * 0.10;
+        g.save();
+        g.translate(s * 0.05, -0.64 + w * 0.10);
+        g.rotate(s * ang);
+        // 깃 세 장
+        for (var f = 0; f < 3; f++){
+          var fl = wl * (1 - f * 0.19);
+          var ft = 0.030 + f * 0.022;
+          var wg = g.createLinearGradient(0, 0, s * fl, -fl * 0.52);
+          wg.addColorStop(0, 'rgba(255,255,252,.99)');
+          wg.addColorStop(0.30, 'rgba(240,226,255,.94)');
+          wg.addColorStop(0.72, 'rgba(190,146,255,.70)');
+          wg.addColorStop(1, 'rgba(150,100,245,0)');
+          g.fillStyle = wg;
+          g.beginPath();
+          g.moveTo(0, ft * 0.4);
+          g.quadraticCurveTo(s * fl * 0.50, -fl * 0.44 - ft * 0.6, s * fl, -fl * 0.54 - ft * 0.8);
+          g.quadraticCurveTo(s * fl * 0.46, -fl * 0.12 + ft, 0, ft * 1.5);
+          g.closePath(); g.fill();
+          g.strokeStyle = 'rgba(255,252,235,.92)';
+          g.lineWidth = 0.009;
+          g.beginPath();
+          g.moveTo(0, ft * 0.4);
+          g.quadraticCurveTo(s * fl * 0.50, -fl * 0.44 - ft * 0.6, s * fl, -fl * 0.54 - ft * 0.8);
+          g.stroke();
+        }
+        g.restore();
+      }
+    }
+
+    // 번개 오라
+    var flick = Math.sin(t * 21) + Math.sin(t * 7.3);
+    if (tg > 0 || flick > 1.05){
+      g.save();
+      g.strokeStyle = 'rgba(255,252,226,' + (0.75 + tg * 0.25).toFixed(2) + ')';
+      g.lineWidth = 0.018;
+      g.lineJoin = 'round';
+      g.shadowColor = 'rgba(200,150,255,.9)';
+      g.shadowBlur = 0.10;
+      for (i = 0; i < 2; i++){
+        var bx = i === 0 ? -0.50 : 0.48;
+        var by = -0.22 - i * 0.24;
+        var d = i === 0 ? -1 : 1;
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(bx + 0.06 * d, by - 0.14);
+        g.lineTo(bx - 0.04 * d, by - 0.27);
+        g.lineTo(bx + 0.07 * d, by - 0.42);
+        g.stroke();
+      }
+      g.restore();
+    }
+
+    // 등 뒤 망토 — 아래로 넓게 퍼져 덩치가 커 보이게
+    g.save();
+    g.fillStyle = foeGrad(g, 0, -0.70, 0, 0.16, [[0, 'rgba(58,30,110,.96)'], [0.55, 'rgba(34,16,68,.96)'], [1, 'rgba(16,7,34,.92)']]);
+    g.beginPath();
+    g.moveTo(-0.20, -0.62);
+    g.quadraticCurveTo(-0.52, -0.30, -0.46, 0.16);
+    g.lineTo(-0.20, 0.06);
+    g.lineTo(0.02, 0.14);
+    g.lineTo(0.22, 0.05);
+    g.lineTo(0.46, 0.16);
+    g.quadraticCurveTo(0.52, -0.30, 0.20, -0.62);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(198,160,255,.45)';
+    g.lineWidth = 0.008;
+    g.stroke();
+    g.restore();
+    // 몸(긴 로브) — 어두운 보랏빛에 테두리 빛
+    g.fillStyle = foeGrad(g, 0, -0.74, 0, 0.12, [[0, '#5a3a9e'], [0.45, '#31195e'], [1, '#120726']]);
+    g.beginPath();
+    g.moveTo(-0.31, 0.12);
+    g.quadraticCurveTo(-0.37, -0.26, -0.22, -0.60);
+    g.quadraticCurveTo(0, -0.78, 0.22, -0.60);
+    g.quadraticCurveTo(0.37, -0.26, 0.31, 0.12);
+    g.quadraticCurveTo(0, 0.20, -0.31, 0.12);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(206,176,255,.85)';
+    g.lineWidth = 0.011;
+    g.stroke();
+    // 왼쪽 가장자리 빛(입체감)
+    g.save();
+    g.beginPath();
+    g.moveTo(-0.31, 0.12);
+    g.quadraticCurveTo(-0.37, -0.26, -0.22, -0.60);
+    g.strokeStyle = 'rgba(226,206,255,.85)';
+    g.lineWidth = 0.016;
+    g.stroke();
+    g.restore();
+    // 로브 아래 빛 테두리
+    g.strokeStyle = 'rgba(255,224,150,.95)';
+    g.lineWidth = 0.014;
+    g.beginPath(); g.moveTo(-0.31, 0.12); g.quadraticCurveTo(0, 0.20, 0.31, 0.12); g.stroke();
+    // 로브 세로 금선
+    for (i = -1; i <= 1; i++){
+      g.strokeStyle = i === 0 ? 'rgba(255,226,150,.55)' : 'rgba(200,166,255,.45)';
+      g.lineWidth = 0.007;
+      g.beginPath();
+      g.moveTo(i * 0.09, -0.56 + Math.abs(i) * 0.05);
+      g.quadraticCurveTo(i * 0.13, -0.20, i * 0.15, 0.10);
+      g.stroke();
+    }
+    // 허리 띠
+    g.fillStyle = 'rgba(255,214,120,.85)';
+    roundRect(g, -0.20, -0.20, 0.40, 0.035, 0.017); g.fill();
+    // 높은 깃(목 뒤)
+    g.fillStyle = foeGrad(g, 0, -1.02, 0, -0.62, [[0, '#3a2170'], [1, '#170b30']]);
+    g.beginPath();
+    g.moveTo(-0.26, -0.62);
+    g.quadraticCurveTo(-0.30, -0.92, -0.10, -0.99);
+    g.lineTo(0.10, -0.99);
+    g.quadraticCurveTo(0.30, -0.92, 0.26, -0.62);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,220,150,.55)';
+    g.lineWidth = 0.008;
+    g.stroke();
+    // 어깨 갑주와 가시
+    for (i = -1; i <= 1; i += 2){
+      g.fillStyle = foeGrad(g, 0, -0.74, 0, -0.54, [[0, '#e2d0ff'], [0.55, '#8a68cc'], [1, '#3a2264']]);
+      g.beginPath();
+      g.ellipse(i * 0.25, -0.62, 0.105, 0.070, i * 0.35, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = 'rgba(255,240,200,.6)'; g.lineWidth = 0.008; g.stroke();
+      // 가시
+      g.fillStyle = '#e8d8ff';
+      g.beginPath();
+      g.moveTo(i * 0.30, -0.66);
+      g.quadraticCurveTo(i * 0.44, -0.82, i * 0.36, -0.58);
+      g.closePath(); g.fill();
+    }
+    // 팔과 손톱
+    for (i = -1; i <= 1; i += 2){
+      g.strokeStyle = foeGrad(g, 0, -0.60, 0, -0.20, [[0, '#402878'], [1, '#1a0d34']]);
+      g.lineWidth = 0.062;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(i * 0.24, -0.58);
+      g.quadraticCurveTo(i * 0.40, -0.42, i * 0.36, -0.24);
+      g.stroke();
+      g.strokeStyle = 'rgba(206,176,255,.45)';
+      g.lineWidth = 0.012;
+      g.beginPath();
+      g.moveTo(i * 0.24, -0.58);
+      g.quadraticCurveTo(i * 0.40, -0.42, i * 0.36, -0.24);
+      g.stroke();
+      g.fillStyle = '#3a2268';
+      foeEll(g, i * 0.36, -0.21, 0.055, 0.048); g.fill();
+      g.strokeStyle = 'rgba(255,226,160,.95)';
+      g.lineWidth = 0.014;
+      for (k = -1; k <= 1; k++){
+        g.beginPath();
+        g.moveTo(i * 0.36 + k * 0.018, -0.19);
+        g.lineTo(i * 0.36 + k * 0.030, -0.11);
+        g.stroke();
+      }
+    }
+    // 가슴 별 — 빛의 핵
+    var core = 0.72 + 0.28 * Math.sin(t * 4.2);
+    var cg = g.createRadialGradient(-0.02, -0.42, 0.01, -0.02, -0.42, 0.30);
+    cg.addColorStop(0, 'rgba(255,255,255,.99)');
+    cg.addColorStop(0.20, 'rgba(255,236,164,' + (0.97 * core).toFixed(2) + ')');
+    cg.addColorStop(0.55, 'rgba(196,130,255,' + (0.60 * core).toFixed(2) + ')');
+    cg.addColorStop(1, 'rgba(140,80,240,0)');
+    g.fillStyle = cg;
+    foeEll(g, -0.02, -0.42, 0.30, 0.30); g.fill();
+    g.save();
+    g.translate(-0.02, -0.42);
+    g.rotate(t * 0.7);
+    g.fillStyle = 'rgba(255,255,240,.98)';
+    g.beginPath();
+    for (k = 0; k < 8; k++){
+      a = k * Math.PI / 4;
+      rr = (k % 2 === 0) ? 0.110 : 0.034;
+      g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    g.closePath(); g.fill();
+    g.restore();
+
+    // 머리 — 가면 투구 (몸과 나뉘어 보이게 목 그늘)
+    g.save();
+    g.globalAlpha = 0.55;
+    g.fillStyle = '#0a0418';
+    foeEll(g, 0, -0.70, 0.15, 0.05); g.fill();
+    g.restore();
+    g.fillStyle = foeGrad(g, 0, -1.00, 0, -0.66, [[0, '#6a48b4'], [0.55, '#3a2170'], [1, '#150a2c']]);
+    g.beginPath();
+    g.moveTo(-0.16, -0.68);
+    g.quadraticCurveTo(-0.18, -0.95, 0, -1.00);
+    g.quadraticCurveTo(0.18, -0.95, 0.16, -0.68);
+    g.quadraticCurveTo(0, -0.64, -0.16, -0.68);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,224,170,.75)';
+    g.lineWidth = 0.009;
+    g.stroke();
+    // 이마 가운데 보석
+    g.fillStyle = '#ffd76e';
+    g.beginPath();
+    g.moveTo(0, -0.93); g.lineTo(0.024, -0.885); g.lineTo(0, -0.84); g.lineTo(-0.024, -0.885);
+    g.closePath(); g.fill();
+    // 눈 — 타오르는 금빛
+    g.save();
+    var egl = g.createRadialGradient(-0.065, -0.815, 0.005, -0.065, -0.815, 0.085);
+    egl.addColorStop(0, 'rgba(255,246,200,.95)');
+    egl.addColorStop(1, 'rgba(255,200,90,0)');
+    g.fillStyle = egl;
+    foeEll(g, -0.065, -0.815, 0.085, 0.060); g.fill();
+    foeEll(g, 0.045, -0.815, 0.085, 0.060); g.fill();
+    g.restore();
+    g.fillStyle = '#fff6cf';
+    g.beginPath(); g.ellipse(-0.065, -0.815, 0.036, 0.019, -0.16, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(0.045, -0.815, 0.036, 0.019, 0.16, 0, Math.PI * 2); g.fill();
+    // 턱 가리개
+    g.fillStyle = 'rgba(30,14,56,.9)';
+    g.beginPath();
+    g.moveTo(-0.11, -0.74); g.quadraticCurveTo(0, -0.66, 0.11, -0.74);
+    g.quadraticCurveTo(0, -0.70, -0.11, -0.74);
+    g.closePath(); g.fill();
+    // 뿔
+    g.fillStyle = '#efe4ff';
+    g.beginPath(); g.moveTo(-0.11, -0.93); g.quadraticCurveTo(-0.38, -1.14, -0.20, -0.84); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0.11, -0.93); g.quadraticCurveTo(0.38, -1.14, 0.20, -0.84); g.closePath(); g.fill();
+    // 투구 볏(가운데)
+    g.fillStyle = foeGrad(g, 0, -1.06, 0, -0.86, [[0, '#fff2c4'], [1, '#d99a10']]);
+    g.beginPath();
+    g.moveTo(0, -0.88); g.lineTo(0.030, -0.99); g.lineTo(0, -1.05); g.lineTo(-0.030, -0.99);
+    g.closePath(); g.fill();
+    // 왕관 — 머리 위에 크게
+    g.save();
+    g.translate(0, -1.09 + Math.sin(t * 2) * 0.016);
+    var cr = 0.27;
+    var crownGlow = g.createRadialGradient(0, -0.04, 0.01, 0, -0.04, 0.34);
+    crownGlow.addColorStop(0, 'rgba(255,232,150,' + (0.45 + 0.22 * Math.sin(t * 3)).toFixed(2) + ')');
+    crownGlow.addColorStop(1, 'rgba(255,210,90,0)');
+    g.fillStyle = crownGlow;
+    foeEll(g, 0, -0.05, 0.34, 0.17); g.fill();
+    g.fillStyle = foeGrad(g, 0, -0.20, 0, 0.04, [[0, '#fff6d4'], [0.5, '#ffd76e'], [1, '#c98a10']]);
+    g.beginPath();
+    g.moveTo(-cr, 0.04);
+    g.lineTo(-cr * 0.74, -0.13);
+    g.lineTo(-cr * 0.36, -0.02);
+    g.lineTo(0, -0.21);
+    g.lineTo(cr * 0.36, -0.02);
+    g.lineTo(cr * 0.74, -0.13);
+    g.lineTo(cr, 0.04);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(255,255,244,.85)'; g.lineWidth = 0.008; g.stroke();
+    g.fillStyle = '#ff6bd0';
+    foeEll(g, 0, -0.005, 0.024, 0.024); g.fill();
+    g.fillStyle = '#8fe8ff';
+    foeEll(g, -cr * 0.55, 0.005, 0.016, 0.016); g.fill();
+    foeEll(g, cr * 0.55, 0.005, 0.016, 0.016); g.fill();
+    g.restore();
+
+    // 떠도는 별가루
+    for (i = 0; i < 14; i++){
+      a = t * (0.6 + (i % 4) * 0.08) + i * 0.449;
+      rr = 0.56 + 0.08 * Math.sin(t * 1.6 + i);
+      px = Math.cos(a) * rr;
+      py = -0.44 + Math.sin(a) * rr * 0.55;
+      g.save();
+      g.globalAlpha = 0.45 + 0.45 * Math.sin(t * 3 + i * 1.3);
+      g.fillStyle = (i % 3 === 0) ? '#fff2b8' : '#e6d4ff';
+      g.beginPath(); g.arc(px, py, 0.011 + (i % 3) * 0.005, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  var FOE_DRAW = {
+    slime: foeSlime, bat: foeBat, mush: foeMush, scorp: foeScorp,
+    knight: foeKnight, golem: foeGolem, mage: foeMage, ice: foeIce, dragon: foeDragon,
+    final: foeFinal
+  };
+
+  /* ---------- 등장·피격·승리 연출 + 말풍선 ---------- */
   function drawBoss(th){
     var B = S.boss;
     if (!B) return;
-    var p = bossSpot();
-    var C = charById(B.def.id) || CHARS[0];
-    var bob = Math.sin(S.time * 2.1) * S.BH * 0.16;
-    var shake = B.hurt > 0 ? Math.sin(B.hurt * 52) * 5 : 0;
-    var lunge = B.lunge > 0 ? Math.sin((1 - B.lunge / 0.5) * Math.PI) * S.BH * 0.45 : 0;
-    var cx = p.cx + shake, gy = p.gy + bob + lunge, h = p.h;
+    drawArena(th);
+    var m = duelMonSpot();
+    var t = S.time;
+    var intro = B.phase === 'intro' ? Math.min(1, Math.max(0, (B.t - 0.45) / 0.5)) : 1;
+    var bob = Math.sin(t * 2.2) * m.h * 0.022;
+    var shake = B.monHurt > 0 ? Math.sin(B.monHurt * 72) * 5 : 0;
+    var kb = B.kd > 0 ? Math.sin((1 - B.kd / 0.26) * Math.PI) * m.h * 0.07 : 0;
+    var lunge = B.monLunge > 0 ? Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.5 : 0;
+    var cx = m.cx + shake + kb - lunge;
+    var gy = m.gy + bob;
+
+    // 바닥 그림자
     ctx.save();
-    ctx.globalAlpha = 0.20;
-    ctx.fillStyle = '#2a1d46';
-    ctx.beginPath(); ctx.ellipse(p.cx, p.gy + 4, h * 0.30, h * 0.07, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 0.20 + 0.10 * intro;
+    ctx.fillStyle = '#241338';
+    ctx.beginPath();
+    ctx.ellipse(m.cx - lunge * 0.5, m.gy + 4, m.h * 0.30, m.h * 0.065, 0, 0, Math.PI * 2);
+    ctx.fill();
     ctx.restore();
-    var g = ctx.createRadialGradient(cx, gy - h * 0.48, h * 0.10, cx, gy - h * 0.48, h * 0.74);
-    g.addColorStop(0, 'rgba(255,214,150,0.28)');
-    g.addColorStop(1, 'rgba(255,214,150,0)');
+
+    // 몬스터 뒤 은은한 기운
     ctx.save();
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(cx, gy - h * 0.48, h * 0.74, 0, Math.PI * 2); ctx.fill();
+    var ag = ctx.createRadialGradient(cx, gy - m.h * 0.45, m.h * 0.06, cx, gy - m.h * 0.45, m.h * 0.78);
+    ag.addColorStop(0, 'rgba(255,255,255,.20)');
+    ag.addColorStop(0.55, 'rgba(255,255,255,.06)');
+    ag.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = ag;
+    ctx.beginPath(); ctx.arc(cx, gy - m.h * 0.45, m.h * 0.78, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-    var im = spriteOf(C);
+
+    // 최종보스 — 금빛·보랏빛 큰 기운
+    if (B.def.id === 'final'){
+      ctx.save();
+      var fg = ctx.createRadialGradient(cx, gy - m.h * 0.50, m.h * 0.12, cx, gy - m.h * 0.50, m.h * 1.25);
+      fg.addColorStop(0, 'rgba(40,16,74,.42)');
+      fg.addColorStop(0.42, 'rgba(58,26,104,.26)');
+      fg.addColorStop(0.75, 'rgba(196,150,255,.10)');
+      fg.addColorStop(1, 'rgba(120,60,220,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath(); ctx.arc(cx, gy - m.h * 0.50, m.h * 1.25, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // 몬스터 본체 — 단위 공간(발 y=0, 키 1)
     ctx.save();
     ctx.translate(cx, gy);
-    if (B.winT >= 0){
-      var k = 1 - Math.min(1, B.winT / 1.6);
-      ctx.globalAlpha = Math.max(0, k);
-      ctx.rotate((1 - k) * 0.9);
-      ctx.scale(0.6 + k * 0.4, 0.6 + k * 0.4);
+    if (B.phase === 'intro'){
+      var popS = 0.55 + 0.45 * intro;
+      ctx.globalAlpha = intro;
+      ctx.scale(popS, popS);
     }
-    if (im){
-      var sc = h / (130 * (C.sprScale || 1));
-      ctx.scale(sc, sc);
-      drawSpritePet(ctx, C, im);
-    } else {
-      ctx.fillStyle = (C.body && C.body[1]) || '#ffd6e6';
-      ctx.beginPath(); ctx.arc(0, -h * 0.45, h * 0.30, 0, Math.PI * 2); ctx.fill();
+    if (B.phase === 'win'){
+      var wk = Math.min(1, B.winT / 0.85);
+      ctx.rotate(-wk * 1.15);
+      ctx.translate(-wk * 0.10, 0);
+      ctx.globalAlpha = Math.max(0, 1 - Math.max(0, B.winT - 0.5) / 1.6);
+      ctx.scale(1 - wk * 0.18, 1 - wk * 0.18);
+    }
+    if (B.phase === 'lose'){
+      var lk = Math.sin(t * 8) * 0.05;
+      ctx.rotate(lk * 0.3);
+    }
+    ctx.scale(m.h, m.h);
+    var fn = FOE_DRAW[B.def.id] || foeSlime;
+    var tg = B.tele ? Math.min(1, B.tele.t / 0.18) : 0;
+    var o = { hurt: B.monHurt / 0.26, tele: tg, phase: B.phase, win: B.winT,
+              c1: B.def.c1, c2: B.def.c2, aura: B.def.aura };
+    fn(ctx, t, o);
+    foeHurt(ctx, o);
+    ctx.restore();
+
+    // 공격 예고 — 붉은 고리와 말풍선
+    if (B.tele && B.phase === 'fight'){
+      var pulse = 0.5 + 0.5 * Math.sin(t * 17);
+      ctx.save();
+      ctx.globalAlpha = 0.30 + 0.50 * pulse;
+      ctx.strokeStyle = '#ff4d5e';
+      ctx.lineWidth = Math.max(2, m.h * 0.040);
+      ctx.beginPath();
+      ctx.ellipse(cx, m.gy + 2, m.h * (0.40 + pulse * 0.05), m.h * (0.115 + pulse * 0.02), 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 0.18 + 0.22 * pulse;
+      ctx.fillStyle = '#ff4d5e';
+      ctx.beginPath();
+      ctx.ellipse(cx, m.gy + 2, m.h * 0.42, m.h * 0.12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      drawFoeBubble('⚡ ' + B.tele.atk + ' 예고!', cx, gy - m.h * (B.def.id === 'final' ? 1.34 : 1.02), '#e8446a', B.tele.t / B.tele.dur);
+    } else if (B.phase === 'intro' && B.t < 2.3){
+      var a = Math.min(1, Math.min(B.t / 0.25, (2.3 - B.t) / 0.4));
+      if (a > 0.02){
+        ctx.save();
+        ctx.globalAlpha = a;
+        drawFoeBubble(B.def.line, cx, gy - m.h * (B.def.id === 'final' ? 1.34 : 1.02), '#7a54b8', -1);
+        ctx.restore();
+      }
+    }
+  }
+  // 몬스터 위 말풍선
+  function drawFoeBubble(text, cx, by, color, prog){
+    ctx.save();
+    ctx.font = '800 12.5px Pretendard, system-ui, sans-serif';
+    var tw = Math.min(S.W - 16, ctx.measureText(text).width + 26);
+    var tx = Math.max(6, Math.min(S.W - 6 - tw, cx - tw / 2));
+    var ty = Math.max(52, by - 34);
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    roundRect(ctx, tx, ty, tw, 30, 15); ctx.fill();
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, tx + tw / 2, ty + 15.5);
+    // 꼬리
+    ctx.fillStyle = 'rgba(255,255,255,.96)';
+    ctx.beginPath();
+    ctx.moveTo(cx - 6, ty + 29);
+    ctx.lineTo(cx + 6, ty + 29);
+    ctx.lineTo(cx, ty + 37);
+    ctx.closePath(); ctx.fill();
+    if (prog != null && prog >= 0 && prog <= 1){
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.85;
+      roundRect(ctx, tx + 6, ty + 26, (tw - 12) * Math.min(1, prog), 2.6, 1.3); ctx.fill();
+      ctx.globalAlpha = 1;
     }
     ctx.restore();
-    if (B.winT < 0) drawBossBubble(B, p);
   }
-  // 수호자 이름·체력 줄 — 안내 띠·배너보다 위에 또렷하게 보이도록 맨 나중에 그린다
-  function drawBossHud(th){
+
+  /* ---------- 결투 이펙트 (캐릭터 위) ---------- */
+  function drawDuelFx(th){
     var B = S.boss;
-    if (!B || B.winT >= 0) return;
-    var p = bossSpot();
-    var bw = Math.min(S.W * 0.58, 210), bx = p.cx - bw / 2;
-    // 위쪽 HUD(미션·날씨 줄) 아래로 이름 줄을 내린다 — 작은 화면에서 겹치지 않게
-    var by = Math.max(p.lim + 24, p.gy - p.h - S.BH * 1.30);
-    ctx.save();
-    ctx.fillStyle = th.stars ? 'rgba(28,20,50,.76)' : 'rgba(255,255,255,.88)';
-    roundRect(ctx, bx - 10, by - 23, bw + 20, 40, 13); ctx.fill();
-    ctx.textAlign = 'center';
-    ctx.font = '800 13px Pretendard, system-ui, sans-serif';
-    ctx.fillStyle = th.stars ? '#fff4d2' : '#4b2f6e';
-    ctx.fillText(B.def.name, p.cx, by - 6);
-    ctx.fillStyle = 'rgba(28,20,48,.55)';
-    roundRect(ctx, bx, by, bw, 11, 6); ctx.fill();
-    var fw = bw * (B.hp / B.hpMax);
-    if (fw > 0.6){
-      var hg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-      hg.addColorStop(0, '#ff9dbb'); hg.addColorStop(1, '#ff6f8f');
-      ctx.fillStyle = hg;
-      roundRect(ctx, bx, by, fw, 11, 6); ctx.fill();
+    if (!B) return;
+    // 막는 자세 — 캐릭터 앞쪽 반원 보호막
+    if (B.blockT > 0){
+      var gp = { cx: sx(pet.u), gy: blockTopY(S.level) + sinkAtLevel(S.level) };
+      var k = B.blockT / 0.46;
+      ctx.save();
+      ctx.globalAlpha = 0.35 + 0.35 * k;
+      ctx.strokeStyle = '#9fe8ff';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(gp.cx + S.BH * 0.26, gp.gy - S.BH * 1.05, S.BH * (0.85 + 0.12 * (1 - k)), -0.95, 0.95);
+      ctx.stroke();
+      ctx.restore();
     }
-    ctx.font = '800 8.5px Pretendard, system-ui, sans-serif';
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    ctx.fillText(B.hp + ' / ' + B.hpMax, p.cx, by + 8.4);
-    ctx.restore();
+    for (var i = 0; i < B.fx.length; i++){
+      var f = B.fx[i];
+      var q = f.t / f.max, a = Math.max(0, 1 - q);
+      if (f.kind === 'slash'){
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.lineCap = 'round';
+        var rad = Math.max(22, S.BH * (0.55 + q * 0.45));
+        var gg = ctx.createLinearGradient(f.x - rad, f.y, f.x + rad, f.y);
+        gg.addColorStop(0, 'rgba(255,255,255,0)');
+        gg.addColorStop(0.5, f.color);
+        gg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = gg;
+        ctx.lineWidth = Math.max(3, S.BH * 0.14) * (1 - q * 0.45);
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, rad, f.dir > 0 ? -1.15 : Math.PI - 1.15, f.dir > 0 ? 1.15 : Math.PI + 1.15);
+        ctx.stroke();
+        ctx.restore();
+      } else if (f.kind === 'impact'){
+        var rr = S.BH * (0.18 + q * 0.75);
+        ctx.save();
+        ctx.globalAlpha = a * 0.95;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = Math.max(2, 4 * a + 1);
+        ctx.beginPath(); ctx.arc(f.x, f.y, rr, 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = a * 0.7;
+        sparkleShape(f.x, f.y, Math.max(4, S.BH * 0.34 * (1 - q * 0.5)), f.color);
+        ctx.restore();
+      } else if (f.kind === 'shield'){
+        var rs = S.BH * (0.65 + q * 0.55);
+        ctx.save();
+        ctx.globalAlpha = a * 0.85;
+        ctx.strokeStyle = f.color;
+        ctx.lineWidth = Math.max(2, S.BH * 0.10 * a + 1);
+        ctx.beginPath(); ctx.arc(f.x, f.y, rs, -1.05, 1.05); ctx.stroke();
+        ctx.globalAlpha = a * 0.22;
+        ctx.fillStyle = f.color;
+        ctx.beginPath(); ctx.arc(f.x, f.y, rs, -1.05, 1.05); ctx.fill();
+        ctx.restore();
+      }
+    }
+    // 빈틈 반격 표시
+    if (B.phase === 'fight' && B.counter > 0){
+      var y = Math.max(70, (S.duelTop || 108));
+      var txt = '빈틈 반격 기회! ' + B.counter.toFixed(1) + '초';
+      ctx.save();
+      ctx.font = '800 12.5px Pretendard, system-ui, sans-serif';
+      var tw = ctx.measureText(txt).width + 26;
+      ctx.fillStyle = 'rgba(255,196,72,.94)';
+      roundRect(ctx, S.W / 2 - tw / 2, y, tw, 26, 13); ctx.fill();
+      ctx.fillStyle = '#5a3600';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, S.W / 2, y + 13.5);
+      ctx.restore();
+    }
   }
-  // 등장 대사 — 잠깐만 뜨는 말풍선
-  function drawBossBubble(B, p){
-    if (!(B.t < 2.6)) return;
-    var a = Math.min(1, Math.min(B.t / 0.22, (2.6 - B.t) / 0.45));
-    if (a <= 0.01) return;
-    var by = Math.max(p.lim + 24, p.gy - p.h - S.BH * 1.30);
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.font = '800 12px Pretendard, system-ui, sans-serif';
-    var tw = Math.min(S.W - 16, ctx.measureText(B.def.line).width + 24);
-    var tx = Math.max(8, Math.min(S.W - 8 - tw, p.cx - tw / 2)), ty = by - 50;
-    if (ty < p.lim + 2) ty = by + 24;      // 위가 HUD에 가리면 이름 줄 아래로 내린다
-    ctx.fillStyle = 'rgba(255,255,255,.95)';
-    roundRect(ctx, tx, ty, tw, 27, 13); ctx.fill();
-    ctx.fillStyle = '#5b3f86';
-    ctx.textAlign = 'center';
-    ctx.fillText(B.def.line, tx + tw / 2, ty + 18);
-    ctx.restore();
-  }
+
+  /* ---------- 결투 단추 연결 ---------- */
+  (function(){
+    function tapBtn(el, fn){
+      if (!el) return;
+      el.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); fn(); });
+      el.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); });
+    }
+    tapBtn(duelAtkEl, function(){ bossAttack(); });
+    tapBtn(duelDefEl, function(){ duelDefend(); });
+    if (dlRevive){
+      dlRevive.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); });
+      dlRevive.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); duelRevive(); });
+    }
+    if (dlSettle){
+      dlSettle.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); });
+      dlSettle.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); duelSettle(); });
+    }
+    if (duelLoseEl) duelLoseEl.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  })();
+
   /* ============================================================================
-     레벨 10(451층)부터 — '하늘 발판'
+     레벨 10(451층)부터 — '하늘 발판' (결투판에서는 열지 않는다 — SKY_FROM 1001)
      ----------------------------------------------------------------------------
      쌓기(겹친 만큼 남기기)는 450층에서 끝나고, 그 위로는 허공에 떠서 움직이는
      발판을 밟고 1층씩 올라간다. 층·레벨(50층)·22층 배경·날씨·모자·순위표·대결은
@@ -4053,7 +5875,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        (그냥 톡 누르면 다음 발판 쪽으로 맞춰 뛰므로 초보도 발판을 놓치지 않는다)
      · 발판을 놓치고 화면 아래로 흐르면 끝. 방어 +1·고양이 착지·구조 스킬이 살린다.
      ========================================================================= */
-  var SKY_FROM = 451;              // 이 층부터 발판 점프
+  var SKY_FROM = 1001;             // 1000층에서 완주하므로 하늘 발판 구간은 열지 않는다(결투판)
   var SKY_G    = 26;               // 중력 (층/초²) — 1층 = S.BH
   var SKY_JTAP = 9.0;              // 기본 튀는 속도 (층/초)
   var SKY_MAXVX = 1.15;            // 공중 좌우 최고 속도 (화면 폭/초)
@@ -5123,7 +6945,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = 0; S.squash = 0;
     S.streak = 0; S.newBest = false; S.hintDone = false;
     S.celebrate = 0;                 // 레벨업 축하 동안 다음 계단을 잠깐 멈춘다
-    S.boss = null;                   // 수호자와의 한 판도 새로 시작한다
+    S.boss = null;                   // 결투도 새로 시작한다
+    S.dashPx = 0; S.overDuel = 0; S.duelLift = 0;
+    duelDomOff();
     S.coinGap = 0;                   // 코인은 첫 계단부터 보여 준다
     var cbox = document.getElementById('panel-clear');
     if (cbox) cbox.hidden = true;
@@ -5172,7 +6996,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 새 블록은 화면 밖에서부터 탑을 향해 멈추지 않고 미끄러져 들어온다(끝까지 지나가면 반대편에서 다시).
   function spawnMover(){
     if (skyOn()){ S.mover = null; return; }        // 발판 모드에서는 미끄러지는 블록이 없다
-    if (S.boss){ S.mover = null; return; }         // 수호자와 한 판 중에는 다음 계단을 만들지 않는다
+    if (S.boss){ S.mover = null; return; }         // 결투 중에는 다음 계단을 만들지 않는다
     var top = S.blocks[S.blocks.length - 1];
     var w = top.w;
     if (S.wideSteps > 0){                                     // 해피 버거 — 다음 계단이 활짝 넓게 들어온다
@@ -5311,7 +7135,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (S.state !== 'playing' || S.paused) return;
     e.preventDefault();
     if (S.evoShow){ evoShowClose(); return; }     // 레벨업 확대 연출은 톡 누르면 바로 닫힌다
-    if (S.boss){ bossAttack(); return; }          // 수호자 앞에서는 톡이 공격
+    if (S.boss){ bossAttack(); return; }          // 결투 중에는 톡이 공격
     if (skyOn()){ skyPointerDown(e); return; }
     petJumpStart();
   }
@@ -5520,9 +7344,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     S.levelPop = 1;
-    if (!skyOn() && S.level >= SKY_FROM) skyEnter();   // 451층 — 하늘 발판으로
-    var bfl = bossFloor();                 // 50·100·…·450층 — 레벨 끝 수호자
-    if (bfl){ bossStart(bfl); return; }    // 이기면 bossEnd 가 다음 계단을 부른다
+    var bfl = bossFloor();                 // 100·200·…·1000층 — 레벨 끝 결투
+    if (bfl){ bossStart(bfl); return; }    // 이기면 duelEnd 가 다음 계단을 부른다
     spawnMover();
     // 용의 승천 — 10층마다 계단을 박차고 솟아 한 층 더 올라간다
     if (hasAb('ascend') && totalNow > 0 && totalNow % 10 === 0) dragonAscend();
@@ -5617,7 +7440,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           overChance.textContent = '';
         }
       }
-      if (S.newBest){
+      if (S.overDuel){
+        overTitle.textContent = '결투에서 아쉽게 졌어요';
+        overEmoji.textContent = '⚔️';
+        overBest.classList.remove('is-new');
+        S.overDuel = 0;
+      } else if (S.newBest){
         overTitle.textContent = '새 최고 기록이에요!';
         overEmoji.textContent = '🎉';
         overBest.classList.add('is-new');
@@ -5787,7 +7615,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------------- 업데이트 ---------------- */
   function blockTopY(k){
-    return S.topBaseY - (k - S.cam) * S.BH;
+    return S.topBaseY - (k - S.cam) * S.BH - (S.duelLift || 0);   // 결투 중에는 무대를 조금 위로
   }
   function sx(u){ return (u - S.camX) * S.W; }   // 탑 좌표(화면폭 단위) → 화면 x
 
@@ -6107,6 +7935,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 크기: 블록이 두꺼워져도 동물은 화면폭의 27% 안팎으로 (5종 모두 같은 크기)
     var top = S.blocks[S.level] || S.blocks[0];
     var want = Math.min(bh * 2.9, Math.max((top ? top.w : 0.5) * S.W * 1.15, bh * 2.4), S.W * 0.35);
+    if (S.boss) want *= 1.55;                   // 결투에서는 캐릭터를 크게
     want = Math.max(bh * 1.7, want) * PET_PLAY_SCALE;
     if (!p.size) p.size = want;
     p.size += (want - p.size) * (1 - Math.exp(-dt * 9));
@@ -6364,6 +8193,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (Math.abs(S.camTarget - S.cam) < 0.001) S.cam = S.camTarget;
     S.camX += (S.camXTarget - S.camX) * (1 - Math.exp(-dt * 6.5));
     if (Math.abs(S.camXTarget - S.camX) < 0.0005) S.camX = S.camXTarget;
+    // 결투 무대는 화면 가운데로 살짝 올린다(끝나면 제자리로)
+    var liftTo = S.boss ? S.H * 0.075 : 0;
+    S.duelLift = (S.duelLift || 0) + (liftTo - (S.duelLift || 0)) * (1 - Math.exp(-dt * 6));
+    if (Math.abs(liftTo - S.duelLift) < 0.4) S.duelLift = liftTo;
 
     // 블록별 표정(깜빡임)·탄성 타이머
     for (i = 0; i < S.blocks.length; i++){
@@ -6391,7 +8224,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 레벨업 축하 중 — 계단을 잠깐 멈춰 축하를 볼 수 있게 한다
     if (S.celebrate > 0) S.celebrate = Math.max(0, S.celebrate - dt);
 
-    // 레벨 끝 수호자 — 반격 박자와 쓰러진 뒤 다음 계단
+    // 레벨 끝 결투 — 몬스터 예고·공격, 이기거나 진 뒤 다음
     if (S.boss) bossUpdate(dt);
 
     // 새 블록은 멈추지 않고 화면 끝에서 끝으로 미끄러진다
@@ -9131,15 +10964,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (lv < 2) return 0;
     return (lv - 1) % BLOCK_SHAPES.length;
   }
-  /* ---------------- 1~9레벨 단계 조임 ----------------
-     한 레벨(50층) 안도 10층마다 다섯 단계로 나뉜다. 단계가 올라갈수록
+  /* ---------------- 1~10레벨 단계 조임 ----------------
+     한 레벨(100층) 안도 20층마다 다섯 단계로 나뉜다. 단계가 올라갈수록
      ① 계단이 좁아지고(폭 상한) ② 조금 더 빨리 들어오고 ③ 좌우로 더 비껴 쌓인다.
      판정 상자·점프 시간(air)·옆면 판정(hit)·여유(grace)는 그대로 둔다.
-     10레벨부터는 오르는 방식 자체를 새로 정할 예정이라(Lv10+) 이 조임을 쓰지 않고
-     지금까지의 규칙을 그대로 둔다. */
-  var FINE_LEVELS = 9;                 // 이 레벨까지만 단계 조임을 쓴다
-  var STAGE_FLOORS = 10;               // 10층마다 한 단계
-  var STAGE_MAX = 4;                   // 레벨 1~9의 마지막 단계(0부터)
+     10레벨(901~1000층)까지 쓰고, 그 끝 계단에서 최종보스와 겨룬다. */
+  var FINE_LEVELS = 10;                // 이 레벨(10 = 901~1000층)까지만 단계 조임을 쓴다
+  var STAGE_FLOORS = 20;               // 20층마다 한 단계 (한 레벨 100층 = 다섯 단계)
+  var STAGE_MAX = 4;                   // 레벨 1~10의 마지막 단계(0부터)
 
   function stageOfFloor(n){            // 층 번호(1부터) → 단계 0~4
     n = Math.max(1, Math.floor(n || 1));
@@ -10740,10 +12572,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 레벨 10 스킬
     if (csSkill){
+      // 하늘 발판 모드(레벨 10 스킬)는 이 판에서 열지 않으므로 스킬 줄을 보여 주지 않는다
+      if (!skyOn()){ csSkill.hidden = true; }
+      else {
       csSkill.innerHTML = '<span class="bt">레벨 10 스킬 · 쿨다운 ' + sk.cd + '초</span>'
         + '<span class="bl">' + sk.icon + ' ' + sk.name + '</span>'
         + '<span class="bn">' + sk.line + '</span>'
         + '<span class="bn">Lv.10부터는 떠 있는 발판을 밟고 오르고, 몸에 별빛·오라가 한 겹 더해져요.</span>';
+      }
     }
     // 해금 상태
     if (csLock){
@@ -10891,7 +12727,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var p = pet;
     var h = (p.size || S.BH) * 0.72;
     var s = h / 130;                    // 도안 높이 130 기준
-    var cx = sx(p.u);
+    var cx = sx(p.u) + (S.dashPx || 0);          // 결투 — 몬스터 앞까지 돌진하는 거리
     var groundY = blockTopY(p.k) + sinkAtLevel(p.k);
     if (groundY < -S.H * 0.6 || groundY > S.H * 1.6) return;
 
@@ -11478,6 +13314,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 층수 표시(탑 바로 옆) ---------------- */
   function drawLevelTag(th){
     if (!S.blocks.length) return;
+    if (S.boss) return;                    // 결투 중에는 층 알약을 걷어 무대를 비운다
     var top = S.blocks[S.level];
     if (!top) return;
     var bh = S.BH;
@@ -11683,7 +13520,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawTexts(th);
     drawBanner();
     drawEvoShow();
-    drawBossHud(th);                 // 수호자 이름·체력은 안내 위에 또렷하게
+    drawDuelFx(th);                  // 결투 타격·보호막·빈틈 반격 표시
 
     // 황금 10초·황금 축제 — 화면 가장자리가 금빛으로 빛난다(가운데는 비워 캐릭터·블록을 가리지 않는다)
     if (goldenOn()){
@@ -11770,7 +13607,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       e.preventDefault();
       if (S.paused){ resumeGame(); return; }
       if (S.state === 'playing'){
-        if (S.boss) bossAttack();        // 수호자 앞에서는 스페이스바도 공격
+        if (S.boss) bossAttack();        // 결투 중에는 스페이스바도 공격
         else if (skyOn()){ if (SKY.plat) skyJump(); } else petJumpStart();
       }
     }
@@ -12256,16 +14093,52 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     },
     coinSet: function(n){ coinTotal = Math.max(0, n | 0); coinSave(); return coinTotal; },
     coinBuyShield: coinBuyShield,
-    boss: function(){
+    duel: function(){
       var B = S.boss;
       if (!B) return { on: false, level: S.level, state: S.state };
-      return { on: true, lv: B.lv, name: B.def.name, line: B.def.line, hp: B.hp, hpMax: B.hpMax,
-               win: B.winT >= 0, winT: +B.winT.toFixed(2), atkT: +B.atkT.toFixed(2), t: +B.t.toFixed(2),
-               floor: S.level, state: S.state };
+      return { on: true, lv: B.lv, id: B.def.id, name: B.def.name, line: B.def.line,
+               hp: Math.round(B.hp), hpMax: B.hpMax, php: B.php, phpMax: B.phpMax,
+               phase: B.phase, t: +B.t.toFixed(2), winT: B.winT >= 0 ? +B.winT.toFixed(2) : -1,
+               atkCd: +B.atkCd.toFixed(2), hits: B.hits, combo: B.combo,
+               tele: B.tele ? { t: +B.tele.t.toFixed(2), dur: +B.tele.dur.toFixed(2) } : null,
+               counter: +B.counter.toFixed(2), revives: B.revived, floor: S.level,
+               arena: B.arena ? { x: +B.arena.x.toFixed(3), w: +B.arena.w.toFixed(3), done: !!B.arena.done } : null,
+               blockW: S.blocks[S.level] ? +S.blocks[S.level].w.toFixed(3) : 0,
+               coins: coinTotal, shield: S.shield || 0, boxes: boxTotal };
     },
-    bossAttack: function(){ return bossAttack(); },
-    bossStart: function(lv){ S.state = 'playing'; bossStart(lv || levelOf(S.level) || 1); return S.boss ? S.boss.lv : 0; },
-    bossTable: function(){ return BOSS.map(function(b){ return b.id + ':' + b.hp + '/' + b.coin; }); },
+    duelAttack: function(){ return bossAttack(); },
+    duelDefend: function(){ return duelDefend(); },
+    duelSetHp: function(n){ if (!S.boss) return -1; S.boss.hp = Math.max(0, n | 0); if (S.boss.hp === 0) duelWin(); return S.boss.hp; },
+    duelRevive: function(){ return duelRevive(); },
+    duelSettle: function(){ duelSettle(); },
+    duelLosePanel: function(){ return !!(duelLoseEl && !duelLoseEl.hidden); },
+    duelDom: function(){
+      return { hud: !!(duelHudEl && !duelHudEl.hidden), act: !!(duelActEl && !duelActEl.hidden),
+               me: dhMeName ? dhMeName.textContent : '', meHp: dhMeHp ? dhMeHp.textContent : '',
+               foe: dhFoeName ? dhFoeName.textContent : '', foeHp: dhFoeHp ? dhFoeHp.textContent : '',
+               w1: dhMeFill ? dhMeFill.style.width : '', w2: dhFoeFill ? dhFoeFill.style.width : '',
+               lv: dhLv ? dhLv.textContent : '', combo: dhCombo && !dhCombo.hidden ? dhCombo.textContent : '',
+               ready: !!(duelActEl && duelActEl.classList.contains('ready')),
+               tele: document.body.classList.contains('tele-on') };
+    },
+    foeTable: function(){ return DUEL_FOES.map(function(f){ return f.id + ':' + f.hp + '/' + f.coin; }); },
+    levelStep: function(){ return LEVEL_STEP; },
+    fineLevels: function(){ return FINE_LEVELS; },
+    // 원하는 층에서 바로 시작(검사용) — reset 뒤 놀이 상태로 만든다
+    toFloor: function(n){
+      if (startBar) startBar.hidden = true;
+      panelStart.hidden = true; panelOver.hidden = true;
+      var cb0 = document.getElementById('panel-clear'); if (cb0) cb0.hidden = true;
+      document.body.classList.remove('panel-open');
+      reset(null, Math.max(0, n | 0));
+      S.state = 'playing'; S.time = 0;
+      petHome();
+      S.cam = S.level; S.camTarget = S.level;
+      S.camX = pet.u - 0.5; S.camXTarget = S.camX;
+      updateHud();
+      spawnMover();
+      return S.level;
+    },
     clearInfo: function(){ return { state: S.state, shown: !document.getElementById('panel-clear').hidden,
                                     score: document.getElementById('clear-score').textContent,
                                     best: document.getElementById('clear-best').textContent }; },

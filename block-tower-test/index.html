@@ -4055,7 +4055,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var nBurst = B.lv >= FINE_LEVELS ? 11 : 5;
     if (B.lv >= FINE_LEVELS){                     // 최종보스 — 보상도 크다
       coinAdd(50);
-      saveBoxes(boxTotal + 2);
+      saveBoxes(boxTotal + 1);               // 최종보스 — 선물 상자 모두 합쳐 2개
       while ((S.shield || 0) < shieldMax()) { if (!addShield(1)) break; }
       refreshCharLocks(); checkSecrets();
     }

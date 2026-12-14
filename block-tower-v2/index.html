@@ -2300,6 +2300,7 @@ window.__bt2 = {
         ? Math.round((G.incoming.x + G.incoming.w/2) - (G.layers[G.layers.length-1].x + G.layers[G.layers.length-1].w/2))
         : null,
       incOnScreen: G.incoming ? (G.incoming.x + G.incoming.w > 0 && G.incoming.x < W) : false,
+      banner: Math.round(G.bannerT*100)/100,
       best: store.get('best', 0), bestFloor: store.get('bestFloor', 0),
       W: W, H: H, U: U,
       overflowX: document.documentElement.scrollWidth > window.innerWidth + 0.5,

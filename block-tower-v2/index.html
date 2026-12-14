@@ -1021,6 +1021,7 @@ function resetGame(){
   G.phase = 'idle'; G.hopT = 0;
   G.incoming = null; G.inDelay = 0.55; G.dir = 1;
   G.squash = 0; G.shake = 0;
+  G.freeHop = false; G.missed = false;
   G.charVy = 0; G.fallT = 0; G.charRot = 0;
   G.overT = 0; G.summitT = 0; G.summitDone = false;
   G.paused = false;
@@ -1087,6 +1088,18 @@ function onTap(){
 
   const inc = G.incoming;
   const top = G.layers[G.layers.length - 1];
+
+  // 블록이 아직 화면 밖이면 그냥 한 번 콩콩 뛰기만 한다 (처음 탭으로 억울하게 지지 않게)
+  if (inc.x + inc.w < 0 || inc.x > W){
+    G.phase = 'hop';
+    G.hopT = 0;
+    G.hopY0 = towerTopY();
+    G.hopY1 = towerTopY();
+    G.freeHop = true;
+    sfx('jump');
+    return;
+  }
+
   const incC = inc.x + inc.w/2;
   const topC = top.x + top.w/2;
   const off = incC - topC;
@@ -1219,6 +1232,10 @@ function finishHop(){
   G.phase = 'idle';
   G.hopT = 0;
   if (G.state !== 'playing') return;
+  if (G.freeHop){
+    G.freeHop = false;
+    return;
+  }
   if (G.missed){
     G.missed = false;
     startFall();
@@ -1321,6 +1338,7 @@ function popup(x, y, text, color, size, gold){
 }
 function burst(x, y, n, colors, power){
   power = power || 1;
+  if (G.parts.length > 420) return;
   for (let i=0;i<n;i++){
     const a = Math.random()*TAU, sp = (60 + Math.random()*190)*U*power;
     G.parts.push({
@@ -2274,6 +2292,10 @@ window.__bt2 = {
       state: G.state, paused: G.paused, layer: G.layers.length, score: G.score,
       coins: G.coins, combo: G.combo, level: G.level, shield: G.shield,
       items: G.items.length, parts: G.parts.length, phase: G.phase,
+      incOffset: (G.incoming && G.layers.length)
+        ? Math.round((G.incoming.x + G.incoming.w/2) - (G.layers[G.layers.length-1].x + G.layers[G.layers.length-1].w/2))
+        : null,
+      incOnScreen: G.incoming ? (G.incoming.x + G.incoming.w > 0 && G.incoming.x < W) : false,
       best: store.get('best', 0), bestFloor: store.get('bestFloor', 0),
       W: W, H: H, U: U,
       overflowX: document.documentElement.scrollWidth > window.innerWidth + 0.5,

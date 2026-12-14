@@ -4510,7 +4510,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       B.trail.push({ x: sx(pet.u) + S.dashPx,
                      y: blockTopY(pet.k) + sinkAtLevel(pet.k) - (pet.arc || 0) - S.dashArc,
                      t: 0, face: pet.face });
-      if (B.trail.length > 7) B.trail.shift();
+      if (B.trail.length > 5) B.trail.shift();
     } else { S.dashPx = 0; S.dashArc = 0; }
     for (var ti = B.trail.length - 1; ti >= 0; ti--){
       B.trail[ti].t += dt;
@@ -13649,11 +13649,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       for (var ti2 = 0; ti2 < S.boss.trail.length; ti2++){
         var tr = S.boss.trail[ti2];
         var tk = 1 - tr.t / 0.34;
-        if (tk <= 0) continue;
+        if (tk <= 0.12) continue;
         ctx.save();
-        ctx.globalAlpha = 0.24 * tk;
+        ctx.globalAlpha = 0.20 * tk * tk;
         ctx.translate((tr.x - (cx + swayX)) / Math.max(0.0001, s * scx), (tr.y - fy) / Math.max(0.0001, s * scy));
-        ctx.scale((tr.face || 1) / scx, 1 / scy);
+        ctx.scale(((tr.face || 1) / scx) * 0.94, (1 / scy) * 0.94);
         paintPet(ctx, Cg, 0, 1);
         ctx.restore();
       }

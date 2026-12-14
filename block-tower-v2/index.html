@@ -1915,6 +1915,7 @@ function drawTitleScene(t){
   ctx.fillText('무지개 블록을 쌓아 하늘까지', cx, subY);
   ctx.restore();
 
+  drawParticles();
   drawPops();
 }
 
@@ -2200,6 +2201,8 @@ document.getElementById('btn-sound').addEventListener('click', ()=>{
 document.getElementById('btn-again').addEventListener('click', ()=>{ startGame(); });
 document.getElementById('btn-home').addEventListener('click', ()=>{
   G.state = 'title';
+  G.camY = 0;
+  G.parts = []; G.pops = []; G.debris = []; G.items = [];
   showScreen(document.getElementById('scr-title'));
   document.getElementById('hud').classList.add('hidden');
   updateTitleBest();
@@ -2282,6 +2285,7 @@ function frame(now){
 resize();
 updateTitleBest();
 G.charY = 0;
+G.camY = 0;
 requestAnimationFrame(frame);
 
 /* ---------- 검증용 (테스트 흔적은 기록에 남기지 않음) ---------- */

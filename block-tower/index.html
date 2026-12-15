@@ -468,6 +468,12 @@
   .demo-tap{position:absolute;z-index:4;left:100px;top:2px;font-family:Jua,Pretendard,sans-serif;font-size:17px;color:#e05a8a;opacity:0;animation:demoTap 2.2s ease-in-out infinite}
   @keyframes demoTap{0%,40%{opacity:0;transform:scale(.7)}52%{opacity:1;transform:scale(1.15)}72%,100%{opacity:0}}
   .demo-cap{margin:0 0 12px;font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+  #start-bar #btn-start{display:none}
+  #start-bar .btn-live{flex:1}
+  .more-fold{margin:10px auto;max-width:420px;text-align:left}
+  .more-fold>summary{cursor:pointer;list-style:none;text-align:center;font-weight:800;font-size:14.5px;color:var(--ink-soft);background:rgba(255,255,255,.65);border:1.5px solid rgba(150,120,180,.25);border-radius:999px;padding:10px 14px}
+  .more-fold>summary::-webkit-details-marker{display:none}
+  .fold-note{font-size:13px;font-weight:700;color:var(--ink-soft);line-height:1.5;margin:8px 4px 0}
   .btn-start-top{display:block;width:min(340px,92%);margin:0 auto 10px;padding:16px 0;font-size:21px}
   .title{
     font-family:Jua,Pretendard,sans-serif;font-weight:400;
@@ -1880,6 +1886,7 @@
         <span class="howto-tx"><b>처음이라면 — 놀이 방법</b><i>움직이는 그림으로 10초면 충분해요</i></span>
         <span class="howto-go">보기</span>
       </button>
+      <details class="more-fold"><summary>🎁 더 있는 재미 보기 — 결투·방해모드·스킨</summary>
       <div class="goal-card" id="goal-card">
         <div class="gc-row"><span class="gc-ico">⚔️</span><span class="gc-tx"><b>100층마다 수호자와 1:1 결투!</b><i>레벨 10까지 · 마지막은 별을 삼킨 마왕</i></span></div>
         <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>🌪️ 돌풍 · 🧊 미끄럼 · 🪞 거울 모드… 3층 전에 미리 알려 줘요</i></span></div>
@@ -1890,6 +1897,8 @@
         <button id="btn-skills" class="ux-btn" type="button"><i>⚡</i><b>스킬</b><s id="ux-row-skill">0 / 5</s></button>
         <button id="btn-backup" class="ux-btn" type="button"><i>📤</i><b>기기 이전</b><s>내보내기</s></button>
       </div>
+      <p class="fold-note">🪙 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
+      </details>
       <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
       <p class="char-cap" id="char-cap"></p>
       <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
@@ -1913,6 +1922,7 @@
       </div>
       <p class="best-line" id="start-best">내 최고 기록 0층</p>
       <p class="best-line over-chance" id="start-chance" hidden></p>
+      <details class="more-fold"><summary>🏆 순위·시즌 보상 보기</summary>
       <div class="season" id="season-start">
         <div class="ss-head"><span class="ss-t">🏁 주간 시즌 <b id="ss-week">이번 주</b></span><span class="ss-left" id="ss-left"></span></div>
         <p class="ss-rank" id="ss-rank">이번 주 내 기록이 아직 없어요</p>
@@ -1930,6 +1940,7 @@
         <canvas id="bun-cv" aria-label="레벨별 블록 모양 미리보기"></canvas>
         <p class="bp-cap">100층마다 레벨이 오르고, 레벨 끝 계단에서 결투가 기다려요</p>
       </div>
+      </details>
     </div>
   </section>
 
@@ -9585,8 +9596,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var cbox = document.getElementById('panel-clear');
     if (cbox) cbox.hidden = true;
     S.roundBest = S.best;            // 이 판을 시작할 때의 최고 기록(새 기록 판정용)
-    S.shield = 0; S.flash = 0;
-    if (uxSkillOn('welcomeShield')) S.shield = 1;      // ⑤ 스킬 — 시작 방어막
+    S.shield = ((S.best || 0) < 20) ? 1 : 0; S.flash = 0;   // 초보자 보호 — 처음엔 실수 한 번 봐줘요
+    if (uxSkillOn('welcomeShield')) S.shield = Math.max(S.shield, 1);      // ⑤ 스킬 — 시작 방어막
     updateShieldHud();
     S.golden = null;
     if (elGold) elGold.hidden = true;
@@ -9730,6 +9741,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function dismissHint(){
     if (S.hintDone) return;
+    if (S.state === 'playing' && S.level < 3){
+      hintEl.textContent = '블록이 가운데 올 때 톡! (' + (S.level + 1) + '/3)';
+      hintEl.classList.add('show'); hintEl.classList.remove('hide');
+      return;
+    }
     S.hintDone = true;
     hintEl.classList.remove('show'); hintEl.classList.add('hide');
   }
@@ -11039,7 +11055,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     // 처음 안내
-    if (S.state === 'playing' && S.level >= 2) dismissHint();
+    if (S.state === 'playing' && S.level >= 3) dismissHint();
 
     // 방어 별·날씨
     if (S.star){
@@ -13951,6 +13967,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function saveGifts(n){ saveJelly(n); }     // 예전 이름 — 디버그·호환용
   function updateGiftHud(){
+    if (elJelly) elJelly.hidden = !(jellyTotal > 0 || boxTotal > 0 || (typeof S !== 'undefined' && S && S.level >= 5));
     if (elJellyN) elJellyN.textContent = String(jellyTotal);
     if (elBoxN) elBoxN.textContent = String(boxTotal);
     if (elJelly) elJelly.classList.toggle('near',

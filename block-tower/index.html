@@ -5123,6 +5123,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   /* ---------- 이김 · 다음 레벨 ---------- */
+  /* 결투 승리 → 그 자리에서 다음 레벨로 (2026-12-16 v92)
+     예전에는 이긴 뒤 '다음 계단을 처음 쌓는 순간'에야 레벨 숫자·진화 컷씬·이어하기 저장이
+     한꺼번에 바뀌었다(계단을 쌓지 못하면 레벨업이 아예 보이지 않았다). 이제는 보스를 물리친 그
+     순간에 다음 레벨로 올려 HUD 레벨·캐릭터 옷(진화)·변신 컷씬·저장을 바로 맞춘다. */
+  function duelLevelUp(lv){
+    var to = (lv | 0) + 1;
+    if (to < 2 || to > FINE_LEVELS) return false;       // 최종보스(10레벨)는 완주 연출이 맡는다
+    S.lvBump = to;                                      // HUD 숫자·캐릭터 겉모습이 곧바로 새 레벨
+    S.lvDone = to;                                      // 다음 계단에서 같은 레벨업을 또 알리지 않는다
+    saveStartLevel(to);                                 // 이어하기 — 새 레벨 첫 층부터(높을 때만 저장)
+    saveFails(to, 0);                                   // 새 레벨은 실패 기회 5번에서 다시
+    updateHud();                                        // 상단 레벨 칩이 톡 튀며 새 숫자로
+    var dKind = dessertKindForLevel(to);
+    var shapeNow = blockShapeName(blockShapeForLevel(to));
+    var lvLabel = (to === 5) ? ('랜덤 블록 · ' + shapeNow + ' 등장')
+                : (dKind ? (dessertName(dKind) + ' · ' + shapeNow + ' 등장') : (shapeNow + ' 등장'));
+    addText(sx(pet.u), blockTopY(pet.k) - S.BH * 5.4, '레벨 ' + to + '! ' + lvLabel, '#d2762f');
+    var U = upgInfo(to);
+    if (U.tier > 1){
+      addText(sx(pet.u), blockTopY(pet.k) - S.BH * 7.0, '✨ 진화! ' + U.name, shadeColor(U.color, 0.82));
+      evoShow(to, lv, { duel: true });                   // 변신 컷씬 — 이긴 그 자리에서 바로 재생
+    } else {
+      upgFxStart(to);                                    // 새 옷이 없으면 빛 기둥으로
+    }
+    S.flash = Math.max(S.flash || 0, 0.6);
+    pet.dance = Math.max(pet.dance || 0, 1.6); pet.danceT = 0;
+    sfx('level');
+    return true;
+  }
   function duelWin(){
     var B = S.boss;
     if (!B || B.phase === 'win' || B.phase === 'lose') return;
@@ -5159,6 +5188,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = Math.max(S.shake || 0, 4);
     pet.dance = 1.8; pet.danceT = 0;
     sfx('best');
+    duelLevelUp(B.lv);                     // 이긴 그 자리에서 다음 레벨로 — HUD·옷·변신 컷씬·저장(v92)
     uxDuelWinReward(d, B.lv);              // ⑤ 결투 승리 — 스킬 해금 · 스킨 조각
     updateHud();
     duelActOn(false);
@@ -5178,7 +5208,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.camXTarget = A.cx - 0.5;
     }
     S.camTarget = S.level;
-    banner('레벨 ' + lv + ' 통과! 다음 계단으로', '#3aa07a', 2.2);
+    banner('레벨 ' + (lv + 1) + ' 시작! 다음 계단으로', '#3aa07a', 2.2);
     S.levelPop = 1;
     S.mover = null;
     spawnMover();
@@ -5331,7 +5361,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var _meEl = uxEl(uxPlayerElement()), _foeEl = uxEl(uxBossElement(B.def));
     if (dhMeName) dhMeName.textContent = (_meEl ? _meEl.ico + ' ' : '') + (C ? C.name : '나');
     if (dhFoeName) dhFoeName.textContent = (_foeEl ? _foeEl.ico + ' ' : '') + B.def.name;
-    if (dhLv) dhLv.textContent = '레벨 ' + B.lv;
+    // 이긴 순간에는 이미 다음 레벨로 올라갔으니 머리글의 레벨도 새 레벨을 보여 준다(v92)
+    if (dhLv) dhLv.textContent = '레벨 ' + (B.phase === 'win' && B.lv < FINE_LEVELS ? (B.lv + 1) : B.lv);
     var pf = Math.max(0, Math.min(1, B.php / B.phpMax));
     var mf = Math.max(0, Math.min(1, B.hp / B.hpMax));
     if (dhMeFill) dhMeFill.style.width = (pf * 100).toFixed(1) + '%';
@@ -9614,6 +9645,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.evNext = 6 + Math.floor(Math.random() * 4);   // 몇 층마다 깜짝 이벤트가 하나씩
     hazReset(startFloor);                            // 방해모드 — 예고·발동 시계를 새로 건다
     S._lvShown = startLv;
+    S.lvBump = 0; S.lvDone = 0;      // 결투 승리로 미리 올려 둔 레벨 표시는 새 판에서 지운다(v92)
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false;
     S.tailCharges = hasAb('tail') ? ((ABILITY.tail.use || 3)) : 0;
@@ -9718,7 +9750,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     refreshPauseBtn();
 
     // 레벨 표시 + 한 단계 올라가면 칩이 톡 튀어 오른다
-    var lv = levelOf(Math.max(0, S.blocks.length - 1));
+    // (결투에서 이기면 다음 계단을 쌓기 전에도 S.lvBump 로 새 레벨 숫자를 바로 보여 준다 — v92)
+    var lv = Math.max(levelOf(Math.max(0, S.blocks.length - 1)), S.lvBump || 0);
     elLvNum.textContent = String(lv);
     if (LIVE.on && LIVE.phase === 'play') liveSendState();      // 실시간 대결 — 내 층수를 방에 남긴다
     if (S._lvShown == null) S._lvShown = lv;
@@ -10028,7 +10061,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 레벨이 오른 순간을 짧게 알려 주고 다음부터 그 레벨부터 시작할 수 있게 저장한다
     var lvNow = levelOf(S.level), lvPrev = levelOf(S.level - 1);
-    if (lvNow !== lvPrev){
+    // 결투 승리로 이미 새 레벨을 알리고 저장한 단계 — 이 계단에서는 또 알리지 않는다(v92)
+    if (lvNow !== lvPrev && S.lvDone === lvNow){ S.lvDone = 0; S.lvBump = 0; }
+    else if (lvNow !== lvPrev){
       var prevStart = loadStartLevel();
       var failsBefore = loadFails(Math.max(1, lvNow - 1)).n;   // 방금 마친 레벨 단계의 실패 횟수
       if (lvNow > prevStart){                                   // 실제로 한 단계 올라섰을 때만
@@ -13788,7 +13823,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
              color: color, rings: rings, sparks: Math.min(8, sparks) };
   }
   // 지금 놀이에서 보여 줄 레벨 — 쌓은 층의 레벨(대기 중이면 1레벨 = 기본)
-  function upgLevelNow(){ return levelOf(Math.max(1, S.level || 1)); }
+  // 결투 승리 직후에는 다음 계단을 쌓기 전이라도 새 레벨 옷·오라로 바로 바뀐다(S.lvBump — v92)
+  function upgLevelNow(){ return Math.max(levelOf(Math.max(1, S.level || 1)), S.lvBump || 0); }
 
   function upgRgba(hex, a){
     var c = hexRgb(hex) || [255, 255, 255];
@@ -15958,7 +15994,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.font = '700 ' + (duel ? 17 : 22) + 'px Jua, Pretendard, sans-serif';
       ctx.fillStyle = '#fff6d8';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
-      ctx.fillText('✨ Lv.' + e.to + ' 변신 완료!', cx, by);
+      // 10레벨(별빛)은 옷 단계가 9로 같아도 레벨 숫자는 10으로 적는다(v92)
+      ctx.fillText('✨ Lv.' + (e.level || e.to) + ' 변신 완료!', cx, by);
       ctx.shadowBlur = 0;
       var wtag = '👕 ' + (e.wear || e.name);
       ctx.font = '700 ' + (duel ? 11 : 13) + 'px Pretendard, sans-serif';
@@ -19616,6 +19653,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     },
     uxLiveOff: function(){ liveLeave(true); return !LIVE.on; },
     fineLevels: function(){ return FINE_LEVELS; },
+    // v92 검사용 — 결투 승리 즉시 레벨업(HUD·옷·컷씬·저장)이 됐는지 읽는다
+    lvInfo: function(){
+      var saved = 1;
+      try { saved = parseInt(localStorage.getItem(lvKey(playerName)) || '1', 10) || 1; } catch(e){ saved = 1; }
+      var lv = upgLevelNow();
+      return { floor: S.level, floors: S.blocks.length - 1, hud: elLvNum ? elLvNum.textContent : '',
+               upg: lv, tier: upgTier(lv), wardrobe: wearName(charDef(), upgTier(lv)),
+               bump: S.lvBump || 0, done: S.lvDone || 0, savedStart: saved, state: S.state,
+               evo: S.evoShow ? { from: S.evoShow.from, to: S.evoShow.to, t: +S.evoShow.t.toFixed(2),
+                                  max: S.evoShow.max, name: S.evoShow.name, wear: S.evoShow.wear } : null };
+    },
     // 원하는 층에서 바로 시작(검사용) — reset 뒤 놀이 상태로 만든다
     toFloor: function(n){
       if (startBar) startBar.hidden = true;

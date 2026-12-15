@@ -19515,7 +19515,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var slow = 1, slowT = 0;
     var punch = { t: 0, dur: 0, k: 1, rot: 0 };
     var shake = 0, clock = 0, seed = 20261216, vidEl = null;
-    var vigEl = null, dimEl = null, flashEl = null;
+    var vigEl = null, dimEl = null, barTopPx = -1, barBotPx = -1;
 
     function rnd(){ seed = (seed * 1664525 + 1013904223) & 0x7fffffff; return seed / 0x7fffffff; }
     function rr(a, b){ return a + (b - a) * rnd(); }
@@ -19545,7 +19545,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         '#cine-layer{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}',
         '.cine-vig{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;will-change:opacity;background:radial-gradient(ellipse 62% 74% at 50% 46%, rgba(0,0,0,0) 26%, rgba(0,0,0,.50) 62%, rgba(0,0,0,1) 100%)}',
         '.cine-dim{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;will-change:opacity;background:#04020c}',
-        '.cine-flash{position:absolute;inset:0;z-index:8;pointer-events:none;opacity:0;will-change:opacity;background:#fff}',
         '.cine-bar{position:absolute;left:0;right:0;height:0;background:#000;z-index:7;pointer-events:none;will-change:height}',
         '.cine-bar-top{top:0}.cine-bar-bot{bottom:0}',
         '.cine-card{position:absolute;left:0;right:0;z-index:9;pointer-events:none;text-align:center;opacity:0;',
@@ -19581,7 +19580,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         '.cine-vid .cv-mute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:118px;z-index:3;',
         '  width:38px;height:38px;border:0;border-radius:999px;font-size:15px;line-height:1;color:#fff;',
         '  background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);cursor:pointer}',
-        '.cine-vid .cv-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}'
+        '.cine-vid .cv-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}',
+        /* 영상을 틀 수 없는 곳(미니앱 등) — 같은 3D 그림을 천천히 밀어 넣는 컷으로 대신한다 */
+        '.cine-vid .cv-poster{position:absolute;inset:0;background:#000;z-index:1;overflow:hidden}',
+        '.cine-vid .cv-poster img{width:100%;height:100%;object-fit:cover;transform-origin:50% 42%;animation:cvPush 2.9s ease-out forwards}',
+        '@keyframes cvPush{from{transform:scale(1)}to{transform:scale(1.16)}}',
+        '.cine-vid .cv-cap{position:absolute;left:0;right:0;bottom:12%;z-index:2;text-align:center;pointer-events:none;',
+        '  font-family:Jua,Pretendard,sans-serif;opacity:0;animation:cvCap .5s ease .35s forwards}',
+        '.cine-vid .cv-cap b{display:block;font-size:10px;letter-spacing:.34em;font-weight:800;color:#e7c176}',
+        '.cine-vid .cv-cap span{display:block;margin-top:6px;font-size:26px;color:#fff;',
+        '  text-shadow:0 3px 0 rgba(0,0,0,.5), 0 12px 30px rgba(0,0,0,.9)}',
+        '@keyframes cvCap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'
       ].join('\n');
       document.head.appendChild(st);
       layer = document.createElement('canvas');
@@ -19590,7 +19599,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g = layer.getContext('2d');
       vigEl = document.createElement('div'); vigEl.className = 'cine-vig'; stageEl.appendChild(vigEl);
       dimEl = document.createElement('div'); dimEl.className = 'cine-dim'; stageEl.appendChild(dimEl);
-      flashEl = document.createElement('div'); flashEl.className = 'cine-flash'; stageEl.appendChild(flashEl);
       barTopEl = document.createElement('div'); barTopEl.className = 'cine-bar cine-bar-top';
       barBotEl = document.createElement('div'); barBotEl.className = 'cine-bar cine-bar-bot';
       stageEl.appendChild(barTopEl); stageEl.appendChild(barBotEl);
@@ -19608,12 +19616,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!stageEl) return;
       W = stageEl.clientWidth || window.innerWidth;
       H = stageEl.clientHeight || window.innerHeight;
-      DPR = Math.min(window.devicePixelRatio || 1, 2);
+      DPR = Math.min(window.devicePixelRatio || 1, 1.25);
       if (layer){ layer.width = Math.round(W * DPR); layer.height = Math.round(H * DPR); }
     }
 
     /* ---------- 이펙트 ---------- */
-    function fxo(o){ o.t = 0; fx.push(o); return o; }
+    function fxo(o){ o.t = 0; fx.push(o); if (fx.length > 56) fx.splice(0, fx.length - 56); return o; }
     function slash(x, y, color, size, dur, ang){
       return fxo({ k:'slash', x:x, y:y, color:color || '#ffffff', size:size || 120, dur:dur || 0.26,
                    ang: ang == null ? -0.5 : ang });
@@ -19691,7 +19699,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           g.globalAlpha = 1;
           g.globalCompositeOperation = 'lighter';
           g.fillStyle = grd;
-          g.shadowColor = f.color; g.shadowBlur = 22;
+          g.shadowColor = f.color; g.shadowBlur = 11;
           g.beginPath();
           g.moveTo(-hl, 0);
           g.quadraticCurveTo(0, -bend - f.size * 0.16, hl, 0);
@@ -19710,7 +19718,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           g.save();
           g.globalCompositeOperation = 'lighter';
           g.lineCap = 'round';
-          g.shadowColor = f.color; g.shadowBlur = 30;
+          g.shadowColor = f.color; g.shadowBlur = 14;
           g.strokeStyle = rgba(f.color, 0.55 * a2);
           g.lineWidth = f.w * 1.9 * (1 - p * 0.5);
           g.beginPath(); g.moveTo(f.x1, f.y1); g.lineTo(xe, ye); g.stroke();
@@ -19725,7 +19733,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           g.translate(f.x, f.y);
           g.scale(1, f.sq);
           g.strokeStyle = rgba(f.color, 0.9 * a3);
-          g.shadowColor = f.color; g.shadowBlur = 14;
+          g.shadowColor = f.color; g.shadowBlur = 8;
           g.lineWidth = 5 * (1 - p) + 1.2;
           g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke();
           g.restore();
@@ -19741,7 +19749,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           g.fillStyle = gs;
           g.beginPath(); g.arc(0, 0, s, 0, Math.PI * 2); g.fill();
           g.strokeStyle = 'rgba(255,255,255,' + (0.9 * a4) + ')';
-          g.shadowColor = f.color; g.shadowBlur = 16;
+          g.shadowColor = f.color; g.shadowBlur = 9;
           g.lineWidth = 3.2 * a4 + 0.8;
           for (var d = 0; d < 4; d++){
             var ang = d * Math.PI / 2 + 0.22;
@@ -19770,7 +19778,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             if (lt > 1) continue;
             var px = sp.x + sp.vx * f.t, py = sp.y + sp.vy * f.t + 300 * f.t * f.t;
             g.fillStyle = rgba(f.color, (1 - lt) * 0.95);
-            g.shadowColor = f.color; g.shadowBlur = 8;
             g.beginPath(); g.arc(px, py, 2.2 * (1 - lt) + 0.7, 0, Math.PI * 2); g.fill();
           }
           g.restore();
@@ -19779,7 +19786,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           g.save();
           g.globalCompositeOperation = 'lighter';
           g.strokeStyle = rgba(f.color, 0.9 * a5);
-          g.shadowColor = f.color; g.shadowBlur = 18;
+          g.shadowColor = f.color; g.shadowBlur = 10;
           g.lineWidth = f.w * (1 - p * 0.4);
           g.lineJoin = 'round';
           g.beginPath();
@@ -19841,14 +19848,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function slowmo(f, dur){ slow = f; slowT = dur; }
 
     /* ---------- 그림 ---------- */
+    var vigLast = -1, dimLast = -1;
     function paintLayers(){
-      if (vigEl) vigEl.style.opacity = vig > 0.004 ? vig.toFixed(3) : '0';
-      if (dimEl) dimEl.style.opacity = dim > 0.004 ? dim.toFixed(3) : '0';
-      if (flashEl) flashEl.style.opacity = flash > 0.004 ? clamp(flash, 0, 1).toFixed(3) : '0';
+      var v = vig > 0.004 ? vig : 0;
+      if (vigEl && Math.abs(v - vigLast) > 0.004){ vigLast = v; vigEl.style.opacity = v.toFixed(3); }
+      var d = dim > 0.004 ? dim : 0;
+      if (dimEl && Math.abs(d - dimLast) > 0.004){ dimLast = d; dimEl.style.opacity = d.toFixed(3); }
     }
     function draw(){
       if (!g) return;
-      var need = on || fx.length || speed > 0.02 || warn > 0.01;
+      var need = on || fx.length || speed > 0.02 || warn > 0.01 || flash > 0.004;
       if (!need){
         if (dirty){ g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, layer.width, layer.height); dirty = false; }
         return;
@@ -19882,6 +19891,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           g.stroke();
         }
         g.restore();
+      }
+      if (flash > 0.004){
+        g.fillStyle = 'rgba(255,255,255,' + clamp(flash, 0, 1).toFixed(3) + ')';
+        g.fillRect(0, 0, W, H);
       }
       if (warn > 0.01){
         var wa = warn * (0.55 + 0.45 * Math.sin(clock * 26));
@@ -19996,15 +20009,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       barT.top = 86; barT.bot = 74;
       if (s){
         bloom(s.cx, s.gy - s.h * 0.5, '#ffffff', s.h * 1.9, 0.8, 0.60);
-        ring(s.cx, s.gy - s.h * 0.05, '#ffffff', 16, s.h * 2.8, 1.1);
+        ring(s.cx, s.gy - s.h * 0.05, '#ffffff', 16, s.h * 2.2, 1.1);
         ring(s.cx, s.gy - s.h * 0.05, '#ffe066', 10, s.h * 1.9, 0.9);
-        sparks(s.cx, s.gy - s.h * 0.5, '#fff3a8', 46, 1.4, 520);
+        sparks(s.cx, s.gy - s.h * 0.5, '#fff3a8', 24, 1.2, 520);
         bolt(s.cx, s.gy - s.h * 2.0, s.cx, s.gy, '#ffffff', 0.7, 6);
         after(130, function(){
           if (!s) return;
           bloom(s.cx, s.gy - s.h * 0.55, '#ffd166', s.h * 2.2, 0.65, 0.32);
-          ring(s.cx, s.gy - s.h * 0.05, '#ffd166', 20, s.h * 3.2, 0.9);
-          sparks(s.cx, s.gy - s.h * 0.6, '#ffd166', 44, 1.2, 620);
+          ring(s.cx, s.gy - s.h * 0.05, '#ffd166', 20, s.h * 2.4, 0.9);
+          sparks(s.cx, s.gy - s.h * 0.6, '#ffd166', 22, 1.1, 620);
         });
         after(300, function(){
           if (!s) return;
@@ -20062,6 +20075,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (videoOn){ try { cb(); } catch (e){} return; }
       videoOn = true; frozen = true;
       var ov = document.createElement('div'); ov.className = 'cine-vid';
+      var pos = document.createElement('div'); pos.className = 'cv-poster'; pos.hidden = true;
+      var posImg = document.createElement('img');
+      posImg.alt = ''; posImg.src = 'boss10-keyart.jpg';
+      var cap = document.createElement('div'); cap.className = 'cv-cap';
+      cap.innerHTML = '<b>FINAL BOSS</b><span>별을 삼킨 마왕</span>';
+      pos.appendChild(posImg); pos.appendChild(cap);
       var v = document.createElement('video');
       v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
       v.setAttribute('preload', 'auto'); v.setAttribute('muted', '');
@@ -20075,7 +20094,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       skip.className = 'cv-skip'; skip.type = 'button';
       skip.textContent = '건너뛰기 ⏭️';
       var fd = document.createElement('div'); fd.className = 'cv-fade';
-      ov.appendChild(v); ov.appendChild(mute); ov.appendChild(skip); ov.appendChild(fd);
+      ov.appendChild(pos); ov.appendChild(v); ov.appendChild(mute); ov.appendChild(skip); ov.appendChild(fd);
       document.body.appendChild(ov);
       vidEl = ov;
       var done = false;
@@ -20086,16 +20105,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         try { v.pause(); } catch (e){}
         fd.style.opacity = 1;
         setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 320);
+        if (posTimer) clearTimeout(posTimer);
         videoOn = false; frozen = false;
         try { cb(); } catch (e){ console.log('cine-gate:' + e.message); }
       }
+      var posTimer = 0, posterOn = false;
+      function showPoster(){
+        /* 영상 재생이 안 되는 곳 — 같은 그림을 2.6초 밀어 넣고 결투로 (건너뛰기는 그대로) */
+        if (done || posterOn) return;
+        posterOn = true;
+        try { v.pause(); } catch (e){}
+        v.style.display = 'none';
+        pos.hidden = false;
+        mute.style.display = 'none';
+        posTimer = setTimeout(function(){ finish('poster'); }, 2600);
+      }
+      posImg.addEventListener('error', function(){ if (!done) finish('poster-error'); });
       skip.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); finish('skip'); });
       mute.addEventListener('click', function(e){
         e.preventDefault(); e.stopPropagation();
         v.muted = !v.muted; mute.textContent = v.muted ? '🔇' : '🔊';
       });
       v.addEventListener('ended', function(){ finish('end'); });
-      v.addEventListener('error', function(){ finish('error'); });
+      v.addEventListener('error', function(){ showPoster(); });      /* 영상이 없거나 못 읽으면 그림 컷으로 */
       try {
         var pr = v.play();
         if (pr && typeof pr.catch === 'function'){
@@ -20104,12 +20136,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             if (!v.muted){
               v.muted = true; mute.textContent = '🔇';
               var p2 = v.play();
-              if (p2 && typeof p2.catch === 'function') p2.catch(function(){ finish('blocked'); });
-            } else finish('blocked');
+              if (p2 && typeof p2.catch === 'function') p2.catch(function(){ showPoster(); });
+            } else showPoster();
           });
         }
       } catch (e){ finish('play-err'); }
-      setTimeout(function(){ if (!done && v.readyState < 2) finish('timeout'); }, 4000);
+      setTimeout(function(){ if (!done && !posterOn && v.readyState < 2) showPoster(); }, 2600);
     }
 
     /* ---------- 매 프레임 ---------- */
@@ -20126,8 +20158,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var kb = 1 - Math.exp(-dt * 13);
       bars.top += (barT.top - bars.top) * kb;
       bars.bot += (barT.bot - bars.bot) * kb;
-      if (barTopEl) barTopEl.style.height = bars.top.toFixed(1) + 'px';
-      if (barBotEl) barBotEl.style.height = bars.bot.toFixed(1) + 'px';
+      if (barTopEl && Math.abs(bars.top - barTopPx) > 0.4){ barTopPx = bars.top; barTopEl.style.height = bars.top.toFixed(1) + 'px'; }
+      if (barBotEl && Math.abs(bars.bot - barBotPx) > 0.4){ barBotPx = bars.bot; barBotEl.style.height = bars.bot.toFixed(1) + 'px'; }
       flash = Math.max(0, flash - dt * 5.5);
       speed = Math.max(0, speed - dt * 2.2);
       warn = Math.max(0, warn - dt * 3.0);
@@ -20253,6 +20285,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                id: S.boss.def.id, phase: S.boss.phase, wind: S.boss.tele ? +S.boss.tele.t.toFixed(2) : 0 };
     },
     cine: function(){ return CINE.info(); },
+
     cineSkip: function(){ return CINE.skipVideo(); },
     levelStep: function(){ return LEVEL_STEP; },
     setDiff: function(id){ if (DIFFS[id]) setDiff(id); return diffId; },

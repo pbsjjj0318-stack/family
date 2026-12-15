@@ -453,7 +453,22 @@
     animation:cardIn .38s cubic-bezier(.2,1.2,.4,1) both;
   }
   @keyframes cardIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
-  .illo{width:min(264px,88%);height:auto;display:block;margin:0 auto 4px}
+  .illo{width:min(300px,94%);height:auto;display:block;margin:0 auto 4px;animation:illoBob 2.2s ease-in-out infinite}
+  @keyframes illoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .sub--big{font-family:Jua,Pretendard,sans-serif;font-size:26px;color:var(--ink);margin:2px 0 8px}
+  .demo{position:relative;height:64px;max-width:340px;margin:0 auto 2px;overflow:hidden}
+  .demo-block{position:absolute;bottom:6px;width:118px;height:26px;border-radius:9px;box-shadow:inset 0 -7px 0 rgba(60,30,70,.16)}
+  .demo-block--a{left:8px;background:#ffc2d4}
+  .demo-block--b{left:104px;bottom:32px;background:#ffe3a3;animation:demoSlide 2.2s ease-in-out infinite}
+  .demo-block--c{right:-70px;bottom:32px;background:#c5efd3;animation:demoSlide2 2.2s ease-in-out infinite}
+  @keyframes demoSlide{0%{transform:translateX(150px)}45%,100%{transform:translateX(0)}}
+  @keyframes demoSlide2{0%,55%{transform:translateX(0)}100%{transform:translateX(-150px)}}
+  .demo-bun{position:absolute;left:52px;bottom:30px;font-size:30px;animation:demoJump 2.2s ease-in-out infinite}
+  @keyframes demoJump{0%,38%{transform:translateY(0)}55%{transform:translateY(-30px)}72%,100%{transform:translateY(-26px)}}
+  .demo-tap{position:absolute;left:96px;top:0;font-family:Jua,Pretendard,sans-serif;font-size:17px;color:#e05a8a;opacity:0;animation:demoTap 2.2s ease-in-out infinite}
+  @keyframes demoTap{0%,40%{opacity:0;transform:scale(.7)}52%{opacity:1;transform:scale(1.15)}72%,100%{opacity:0}}
+  .demo-cap{margin:0 0 12px;font-size:13.5px;font-weight:700;color:var(--ink-soft)}
+  .btn-start-top{display:block;width:min(340px,92%);margin:0 auto 10px;padding:16px 0;font-size:21px}
   .title{
     font-family:Jua,Pretendard,sans-serif;font-weight:400;
     font-size:37px;line-height:1.14;margin:4px 0 9px;color:var(--ink);
@@ -1779,8 +1794,8 @@
       <span class="block-chip"><span class="ico">🧱</span><b id="block-num">0</b><span class="bc-u">층</span></span>
       <span class="lv-chip" id="lv-chip">🥟 <span class="lv-word">레벨 </span><b id="lv-num">1</b></span>
       <span class="block-chip tier-chip" id="tier-chip" hidden><b id="tier-nm">나무</b></span>
-      <span class="block-chip" id="shield-chip" hidden>🛡 <b id="shield-num">0</b></span>
-      <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 <b id="box-num">0</b></span>
+      <span class="block-chip" id="shield-chip" hidden>🛡 보호막 <b id="shield-num">0</b></span>
+      <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 사탕 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 선물 <b id="box-num">0</b></span>
     </div>
     <div class="hud-right">
       <div class="best-pill">🏆 <span class="bp-lbl">최고 </span><b id="best-hud">0</b></div>
@@ -1827,7 +1842,7 @@
     <i class="sk-cd" id="skill-cd" hidden>0</i>
   </button>
 
-  <div id="hint" class="hint">블록이 다가올 때 톡! 눌러 점프해요</div>
+  <div id="hint" class="hint">블록 오면 톡!</div>
 
   <!-- 착지 판정 — 완벽!/굿!/미스! -->
   <div id="judge" class="judge" aria-hidden="true">
@@ -1849,7 +1864,16 @@
     <div class="panel-inner">
       <canvas class="illo" id="title-illo" width="440" height="320" aria-hidden="true"></canvas>
       <h1 class="title">블록타워 게임</h1>
-      <p class="sub">블록이 다가올 때 톡! 눌러<br>폴짝 뛰어 올라가요</p>
+      <p class="sub sub--big">블록 오면 톡!</p>
+      <div class="demo" aria-hidden="true">
+        <span class="demo-bun">🥟</span>
+        <span class="demo-block demo-block--a"></span>
+        <span class="demo-block demo-block--b"></span>
+        <span class="demo-block demo-block--c"></span>
+        <span class="demo-tap">톡!</span>
+      </div>
+      <p class="demo-cap">블록이 옆에서 와요 → 가운데서 톡! → 폴짝 착지</p>
+      <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 바로 시작</button>
       <p class="pc-tip">PC는 <b>스페이스바</b>로 점프해요</p>
       <button id="btn-howto" class="howto" type="button">
         <span class="howto-ico">🎬</span>
@@ -1858,7 +1882,7 @@
       </button>
       <div class="goal-card" id="goal-card">
         <div class="gc-row"><span class="gc-ico">⚔️</span><span class="gc-tx"><b>100층마다 수호자와 1:1 결투!</b><i>레벨 10까지 · 마지막은 별을 삼킨 마왕</i></span></div>
-        <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>3층 전에 미리 알려 줘요</i></span></div>
+        <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>🌪️ 돌풍 · 🧊 미끄럼 · 🪞 거울 모드… 3층 전에 미리 알려 줘요</i></span></div>
       </div>
       <button id="btn-levels" class="goal-link" type="button">📊 레벨 안내 — 레벨마다 속도·계단 폭·수호자 한눈에</button>
       <div class="ux-row" id="ux-row">
@@ -1892,7 +1916,7 @@
       <div class="season" id="season-start">
         <div class="ss-head"><span class="ss-t">🏁 주간 시즌 <b id="ss-week">이번 주</b></span><span class="ss-left" id="ss-left"></span></div>
         <p class="ss-rank" id="ss-rank">이번 주 내 기록이 아직 없어요</p>
-        <p class="ss-reward">주간 TOP 10 🪙15·🧩2 · TOP 3 🪙40·🧩5</p>
+        <p class="ss-reward">주간 TOP 10 보상 🪙 코인 15 · 🧩 스킨 조각 2<br>TOP 3는 🪙 코인 40 · 🧩 스킨 조각 5 (블록 스킨 사는 데 써요)</p>
         <button class="ss-claim" id="ss-claim" type="button" disabled>보상 받기</button>
       </div>
       <div class="board">
@@ -1900,7 +1924,7 @@
         <div class="board-me" id="board-me-start" hidden></div>
         <ol class="board-list" id="board-start"></ol>
         <p class="board-empty" id="board-empty-start" hidden>아직 기록이 없어요. 첫 기록을 남겨 보세요!</p>
-        <p class="board-note">별명 하나에 가장 높은 층수만 남고, <b>내 기록에는 🔒 보호 표시</b>가 붙어요.</p>
+        <p class="board-note">순위는 이 게임을 함께 노는 사람들끼리예요. 별명마다 최고 층수 하나만 남고, <b>🔒는 내 기기에서 만든 기록</b>이라는 표시예요.</p>
       </div>
       <div class="bun-peek" id="bun-peek">
         <canvas id="bun-cv" aria-label="레벨별 블록 모양 미리보기"></canvas>
@@ -2144,7 +2168,7 @@
   </div>
   <div class="start-bar" id="start-bar">
     <button id="btn-live" class="btn btn-live" type="button">🤝 친구와 실시간 대결</button>
-    <button id="btn-start" class="btn btn-primary" type="button">놀이 시작</button>
+    <button id="btn-start" class="btn btn-primary" type="button">▶ 바로 시작</button>
   </div>
 
   <!-- 놀이 방법 — 움직이는 그림으로 보여 주는 첫 안내 -->
@@ -17653,6 +17677,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
+  var btnStartTop = document.getElementById('btn-start-top');
+  if (btnStartTop) btnStartTop.addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
   if (whoGuest) whoGuest.addEventListener('click', function(e){ e.stopPropagation(); startGame(true); });
   document.getElementById('btn-clear-again').addEventListener('click', function(){
     document.getElementById('panel-clear').hidden = true;

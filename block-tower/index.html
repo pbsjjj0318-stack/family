@@ -1481,6 +1481,290 @@
     .confetti i{animation-duration:.01s}
     .judge.on,.judge.k-miss.on{animation-duration:.3s}
   }
+
+  /* ============================================================================
+     2026-12-15 v90 — 14종 종합 개편에서 새로 생긴 화면
+     (10초 요약 · 성장 단추 · 주간 시즌 배너 · 방해 패턴 카드 · 스킨 상점 · 기기 이전)
+     ============================================================================ */
+  /* ① 첫 판정은 크게 — 손맛 각인 */
+  .judge.big .jd-t{font-size:52px;letter-spacing:-2px}
+  .judge.big .jd-sub{font-size:14px;padding:4px 12px 5px}
+  .judge.big.on{animation:judgeBig .86s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes judgeBig{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-6deg)}
+    22%{opacity:1;transform:translate(-50%,-50%) scale(1.28) rotate(3deg)}
+    40%{transform:translate(-50%,-50%) scale(.96) rotate(-1.5deg)}
+    62%{opacity:1;transform:translate(-50%,-54%) scale(1.06)}
+    100%{opacity:0;transform:translate(-50%,-74%) scale(1)}
+  }
+
+  /* ② HUD — 탑 테마 칩 */
+  .block-chip.tier-chip{color:#6a5330;background:linear-gradient(180deg,#fffaf0,#ffeecb)}
+  .block-chip.tier-chip b{color:#9a6b1e;font-size:15px}
+  @media (prefers-color-scheme: dark){
+    .block-chip.tier-chip{background:rgba(74,60,32,.88);color:#ffe6b0}
+    .block-chip.tier-chip b{color:#ffd98a}
+  }
+
+  /* ③ 시작 화면 — 성장(스킨·스킬·기기 이전) 단추 줄 */
+  .ux-row{display:flex;gap:6px;margin:0 0 10px}
+  .ux-btn{
+    flex:1 1 0;min-width:0;border:0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+    padding:8px 4px 7px;border-radius:15px;font-family:Pretendard,system-ui,sans-serif;
+    background:rgba(255,255,255,.6);color:var(--ink);
+    box-shadow:inset 0 0 0 1.3px rgba(150,125,195,.20);
+    transition:transform .1s ease;
+  }
+  .ux-btn:active{transform:scale(.96)}
+  .ux-btn i{font-style:normal;font-size:16px;line-height:1}
+  .ux-btn b{font-size:11px;font-weight:800;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .ux-btn s{text-decoration:none;font-size:9.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.3px}
+  .ux-btn.hot{box-shadow:inset 0 0 0 1.6px rgba(255,150,185,.62);background:rgba(255,232,242,.78)}
+  @media (prefers-color-scheme: dark){
+    .ux-btn{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.3px rgba(190,170,240,.18)}
+    .ux-btn.hot{background:rgba(255,150,185,.16);box-shadow:inset 0 0 0 1.6px rgba(255,170,200,.42)}
+  }
+
+  /* ④ 주간 시즌 배너 */
+  .season{
+    margin:10px 0 0;padding:10px 12px;border-radius:16px;text-align:left;
+    background:linear-gradient(135deg,rgba(255,248,232,.95),rgba(255,236,246,.92));
+    box-shadow:inset 0 0 0 1.4px rgba(235,180,120,.38);
+  }
+  .ss-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+  .ss-t{font-family:Jua,Pretendard,sans-serif;font-size:14.5px;color:#a5621c;letter-spacing:-.3px}
+  .ss-t b{font-weight:400;color:#8a4a12}
+  .ss-left{font-size:10.5px;font-weight:800;color:#b07a3a;white-space:nowrap}
+  .ss-rank{margin:3px 0 0;font-size:12px;font-weight:700;color:var(--ink);line-height:1.42}
+  .ss-rank b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14.5px;color:#c0691c}
+  .ss-reward{margin:2px 0 0;font-size:10px;font-weight:800;letter-spacing:-.3px;color:#b07a3a}
+  @media (prefers-color-scheme: dark){ .ss-reward{color:#ffc07a} }
+  .ss-claim{
+    width:100%;margin:6px 0 0;border:0;cursor:pointer;border-radius:12px;padding:9px 8px;
+    font-family:Jua,Pretendard,sans-serif;font-size:14px;color:#fff;
+    background:linear-gradient(180deg,#ffb765,#f09032);
+    box-shadow:0 3px 9px rgba(220,140,50,.30);
+  }
+  .ss-claim:disabled{background:rgba(190,170,150,.35);color:rgba(80,60,50,.55);box-shadow:none;cursor:default}
+  .ss-claim:active:not(:disabled){transform:scale(.985)}
+  @media (prefers-color-scheme: dark){
+    .season{background:linear-gradient(135deg,rgba(70,54,34,.92),rgba(62,44,58,.9));box-shadow:inset 0 0 0 1.4px rgba(235,180,120,.28)}
+    .ss-t{color:#ffcf8a}.ss-t b{color:#ffdc9e}.ss-left{color:#ffc07a}
+    .ss-rank b{color:#ffcf8a}
+    .ss-claim:disabled{background:rgba(255,255,255,.10);color:rgba(230,215,235,.5)}
+  }
+
+  /* ⑤ 방해 패턴 카드 — 예고 때 상단에 세 장 */
+  .hz-cards{
+    position:absolute;left:0;right:0;top:calc(170px + env(safe-area-inset-top));
+    z-index:13;display:flex;gap:5px;justify-content:center;padding:0 12px;
+    pointer-events:none;transition:opacity .25s ease;
+  }
+  .hz-cards[hidden]{display:none}
+  body.panel-open .hz-cards{opacity:0}
+  body.duel-on .hz-cards{opacity:0}
+  .hz-card{
+    pointer-events:auto;flex:1 1 0;min-width:0;max-width:108px;height:46px;border:0;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    padding:3px 3px 2px;border-radius:12px;font-family:Pretendard,system-ui,sans-serif;
+    background:rgba(255,255,255,.9);color:#5c4a72;
+    box-shadow:0 3px 10px rgba(120,90,140,.16), inset 0 0 0 1.2px rgba(170,145,210,.22);
+    transition:transform .12s ease, box-shadow .15s ease;
+  }
+  .hz-card .hc-ico{font-size:15px;line-height:1}
+  .hz-card .hc-nm{font-size:10px;font-weight:800;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .hz-card .hc-st{font-size:8.5px;font-weight:800;letter-spacing:-.3px;color:#9a8cb0;white-space:nowrap}
+  .hz-card.now{background:linear-gradient(180deg,#fff3fa,#ffdcea);box-shadow:0 3px 12px rgba(210,90,150,.24), inset 0 0 0 1.6px rgba(255,140,190,.55)}
+  .hz-card.now .hc-st{color:#c0397b}
+  .hz-card.weak{background:linear-gradient(180deg,#eefbf6,#d2f2e6);box-shadow:0 3px 12px rgba(70,170,140,.22), inset 0 0 0 1.6px rgba(90,200,165,.55)}
+  .hz-card.weak .hc-st{color:#2f7d5f}
+  .hz-card.can:active{transform:scale(.95)}
+  .hz-card.can{box-shadow:0 0 0 1.6px rgba(120,200,255,.75), 0 4px 14px rgba(80,160,220,.28)}
+  @media (prefers-color-scheme: dark){
+    .hz-card{background:rgba(52,44,74,.92);color:#e7dcff;box-shadow:0 3px 10px rgba(0,0,0,.3), inset 0 0 0 1.2px rgba(190,160,255,.20)}
+    .hz-card .hc-st{color:#b0a0cc}
+    .hz-card.now{background:linear-gradient(180deg,rgba(84,40,64,.94),rgba(68,32,54,.94))}
+    .hz-card.now .hc-st{color:#ff9ecb}
+    .hz-card.weak{background:linear-gradient(180deg,rgba(28,64,54,.94),rgba(22,52,44,.94))}
+    .hz-card.weak .hc-st{color:#8fe8c8}
+  }
+  @media (max-width:340px){
+    .hz-cards{top:calc(178px + env(safe-area-inset-top));gap:4px}
+    .hz-card{padding:4px 2px 3px}
+    .hz-card .hc-nm{font-size:9px}
+  }
+
+  /* ⑥ 방해 예고 크게 — 첫 방해는 특히 눈에 띄게 */
+  .hz-warn{
+    position:absolute;left:50%;top:calc(232px + env(safe-area-inset-top));transform:translateX(-50%) scale(.9);
+    z-index:14;max-width:calc(100% - 28px);padding:9px 15px;border-radius:16px;text-align:center;
+    background:linear-gradient(180deg,rgba(255,246,252,.97),rgba(255,222,240,.95));
+    color:#8a2b62;font-size:12.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35;
+    box-shadow:0 8px 22px rgba(190,80,140,.24), inset 0 0 0 1.6px rgba(255,150,200,.6);
+    pointer-events:none;opacity:0;transition:opacity .25s ease, transform .25s ease;
+  }
+  .hz-warn.show{opacity:1;transform:translateX(-50%) scale(1);animation:hzWarnPulse 1.3s ease-in-out infinite}
+  @keyframes hzWarnPulse{0%,100%{box-shadow:0 8px 22px rgba(190,80,140,.24), inset 0 0 0 1.6px rgba(255,150,200,.6)}
+    50%{box-shadow:0 10px 28px rgba(220,70,150,.38), inset 0 0 0 2px rgba(255,120,185,.9)}}
+  .hz-warn b{color:#c0397b}
+  @media (prefers-color-scheme: dark){
+    .hz-warn{background:linear-gradient(180deg,rgba(72,38,58,.96),rgba(56,28,46,.96));color:#ffc6e2}
+    .hz-warn b{color:#ff9ecb}
+  }
+  @media (max-width:340px){ .hz-warn{top:calc(240px + env(safe-area-inset-top));font-size:11.5px;padding:8px 12px}
+    .hz-cards{top:calc(196px + env(safe-area-inset-top))} }
+
+  /* ⑦ 10초 요약 — 시작 단추를 누르면 한눈에 뜨는 움직이는 그림 */
+  .ux-intro{
+    position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;
+    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    background:rgba(48,36,68,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
+    animation:panelIn .22s ease both;
+  }
+  .ux-intro[hidden]{display:none}
+  .ux-intro-card{
+    width:100%;max-width:330px;border-radius:26px;padding:14px 14px 12px;text-align:center;
+    background:var(--card);border:1px solid var(--card-line);box-shadow:var(--card-shadow);
+    animation:cardIn .3s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .ux-intro-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 6px}
+  .ux-intro-t{font-family:Jua,Pretendard,sans-serif;font-size:17px;color:var(--ink);letter-spacing:-.4px}
+  .ux-intro-skip{font-size:11px;font-weight:800;color:#a0699a;background:none;border:0;cursor:pointer;padding:2px 4px}
+  #ux-intro-cv{display:block;width:100%;height:auto;border-radius:16px;background:rgba(240,236,255,.5)}
+  .ux-intro-cap{
+    margin:8px 2px 0;min-height:34px;font-size:13px;font-weight:700;line-height:1.42;color:var(--ink);
+    letter-spacing:-.3px;
+  }
+  .ux-intro-bar{position:relative;height:6px;margin:8px 2px 4px;border-radius:999px;background:rgba(140,120,170,.20);overflow:hidden}
+  .ux-intro-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;
+    background:linear-gradient(90deg,#ffb0cf,#c9a6ff);transition:width .12s linear}
+  .ux-intro-go{
+    width:100%;margin:4px 0 0;border:0;cursor:pointer;border-radius:14px;padding:12px 10px;
+    font-family:Jua,Pretendard,sans-serif;font-size:16px;color:#fff;
+    background:linear-gradient(180deg,#ff9cc0,#ee6d9d);box-shadow:0 4px 0 #d5558a;
+  }
+  .ux-intro-go:active{transform:translateY(1px);box-shadow:0 2px 0 #d5558a}
+  .ux-intro-note{margin:6px 2px 0;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+
+  /* ⑧ 상점(스킨·스킬)·기기 이전 창 */
+  .ux-card{max-width:340px;text-align:center;padding:16px 14px 13px}
+  .ux-card .ux-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 6px}
+  .ux-card .ux-t{font-family:Jua,Pretendard,sans-serif;font-size:19px;color:var(--ink);letter-spacing:-.4px}
+  .ux-wallet{
+    display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;
+    margin:0 0 8px;padding:7px 8px;border-radius:12px;font-size:12px;font-weight:800;color:var(--ink);
+    background:rgba(255,246,225,.85);box-shadow:inset 0 0 0 1.2px rgba(220,180,120,.30);
+  }
+  .ux-wallet b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14.5px;color:#b0711f}
+  @media (prefers-color-scheme: dark){
+    .ux-wallet{background:rgba(72,58,34,.85);box-shadow:inset 0 0 0 1.2px rgba(220,180,120,.24);color:#ffe6b8}
+    .ux-wallet b{color:#ffd28a}
+  }
+  .ux-tabs{display:flex;gap:5px;margin:0 0 8px}
+  .ux-tab{
+    flex:1 1 0;border:0;cursor:pointer;border-radius:11px;padding:8px 6px;
+    font-family:Pretendard,system-ui,sans-serif;font-size:12.5px;font-weight:800;letter-spacing:-.3px;
+    background:rgba(255,255,255,.55);color:var(--ink-soft);
+    box-shadow:inset 0 0 0 1.2px rgba(150,125,195,.18);
+  }
+  .ux-tab.on{background:linear-gradient(180deg,#ffe3ef,#ffc9de);color:#a83f68;box-shadow:inset 0 0 0 1.5px rgba(255,150,185,.6)}
+  @media (prefers-color-scheme: dark){
+    .ux-tab{background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.2px rgba(190,170,240,.18)}
+    .ux-tab.on{background:rgba(255,150,185,.22);color:#ffb3cd;box-shadow:inset 0 0 0 1.5px rgba(255,170,200,.45)}
+  }
+  .ux-scroll{
+    max-height:min(46vh,340px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    display:flex;flex-direction:column;gap:6px;padding:1px 1px 2px;text-align:left;
+  }
+  .ux-scroll[hidden]{display:none}
+  .ux-item{
+    display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:14px;
+    background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1.2px rgba(150,125,195,.16);
+  }
+  .ux-item.on{background:rgba(255,226,240,.75);box-shadow:inset 0 0 0 1.5px rgba(255,150,185,.55)}
+  .ux-item .ui-ico{font-size:20px;line-height:1;flex:0 0 auto;width:24px;text-align:center}
+  .ux-item .ui-tx{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+  .ux-item .ui-nm{font-size:12.5px;font-weight:800;letter-spacing:-.3px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ux-item .ui-sub{font-size:10.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px}
+  .ux-item .ui-el{font-size:9.5px;font-weight:800;border-radius:999px;padding:1px 6px 2px;color:#fff;display:inline-block;align-self:flex-start}
+  .ux-item .ui-btn{
+    flex:0 0 auto;border:0;cursor:pointer;border-radius:10px;padding:7px 10px;
+    font-family:Pretendard,system-ui,sans-serif;font-size:11px;font-weight:800;letter-spacing:-.3px;
+    background:linear-gradient(180deg,#ffb0cf,#f4709f);color:#fff;box-shadow:0 2px 6px rgba(220,110,160,.28);
+  }
+  .ux-item .ui-btn.ghost{background:rgba(150,125,195,.16);color:#6d4f9e;box-shadow:none}
+  .ux-item .ui-btn:disabled{background:rgba(170,155,180,.28);color:rgba(90,75,105,.55);box-shadow:none;cursor:default}
+  @media (prefers-color-scheme: dark){
+    .ux-item{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.2px rgba(190,170,240,.16)}
+    .ux-item.on{background:rgba(255,150,185,.16);box-shadow:inset 0 0 0 1.5px rgba(255,170,200,.42)}
+    .ux-item .ui-btn.ghost{background:rgba(190,170,240,.16);color:#d3b8ff}
+  }
+  .ux-note{margin:8px 2px 0;font-size:11px;font-weight:700;line-height:1.4;color:var(--ink-soft);min-height:14px}
+  .ux-note.good{color:#2f7d5f}
+  .ux-note.bad{color:#c0392b}
+  .ux-backup-row{display:flex;gap:6px;margin:8px 0 0}
+  .ux-backup-row .btn{flex:1 1 0;margin:0;padding:11px 6px;font-size:14px}
+
+  /* ⑨ 실시간 방 — 준비 표시·대기 시간·AI 채우기·환경 효과 */
+  .lv-timer{margin:2px 0 0;font-size:11.5px;font-weight:800;color:#7a5aa8;letter-spacing:-.3px;text-align:center}
+  .lv-timer b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14px;color:#6a4ac0}
+  .lv-timer[hidden]{display:none}
+  .lv-env{
+    margin:8px 0 0;padding:7px 10px;border-radius:13px;text-align:center;
+    background:linear-gradient(135deg,rgba(232,244,255,.95),rgba(246,236,255,.92));
+    box-shadow:inset 0 0 0 1.3px rgba(140,180,235,.40);
+    font-size:11.5px;font-weight:800;color:#3f5f95;letter-spacing:-.3px;line-height:1.35;
+  }
+  .lv-env b{color:#2f4f8a}
+  .lv-env[hidden]{display:none}
+  .lv-env .le-t{display:block;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:13.5px;color:#2f4f8a}
+  @media (prefers-color-scheme: dark){
+    .lv-env{background:linear-gradient(135deg,rgba(38,50,78,.92),rgba(50,40,74,.9));color:#cfe2ff;box-shadow:inset 0 0 0 1.3px rgba(140,180,235,.28)}
+    .lv-env b,.lv-env .le-t{color:#dceaff}
+    .lv-timer{color:#d3b8ff}.lv-timer b{color:#e8d8ff}
+  }
+  .lv-ai{margin:7px 0 0;width:100%;font-size:14px;color:#3f5f95;
+    background:linear-gradient(180deg,rgba(240,248,255,.95),rgba(226,240,255,.92));
+    box-shadow:0 3px 0 rgba(150,185,225,.55), 0 6px 14px rgba(110,150,200,.16)}
+  .lv-ai:active{transform:translateY(1px);box-shadow:0 2px 0 rgba(150,185,225,.55)}
+  @media (prefers-color-scheme: dark){
+    .lv-ai{color:#cfe2ff;background:linear-gradient(180deg,rgba(52,66,98,.95),rgba(44,56,84,.92));
+      box-shadow:0 3px 0 rgba(60,80,120,.7), 0 6px 14px rgba(0,0,0,.3)}
+  }
+  /* 대결 중 환경 효과 칩 */
+  .env-chip{
+    position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);
+    z-index:9;display:inline-flex;align-items:center;gap:4px;
+    padding:4px 10px 5px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:-.3px;
+    color:#2f4f8a;background:rgba(232,244,255,.92);
+    box-shadow:0 3px 10px rgba(80,130,190,.20), inset 0 0 0 1.2px rgba(140,180,235,.55);
+    pointer-events:none;
+  }
+  .env-chip[hidden]{display:none}
+  .env-chip b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:12px;color:#2a6fa8}
+  body.panel-open .env-chip{opacity:0}
+  @media (prefers-color-scheme: dark){
+    .env-chip{background:rgba(40,52,80,.9);color:#cfe2ff;box-shadow:0 3px 10px rgba(0,0,0,.3), inset 0 0 0 1.2px rgba(140,180,235,.3)}
+    .env-chip b{color:#a8d8ff}
+  }
+
+  /* ⑩ 결투 — 속성 상성 힌트 · 회복 하트 표시 */
+  .duel-el{
+    display:inline-flex;align-items:center;gap:2px;margin:0 3px;
+    font-size:11px;font-weight:800;border-radius:999px;padding:1px 6px 2px;color:#fff;
+  }
+  .duel-hint{
+    position:absolute;left:50%;top:calc(152px + env(safe-area-inset-top));transform:translateX(-50%) scale(.92);
+    z-index:22;max-width:calc(100% - 24px);padding:8px 13px;border-radius:15px;text-align:center;
+    background:rgba(38,28,58,.9);color:#fff;font-size:12px;font-weight:800;letter-spacing:-.3px;line-height:1.35;
+    box-shadow:0 8px 22px rgba(20,10,40,.4);pointer-events:none;opacity:0;
+    transition:opacity .2s ease, transform .2s ease;
+  }
+  .duel-hint.show{opacity:1;transform:translateX(-50%) scale(1)}
+  .duel-hint b{color:#ffd76e}
+  .duel-hint .dh-good{color:#8fe8c8}
+  .duel-hint .dh-bad{color:#ff9ecb}
 </style>
 </head>
 <body>
@@ -1494,6 +1778,7 @@
     <div class="hud-left">
       <span class="block-chip"><span class="ico">🧱</span><b id="block-num">0</b><span class="bc-u">층</span></span>
       <span class="lv-chip" id="lv-chip">🥟 <span class="lv-word">레벨 </span><b id="lv-num">1</b></span>
+      <span class="block-chip tier-chip" id="tier-chip" hidden><b id="tier-nm">나무</b></span>
       <span class="block-chip" id="shield-chip" hidden>🛡 <b id="shield-num">0</b></span>
       <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 <b id="box-num">0</b></span>
     </div>
@@ -1514,6 +1799,9 @@
   </div>
 
   <!-- 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 한 줄로 알린다 -->
+  <div class="hz-cards" id="hz-cards" hidden></div>
+  <div class="hz-warn" id="hz-warn" aria-live="polite"></div>
+
   <div class="hz-line" id="hz-line" hidden>
     <span class="hz-chip" id="hz-chip"><span id="hz-ico">⚠️</span><span id="hz-txt">방해 예고</span><b id="hz-left"></b></span>
   </div>
@@ -1573,6 +1861,11 @@
         <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>3층 전에 미리 알려 줘요</i></span></div>
       </div>
       <button id="btn-levels" class="goal-link" type="button">📊 레벨 안내 — 레벨마다 속도·계단 폭·수호자 한눈에</button>
+      <div class="ux-row" id="ux-row">
+        <button id="btn-skins" class="ux-btn" type="button"><i>🎨</i><b>블록 스킨</b><s id="ux-row-skin">기본</s></button>
+        <button id="btn-skills" class="ux-btn" type="button"><i>⚡</i><b>스킬</b><s id="ux-row-skill">0 / 5</s></button>
+        <button id="btn-backup" class="ux-btn" type="button"><i>📤</i><b>기기 이전</b><s>내보내기</s></button>
+      </div>
       <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
       <p class="char-cap" id="char-cap"></p>
       <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
@@ -1596,6 +1889,12 @@
       </div>
       <p class="best-line" id="start-best">내 최고 기록 0층</p>
       <p class="best-line over-chance" id="start-chance" hidden></p>
+      <div class="season" id="season-start">
+        <div class="ss-head"><span class="ss-t">🏁 주간 시즌 <b id="ss-week">이번 주</b></span><span class="ss-left" id="ss-left"></span></div>
+        <p class="ss-rank" id="ss-rank">이번 주 내 기록이 아직 없어요</p>
+        <p class="ss-reward">주간 TOP 10 🪙15·🧩2 · TOP 3 🪙40·🧩5</p>
+        <button class="ss-claim" id="ss-claim" type="button" disabled>보상 받기</button>
+      </div>
       <div class="board">
         <div class="board-head"><span class="bh-t">🏆 친구 순위</span><span class="bh-s">함께 노는 사람들 순위</span></div>
         <div class="board-me" id="board-me-start" hidden></div>
@@ -1622,6 +1921,7 @@
       <p class="best-line over-chance" id="over-chance" hidden></p>
       <p class="best-line over-mine" id="over-mine" hidden></p>
       <p class="best-line over-gap" id="over-gap" hidden></p>
+      <p class="best-line" id="season-over" hidden></p>
       <div class="over-actions">
         <button id="btn-again" class="btn btn-primary" type="button">다시 쌓기</button>
         <button id="btn-home" class="btn btn-ghost" type="button">처음으로</button>
@@ -1722,8 +2022,11 @@
       <p class="duel-card-s" id="live-wait-s">친구에게 이 코드를 알려 주세요</p>
       <div class="lv-code" id="lv-code">0000</div>
       <p class="lv-cap-n"><b id="lv-cap-n">1 / 4명</b></p>
+      <p class="lv-timer" id="lv-timer" hidden>기다린 지 <b>0:00</b></p>
       <div class="lv-slots" id="lv-slots"></div>
+      <div class="lv-env" id="lv-env" hidden></div>
       <p class="lv-link" id="lv-link">https://pbsjjj0318-stack.github.io/family/block-tower/?duel=0000</p>
+      <button id="lv-ai" class="btn btn-ghost lv-ai" type="button" hidden>🤖 AI 친구 채우기</button>
       <button id="lv-ready" class="btn btn-primary lv-ready" type="button" hidden>준비!</button>
       <button id="lv-start" class="btn btn-primary lv-start" type="button" hidden>시작!</button>
       <div class="duel-card-btns lv-three">
@@ -1800,6 +2103,9 @@
   </div>
 
   <!-- 레벨 끝 결투 모드 — 양쪽 이름·체력 줄과 공격·방어 단추 (2026-12-14) -->
+  <div class="env-chip" id="env-chip" hidden></div>
+  <div class="duel-hint" id="duel-hint" role="status" aria-live="polite"></div>
+
   <div id="duel-hud" class="duel-hud" hidden aria-live="polite">
     <div class="dh-row">
       <div class="dh-side">
@@ -1902,6 +2208,62 @@
         <button class="btn btn-primary" id="cs-pick" type="button">이 친구로 선택</button>
         <button class="btn btn-ghost" id="cs-close" type="button">닫기</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 2026-12-15 v90 — 시작 직후 10초 요약(움직이는 그림). 톡 누르면 바로 시작 -->
+  <div class="ux-intro" id="ux-intro" hidden>
+    <div class="ux-intro-card" role="dialog" aria-modal="true" aria-labelledby="ux-intro-t">
+      <div class="ux-intro-head">
+        <span class="ux-intro-t" id="ux-intro-t">🎬 10초 요약</span>
+        <button class="ux-intro-skip" id="ux-intro-skip" type="button">건너뛰기 ✕</button>
+      </div>
+      <canvas id="ux-intro-cv" width="640" height="360" aria-label="블록타워 놀이 방법 10초 요약 그림"></canvas>
+      <p class="ux-intro-cap" id="ux-intro-cap">블록이 다가와요 — 가운데에서 톡!</p>
+      <div class="ux-intro-bar"><i id="ux-intro-fill"></i></div>
+      <button class="ux-intro-go" id="ux-intro-go" type="button">톡 누르면 바로 시작!</button>
+      <p class="ux-intro-note">이 그림은 <b>10초</b>면 끝나요 · 다시 보고 싶으면 일시정지의 🎬 놀이 방법</p>
+    </div>
+  </div>
+
+  <!-- 블록 스킨 상점 · 스킬 해금 -->
+  <div class="duel-modal" id="ux-shop" hidden>
+    <div class="duel-card ux-card" role="dialog" aria-modal="true" aria-labelledby="ux-shop-t">
+      <div class="ux-head">
+        <span class="ux-t" id="ux-shop-t">🎨 블록 스킨 상점</span>
+        <button class="tut-x" id="ux-shop-x" type="button" aria-label="닫기">✕</button>
+      </div>
+      <div class="ux-wallet"><span>🪙 <b id="ux-coin">0</b></span><span>🧩 <b id="ux-shard">0</b></span><span>⚔️ <b id="ux-win">0</b></span></div>
+      <div class="ux-tabs">
+        <button class="ux-tab on" id="ux-tab-skin" type="button">🎨 스킨</button>
+        <button class="ux-tab" id="ux-tab-skill" type="button">⚡ 스킬</button>
+      </div>
+      <div class="ux-scroll" id="ux-skin-list"></div>
+      <div class="ux-scroll" id="ux-skill-list" hidden></div>
+      <p class="ux-note" id="ux-shop-note"></p>
+      <button class="btn btn-ghost" id="ux-shop-ok" type="button">닫기</button>
+    </div>
+  </div>
+
+  <!-- 기기 바꾸기 전에 — 내보내기 / 가져오기 -->
+  <div class="duel-modal" id="ux-backup" hidden>
+    <div class="duel-card ux-card" role="dialog" aria-modal="true" aria-labelledby="ux-bk-t">
+      <div class="ux-head">
+        <span class="ux-t" id="ux-bk-t">📤 기기 바꾸기 전에</span>
+        <button class="tut-x" id="ux-backup-x" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="duel-card-s" style="margin-bottom:8px">내 기록·코인·스킨·스킬·시즌을 <b>백업 코드</b>로 복사해 두었다가, 새 기기에서 붙여넣으면 그대로 돌아와요.</p>
+      <textarea class="duel-copy-ta" id="ux-bk-code" rows="4" readonly placeholder="아래 [내보내기]를 누르면 코드가 만들어져요"></textarea>
+      <div class="ux-backup-row">
+        <button class="btn btn-primary" id="ux-bk-export" type="button">내보내기</button>
+        <button class="btn btn-ghost" id="ux-bk-import" type="button">가져오기</button>
+      </div>
+      <div id="ux-bk-in-box" hidden>
+        <textarea class="duel-copy-ta" id="ux-bk-in" rows="3" placeholder="여기에 백업 코드를 붙여넣으세요 (BT90:...)" style="margin-top:8px"></textarea>
+        <button class="btn btn-primary" id="ux-bk-in-go" type="button">이 코드로 복원하기</button>
+      </div>
+      <p class="ux-note" id="ux-bk-note"></p>
+      <button class="btn btn-ghost" id="ux-bk-close" type="button">닫기</button>
     </div>
   </div>
 </main>
@@ -2410,6 +2772,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var base = 300 + Math.min(300, S.level * 8);
       tone(base, 0.10, 'sine', 0.15);                         // 발림
       tone(120, 0.14, 'sine', 0.14);                          // 탁
+      tone(70, 0.20, 'sine', 0.10, 0.004);                    // 낮은 울림 — 손맛
       tone(base * 2, 0.05, 'triangle', 0.05, 0.01);
     } else if (kind === 'perfect'){
       var p = Math.pow(2, st / 12);                        // 연속될수록 반음씩 올라간다
@@ -2791,6 +3154,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     renderBoard(boardOver, emptyOver);
     updateBestLines();
     renderMyRank();          // 내 순위·1등과의 차이·기록 보호 표시
+    uxSeasonRefresh();       // ⑦ 주간 시즌 배너
   }
 
 
@@ -3490,6 +3854,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         k: 'duel', n: '', s: 1, code: code, df: df, cap: LIVE_CAP,
         rn: rn,
         hn: playerName, hs: 'wait', hf: 0, hu: now, hc: charId, ht: liveToken(),
+        ev: uxEnvPick(),          // ⑥ 이 방의 환경 효과 — 모두 같은 조건에서 겨룬다
         st: 'open', cd: 0
       }).then(function(){
         LIVE.on = true; LIVE.slot = 0; LIVE.code = code; LIVE.phase = 'lobby';
@@ -3632,6 +3997,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       liveStartBtn.disabled = (n < 2);
       liveStartBtn.textContent = (n < 2) ? '친구를 기다리는 중' : ('시작! (' + n + '명)');
     }
+    uxLiveAfterRender(d);            // ⑥ 준비·대기 시간·환경 효과·AI 친구 채우기
   }
 
   /* ---- 코드로 들어가기 ---- */
@@ -3778,6 +4144,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       liveRenderLobby(d);
     } else if (LIVE.phase === 'play'){
       liveStripShow(d);
+      uxBotsTick(d);                 // ⑥ AI 친구 층수(방장이 규칙대로 대신 쌓는다)
     } else if (LIVE.phase === 'waitopp'){
       liveStripShow(d);
       liveWaitOppShow(d);
@@ -3856,6 +4223,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.state = 'playing';
     S.time = 0;
     LIVE.phase = 'play';          // 준비를 끝낸 뒤에야 '하는 중'으로
+    S.env = (LIVE.doc && LIVE.doc.ev) ? { id: LIVE.doc.ev, t: 0 } : null;   // ⑥ 환경 효과
+    uxBotsReset();
+    uxEnvChipSync();
     announceAbility();
     sfx('place');
     bgmStart();
@@ -4030,6 +4400,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       liveWrite(LIVE.code, o);
     }
     LIVE.on = false; LIVE.slot = -1; LIVE.code = ''; LIVE.doc = null; LIVE.phase = ''; LIVE.myFinal = 0;
+    S.env = null; uxBotsReset(); uxEnvChipSync();
     LIVE.pendingCode = ''; LIVE.pendingDoc = null; LIVE.rn = '';
     clearTimeout(LIVE.timer); clearTimeout(LIVE.cdTimer);
     liveRenameClose();
@@ -4340,8 +4711,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function coinTakeMover(m, cx, cy){
     if (!m || !m.coin || m.coinTaken) return 0;
     m.coinTaken = true;
-    coinAdd(m.coin);
-    addText(cx, cy - 6, '+' + m.coin, '#ffe9a8');
+    var got = m.coin;
+    if (uxSkillOn('coinDouble')) got *= 2;                                   // ⑤ 스킬 — 코인 2배
+    if (S.env && S.env.id === 'golden' && S.env.goldT > 0) got *= 3;         // ⑥ 환경 — 황금 타임 3배
+    m.coinGot = got;
+    coinAdd(got);
+    addText(cx, cy - 6, '+' + got, '#ffe9a8');
     sparkleShape(cx, cy, 5, '#fff0b8');
     sfx('grab');
     return m.coin;
@@ -4515,9 +4890,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               fromX: b ? b.x : cx - ARENA_W / 2, fromW: b ? b.w : ARENA_W,
               x: cx - ARENA_W / 2, w: ARENA_W };
     if (b){ b.sq = 0; b.waveT = -1; b.waveAmp = 0; b.wob = 0; }   // 펼쳐지는 동안 블록은 흔들리지 않게
+    var dMul = (diffId === 'easy') ? 0.85 : (diffId === 'hard' ? 1.22 : 1);   // ④ 난이도별 HP
+    var hpMax = Math.max(60, Math.round(d.hp * dMul));
     S.boss = {
-      lv: lv, def: d, hp: d.hp, hpMax: d.hp,
-      php: DUEL_PHP, phpMax: DUEL_PHP,
+      lv: lv, def: d, hp: hpMax, hpMax: hpMax,
+      php: DUEL_PHP, phpMax: DUEL_PHP, heal: null, healUsed: 0, comboBroken: 0,
       phase: 'intro', t: 0,
       atkCd: 0, dash: 0, dashPeak: 0, combo: 0, comboT: 0, hits: 0,
       monHurt: 0, monLunge: 0, kd: 0, hurtFlash: 0,
@@ -4542,6 +4919,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.camXTarget = A.cx - 0.5;
     S.banner = null; S.bannerQ = [];          // 방해·날씨 띠지가 결투 입장을 가리지 않게
     banner('⚔️ ' + d.name + ' 등장!', '#8a5cd0', 2.2);
+    uxHazWarnHide();
+    hazHud();
+    uxHzCardsSync();
+    uxDuelHintShow(d);                    // ④ 속성 상성 힌트(1~2초)
     sfx('level');
     S.flash = Math.max(S.flash || 0, 0.5);
     document.body.classList.add('duel-on');
@@ -4567,11 +4948,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var tag = '', tagCol = '#ffffff';
     if (B.counter > 0){ dmg *= 1.8; tag = '빈틈 반격!'; tagCol = '#ffd166'; }
     if (crit){ dmg *= 1.9; tag = tag ? '빈틈 크리티컬!' : '크리티컬!'; tagCol = '#ffe066'; }
+    if (uxElAdvantage(B.def)){ dmg *= 1.2; if (!tag){ tag = '속성 유리! +20%'; tagCol = '#2f9d8a'; } }   // ④ 속성 상성
     dmg = Math.max(1, Math.round(dmg));
     B.hp = Math.max(0, B.hp - dmg);
     B.hits++;
     B.combo = (B.comboT > 0 ? B.combo + 1 : 1);
     B.comboT = 1.25;
+    B.comboBroken = 0;
     B.monHurt = 0.26;
     B.kd = 0.26;
     var hy = m.gy - m.h * (0.42 + Math.random() * 0.24);
@@ -4733,6 +5116,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               ? ('코인 +' + (d.coin + 50) + ' · 선물 +2')
               : ('코인 +' + d.coin + (d.gift ? ' · 선물 +1' : (gotShield ? ' · 보호막 +1' : ''))),
             '#c08a1e');
+    uxHintHide();
     S.banner = null; S.bannerQ = [];
     banner(B.lv >= FINE_LEVELS ? '🏆 최종보스 격파! 전설의 완주!' : ('🎉 ' + d.name + ' 물리쳤어요! 코인 +' + d.coin),
            B.lv >= FINE_LEVELS ? '#b07a1e' : '#3aa07a', 2.6);
@@ -4740,6 +5124,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = Math.max(S.shake || 0, 4);
     pet.dance = 1.8; pet.danceT = 0;
     sfx('best');
+    uxDuelWinReward(d, B.lv);              // ⑤ 결투 승리 — 스킬 해금 · 스킨 조각
     updateHud();
     duelActOn(false);
     duelHudTick();
@@ -4750,6 +5135,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var lv = B.lv, A = B.arena;
     S.boss = null; S.dashPx = 0; S.dashArc = 0;
     S.overDuel = 0;
+    uxHintHide();
     duelDomOff();
     if (lv >= FINE_LEVELS){ clearRun(); return; }
     if (A){
@@ -4807,6 +5193,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.phase = 'lose'; B.loseT = 0; B.loseShown = false;
     B.php = 0; B.tele = null; B.dash = 0; S.dashPx = 0;
     document.body.classList.remove('tele-on');
+    uxHintHide();
     S.shake = Math.max(S.shake || 0, 8);
     S.flash = Math.max(S.flash || 0, 0.45);
     sfx('fail');
@@ -4906,8 +5293,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var B = S.boss;
     if (!B) return;
     var C = charDef();
-    if (dhMeName) dhMeName.textContent = C ? C.name : '나';
-    if (dhFoeName) dhFoeName.textContent = B.def.name;
+    var _meEl = uxEl(uxPlayerElement()), _foeEl = uxEl(uxBossElement(B.def));
+    if (dhMeName) dhMeName.textContent = (_meEl ? _meEl.ico + ' ' : '') + (C ? C.name : '나');
+    if (dhFoeName) dhFoeName.textContent = (_foeEl ? _foeEl.ico + ' ' : '') + B.def.name;
     if (dhLv) dhLv.textContent = '레벨 ' + B.lv;
     var pf = Math.max(0, Math.min(1, B.php / B.phpMax));
     var mf = Math.max(0, Math.min(1, B.hp / B.hpMax));
@@ -4966,7 +5354,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (B.dash > 0)      B.dash      = Math.max(0, B.dash - dt);
     if (B.comboT > 0){
       B.comboT = Math.max(0, B.comboT - dt);
-      if (B.comboT <= 0) B.combo = 0;
+      if (B.comboT <= 0){ if (B.combo >= 2) B.comboBroken = 1; B.combo = 0; }
     }
     if (B.counter > 0) B.counter = Math.max(0, B.counter - dt);
     // 돌진 위치(캐릭터를 몬스터 쪽으로)
@@ -5002,6 +5390,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         sfx('level');
       }
     } else if (B.phase === 'fight'){
+      // ④ 회복 하트 — 콤보가 끊기거나 HP 가 낮아지면 한 번 떠오른다
+      uxHealUpdate(B, dt);
+      if (!B.heal && B.hits >= 2 && (B.comboBroken || B.php <= 2)) uxHealSpawn(B);
       if (B.tele){
         B.tele.t += dt;
         if (B.tele.t >= B.tele.dur) duelMonStrike();
@@ -8447,12 +8838,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (var i = 0; i < HAZ_DEFS.length; i++) if (HAZ_DEFS[i].id === id) return HAZ_DEFS[i];
     return null;
   }
+  // 2026-12-15 v90 — 방해를 3층 단위로 하나씩 천천히 해금한다.
+  // (기초 9종: 15·18·21·…·39층 / 중급 7종: 28·31·…·46층 / 강급 7종: 50·53·…·68층)
+  var HAZ_UNLOCK_FROM = { 0: 15, 1: 28, 2: 50 };
+  function hazUnlockAt(d){
+    var base = HAZ_UNLOCK_FROM[d.tier];
+    if (base == null) base = 15;
+    var idx = 0, i;
+    for (i = 0; i < HAZ_DEFS.length; i++){
+      if (HAZ_DEFS[i] === d) break;
+      if (HAZ_DEFS[i].tier === d.tier) idx++;
+    }
+    return base + idx * 3;
+  }
   function hazPool(atFloor){
     var pool = [], i, d;
     for (i = 0; i < HAZ_DEFS.length; i++){
       d = HAZ_DEFS[i];
-      if (d.tier === 1 && atFloor < HAZ_MID_FROM) continue;
-      if (d.tier === 2 && atFloor < HAZ_STRONG_FROM) continue;
+      if (atFloor < hazUnlockAt(d)) continue;
       pool.push(d);
     }
     return pool;
@@ -8502,6 +8905,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         banner('⚠️ ' + left + '층 뒤 ' + H.pending.name + ' 예고!', '#c04a86', 1.9);
         sfx('grab');
         hazHud(true);
+        if (!uxP.hazSeen) uxHazWarn(H, left);   // ③ 첫 방해만 화면 위에 크게 — 3층 전에 미리 알려 줘요
       }
     }
     if (S.level >= H.at) hazStart();
@@ -8514,7 +8918,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     H.pending = null; H.on = true; H.id = d.id; H.tier = d.tier; H.t = 0;
     H.startFloor = S.level;
     H.endFloor = S.level + HAZ_DUR_MIN + Math.floor(Math.random() * (HAZ_DUR_MAX - HAZ_DUR_MIN + 1));
-    H.perfect = 0; H.qT = 2.0; H.qAmp = 0;
+    if (H.weakIds && H.weakIds[d.id]){            // ③ 미리 약화해 둔 패턴 — 강도·지속이 줄어든다
+      H.wkAll = 1;
+      H.endFloor = Math.max(S.level + 2, H.endFloor - 2);
+      if (H.weakIds) H.weakIds[d.id] = 0;
+    }
+    H.perfect = 0; H.chg = 0; H.wk = 0; H.wkAll = 0; H._uxPrevSig = ''; H._uxPrev = null;
+    H.qT = 2.0; H.qAmp = 0;
     H.bT = 0.85 + Math.random() * 0.5; H.bFlash = 0;
     H.sh = { x: pet.u + (Math.random() < 0.5 ? -0.22 : 0.22), y: 0.5 };
     H.eSeed = Math.random() * 6.28;
@@ -8522,7 +8932,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     hazBuildP();
     if (S.mover) hazDecorateMover(S.mover);
     var col = d.tier === 2 ? '#c0392b' : (d.tier === 1 ? '#6a4fc0' : '#a83f7c');
-    banner(d.ico + ' ' + d.name + ' 방해 시작! ' + d.line, col, 2.4);
+    banner(d.ico + ' ' + d.name + ' 방해 시작! ' + d.line + (H.wkAll ? ' (약화됨 💧)' : ''), col, 2.4);
     burst(sx(pet.u), blockTopY(pet.k) - S.BH * 1.2, true, false);
     sfx('level');
     S.flash = Math.max(S.flash || 0, 0.32);
@@ -8540,6 +8950,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     hazClearMover(S.mover);
     banner('✅ ' + (d ? d.name : '방해') + ' 끝! 잠시 숨을 고르세요', '#2f9d8a', 1.8);
     sfx('grab');
+    H.chg = 0; H.wk = 0; H.wkAll = 0; H.pendingWeak = 0;
+    uxHazWarnHide();
+    uxHzCardsSync();
     hazHud();
   }
 
@@ -8563,6 +8976,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var H = S.haz;
     if (!H || !H.on || S.boss) return;
     H.t += dt;
+    if (H.wk > 0){ H.wk = Math.max(0, H.wk - dt); }
     if (H.id === 'rain'){
       for (var i = 0; i < H.p.length; i++){
         var p = H.p[i];
@@ -8599,22 +9013,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function hazSpeedMul(){
     if (!hazOn()) return 1;
     var H = S.haz;
-    if (H.id === 'speed') return 1 + 0.15 * Math.sin(H.t * 1.35);   // 0.85 ~ 1.15
-    if (H.id === 'warp')  return 1 + 0.20 * Math.sin(H.t * 0.85);   // 0.80 ~ 1.20
+    if (H.id === 'speed') return 1 + 0.15 * Math.sin(H.t * 1.35) * hazK();   // 0.85 ~ 1.15
+    if (H.id === 'warp')  return 1 + 0.20 * Math.sin(H.t * 0.85) * hazK();   // 0.80 ~ 1.20
     return 1;
   }
   function hazWind(){
     if (!hazOn() || S.haz.id !== 'gust') return 0;
     var H = S.haz;
-    return 0.085 * Math.sin(H.t * 0.95) + 0.035 * Math.sin(H.t * 2.3 + 1.1);   // ±0.12 화면폭/초
+    return (0.085 * Math.sin(H.t * 0.95) + 0.035 * Math.sin(H.t * 2.3 + 1.1)) * hazK();   // ±0.12 화면폭/초
   }
   function hazJumpH(){
     if (!hazOn() || S.haz.id !== 'gravity') return 1;
-    return (S.haz.grav === 'light') ? 1.20 : 0.86;
+    var v = (S.haz.grav === 'light') ? 1.20 : 0.86;
+    return 1 + (v - 1) * hazK();
   }
   function hazJumpT(){
     if (!hazOn() || S.haz.id !== 'gravity') return 1;
-    return (S.haz.grav === 'light') ? 1.14 : 0.84;
+    var v2 = (S.haz.grav === 'light') ? 1.14 : 0.84;
+    return 1 + (v2 - 1) * hazK();
   }
 
   /* 신규 방해 8종의 계산값 — 그리는 쪽·판정 쪽이 같은 값을 쓰게 한 곳에 모은다 */
@@ -8623,14 +9039,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var H = S.haz;
     var s = 0.5 + 0.5 * Math.sin(H.t * 2.9 + H.eSeed);
     var flick = (Math.sin(H.t * 11.3 + H.eSeed) > 0.90) ? 0.30 : 0;
-    return Math.max(0.18, Math.min(1, 0.34 + 0.66 * s - flick));
+    var a = Math.max(0.18, Math.min(1, 0.34 + 0.66 * s - flick));
+    return 1 - (1 - a) * hazK();
   }
   function hazWidthMul(){        // 미니 블록 — 다가오는 계단 폭이 살짝 좁아진다
-    return (hazOn() && S.haz.id === 'mini') ? 0.86 : 1;
+    if (!hazOn() || S.haz.id !== 'mini') return 1;
+    return 1 - 0.14 * hazK();
   }
   function hazVortexSway(m){     // 소용돌이 — 계단이 좌우로 크게 휘돌며 온다
     if (!m || !hazOn() || S.haz.id !== 'vortex') return 0;
-    return Math.sin(S.haz.t * 1.75 + (m.seed || 0)) * 0.26;
+    return Math.sin(S.haz.t * 1.75 + (m.seed || 0)) * 0.26 * hazK();
   }
 
   // 분열 블록 — 가운데 틈이 벌렸다 합쳐진다(합쳐질 때가 착지 타이밍)
@@ -8638,7 +9056,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!m || !m.split || !hazOn() || S.haz.id !== 'split') return 0;
     var span = Math.max(0.001, (m.hi - m.w) - m.lo);
     var p = Math.max(0, Math.min(1, (m.x - m.lo) / span));
-    return m.split.gap * (0.5 - 0.5 * Math.cos(p * Math.PI * 2));
+    return m.split.gap * (0.5 - 0.5 * Math.cos(p * Math.PI * 2)) * hazK();
   }
   function hazFakeX(m){
     if (!m || !m.fake) return m ? m.x : 0;
@@ -8689,6 +9107,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (hitFest) startFestival(cx, y - S.BH * 1.4);
     else if (hitGold) startGolden(cx, y - S.BH * 1.4);
     H.perfect = (H.perfect || 0) + 1;
+    H.chg = Math.min(2, (H.chg || 0) + 1);      // ③ 완벽 착지 — 약화 충전 1칸
+    addText(cx, y - S.BH * 8.4, '💧 약화 충전 ' + H.chg + '/2 — 카드를 톡!', '#2f9d8a');
     if (H.perfect % 2 === 0){
       var gained = addShield(1);
       starTotal++; saveSecretProgress(); checkSecrets();       // 별 누적도 그대로 센다(콩이 해금)
@@ -8731,7 +9151,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var H = S.haz;
     var show = !!(H && S.state === 'playing' && !S.boss && (H.on || H.pending));
     elHzLine.hidden = !show;
-    if (!show) return;
+    if (!show){ uxHzCardsSync(); return; }
     var d = H.on ? hazDef(H.id) : H.pending;
     if (!d){ elHzLine.hidden = true; return; }
     if (H.on){
@@ -8750,6 +9170,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       void elHzChip.offsetWidth;
       elHzChip.classList.add('pop');
     }
+    uxHzCardsSync();                     // ③ 방해 패턴 카드 3장
   }
   function hazHudTick(){
     var H = S.haz;
@@ -9127,6 +9548,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.pieces = []; S.sparks = []; S.texts = [];
     S.shake = 0; S.squash = 0;
     S.streak = 0; S.newBest = false; S.hintDone = false;
+    S.recovLeft = uxRecovMax();       // ② 회복 콤보 — 판당 3번(스킬로 +1)
+    S.goldNext = false;
+    S.introHold = false;
+    S._uxTier = '';                   // ⑤ 탑 테마 다시 판정
+    S.env = (LIVE.on && LIVE.doc && LIVE.doc.ev) ? { id: LIVE.doc.ev, t: 0 } : null;   // ⑥ 환경 효과
     S.celebrate = 0;                 // 레벨업 축하 동안 다음 계단을 잠깐 멈춘다
     S.boss = null;                   // 결투도 새로 시작한다
     S.dashPx = 0; S.dashArc = 0; S.overDuel = 0; S.duelLift = 0;
@@ -9136,6 +9562,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (cbox) cbox.hidden = true;
     S.roundBest = S.best;            // 이 판을 시작할 때의 최고 기록(새 기록 판정용)
     S.shield = 0; S.flash = 0;
+    if (uxSkillOn('welcomeShield')) S.shield = 1;      // ⑤ 스킬 — 시작 방어막
     updateShieldHud();
     S.golden = null;
     if (elGold) elGold.hidden = true;
@@ -9173,6 +9600,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 첫 계단이 들어오기 전 1초 남짓 — '준비!' 한마디로 기다리는 시간을 알린다
     if (scene !== 'quiet' && !skyOn() && S.level === 0){
       addText(sx(pet.u), blockTopY(pet.k) - S.BH * 2.4, '준비!', '#7a4fb0');
+      addText(sx(pet.u), blockTopY(pet.k) - S.BH * 4.6, '가운데에서 톡! 하면 완벽!', '#e8618b');
     }
   }
 
@@ -9191,10 +9619,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (hazOn() && S.haz.id === 'mini') w *= hazWidthMul();   // 미니 블록 — 계단 폭이 살짝 좁아진다
     var dir = (S.level % 2 === 0) ? 1 : -1;
     var speed = speedAtFloor(S.level + 1);                    // 레벨이 올라가도 층마다 조금씩만 빨라진다
+    if (S.level === 0) speed *= 0.58;                         // ① 첫 계단은 일부러 천천히 — 손맛 각인
     // (예전의 6~10층 '스피드 업'은 없앴다 — 갑자기 연속으로 빨라져 불공평했다)
     var cam = S.camXTarget;
     var goldBonus = (S.goldBonus > 0);                        // 황금 축제 뒤 — 금빛 블록이 이어진다
     if (goldBonus) S.goldBonus--;
+    var goldNext = !!S.goldNext;                              // ② 10연속 — 다음 계단은 황금 블록
+    if (goldNext) S.goldNext = false;
+    var coinX2 = goldNext || goldBonus;                       // 황금 블록은 코인 2배
     // 1~9레벨 — 2~3층마다 다가오는 블록 위에 별빛 코인(가끔 둘)이 떠 있다
     var coinN = 0;
     if (S.state !== 'over'){   // 별·선물은 캐릭터 머리 위, 코인은 다음 블록 위 — 겹치지 않는다
@@ -9213,10 +9645,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               ? randBlockKind() : dessertKindForLevel(levelOf(S.level + 1)),
       shape: blockShapeForFloor(S.level + 1),
       seed: Math.random() * Math.PI * 2,
-      hold: (S.level === 0) ? 1.1 : 0,   // 첫 계단 — 1.1초 기다렸다가 들어온다
-      gold: goldBonus || (S.level >= 5 && Math.random() < (S.mission && S.mission.def.id === 'gold' && !S.mission.done ? 0.38 : 0.12)),   // 가끔 황금 블록(황금 미션 중엔 자주)
+      hold: (S.level === 0) ? 1.6 : 0,   // 첫 계단 — 1.6초 기다렸다가 천천히 들어온다
+      gold: goldNext || goldBonus || (S.level >= 5 && Math.random() < (S.mission && S.mission.def.id === 'gold' && !S.mission.done ? 0.38 : 0.12)),   // 가끔 황금 블록(황금 미션 중엔 자주)
+      goldX2: coinX2,
       shield: S.level >= 8 && Math.random() < 0.10,         // 가끔 방어 블록
-      coin: coinN, coinTaken: false,                        // 위에 떠 있는 별빛 코인
+      coin: coinN * (coinX2 ? 2 : 1), coinTaken: false,     // 위에 떠 있는 별빛 코인(황금 블록은 2배)
       slowFired: false, slowT: 0                            // 젤리 특기(말랑 감속)용
     };
     hazDecorateMover(S.mover);                              // 분열·가짜·폭탄·자석 표시
@@ -9243,6 +9676,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   function updateHud(){
+    uxTierTick();
     // 쌓은 블록 개수 = 바닥 베이스 블록을 뺀 실제 쌓인 블록 수 (1층 = 블록 1개)
     elBlockNum.textContent = String(Math.max(0, S.blocks.length - 1));
     elBestHud.textContent = String(S.best);
@@ -9300,6 +9734,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (guest) banner('🙂 손님으로 놀아요 · 순위표에는 저장되지 않아요', '#6f6a86', 2.8);
     if (HOLIDAY) banner(HOLIDAY.name + ' 특별 이벤트! ' + (HOLIDAY.line || ''), HOLIDAY.c2 || '#d9435e', 3.6);
     sfx('place');
+    if (tutModal && !tutModal.hidden) tutClose(true);        // 옛 놀이방법 창이 떠 있으면 닫는다
+    if (!S.guest && !uxP.intro && !LIVE.on) uxIntroOpen();   // ① 첫 실행 — 10초 요약을 바로 띄운다
     bgmStart();
   }
 
@@ -9330,7 +9766,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (now - _lastTapAt < 40) return;
     _lastTapAt = now;
     if (S.evoShow){ evoShowClose(); return; }     // 레벨업 확대 연출은 톡 누르면 바로 닫힌다
-    if (S.boss){ bossAttack(); return; }          // 결투 중에는 톡이 공격
+    if (S.introHold) return;                      // 10초 요약을 보는 중
+    if (S.boss){                                  // 결투 중에는 톡이 공격 — 단, 회복 하트를 짚으면 회복
+      var _rc = stage.getBoundingClientRect();
+      var _px = (e && e.clientX != null ? (e.clientX - _rc.left) * (S.W / Math.max(1, _rc.width)) : -999);
+      var _py = (e && e.clientY != null ? (e.clientY - _rc.top) * (S.H / Math.max(1, _rc.height)) : -999);
+      if (uxHealTryCollect(_px, _py)) return;
+      bossAttack(); return;
+    }
     if (skyOn()){ skyPointerDown(e); return; }
     petJumpStart();
   }
@@ -9382,13 +9825,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.level++;
     // 딱 맞춤 — 블록 가운데에서 15% 안쪽으로 떨어뜨리면 '퍼펙트'(연속 콤보)
     var offC = Math.abs((m.x + m.w / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
-    var perfect = !rescued && offC <= 0.15;
+    var firstHaul = (S.level === 1);                                  // ① 이 판 첫 계단 — 손맛 각인
+    var perfect = !rescued && offC <= (firstHaul ? 0.62 : 0.15 * uxPerfectMul());
     var nextStreak = perfect ? S.streak + 1 : 0;
     var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 : 0;   // 완벽 3연속 — 폭 보너스
     var goldBonus = m.gold ? 0.03 : 0;                     // 황금 블록 — 폭이 조금 늘어난다
     if (hasAb('goldWave') && goldenOn()) goldBonus += 0.03; // 황금빛 물결 — 금빛인 동안 쌓는 계단은 더 넓게
     var capW = Math.min(MAX_W + (hasAb('stairGrow') ? 0.04 : 0), stageWidthCap(S.level));   // 1~9레벨은 단계 상한 아래로
     var w = Math.min(capW, baseW + bonus + goldBonus);
+    // ② 5연속마다 계단 폭이 20% 넓어진다 — 콤보가 길수록 손맛이 커진다
+    var combo5 = (perfect && (S.streak + 1) % 5 === 0);
+    if (combo5) w = Math.min(capW * 1.28, w * 1.20);
     // 데굴데굴 계단 — 도넛의 특기: 밟을 때마다 계단이 조금씩 넓어진다
     if (hasAb('stairGrow')) w = Math.min(capW, w + 0.008);
     var x = landX + baseW / 2 - w / 2;
@@ -9469,19 +9916,46 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       burst(cx, y - S.BH * 0.5, true, S.streak > 1);
       dustBurst(cx, y - S.BH * 0.2, S.streak > 1 ? 12 : 9, true);
       if (S.streak > 1) addText(cx, y - S.BH * 4.2, 'x' + S.streak, theme().stars ? '#ffd0e2' : '#e8618b');
-      judgePop('perfect', S.streak > 1 ? ('연속 x' + S.streak) : '');
-      haptic(S.streak > 1 ? [10, 26, 14] : 12);
+      judgePop('perfect', firstHaul ? '첫 완벽!' : (S.streak > 1 ? ('연속 x' + S.streak) : ''), firstHaul);
+      haptic(S.streak > 1 ? [12, 26, 16] : 12);
       if (bonus) addText(cx, y - S.BH * 6.5, '3연속! 계단이 넓어져요', '#3aa07a');
+      if (combo5){
+        judgePop('perfect', '🔥 ' + S.streak + '연속! 계단 +20%', true);
+        burst(cx, y - S.BH * 1.1, true, true);
+        S.flash = Math.max(S.flash || 0, 0.85);
+        sfx('level');
+        haptic([14, 22, 16]);
+      }
+      if (S.streak % 10 === 0){
+        S.goldNext = true;                          // ② 10연속 — 다음 계단 황금 블록
+        judgePop('perfect', '⭐ ' + S.streak + '연속! 황금 블록', true);
+        banner('⭐ ' + S.streak + '연속! 다음 계단은 황금 블록 — 코인 2배!', '#b0711f', 2.4);
+        burst(cx, y - S.BH * 2.2, true, true);
+        S.flash = 1;
+      }
       setCombo(S.streak);
       if (hazOn()) hazPerfectReward(cx, y);        // 방해 중 완벽 착지 — 사탕 +2~3, 두 번마다 별
+      S.shake = Math.max(S.shake || 0, S.streak > 4 ? 3.6 : 2.6);   // ② 착지 손맛 — 미세 흔들림
     } else {
-      S.streak = 0;
-      sfx('place');
-      burst(cx, y - 3, false, false);
-      dustBurst(cx, y - 2, 7, false);
-      setCombo(0);
-      judgePop('good');
-      haptic(6);
+      if (S.streak >= 2 && (S.recovLeft || 0) > 0 && !rescued){
+        // ② 회복 콤보 — 판당 2~3번은 실수해도 콤보를 살려 준다
+        S.recovLeft--;
+        addText(cx, y - S.BH * 4.4, '💗 회복 콤보! (남은 ' + S.recovLeft + ')', '#d6336c');
+        burst(cx, y - S.BH * 0.6, true, false);
+        judgePop('good', '회복 콤보!');
+        sfx('grab');
+        haptic([8, 16, 10]);
+        setCombo(S.streak);
+      } else {
+        S.streak = 0;
+        sfx('place');
+        burst(cx, y - 3, false, false);
+        dustBurst(cx, y - 2, 7, false);
+        setCombo(0);
+        judgePop('good');
+        haptic(8);
+      }
+      S.shake = Math.max(S.shake || 0, 2.0);
     }
 
     updateHud();
@@ -9629,6 +10103,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var rec = canSave ? recordScore(playerName, S.level, diffId) : null;
     if (canSave){ S.blockedScore = S.level; srvSave(playerName, S.level, diffId); }
     S.cloneGrab = false;
+    uxWeekRecord(S.level);                           // ⑦ 주간 시즌 — 이번 주 내 최고
     checkSecrets();                                  // 최고 100층을 넘으면 용이 열린다
 
     // 레벨 단계 실패 — 레벨 2 이상에서 5번 실패하면 시작 레벨을 1로 되돌린다
@@ -9677,6 +10152,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         overEmoji.textContent = '🎉';
         overBest.classList.add('is-new');
         celebrateBest(S.level);
+        uxOverTitleFix(prevBest);          // ⑤ 첫 기록 '첫 블록! 🎉' / 이후 '신기록!' + 조각
       } else {
         overTitle.textContent = skyOn() ? '앗, 발판을 놓쳤어요' : '앗, 블록에 부딪혔어요';
         overEmoji.textContent = '🌤️';
@@ -9713,6 +10189,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.overShown = true;
 
       renderBoards();
+      uxSeasonRefresh();
       if (overMine){
         var all = allRecords(), mine = null, rank = 0;
         for (var bi = 0; bi < all.length; bi++){
@@ -10363,6 +10840,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   function update(dt){
+    if (S.introHold) return;                 // 10초 요약을 보는 동안은 블록이 제자리에
     S.time += dt;
     var i;
     refreshPauseBtn();
@@ -10476,8 +10954,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       var sp = m.speed;
       if (m.slowT > 0){ m.slowT = Math.max(0, m.slowT - dt); sp *= 0.32; }
-      sp *= hazSpeedMul();                     // 방해 — ±15~20% 안쪽의 완만한 완급(누적 없음)
-      var hzWnd = hazWind();                   // 돌풍 — 오른쪽이 +
+      sp *= hazSpeedMul() * uxEnvSpeedMul();   // 방해 — ±15~20% · 환경(역전 버프)
+      var hzWnd = hazWind() + uxEnvWind();     // 돌풍 — 오른쪽이 + · 환경(흔들림)
       if (hazOn()){
         var hzId = S.haz.id;
         if (hzId === 'wobble') hzWnd += Math.sin(S.time * 3.2 + m.seed) * 0.085;          // 흔들리는 블록
@@ -10551,6 +11029,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateWeather(dt);
     hazUpdate(dt);
     hazHudTick();
+    uxEnvTick(dt);                           // 실시간 방 환경 효과(흔들림·역전·황금 타임)
     if (S.state === 'playing'){ if (elWx && elWx.hidden) updateWxHud(false); }
     else if (elWx && !elWx.hidden) updateWxHud(false);
   }
@@ -14675,6 +15154,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (!vis.length) return;
 
+    // ⑤ 스킨·탑 테마 색이 실제로 보이는 판인가 — 스킨을 입었거나 나무 이상 탑이면
+    var uxTintOn = !!(uxSkinNow().pal || (uxTierOf(S.level) && uxTierOf(S.level).pal));
+
+    // ⑤ 층수에 따라 탑 테마 빛 — 나무·돌·수정·별
+    var uxT = uxTierOf(S.level);
+    if (uxT && uxT.glow){
+      var tcol = hexRgb(uxT.glow);
+      var tg = ctx.createRadialGradient(S.W / 2, blockTopY(S.level), 6, S.W / 2, blockTopY(S.level), S.H * 0.72);
+      tg.addColorStop(0, 'rgba(' + tcol[0] + ',' + tcol[1] + ',' + tcol[2] + ',0.20)');
+      tg.addColorStop(1, 'rgba(' + tcol[0] + ',' + tcol[1] + ',' + tcol[2] + ',0)');
+      ctx.save(); ctx.fillStyle = tg; ctx.fillRect(0, 0, S.W, S.H); ctx.restore();
+    }
+
     // 탑 전체를 하나로 이은 부드러운 그림자 (블록에 두께감)
     ctx.save();
     ctx.fillStyle = dark ? 'rgba(0,0,0,.34)' : 'rgba(102,74,126,.13)';
@@ -14701,10 +15193,27 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var ang = tiltOf(b);
       if (ang){ ctx.translate(cx, by); ctx.rotate(ang); ctx.translate(-cx, -by); }
 
-      var bcol = pal[k % pal.length];
+      var bcol = uxBlockColor(k, th, S.level);      // ⑤ 입은 스킨 · 층수별 탑 테마 색
       var gOn = goldenOn();
       // 황금 10초·황금 축제 — 금속 재질의 금빛 스프라이트로 바꿔 끼운다
-      drawBlockShape(px, y, pw, bh, bcol, dark, b.kind, b.seed, gOn ? 'gold' : null, b.shape);
+      // ⑤ 탑 외형 진화 — 스킨·층수 단계마다 재질이 바뀐다(나무→대리석→유리→금속)
+      var _mat = gOn ? 'gold' : null;
+      if (!_mat){
+        var _sk = uxSkinNow();
+        if (_sk && _sk.pal && _sk.mat) _mat = _sk.mat;
+        else { var _tr = uxTierOf(S.level); if (_tr && _tr.mat) _mat = _tr.mat; }
+      }
+      drawBlockShape(px, y, pw, bh, bcol, dark, b.kind, b.seed, _mat, b.shape);
+      // ⑤ 찐빵·마카롱 등 디저트 계단은 제 빛깔이 있어 스킨·탑 테마 색이 안 보인다 —
+      //    그 위에 스킨·탑 색을 얇게 덧입혀 어느 탑에서도 같은 스킨·테마로 보이게 한다.
+      if (!gOn && b.kind >= 5 && uxTintOn){
+        ctx.save();
+        ctx.globalAlpha = 0.52;
+        blockShapePath(b.shape, px, y, pw, bh);
+        ctx.fillStyle = bcol;
+        ctx.fill();
+        ctx.restore();
+      }
       if (gOn && pw > 30 && bh > 12){
         var tw = 0.45 + 0.55 * Math.sin(S.time * 5 + (b.seed || 0) * 2);
         ctx.save();
@@ -16802,6 +17311,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (hazOn() && S.haz.id === 'fog') hazDrawFog(th);   // 안개 — 계단은 흐릿하게, 캐릭터는 위에
     drawLevelTag(th);
     drawBoss(th);
+    if (S.boss && S.boss.heal) uxHealDraw(S.boss);      // ④ 떠 있는 회복 하트
     drawPet();
     drawGift();
     drawStar();
@@ -17372,14 +17882,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------- ② 판정 표시 — 완벽! / 굿! / 미스! ---------- */
   var judgeTimer = 0;
-  function judgePop(kind, sub){
+  function judgePop(kind, sub, big){
     if (!elJudge) return;
     elJudgeT.textContent = (kind === 'perfect') ? '완벽!' : (kind === 'good' ? '굿!' : '미스!');
     if (elJudgeSub){
       if (sub){ elJudgeSub.hidden = false; elJudgeSub.textContent = sub; }
       else { elJudgeSub.hidden = true; elJudgeSub.textContent = ''; }
     }
-    elJudge.className = 'judge k-' + kind;
+    elJudge.className = 'judge k-' + kind + (big ? ' big' : '');
     void elJudge.offsetWidth;
     elJudge.classList.add('on');
     clearTimeout(judgeTimer);
@@ -17724,12 +18234,1140 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     renderBoards();
   }
 
-  /* ① 첫 방문이면 놀이 방법을 한 번 보여 준다 */
+  /* ① 첫 방문 안내 — 2026-12-15 v90 부터는 '놀이 시작'을 누른 직후 뜨는 10초 요약이
+     그 자리를 맡는다(첫 화면을 가리지 않게). 자세한 '놀이 방법'은 🎬 단추·일시정지에서 본다. */
   function maybeFirstHowto(){
     if (tutSeen()) return;
-    if (S.state !== 'ready') return;
-    setTimeout(function(){ if (S.state === 'ready' && panelStart && !panelStart.hidden) tutOpen(); }, 700);
+    tutMarkSeen();
   }
+
+
+  /* ============================================================================
+     2026-12-15 v90 — 14종 종합 개편 (병수 님 두 세트 요청 통합)
+     ----------------------------------------------------------------------------
+     ① 10초 요약(시작 직후 움직이는 그림) + 첫 블록 느리게·큰 '완벽!'
+     ② 착지 손맛(소리·진동·화면 흔들림) + 콤보 진화(5연속 +20%, 10연속 황금 블록) + 회복 콤보
+     ③ 방해 3층 단위 순차 해금 + 큰 예고 띠지 + 패턴 카드 3장(완벽 착지로 충전 → 약화)
+     ④ 결투 난이도별 HP·회복 하트·속성 상성(수호자 5속성 · 스킨 속성 · 힌트 · +20%)
+     ⑤ 타워 외형 진화(10/50/100/200층) + 블록 스킨 상점(코인·조각) + 결투 승리 스킬 해금 + 신기록 연출
+     ⑥ 실시간 방 — 준비 표시·대기 타이머·AI 친구 채우기·환경 효과 룸
+     ⑦ 주간 시즌 랭킹 보상 + 기기 이전(내보내기/가져오기)
+     저장은 이 브라우저의 localStorage 한 곳(blockTower.ux)에 모은다.
+     ============================================================================ */
+  var UX_KEY = KEY_PREFIX + 'ux';
+  var uxP = { v:1, wins:0, shards:0, skin:'basic', owned:{ basic:1 }, skills:{}, intro:0, weekly:{}, hazSeen:0 };
+
+  /* ---------- ① 속성 5종 — 얼음 → 불 → 대지 → 번개 → 어둠 → 얼음 (서로 물고 무는 고리) ---------- */
+  var UX_ELS = {
+    fire:    { id:'fire',    name:'화염', ico:'🔥', color:'#f2743a', beats:'earth' },
+    ice:     { id:'ice',     name:'빙',   ico:'🧊', color:'#3fa9d8', beats:'fire' },
+    earth:   { id:'earth',   name:'대지', ico:'🪨', color:'#a07a36', beats:'thunder' },
+    thunder: { id:'thunder', name:'번개', ico:'⚡', color:'#c8a11a', beats:'dark' },
+    dark:    { id:'dark',    name:'어둠', ico:'🌑', color:'#7a5fc0', beats:'ice' }
+  };
+  var UX_EL_ORDER = ['fire', 'ice', 'thunder', 'dark', 'earth'];
+  function uxEl(id){ return UX_ELS[id] || null; }
+  function uxElBeatenBy(elId){            // elId 를 이기는 속성
+    for (var k in UX_ELS){ if (UX_ELS[k].beats === elId) return UX_ELS[k]; }
+    return null;
+  }
+
+  /* ---------- ⑤ 블록 스킨 — 속성을 가진 계단 ---------- */
+  var UX_SKINS = [
+    { id:'basic',   name:'기본 블록',      ico:'🧱', el:'',        coin:0,  shard:0,  desc:'처음부터 쓰는 말랑한 계단' },
+    { id:'glitter', name:'반짝 블록',      ico:'✨', el:'thunder', coin:20, shard:0, mat:'metal',  desc:'톡 칠 때마다 반짝 — 번개 속성',
+      pal:['#fff5c8','#ffeaa6','#fffbe0','#ffefb6','#fff3bf','#ffe79c'], spark:1 },
+    { id:'ice',     name:'얼음 블록',      ico:'🧊', el:'ice',     coin:45, shard:0, mat:'glass',  desc:'서리 결정 — 불 수호자에게 유리',
+      pal:['#dcf3ff','#c6e8ff','#eafaff','#bfe0ff','#e0f5ff','#d0ecff'], sheen:1 },
+    { id:'fire',    name:'화염 블록',      ico:'🔥', el:'fire',    coin:45, shard:0, mat:'clay',  desc:'이글이글 — 대지 수호자에게 유리',
+      pal:['#ffd5ab','#ffb681','#ffc998','#ffab74','#ffdcb8','#ffc08c'], glow:1 },
+    { id:'dark',    name:'어둠 블록',      ico:'🌑', el:'dark',    coin:0,  shard:6, mat:'marble',  desc:'심연빛 — 번개 수호자에게 유리',
+      pal:['#bda9de','#a591c8','#c9b8e6','#ab98d2','#b4a3d8','#cdbdea'], aura:1 },
+    { id:'earth',   name:'대지 블록',      ico:'🪨', el:'earth',   coin:70, shard:0, mat:'clay',  desc:'묵직한 흙빛 — 번개 수호자에게 유리',
+      pal:['#dccaa8','#cdb693','#e6d7ba','#c3aa86','#d6c3a1','#cfba98'] },
+    { id:'family',  name:'가족 캐릭터 블록', ico:'👨‍👩‍👧', el:'',   coin:0,  shard:12, desc:'우리 가족 얼굴이 계단마다 — 자랑용',
+      pal:['#ffc2d4','#ffe3a3','#c5efd3','#bfe0ff','#e6d3ff','#ffd6be'], faces:1 }
+  ];
+  function uxSkinDef(id){
+    for (var i = 0; i < UX_SKINS.length; i++) if (UX_SKINS[i].id === id) return UX_SKINS[i];
+    return null;
+  }
+  function uxSkinNow(){ return uxSkinDef(uxP.skin) || UX_SKINS[0]; }
+  function uxSkinOwned(id){ return !!uxP.owned[id]; }
+
+  /* ---------- ⑤ 타워 외형 진화 — 층수에 따라 계단의 결이 바뀐다 ---------- */
+  var UX_TIERS = [
+    { f:0,   id:'cloud',   name:'구름탑',  ico:'☁️', glow:null,      mat:null,      pal:null },
+    { f:10,  id:'wood',    name:'나무 타워', ico:'🌳', glow:'#c9a36a', mat:'wood',
+      pal:['#e0b184','#cf9c6b','#eccfa6','#d2a273','#e5c395','#c69464'] },
+    { f:50,  id:'stone',   name:'돌탑',    ico:'🪨', glow:'#a8a4bc', mat:'marble',
+      pal:['#c9c4d6','#b0abc0','#dbd8e6','#bcb7cc','#cbc6d8','#a5a0b6'] },
+    { f:100, id:'crystal', name:'수정탑',  ico:'💎', glow:'#7cc8ff', mat:'glass',
+      pal:['#4fa8e0','#6a86e2','#3aae9c','#5a8ce8','#8a68e2','#2eb4cc'] },
+    { f:200, id:'star',    name:'별탑',    ico:'🌟', glow:'#ffc23a', mat:'metal',
+      pal:['#ffcf5a','#ffa8d4','#7ab4f6','#ffbe72','#a88cf2','#4fd0c8'] }
+  ];
+  function uxTierOf(lvl){
+    lvl = Math.max(0, lvl == null ? (S.level || 0) : lvl);
+    var t = UX_TIERS[0];
+    for (var i = 0; i < UX_TIERS.length; i++) if (lvl >= UX_TIERS[i].f) t = UX_TIERS[i];
+    return t;
+  }
+  // 계단 하나의 색 — 입은 스킨이 있으면 스킨 색, 없으면 그 층의 탑 테마 색
+  function uxBlockColor(k, th, lvl){
+    var sk = uxSkinNow(), p = null;
+    if (sk && sk.pal) p = sk.pal;
+    else { var t = uxTierOf(lvl); p = t ? t.pal : null; }
+    if (!p || !p.length) return th.palette[k % th.palette.length];
+    return p[k % p.length];
+  }
+
+  /* ---------- ⑤ 결투 승리로 여는 스킬 ---------- */
+  var UX_SKILLS = [
+    { id:'welcomeShield', name:'시작 방어막',   ico:'🛡️', need:1, desc:'판을 시작할 때 방어 +1' },
+    { id:'widePerfect',   name:'완벽 판정 확장', ico:'🎯', need:2, desc:'완벽 판정 폭이 60% 넓어져요' },
+    { id:'recoverPlus',   name:'회복 콤보 +1',  ico:'💗', need:3, desc:'판당 회복 콤보를 한 번 더' },
+    { id:'coinDouble',    name:'코인 2배',      ico:'🪙', need:4, desc:'계단 위 코인을 2개씩 줍어요' },
+    { id:'healPlus',      name:'회복 하트 +1',  ico:'❤️', need:5, desc:'결투 회복 아이템이 두 번 나와요' }
+  ];
+  function uxSkillOn(id){ return !!uxP.skills[id]; }
+  function uxSkillCount(){ var n = 0; for (var i = 0; i < UX_SKILLS.length; i++) if (uxP.skills[UX_SKILLS[i].id]) n++; return n; }
+
+  /* ---------- ⑥ 실시간 방 환경 효과 ---------- */
+  var UX_ENVS = [
+    { id:'shake',    name:'흔들림',   ico:'〰️', line:'탑과 계단이 살짝 흔들려요' },
+    { id:'comeback', name:'역전 버프', ico:'🔄', line:'뒤처진 사람의 계단이 조금 느려져요' },
+    { id:'golden',   name:'황금 타임', ico:'🪙', line:'가끔 별빛 코인이 3배!' }
+  ];
+  function uxEnvDef(id){
+    for (var i = 0; i < UX_ENVS.length; i++) if (UX_ENVS[i].id === id) return UX_ENVS[i];
+    return null;
+  }
+  function uxEnvPick(){ return UX_ENVS[Math.floor(Math.random() * UX_ENVS.length)].id; }
+
+  /* =========================== 저장 =========================== */
+  function uxLoad(){
+    var o = null;
+    try { o = JSON.parse(localStorage.getItem(UX_KEY) || 'null'); } catch(e){ o = null; }
+    if (!o || typeof o !== 'object') return;
+    uxP.wins = Math.max(0, parseInt(o.wins, 10) || 0);
+    uxP.shards = Math.max(0, parseInt(o.shards, 10) || 0);
+    uxP.skin = uxSkinDef(o.skin) ? o.skin : 'basic';
+    uxP.owned = { basic:1 };
+    if (o.owned && typeof o.owned === 'object'){
+      for (var k in o.owned) if (o.owned[k] && uxSkinDef(k)) uxP.owned[k] = 1;
+    }
+    if (!uxP.owned[uxP.skin]) uxP.skin = 'basic';
+    uxP.skills = {};
+    if (o.skills && typeof o.skills === 'object'){
+      for (var q in o.skills) if (o.skills[q]) uxP.skills[q] = 1;
+    }
+    uxP.intro = o.intro ? 1 : 0;
+    uxP.hazSeen = o.hazSeen ? 1 : 0;
+    uxP.weekly = (o.weekly && typeof o.weekly === 'object') ? o.weekly : {};
+  }
+  function uxSave(){ try { localStorage.setItem(UX_KEY, JSON.stringify(uxP)); } catch(e){} }
+  function uxShardAdd(n){ uxP.shards = Math.max(0, uxP.shards + (n | 0)); uxSave(); uxHudSync(); }
+
+  /* =========================== HUD·시작 화면 표시 =========================== */
+  var elTierChip = document.getElementById('tier-chip');
+  var elTierNm   = document.getElementById('tier-nm');
+  var uxRowSkinS = document.getElementById('ux-row-skin');
+  var uxRowSkillS= document.getElementById('ux-row-skill');
+
+  function uxHudSync(){
+    var t = uxTierOf(S.level || 0);
+    if (elTierChip){
+      var show = !!(t && t.pal) && (S.state === 'playing');
+      elTierChip.hidden = !show;
+      if (show && elTierNm) elTierNm.textContent = (t.ico || '') + ' ' + t.name.replace(' 타워', '');
+    }
+    if (uxRowSkinS){
+      var sk = uxSkinNow();
+      uxRowSkinS.textContent = sk ? (sk.el ? (uxEl(sk.el).name + ' · ' + sk.name.replace(' 블록', '')) : sk.name.replace(' 블록', '')) : '기본';
+    }
+    if (uxRowSkillS) uxRowSkillS.textContent = uxSkillCount() + ' / ' + UX_SKILLS.length;
+    var bSkin = document.getElementById('btn-skins'), bSkill = document.getElementById('btn-skills');
+    if (bSkin) bSkin.classList.toggle('hot', !!(coinTotal >= 20 || uxP.shards >= 6));
+    if (bSkill) bSkill.classList.toggle('hot', uxSkillCount() < UX_SKILLS.length && uxP.wins >= 1);
+  }
+  // 층이 올라 탑 테마가 바뀌는 순간 — 띠지로 알린다
+  function uxTierTick(){
+    var t = uxTierOf(S.level || 0);
+    var id = (t && t.id) || 'cloud';
+    if (S._uxTier === id) return;
+    var first = !S._uxTier;
+    S._uxTier = id;
+    if (first){ uxHudSync(); return; }
+    banner((t.ico || '🌳') + ' ' + t.name + '! 계단의 결이 바뀌었어요', '#a9803a', 2.6);
+    addText(sx(pet.u), blockTopY(pet.k) - S.BH * 4.6, '✨ ' + t.name, '#b0711f');
+    S.flash = Math.max(S.flash || 0, 0.7);
+    burst(sx(pet.u), blockTopY(pet.k) - S.BH * 0.6, true, true);
+    sfx('level');
+    uxHudSync();
+  }
+
+  /* =========================== ② 손맛 · 콤보 도우미 =========================== */
+  function uxPerfectMul(){ return uxSkillOn('widePerfect') ? 1.6 : 1; }
+  function uxRecovMax(){ return 3 + (uxSkillOn('recoverPlus') ? 1 : 0); }
+
+  /* =========================== ① 10초 요약 =========================== */
+  var uxIntroEl   = document.getElementById('ux-intro');
+  var uxIntroCv   = document.getElementById('ux-intro-cv');
+  var uxIntroCap  = document.getElementById('ux-intro-cap');
+  var uxIntroFill = document.getElementById('ux-intro-fill');
+  var uxIntroRaf  = 0, uxIntroT0 = 0, uxIntroCapI = -1;
+
+  function uxIntroOpen(){
+    if (!uxIntroEl || !uxIntroCv) return false;
+    uxP.intro = 1; uxSave();
+    uxIntroEl.hidden = false;
+    S.introHold = true;
+    uxIntroT0 = 0; uxIntroCapI = -1;
+    if (!uxIntroRaf) uxIntroRaf = requestAnimationFrame(uxIntroFrame);
+    return true;
+  }
+  function uxIntroClose(){
+    if (uxIntroEl) uxIntroEl.hidden = true;
+    if (uxIntroRaf){ cancelAnimationFrame(uxIntroRaf); uxIntroRaf = 0; }
+    S.introHold = false;
+    S.flash = Math.max(S.flash || 0, 0.3);
+    sfx('grab');
+    dismissHint();
+  }
+  function uxIntroFrame(ts){
+    if (!uxIntroT0) uxIntroT0 = ts;
+    var t = (ts - uxIntroT0) / 1000;
+    if (t >= 10.2){ uxIntroClose(); return; }
+    uxIntroDraw(t);
+    uxIntroRaf = requestAnimationFrame(uxIntroFrame);
+  }
+  var UX_INTRO_CAP = [
+    '① 블록이 옆에서 다가와요',
+    '② 가운데에 올 때 화면을 톡! — 폴짝 뛰어요',
+    '③ 맞히면 ‘완벽!’ — 계단이 넓어져요',
+    '④ 5연속 +20% · 10연속이면 황금 블록!',
+    '⑤ 방해는 3층 전에 미리 알려 줘요',
+    '⑥ 100층마다 수호자 결투 — 속성 상성!'
+  ];
+  function uxIntroDraw(t){
+    var g = uxIntroCv && uxIntroCv.getContext('2d');
+    if (!g) return;
+    var W = uxIntroCv.width, H = uxIntroCv.height;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, W, H);
+    g.scale(2, 2);
+    var w = W / 2, h = H / 2;
+    var dark = !!(themeOld && themeOld().stars);
+    var groundY = h - 44;
+    var px = w * 0.60;
+
+    var ph = t < 2.1 ? 0 : (t < 3.9 ? 1 : (t < 5.7 ? 2 : (t < 7.3 ? 3 : (t < 8.7 ? 4 : 5))));
+    if (ph !== uxIntroCapI){
+      uxIntroCapI = ph;
+      if (uxIntroCap) uxIntroCap.textContent = UX_INTRO_CAP[ph];
+    }
+    if (uxIntroFill) uxIntroFill.style.width = Math.min(100, (t / 10) * 100).toFixed(1) + '%';
+
+    // 하늘·바닥
+    var sky = g.createLinearGradient(0, 0, 0, h);
+    if (dark){ sky.addColorStop(0, '#242b48'); sky.addColorStop(0.6, '#312a4e'); sky.addColorStop(1, '#3b2c48'); }
+    else { sky.addColorStop(0, '#eaf4ff'); sky.addColorStop(0.6, '#f7eeff'); sky.addColorStop(1, '#fff0f6'); }
+    g.fillStyle = sky; g.fillRect(0, 0, w, h);
+    g.fillStyle = dark ? 'rgba(150,120,200,.18)' : 'rgba(190,160,230,.20)';
+    g.fillRect(0, groundY, w, h - groundY);
+    g.strokeStyle = dark ? 'rgba(200,170,255,.5)' : 'rgba(170,140,210,.55)';
+    g.lineWidth = 2; g.beginPath(); g.moveTo(0, groundY); g.lineTo(w, groundY); g.stroke();
+
+    // 이미 쌓인 계단 두 칸
+    drawTutBlock(g, px - 60, groundY - 24, 120, 24, dark);
+    drawTutBlock(g, px - 60, groundY - 48, 120, 24, dark);
+
+    // 다가오는 계단
+    var bw = 120, bh = 24;
+    var fromX = -bw - 16, stopX = px - bw / 2;
+    var bx, by = groundY - 72;
+    if (ph === 0){
+      bx = fromX + (stopX - fromX) * Math.min(1, t / 2.1);
+      var pulse = 0.5 + 0.5 * Math.sin(t * 9);
+      g.save(); g.globalAlpha = 0.10 + 0.12 * pulse; g.fillStyle = '#48c39a';
+      g.fillRect(px - 34, 16, 68, groundY - 90); g.restore();
+    } else bx = stopX;
+
+    // 황금 블록(10연속) — 금빛
+    if (ph === 3){
+      var gg = g.createLinearGradient(0, by, 0, by + bh);
+      gg.addColorStop(0, '#fff6cf'); gg.addColorStop(1, '#f0b93c');
+      g.fillStyle = gg;
+      roundRect(g, bx, by, bw, bh, 10); g.fill();
+      g.strokeStyle = 'rgba(190,130,20,.6)'; g.lineWidth = 1.6; g.stroke();
+    } else {
+      drawTutBlock(g, bx, by, bw, bh, dark);
+    }
+
+    // 캐릭터
+    var jumpY = 0;
+    if (ph === 1){ var q = (t - 2.1) / 0.8; jumpY = Math.sin(Math.PI * Math.min(1, q)) * 58; }
+    var standY = (ph >= 2) ? by : (ph === 1 ? groundY - 48 : groundY - 48);
+    g.save();
+    g.translate(px, standY - jumpY);
+    g.scale(0.70, 0.70);
+    try { paintBun(g, CHARS[0], ph >= 2 ? 1 : 0.85); } catch(e){}
+    g.restore();
+
+    // 톡! 말풍선
+    if (ph === 1 && t > 2.6){
+      g.save();
+      g.fillStyle = '#ffffff'; g.strokeStyle = '#d6336c'; g.lineWidth = 2;
+      roundRect(g, px + 14, groundY - 150, 54, 30, 15); g.fill(); g.stroke();
+      g.fillStyle = '#d6336c'; g.font = '700 17px Jua, Pretendard, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('톡!', px + 41, groundY - 134);
+      g.restore();
+    }
+    // 완벽! + 콤보 + 황금
+    if (ph === 2 || ph === 3){
+      g.save();
+      g.font = '700 30px Jua, Pretendard, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.lineWidth = 5; g.strokeStyle = dark ? 'rgba(20,12,32,.65)' : 'rgba(255,255,255,.9)';
+      g.strokeText('완벽!', px, by - 44);
+      g.fillStyle = dark ? '#ffb3cd' : '#e8618b';
+      g.fillText('완벽!', px, by - 44);
+      g.font = '700 15px Jua, Pretendard, sans-serif';
+      g.fillStyle = dark ? '#ffe6a4' : '#c0691c';
+      g.fillText(ph === 2 ? 'x5 → 계단 +20%' : 'x10 → 황금 블록!', px, by - 18);
+      g.restore();
+      // 작은 동전
+      for (var ci = 0; ci < 3; ci++){
+        var ang = ci * 2.1 + t * 2;
+        g.save(); g.globalAlpha = 0.8;
+        g.fillStyle = '#ffd34d';
+        g.beginPath(); g.arc(px + Math.cos(ang) * 52, by - 6 + Math.sin(ang) * 14, 4, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+    }
+    // 방해 예고
+    if (ph === 4){
+      var k4 = Math.min(1, (t - 7.3) / 0.4);
+      g.save(); g.globalAlpha = Math.min(1, k4 * 1.4);
+      g.fillStyle = dark ? 'rgba(66,40,60,.94)' : 'rgba(255,246,252,.96)';
+      g.strokeStyle = dark ? 'rgba(255,150,200,.7)' : 'rgba(255,150,200,.85)'; g.lineWidth = 2;
+      roundRect(g, 18, 22, w - 36, 40, 14); g.fill(); g.stroke();
+      g.fillStyle = dark ? '#ffc6e2' : '#8a2b62';
+      g.font = '700 12.5px Pretendard, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('⚠️ 3층 전에 미리 알려 줘요', w / 2, 42);
+      g.restore();
+      // 안개•눈 흔들
+      g.save(); g.globalAlpha = 0.35; g.fillStyle = dark ? '#9fb8ff' : '#bfd8ff';
+      for (var si = 0; si < 10; si++){
+        var sx2 = (si * 37 + t * 20) % (w + 20) - 10;
+        g.beginPath(); g.arc(sx2, 66 + (si % 5) * 12, 2.2, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+    }
+    // 결투 + 속성
+    if (ph === 5){
+      g.save();
+      g.fillStyle = dark ? 'rgba(52,40,76,.9)' : 'rgba(255,255,255,.9)';
+      g.strokeStyle = 'rgba(150,120,220,.6)'; g.lineWidth = 2;
+      roundRect(g, 16, 20, w - 32, 46, 15); g.fill(); g.stroke();
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '700 13px Jua, Pretendard, sans-serif';
+      g.fillStyle = dark ? '#e8dcff' : '#5a3f8a';
+      g.fillText('⚔️ 100층마다 수호자 결투', w / 2, 38);
+      g.font = '700 11.5px Pretendard, sans-serif';
+      g.fillStyle = dark ? '#ffd06a' : '#b0711f';
+      g.fillText('🔥 화염 수호자 → 🧊 얼음 스킨 유리 +20%', w / 2, 56);
+      g.restore();
+      // 수호자 실루엣
+      g.save(); g.globalAlpha = 0.5;
+      g.fillStyle = dark ? '#8a6fd0' : '#c9a6ff';
+      g.beginPath(); g.arc(w * 0.30, by - 26, 20, 0, Math.PI * 2); g.fill();
+      g.fillRect(w * 0.30 - 15, by - 6, 30, 28);
+      g.restore();
+    }
+  }
+
+  /* =========================== ⑤ 상점(스킨·스킬) =========================== */
+  var uxShopEl  = document.getElementById('ux-shop');
+  var uxSkinList= document.getElementById('ux-skin-list');
+  var uxSkillList = document.getElementById('ux-skill-list');
+  var uxShopNote = document.getElementById('ux-shop-note');
+  var uxCoinN   = document.getElementById('ux-coin');
+  var uxShardN  = document.getElementById('ux-shard');
+  var uxWinN    = document.getElementById('ux-win');
+  var uxTabSkin = document.getElementById('ux-tab-skin');
+  var uxTabSkill= document.getElementById('ux-tab-skill');
+
+  function uxShopNoteSet(msg, kind){
+    if (!uxShopNote) return;
+    uxShopNote.textContent = msg || '';
+    uxShopNote.className = 'ux-note' + (kind ? ' ' + kind : '');
+  }
+  function uxShopOpen(tab){
+    if (!uxShopEl) return;
+    uxShopEl.hidden = false;
+    uxShopNoteSet('');
+    uxShopTab(tab || 'skin');
+    sfx('grab');
+  }
+  function uxShopClose(){ if (uxShopEl) uxShopEl.hidden = true; }
+  function uxShopTab(which){
+    var skin = which !== 'skill';
+    if (uxTabSkin) uxTabSkin.classList.toggle('on', skin);
+    if (uxTabSkill) uxTabSkill.classList.toggle('on', !skin);
+    if (uxSkinList) uxSkinList.hidden = !skin;
+    if (uxSkillList) uxSkillList.hidden = skin;
+    uxShopRender();
+  }
+  function uxElChip(elId){
+    var e = uxEl(elId);
+    if (!e) return null;
+    var s = document.createElement('span');
+    s.className = 'ui-el';
+    s.style.background = e.color;
+    s.textContent = e.ico + ' ' + e.name;
+    return s;
+  }
+  function uxShopRender(){
+    if (uxCoinN) uxCoinN.textContent = String(coinTotal);
+    if (uxShardN) uxShardN.textContent = String(uxP.shards);
+    if (uxWinN) uxWinN.textContent = String(uxP.wins);
+    var i;
+    if (uxSkinList){
+      while (uxSkinList.firstChild) uxSkinList.removeChild(uxSkinList.firstChild);
+      for (i = 0; i < UX_SKINS.length; i++){
+        var d = UX_SKINS[i];
+        var own = uxSkinOwned(d.id), on = (uxP.skin === d.id);
+        var row = document.createElement('div');
+        row.className = 'ux-item' + (on ? ' on' : '');
+        var ic = document.createElement('span'); ic.className = 'ui-ico'; ic.textContent = d.ico;
+        var tx = document.createElement('div'); tx.className = 'ui-tx';
+        var nm = document.createElement('span'); nm.className = 'ui-nm'; nm.textContent = d.name;
+        var sub = document.createElement('span'); sub.className = 'ui-sub';
+        var parts = [];
+        if (d.el) parts.push(uxEl(d.el).ico + ' ' + uxEl(d.el).name);
+        parts.push(d.desc);
+        sub.textContent = parts.join(' · ');
+        tx.appendChild(nm);
+        if (d.el) tx.appendChild(uxElChip(d.el));
+        tx.appendChild(sub);
+        var btn = document.createElement('button');
+        btn.className = 'ui-btn' + (own ? ' ghost' : '');
+        btn.type = 'button';
+        if (on){ btn.textContent = '입고 있어요'; btn.disabled = true; }
+        else if (own){ btn.textContent = '입기'; }
+        else {
+          var price = [];
+          if (d.coin > 0) price.push('🪙' + d.coin);
+          if (d.shard > 0) price.push('🧩' + d.shard);
+          btn.textContent = price.join(' ') || '무료';
+        }
+        (function(id, isOwn){ btn.addEventListener('click', function(e){ e.stopPropagation(); if (isOwn) uxSkinEquip(id); else uxSkinBuy(id); }); })(d.id, own);
+        row.appendChild(ic); row.appendChild(tx); row.appendChild(btn);
+        uxSkinList.appendChild(row);
+      }
+    }
+    if (uxSkillList){
+      while (uxSkillList.firstChild) uxSkillList.removeChild(uxSkillList.firstChild);
+      for (i = 0; i < UX_SKILLS.length; i++){
+        var sk = UX_SKILLS[i], got = uxSkillOn(sk.id);
+        var r2 = document.createElement('div');
+        r2.className = 'ux-item' + (got ? ' on' : '');
+        var i2 = document.createElement('span'); i2.className = 'ui-ico'; i2.textContent = got ? sk.ico : '🔒';
+        var t2 = document.createElement('div'); t2.className = 'ui-tx';
+        var n2 = document.createElement('span'); n2.className = 'ui-nm'; n2.textContent = sk.name;
+        var s2 = document.createElement('span'); s2.className = 'ui-sub';
+        s2.textContent = got ? ('해금 · ' + sk.desc) : ('결투 ' + sk.need + '승에 해금 · ' + sk.desc);
+        t2.appendChild(n2); t2.appendChild(s2);
+        var b2 = document.createElement('button');
+        b2.className = 'ui-btn ghost'; b2.type = 'button'; b2.disabled = true;
+        b2.textContent = got ? '켜짐' : (uxP.wins + '/' + sk.need + '승');
+        r2.appendChild(i2); r2.appendChild(t2); r2.appendChild(b2);
+        uxSkillList.appendChild(r2);
+      }
+    }
+  }
+  function uxSkinEquip(id){
+    if (!uxSkinOwned(id)) return false;
+    uxP.skin = id; uxSave();
+    var d = uxSkinDef(id);
+    uxShopNoteSet('👕 ' + (d ? d.name : '스킨') + ' 입었어요', 'good');
+    sfx('grab');
+    uxShopRender(); uxHudSync();
+    return true;
+  }
+  function uxSkinBuy(id){
+    var d = uxSkinDef(id);
+    if (!d) return false;
+    if (uxP.owned[id]) return uxSkinEquip(id);
+    if (d.coin > 0 && coinTotal < d.coin){
+      uxShopNoteSet('🪙 코인이 ' + (d.coin - coinTotal) + '개 모자라요 — 계단을 쌓아 모아요', 'bad');
+      sfx('fail');
+      return false;
+    }
+    if (d.shard > 0 && uxP.shards < d.shard){
+      uxShopNoteSet('🧩 스킨 조각이 ' + (d.shard - uxP.shards) + '개 모자라요 — 결투 승리·신기록으로 모여요', 'bad');
+      sfx('fail');
+      return false;
+    }
+    if (d.coin > 0){ coinTotal -= d.coin; coinSave(); }
+    if (d.shard > 0){ uxP.shards -= d.shard; }
+    uxP.owned[id] = 1;
+    uxP.skin = id;
+    uxSave();
+    uxShopNoteSet('🎉 ' + d.name + ' 샀어요! 바로 입었어요', 'good');
+    sfx('best');
+    uxShopRender(); uxHudSync();
+    return true;
+  }
+
+  /* =========================== ⑦ 기기 이전 내보내기/가져오기 =========================== */
+  var uxBkEl     = document.getElementById('ux-backup');
+  var uxBkCode   = document.getElementById('ux-bk-code');
+  var uxBkInBox  = document.getElementById('ux-bk-in-box');
+  var uxBkIn     = document.getElementById('ux-bk-in');
+  var uxBkNote   = document.getElementById('ux-bk-note');
+  var uxBkPending= '';
+
+  function uxBkNoteSet(msg, kind){
+    if (!uxBkNote) return;
+    uxBkNote.textContent = msg || '';
+    uxBkNote.className = 'ux-note' + (kind ? ' ' + kind : '');
+  }
+  function uxBackupOpen(){
+    if (!uxBkEl) return;
+    uxBkEl.hidden = false;
+    uxBkPending = '';
+    uxBkNoteSet('');
+    if (uxBkInBox) uxBkInBox.hidden = true;
+    if (uxBkIn) uxBkIn.value = '';
+    if (uxBkCode) uxBkCode.value = '';
+    sfx('grab');
+  }
+  function uxBackupClose(){ if (uxBkEl) uxBkEl.hidden = true; }
+
+  function uxBackupExport(){
+    var recs = {}, r = readRecords(), i;
+    for (i = 0; i < r.length; i++) recs[r[i].n] = { s: r[i].s, d: r[i].d, g: r[i].g };
+    var pack = {
+      v: 90, n: playerName, best: (playerName ? myBestFloors() : deviceBest()),
+      coins: coinTotal, jelly: jellyTotal, boxes: boxTotal, lv: loadStartLevel(),
+      ux: uxP, recs: recs, at: todayStr()
+    };
+    var json = JSON.stringify(pack), code = '';
+    try { code = 'BT90:' + btoa(unescape(encodeURIComponent(json))); } catch(e){ code = ''; }
+    if (!code){ uxBkNoteSet('백업 코드를 만들지 못했어요', 'bad'); return ''; }
+    if (uxBkCode){ uxBkCode.value = code; try { uxBkCode.select(); } catch(e){} }
+    uxBkNoteSet('✅ 코드가 만들어졌어요 — 길게 눌러 복사해 두세요', 'good');
+    sfx('best');
+    return code;
+  }
+  function uxBackupImportStep(){
+    if (uxBkInBox) uxBkInBox.hidden = false;
+    uxBkNoteSet('새 기기에서 받은 코드를 붙여넣고 [이 코드로 복원하기]를 눌러 주세요');
+    if (uxBkIn){ try { uxBkIn.focus(); } catch(e){} }
+  }
+  function uxBackupImportGo(){
+    var raw = String(uxBkIn ? uxBkIn.value : '').replace(/\s+/g, '');
+    if (raw.indexOf('BT90:') !== 0){ uxBkNoteSet('백업 코드가 아니에요 (BT90: 으로 시작해야 해요)', 'bad'); sfx('fail'); return false; }
+    var pack = null;
+    try { pack = JSON.parse(decodeURIComponent(escape(atob(raw.slice(5))))); } catch(e){ pack = null; }
+    if (!pack || typeof pack !== 'object' || !pack.recs){ uxBkNoteSet('코드를 읽지 못했어요. 다시 복사해 주세요', 'bad'); sfx('fail'); return false; }
+    // 두 번 눌러 확인 — 한 번 더 누르면 지금 기록을 이 코드로 바꾼다
+    if (uxBkPending !== raw){
+      uxBkPending = raw;
+      uxBkNoteSet('⚠️ 이 코드로 복원하면 이 기기의 지금 기록·코인·스킨이 코드 내용으로 바뀝니다. 한 번 더 누르면 복원해요', 'bad');
+      if (uxBkNote) uxBkNote.className = 'ux-note bad';
+      return false;
+    }
+    var n = normName(pack.n) || playerName;
+    try {
+      if (n) { localStorage.setItem(NAME_KEY, n); playerName = n; }
+      var k, rk;
+      for (k in pack.recs){
+        if (!pack.recs.hasOwnProperty(k)) continue;
+        var nm = normName(k), r = pack.recs[k] || {};
+        if (!nm) continue;
+        rk = recKey(nm);
+        try { localStorage.setItem(rk, JSON.stringify({ n: nm, s: parseInt(r.s, 10) || 0, d: String(r.d || todayStr()), g: String(r.g || ''), o: ownerId })); } catch(e){}
+        try { localStorage.setItem(KEY_PREFIX + 'adopt.' + encodeURIComponent(nm), ownerId); } catch(e){}
+      }
+      if (pack.best > 0) localStorage.setItem(BEST_KEY, String(parseInt(pack.best, 10) || 0));
+      if (pack.coins >= 0) localStorage.setItem(COIN_KEY2, String(Math.max(0, parseInt(pack.coins, 10) || 0)));
+      if (pack.lv > 1) localStorage.setItem(lvKey(playerName), String(parseInt(pack.lv, 10) || 1));
+      if (pack.jelly >= 0) saveJelly(parseInt(pack.jelly, 10) || 0);
+      if (pack.boxes >= 0) saveBoxes(parseInt(pack.boxes, 10) || 0);
+      if (pack.ux && typeof pack.ux === 'object'){
+        uxP = { v:1, wins:0, shards:0, skin:'basic', owned:{ basic:1 }, skills:{}, intro:1, weekly:{}, hazSeen:0 };
+        uxLoadFrom(pack.ux);
+        uxSave();
+      }
+    } catch(e){
+      uxBkNoteSet('복원하지 못했어요 — 저장 공간을 확인해 주세요', 'bad');
+      return false;
+    }
+    coinLoad(); loadBest(); loadChar(); loadDiff();
+    renderBoards(); refreshCharLocks(); uxHudSync(); uxSeasonRefresh();
+    uxBkPending = '';
+    uxBkNoteSet('🎉 복원 완료! ' + (playerName || '내') + ' 기록으로 돌아왔어요', 'good');
+    sfx('best');
+    S.flash = Math.max(S.flash || 0, 0.6);
+    return true;
+  }
+  // uxLoad 와 같은 규칙으로 주어진 객체를 읽는다(가져오기용)
+  function uxLoadFrom(o){
+    if (!o || typeof o !== 'object') return;
+    uxP.wins = Math.max(0, parseInt(o.wins, 10) || 0);
+    uxP.shards = Math.max(0, parseInt(o.shards, 10) || 0);
+    uxP.skin = uxSkinDef(o.skin) ? o.skin : 'basic';
+    uxP.owned = { basic:1 };
+    if (o.owned && typeof o.owned === 'object') for (var k in o.owned) if (o.owned[k] && uxSkinDef(k)) uxP.owned[k] = 1;
+    if (!uxP.owned[uxP.skin]) uxP.skin = 'basic';
+    uxP.skills = {};
+    if (o.skills && typeof o.skills === 'object') for (var q in o.skills) if (o.skills[q]) uxP.skills[q] = 1;
+    uxP.intro = 1;
+    uxP.hazSeen = o.hazSeen ? 1 : 0;
+    uxP.weekly = (o.weekly && typeof o.weekly === 'object') ? o.weekly : {};
+  }
+
+  /* =========================== ⑦ 주간 시즌 =========================== */
+  function uxYmd(d){
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function uxWeekMonday(){
+    var d = new Date(), day = (d.getDay() + 6) % 7;         // 월요일이 0
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() - day);
+  }
+  function uxWeekKey(){ return 'W' + uxYmd(uxWeekMonday()); }
+  function uxWeekLabel(){
+    var mon = uxWeekMonday();
+    var sun = new Date(mon.getTime() + 6 * 86400000);
+    var lastDay = new Date(mon.getFullYear(), mon.getMonth() + 1, 0).getDate();
+    var d = (sun.getMonth() === mon.getMonth()) ? sun.getDate() : lastDay;
+    return (mon.getMonth() + 1) + '월 ' + (Math.floor((d - 1) / 7) + 1) + '주';
+  }
+  function uxWeekLeftDays(){
+    var sun = new Date(uxWeekMonday().getTime() + 6 * 86400000);
+    var now = new Date();
+    var a = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.max(0, Math.round((sun - a) / 86400000));
+  }
+  function uxWeekRecord(floors){
+    if (!(floors > 0)) return;
+    var wk = uxWeekKey();
+    var w = uxP.weekly || {};
+    if (w.w !== wk) w = { w: wk, best: 0, claimed: 0 };
+    if (floors > (w.best | 0)) w.best = floors | 0;
+    uxP.weekly = w; uxSave();
+  }
+  function uxWeeklyList(){
+    var mon = uxYmd(uxWeekMonday()), all = readRecords(), out = [], i;
+    for (i = 0; i < all.length; i++) if (all[i].d && all[i].d >= mon) out.push({ n: all[i].n, s: all[i].s });
+    // 내 이번 주 최고(이번 주에 기록이 안 바뀌었어도 오늘 쌓은 판은 센다)
+    var w = uxP.weekly || {};
+    if (playerName && w.w === uxWeekKey() && (w.best | 0) > 0){
+      var found = false;
+      for (i = 0; i < out.length; i++) if (out[i].n === playerName){ found = true; if ((w.best | 0) > out[i].s) out[i].s = w.best | 0; }
+      if (!found) out.push({ n: playerName, s: w.best | 0 });
+    }
+    out.sort(function(a, b){ return b.s - a.s; });
+    return out;
+  }
+  function uxSeasonState(){
+    var list = uxWeeklyList(), mine = 0, rank = 0, i;
+    for (i = 0; i < list.length; i++) if (playerName && list[i].n === playerName){ mine = list[i].s; rank = i + 1; break; }
+    var w = uxP.weekly || {}, claimed = (w.w === uxWeekKey() && w.claimed) ? 1 : 0;
+    var reward = rank === 0 ? null : (rank <= 3 ? { coin: 40, shard: 5 } : (rank <= 10 ? { coin: 15, shard: 2 } : null));
+    return { list: list, mine: mine, rank: rank, claimed: claimed, reward: reward, week: uxWeekKey() };
+  }
+  function uxSeasonRefresh(){
+    var st = uxSeasonState();
+    var wkEl = document.getElementById('ss-week');
+    var leftEl = document.getElementById('ss-left');
+    var rankEl = document.getElementById('ss-rank');
+    var btn = document.getElementById('ss-claim');
+    if (wkEl) wkEl.textContent = uxWeekLabel();
+    if (leftEl) leftEl.textContent = uxWeekLeftDays() + '일 남음';
+    if (rankEl){
+      if (st.rank === 0){
+        rankEl.innerHTML = '이번 주 내 기록이 아직 없어요 — 한 판 쌓고 <b>TOP 10</b> 보상에 도전!';
+      } else {
+        var top = st.list.length ? st.list[0] : null;
+        var topTxt = (top && top.n !== playerName) ? (' · 1등 ' + top.n + ' ' + top.s + '층') : '';
+        rankEl.innerHTML = '이번 주 내 순위 <b>' + st.rank + '위</b> · ' + st.mine + '층' + topTxt;
+      }
+    }
+    if (btn){
+      btn.disabled = true;
+      if (st.rank === 0) btn.textContent = '한 판 쌓으면 보상을 받을 수 있어요';
+      else if (st.claimed) btn.textContent = '✓ 이번 주 보상 받았어요';
+      else if (!st.reward) btn.textContent = 'TOP 10 안에 들면 보상! (지금 ' + st.rank + '위)';
+      else {
+        btn.disabled = false;
+        btn.textContent = '🪙' + st.reward.coin + ' · 🧩' + st.reward.shard + ' 보상 받기 (' + st.rank + '위)';
+      }
+    }
+    var ov = document.getElementById('season-over');
+    if (ov){
+      if (st.rank === 0 && !st.claimed){ ov.hidden = true; }
+      else {
+        ov.hidden = false;
+        ov.textContent = '🏁 주간 시즌 ' + uxWeekLabel() + ' · 내 순위 ' + (st.rank || '-') + '위' +
+                         (st.claimed ? ' · 보상 받음 ✓' : (st.reward ? ' · 보상 받을 수 있어요!' : ''));
+      }
+    }
+  }
+  function uxSeasonClaim(){
+    var st = uxSeasonState();
+    if (st.rank === 0 || st.claimed || !st.reward) return false;
+    coinAdd(st.reward.coin);
+    uxShardAdd(st.reward.shard);
+    var w = uxP.weekly || { w: uxWeekKey() };
+    w.w = uxWeekKey(); w.claimed = 1;
+    uxP.weekly = w; uxSave();
+    uxSeasonRefresh(); uxHudSync();
+    banner('🏁 주간 시즌 ' + st.rank + '위 보상! 🪙' + st.reward.coin + ' · 🧩' + st.reward.shard, '#c0691c', 2.8);
+    S.flash = Math.max(S.flash || 0, 0.6);
+    sfx('best');
+    return true;
+  }
+
+  /* =========================== ③ 방해 패턴 카드 =========================== */
+  var uxHzEl = document.getElementById('hz-cards');
+  var uxHzWarnEl = document.getElementById('hz-warn');
+  var uxHzWarnT = 0;
+  var _uxHzSig = '';
+
+  function uxHzPreview(){
+    var H = S.haz;
+    if (!H) return [];
+    var cur = H.on ? hazDef(H.id) : (H.pending || null);
+    if (!cur) return [];
+    var sig = (H.on ? 'on:' + H.id : 'p:' + cur.id) + '@' + (H.on ? H.startFloor : H.at);
+    if (H._uxPrevSig === sig && H._uxPrev) return H._uxPrev;
+    var pool = hazPool(H.on ? H.startFloor : (H.at || S.level)), out = [cur], last = cur.id, i, t2, cand;
+    for (i = 0; i < 2 && pool.length > out.length; i++){
+      cand = null;
+      for (t2 = 0; t2 < 12; t2++){
+        var pick = pool[Math.floor(Math.random() * pool.length)];
+        var dup = false;
+        for (var q = 0; q < out.length; q++) if (out[q].id === pick.id) dup = true;
+        if (!dup){ cand = pick; break; }
+      }
+      if (!cand) break;
+      out.push(cand);
+      last = cand.id;
+    }
+    H._uxPrevSig = sig; H._uxPrev = out;
+    return out;
+  }
+  function uxHzCardsSync(){
+    if (!uxHzEl) return;
+    var H = S.haz;
+    var show = !!(H && S.state === 'playing' && !S.boss && (H.on || H.pending));
+    var list = show ? uxHzPreview() : [];
+    if (!show || !list.length){ uxHzEl.hidden = true; _uxHzSig = ''; return; }
+    var sig = (H.on ? 'on' : 'p') + '|' + H.id + '|' + (H.chg || 0) + '|' + (H.wk > 0 ? 1 : 0) + '|' + (H.wkAll ? 1 : 0) + '|' +
+              list.map(function(d){ return d.id + (uxHzWeakOf(d.id) ? 'w' : ''); }).join(',');
+    if (sig === _uxHzSig) return;
+    _uxHzSig = sig;
+    uxHzEl.hidden = false;
+    while (uxHzEl.firstChild) uxHzEl.removeChild(uxHzEl.firstChild);
+    for (var i = 0; i < list.length; i++){
+      (function(d, idx){
+        var weak = uxHzWeakOf(d.id);
+        var isNow = idx === 0 && H.on;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hz-card' + (isNow ? ' now' : '') + (weak ? ' weak' : '') + ((H.chg > 0 && !weak) ? ' can' : '');
+        b.setAttribute('data-hid', d.id);
+        var ic = document.createElement('span'); ic.className = 'hc-ico'; ic.textContent = d.ico;
+        var nm = document.createElement('span'); nm.className = 'hc-nm'; nm.textContent = d.id === 'speed' ? '속도' : d.name;
+        var stt = document.createElement('span'); stt.className = 'hc-st';
+        stt.textContent = weak ? '약화됨' : (isNow ? ((H.wk > 0) ? '약화 중' : '지금') :
+                          (idx === 0 ? '예고' : (H.chg > 0 ? '톡 → 약화' : '다음')));
+        b.appendChild(ic); b.appendChild(nm); b.appendChild(stt);
+        b.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); uxHzWeakTap(d.id, isNow); });
+        uxHzEl.appendChild(b);
+      })(list[i], i);
+    }
+  }
+  function uxHzWeakOf(id){
+    var H = S.haz;
+    if (!H) return 0;
+    if (H.on && H.id === id && (H.wk > 0 || H.wkAll)) return 1;
+    if (H.weakIds && H.weakIds[id]) return 1;
+    if (!H.on && H.pending && H.pending.id === id && H.pendingWeak) return 1;
+    return 0;
+  }
+  // 카드를 톡 — 완벽 착지로 모은 충전 1개를 써서 그 패턴을 약화한다
+  function uxHzWeakTap(id, isNow){
+    var H = S.haz;
+    if (!H) return false;
+    if (!(H.chg > 0)){ abilPing('완벽 착지로 충전하면 약화할 수 있어요', '#7a4fb0'); return false; }
+    if (uxHzWeakOf(id)){ abilPing('이미 약화됐어요', '#2f9d8a'); return false; }
+    H.chg--;
+    if (isNow && H.on && H.id === id){
+      H.wk = 2.2;
+      addText(sx(pet.u), blockTopY(pet.k) - S.BH * 3.4, '💧 ' + (hazDef(id) ? hazDef(id).name : '방해') + ' 약화!', '#2f9d8a');
+    } else {
+      H.weakIds = H.weakIds || {};
+      H.weakIds[id] = 1;
+      if (H.pending && H.pending.id === id) H.pendingWeak = 1;
+      var d = hazDef(id);
+      banner('💧 ' + (d ? d.name : '방해') + '를 미리 약화했어요', '#2f9d8a', 2.0);
+    }
+    sfx('perfect');
+    _uxHzSig = '';
+    uxHzCardsSync();
+    return true;
+  }
+  function uxHazWarn(H, left){
+    if (!uxHzWarnEl) return;
+    var first = !uxP.hazSeen;
+    if (first){ uxP.hazSeen = 1; uxSave(); }
+    var d = H.pending;
+    uxHzWarnEl.innerHTML = '⚠️ 첫 방해예요 — <b>3층 전에 미리 알려 줘요</b><br>' +
+      (left) + '층 뒤 <b>' + (d ? d.ico + ' ' + d.name : '방해') + '</b>, 그때 대비해요!';
+    uxHzWarnEl.classList.add('show');
+    clearTimeout(uxHzWarnT);
+    uxHzWarnT = setTimeout(function(){ if (uxHzWarnEl) uxHzWarnEl.classList.remove('show'); }, first ? 4200 : 2600);
+  }
+  function uxHazWarnHide(){
+    if (!uxHzWarnEl) return;
+    uxHzWarnEl.classList.remove('show');
+    clearTimeout(uxHzWarnT);
+  }
+  // 방해 강도 — 약화되면 1 → 0.25~0.55 로 줄어든다
+  function hazK(){
+    var H = S.haz;
+    if (!H || !H.on) return 1;
+    var k = 1;
+    if (H.wkAll) k = 0.55;
+    if (H.wk > 0) k = Math.min(k, 0.22);
+    return k;
+  }
+
+  /* =========================== ④ 결투 — 속성 상성·회복 하트 =========================== */
+  var uxBossEl = { slime:'dark', bat:'fire', mush:'earth', scorp:'earth', knight:'dark',
+                   golem:'earth', mage:'fire', ice:'ice', dragon:'dark', final:'thunder' };
+  function uxBossElement(def){ return def ? (uxBossEl[def.id] || '') : ''; }
+  function uxPlayerElement(){ return uxSkinNow().el || ''; }
+  // 내 스킨이 이 보스를 이기나
+  function uxElAdvantage(def){
+    var be = uxBossElement(def), me = uxPlayerElement();
+    if (!be || !me) return false;
+    var e = uxEl(me);
+    return !!(e && e.beats === be);
+  }
+  var uxHintEl = document.getElementById('duel-hint'), uxHintT = 0;
+  function uxDuelHintShow(def){
+    if (!uxHintEl) return;
+    var be = uxBossElement(def), bEl = uxEl(be), need = be ? uxElBeatenBy(be) : null;
+    var me = uxEl(uxPlayerElement());
+    var html = '';
+    if (bEl && need){
+      var goodSkin = uxSkinDefByName(need.id);
+      var ownGood = goodSkin && uxSkinOwned(goodSkin.id);
+      if (me && me.beats === be){
+        html = bEl.ico + ' ' + bEl.name + ' 수호자 → 내 ' + me.ico + ' ' + me.name + ' 스킨이 유리! <span class="dh-good">데미지 +20%</span>';
+      } else {
+        html = bEl.ico + ' ' + bEl.name + ' 수호자 → ' + need.ico + ' ' + need.name + ' 스킨이 유리' +
+               (ownGood ? ' <span class="dh-good">— 톡! 입으면 +20%</span>' : ' <span class="dh-bad">— 상점에 있어요</span>');
+      }
+    } else {
+      html = '⚔️ ' + (def ? def.name : '수호자') + ' — 약점 속성이 없어요';
+    }
+    uxHintEl.innerHTML = html;
+    uxHintEl.classList.add('show');
+    clearTimeout(uxHintT);
+    uxHintT = setTimeout(function(){ if (uxHintEl) uxHintEl.classList.remove('show'); }, 2400);
+  }
+  function uxHintHide(){
+    if (!uxHintEl) return;
+    uxHintEl.classList.remove('show');
+    clearTimeout(uxHintT);
+  }
+  function uxSkinDefByName(elId){
+    for (var i = 0; i < UX_SKINS.length; i++) if (UX_SKINS[i].el === elId) return UX_SKINS[i];
+    return null;
+  }
+  // 회복 하트 — 결투 중 콤보가 끊기거나 HP 가 낮아지면 한 번(스킬로 두 번) 떠오른다
+  function uxHealSpawn(B){
+    if (!B || B.heal) return false;
+    var max = 1 + (uxSkillOn('healPlus') ? 1 : 0);
+    if ((B.healUsed || 0) >= max) return false;
+    B.heal = { t: 0, u: 0.42, y: 0.18, vy: 0.10, bob: Math.random() * 6.28, got: false };
+    B.healUsed = (B.healUsed || 0) + 1;
+    duelFx({ kind:'impact', x: S.W * 0.42, y: blockTopY(S.level) - S.BH * 2.4, max: 0.5, color: '#ffc6da' });
+    addText(S.W * 0.42, blockTopY(S.level) - S.BH * 3.2, '💗 하트가 떴다 — 톡!', '#d6336c');
+    sfx('grab');
+    return true;
+  }
+  function uxHealUpdate(B, dt){
+    if (!B || !B.heal) return;
+    var H = B.heal;
+    H.t += dt;
+    H.y += H.vy * dt;
+    H.u += Math.sin(H.t * 1.8 + H.bob) * 0.05 * dt;
+    if (H.u < 0.24) H.u = 0.24;
+    if (H.u > 0.56) H.u = 0.56;
+    if (H.y > 0.62) H.y = 0.62;
+  }
+  function uxHealPos(B){
+    if (!B || !B.heal) return null;
+    var m = duelMonSpot();
+    var cx = S.W * B.heal.u;
+    var y = blockTopY(S.level) - S.BH * (0.5 + B.heal.y * 3.2) + Math.sin((S.time || 0) * 3 + B.heal.bob) * 3;
+    return { x: cx, y: y, r: 22 };
+  }
+  function uxHealTryCollect(px, py){
+    var B = S.boss;
+    if (!B || !B.heal || B.phase !== 'fight') return false;
+    var p = uxHealPos(B);
+    if (!p) return false;
+    var dx = px - p.x, dy = py - p.y;
+    if (dx * dx + dy * dy > 46 * 46) return false;
+    B.heal = null;
+    B.php = Math.min(B.phpMax, B.php + 1);
+    if (B.cam){ B.cam.hit = 0.6; }
+    duelFx({ kind:'shield', x: p.x, y: p.y, max: 0.5, color: '#ffc6da' });
+    burst(p.x, p.y, true, true);
+    addText(p.x, p.y - 22, '💗 HP +1', '#d6336c');
+    S.flash = Math.max(S.flash || 0, 0.35);
+    sfx('perfect');
+    haptic([12, 20, 10]);
+    duelHudTick();
+    return true;
+  }
+  function uxHealDraw(B){
+    var p = uxHealPos(B);
+    if (!p) return;
+    var g = ctx, t = S.time || 0, r = p.r;
+    g.save();
+    var gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r * 2.4);
+    gr.addColorStop(0, 'rgba(255,190,215,.55)');
+    gr.addColorStop(1, 'rgba(255,150,190,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(p.x, p.y, r * 2.4, 0, Math.PI * 2); g.fill();
+    // 하트 — 두 원 + 삼각형
+    g.fillStyle = '#ff6b9d';
+    g.beginPath();
+    g.moveTo(p.x, p.y + r * 0.85);
+    g.bezierCurveTo(p.x - r * 1.25, p.y - r * 0.05, p.x - r * 0.55, p.y - r * 1.05, p.x, p.y - r * 0.30);
+    g.bezierCurveTo(p.x + r * 0.55, p.y - r * 1.05, p.x + r * 1.25, p.y - r * 0.05, p.x, p.y + r * 0.85);
+    g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.92)';
+    g.beginPath(); g.arc(p.x - r * 0.34, p.y - r * 0.30, r * 0.16, 0, Math.PI * 2); g.fill();
+    g.font = '700 11px Jua, Pretendard, sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.92)';
+    g.strokeText('톡!', p.x, p.y + r * 1.45);
+    g.fillStyle = '#d6336c';
+    g.fillText('톡!', p.x, p.y + r * 1.45);
+    g.restore();
+  }
+
+  /* =========================== ⑥ 실시간 방 — AI 친구·환경 효과 =========================== */
+  var uxAiBtn = document.getElementById('lv-ai');
+  var uxEnvEl = document.getElementById('lv-env');
+  var uxTimerEl = document.getElementById('lv-timer');
+  var uxEnvChipEl = document.getElementById('env-chip');
+
+  function uxEnvChipSync(){
+    if (!uxEnvChipEl) return;
+    var e = S.env ? uxEnvDef(S.env.id) : null;
+    var show = !!(e && S.state === 'playing' && LIVE.on && LIVE.phase === 'play');
+    uxEnvChipEl.hidden = !show;
+    if (!show) return;
+    var extra = '';
+    if (e.id === 'golden') extra = (S.env.goldT > 0 ? ' x3!' : ' 대기');
+    if (e.id === 'comeback') extra = (S.env.buff ? ' 켜짐' : ' 대기');
+    uxEnvChipEl.innerHTML = e.ico + ' 환경 <b>' + e.name + '</b>' + extra;
+  }
+  function uxEnvSpeedMul(){
+    var e = S.env;
+    if (!e || S.state !== 'playing') return 1;
+    if (e.id === 'comeback' && e.buff) return 0.84;
+    return 1;
+  }
+  function uxEnvWind(){
+    var e = S.env;
+    if (!e || e.id !== 'shake' || !(e.wobT > 0)) return 0;
+    return Math.sin((S.time || 0) * 26) * 0.03;
+  }
+  function uxEnvTick(dt){
+    var e = S.env;
+    if (!e) { uxEnvChipSync(); return; }
+    e.t = (e.t || 0) + dt;
+    if (e.id === 'shake'){
+      e.next = e.next == null ? 5.5 : e.next;
+      if (e.t >= e.next){ e.t = 0; e.next = 5.5 + Math.random() * 3; e.wobT = 0.7; S.shake = Math.max(S.shake || 0, 3.4); }
+      if (e.wobT > 0) e.wobT = Math.max(0, e.wobT - dt);
+    } else if (e.id === 'comeback'){
+      var others = LIVE.on ? liveOthers(LIVE.doc || {}) : [], best = 0, i;
+      for (i = 0; i < others.length; i++) best = Math.max(best, others[i].f || 0);
+      e.buff = (others.length > 0 && (S.level + 4) < best) ? 1 : 0;
+    } else if (e.id === 'golden'){
+      e.next = e.next == null ? 8 : e.next;
+      if (e.goldT > 0) e.goldT = Math.max(0, e.goldT - dt);
+      else if (e.t >= e.next){ e.t = 0; e.next = 16 + Math.random() * 6; e.goldT = 6; S.flash = Math.max(S.flash || 0, 0.4); sfx('level'); }
+    }
+    uxEnvChipSync();
+  }
+  function uxBots(ps){ var out = [], i; for (i = 0; i < (ps || []).length; i++) if (String(ps[i].name || '').indexOf('🤖') === 0) out.push(ps[i]); return out; }
+  function uxAiFill(){
+    if (!LIVE.on || !liveIsHost()) return 0;
+    var d = LIVE.doc || {}, cap = Math.min(LIVE_CAP, liveCapOf(d));
+    var ps = livePlayers(d), taken = {}, i, filled = 0, names = ['🤖 콩이봇', '🤖 친구봇', '🤖 별봇'];
+    for (i = 0; i < ps.length; i++) taken[ps[i].slot] = 1;
+    var o = {};
+    for (i = 1; i < cap && filled < 2; i++){
+      if (taken[i]) continue;
+      var sl = SLOTS[i]; if (!sl) continue;
+      o[sl.n] = names[filled] || ('🤖 봇' + (i + 1));
+      o[sl.st] = 'ready';
+      o[sl.f] = 0;
+      o[sl.u] = Date.now();
+      o[sl.ch] = ['bun', 'rabbit', 'kong'][filled % 3];
+      o[sl.tk] = 'bot' + i;
+      filled++;
+    }
+    if (!filled) return 0;
+    liveWrite(LIVE.code, o);
+    liveNote(liveWaitNote, '🤖 AI 친구 ' + filled + '명이 들어왔어요 — 바로 시작할 수 있어요');
+    sfx('level');
+    LIVE.botAt = Date.now();
+    livePollSoon(260);
+    return filled;
+  }
+  // 방장이 AI 친구의 층수를 대신 쌓아 준다(모두 같은 규칙·같은 난이도)
+  function uxBotsTick(d){
+    if (!LIVE.on || !liveIsHost() || LIVE.phase !== 'play') return;
+    var now = Date.now();
+    if (!LIVE.botAt) LIVE.botAt = now;
+    if (now - LIVE.botAt < 1500) return;
+    var dt = Math.min(3, (now - LIVE.botAt) / 1000);
+    LIVE.botAt = now;
+    var bots = uxBots(livePlayers(d)), o = {}, i, wrote = 0;
+    if (!_uxBotGoal) _uxBotGoal = {};
+    for (i = 0; i < bots.length; i++){
+      var b = bots[i], sl = SLOTS[b.slot]; if (!sl) continue;
+      if (b.st !== 'play') continue;
+      if (!_uxBotGoal[b.slot]) _uxBotGoal[b.slot] = 12 + Math.floor(Math.random() * 26);
+      var sp = (d.df === 'hard') ? 3.2 : (d.df === 'easy' ? 1.5 : 2.3);
+      var nf = Math.min(_uxBotGoal[b.slot], (b.f || 0) + Math.max(1, Math.round(sp * dt)));
+      o[sl.f] = nf;
+      o[sl.u] = now;
+      if (nf >= _uxBotGoal[b.slot]) o[sl.st] = 'done';
+      wrote++;
+    }
+    if (wrote) liveWrite(LIVE.code, o);
+  }
+  var _uxBotGoal = null;
+  function uxBotsReset(){ _uxBotGoal = null; LIVE.botAt = 0; }
+
+  // 로비를 그린 뒤 — 대기 시간·환경 효과·AI 채우기 단추
+  function uxLiveAfterRender(d){
+    d = d || LIVE.doc || {};
+    var ps = livePlayers(d), bots = uxBots(ps), running = (d.st === 'play' || d.st === 'count');
+    if (uxTimerEl){
+      if (running || LIVE.phase === 'play'){ uxTimerEl.hidden = true; }
+      else {
+        var from = LIVE.huAt || (d.hu ? parseInt(d.hu, 10) : 0) || Date.now();
+        var sec = Math.max(0, Math.floor((Date.now() - from) / 1000));
+        var mm = Math.floor(sec / 60), ss = sec % 60;
+        uxTimerEl.hidden = false;
+        uxTimerEl.innerHTML = '기다린 지 <b>' + mm + ':' + pad2(ss) + '</b>' +
+          (ps.length >= 2 ? ' · 다 같이 준비해요' : ' · 친구를 기다리는 중');
+      }
+    }
+    if (uxEnvEl){
+      var ev = uxEnvDef(d.ev);
+      if (ev){
+        uxEnvEl.hidden = false;
+        uxEnvEl.innerHTML = '<span class="le-t">' + ev.ico + ' 이 방의 환경 효과 · ' + ev.name + '</span>' + ev.line;
+      } else uxEnvEl.hidden = true;
+    }
+    if (uxAiBtn){
+      var cap = Math.min(LIVE_CAP, liveCapOf(d));
+      uxAiBtn.hidden = !liveIsHost() || running || ps.length >= cap || bots.length >= 2;
+      uxAiBtn.textContent = bots.length ? '🤖 AI 친구 한 명 더' : '🤖 AI 친구 채우기 (혼자서도 바로)';
+    }
+  }
+
+  /* =========================== 시작 화면·결과 화면 연결 =========================== */
+  function uxOverTitleFix(prevBest){
+    // ⑤ 신기록 연출 — 첫 기록은 '첫 블록! 🎉', 이후는 '신기록!'
+    if (!S.newBest) return;
+    var first = !(prevBest > 0);
+    if (overTitle) overTitle.textContent = first ? '첫 블록! 🎉' : '신기록! 🎉';
+    if (elRecordBanner){
+      elRecordBanner.hidden = false;
+      elRecordBanner.innerHTML = first
+        ? ('🎉 첫 블록! <b>' + S.level + '</b>층')
+        : ('🎉 신기록! <b>' + S.level + '</b>층');
+    }
+    uxShardAdd(first ? 3 : 2);
+    banner(first ? '🎉 첫 블록! ' + S.level + '층 — 스킨 조각 +3' : '🎉 신기록! ' + S.level + '층 — 스킨 조각 +2', '#c0691c', 2.8);
+  }
+  // 결투 승리 — 스킬 해금·스킨 조각
+  function uxDuelWinReward(def, lv){
+    var before = uxSkillCount();
+    uxP.wins = (uxP.wins | 0) + 1;
+    var unlocked = null, i;
+    for (i = 0; i < UX_SKILLS.length; i++){
+      var sk = UX_SKILLS[i];
+      if (!uxP.skills[sk.id] && uxP.wins >= sk.need){ uxP.skills[sk.id] = 1; unlocked = sk; }
+    }
+    uxP.shards = Math.max(0, uxP.shards + (lv >= FINE_LEVELS ? 3 : 1));
+    uxSave();
+    uxHudSync(); uxShopRender();
+    var m = duelMonSpot();
+    if (unlocked){
+      banner('🎓 새 스킬 해금! ' + unlocked.ico + ' ' + unlocked.name + ' — ' + unlocked.desc, '#7a4fb0', 3.4);
+      addText(S.W * 0.5, m.gy - m.h * 1.45, '🎓 ' + unlocked.name + ' 해금!', '#7a4fb0');
+      S.flash = Math.max(S.flash || 0, 0.7);
+      sfx('best');
+    } else {
+      addText(S.W * 0.5, m.gy - m.h * 1.45, '🧩 스킨 조각 +' + (lv >= FINE_LEVELS ? 3 : 1), '#b0711f');
+    }
+  }
+
+  /* =========================== 사건 연결(단추·탭) =========================== */
+  (function(){
+    function on(el, fn){ if (el) el.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); fn(); }); }
+    on(document.getElementById('btn-skins'), function(){ uxShopOpen('skin'); });
+    on(document.getElementById('btn-skills'), function(){ uxShopOpen('skill'); });
+    on(document.getElementById('btn-backup'), uxBackupOpen);
+    on(document.getElementById('ux-tab-skin'), function(){ uxShopTab('skin'); });
+    on(document.getElementById('ux-tab-skill'), function(){ uxShopTab('skill'); });
+    on(document.getElementById('ux-shop-x'), uxShopClose);
+    on(document.getElementById('ux-shop-ok'), uxShopClose);
+    on(document.getElementById('ux-backup-x'), uxBackupClose);
+    on(document.getElementById('ux-bk-close'), uxBackupClose);
+    on(document.getElementById('ux-bk-export'), uxBackupExport);
+    on(document.getElementById('ux-bk-import'), uxBackupImportStep);
+    on(document.getElementById('ux-bk-in-go'), uxBackupImportGo);
+    on(document.getElementById('ss-claim'), uxSeasonClaim);
+    on(document.getElementById('ux-intro-go'), uxIntroClose);
+    on(document.getElementById('ux-intro-skip'), uxIntroClose);
+    on(uxAiBtn, uxAiFill);
+    var sh = document.getElementById('ux-shop');
+    if (sh) sh.addEventListener('click', function(e){ if (e.target === sh) uxShopClose(); });
+    var bk = uxBkEl;
+    if (bk) bk.addEventListener('click', function(e){ if (e.target === bk) uxBackupClose(); });
+    var intro = uxIntroEl;
+    if (intro) intro.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  })();
+
+  uxLoad();
+  uxHudSync();
+  uxSeasonRefresh();
 
   loadOwnerId();
   renderBoards();
@@ -17845,6 +19483,93 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                id: S.boss.def.id, phase: S.boss.phase, wind: S.boss.tele ? +S.boss.tele.t.toFixed(2) : 0 };
     },
     levelStep: function(){ return LEVEL_STEP; },
+    setDiff: function(id){ if (DIFFS[id]) setDiff(id); return diffId; },
+    // ---- 2026-12-15 v90 검사용 ----
+    ux: function(){
+      return { wins: uxP.wins, shards: uxP.shards, skin: uxP.skin, owned: Object.keys(uxP.owned),
+               skills: Object.keys(uxP.skills), tier: uxTierOf(S.level).id, tierName: uxTierOf(S.level).name,
+               recov: S.recovLeft, goldNext: !!S.goldNext, intro: uxP.intro,
+               weekly: uxP.weekly, coins: coinTotal, shardUI: uxP.shards };
+    },
+    uxSet: function(o){
+      o = o || {};
+      if (o.wins != null) uxP.wins = o.wins | 0;
+      if (o.shards != null) uxP.shards = o.shards | 0;
+      if (o.skin && uxSkinDef(o.skin)){ uxP.skin = o.skin; uxP.owned[o.skin] = 1; }
+      if (o.own && uxSkinDef(o.own)) uxP.owned[o.own] = 1;
+      if (o.lock && uxSkinDef(o.lock)) delete uxP.owned[o.lock];
+      if (o.skills) for (var i = 0; i < o.skills.length; i++) uxP.skills[o.skills[i]] = 1;
+      uxSave(); uxHudSync(); uxShopRender(); uxSeasonRefresh();
+      return window.__tower.test.ux();
+    },
+    uxShop: function(tab){ uxShopOpen(tab || 'skin'); return !!(uxShopEl && !uxShopEl.hidden); },
+    uxShopClose: uxShopClose,
+    uxBuy: uxSkinBuy,
+    uxEquip: uxSkinEquip,
+    uxSkins: function(){ return UX_SKINS.map(function(d){ return d.id + ':' + (uxP.owned[d.id] ? 'own' : 'no') + ':' + d.coin + 'c/' + d.shard + 's:' + d.el; }); },
+    uxSkills: function(){ return UX_SKILLS.map(function(k){ return k.id + ':' + (uxP.skills[k.id] ? 'on' : 'off') + ':' + k.need; }); },
+    uxIntro: function(open){
+      if (open === false){ uxIntroClose(); return false; }
+      uxP.intro = 0; uxSave();
+      return uxIntroOpen();
+    },
+    uxIntroState: function(){ return { open: !!(uxIntroEl && !uxIntroEl.hidden), hold: !!S.introHold, cap: uxIntroCap ? uxIntroCap.textContent : '', fill: uxIntroFill ? uxIntroFill.style.width : '' }; },
+    uxSeason: function(){ var st = uxSeasonState(); return { week: st.week, label: uxWeekLabel(), rank: st.rank, mine: st.mine, claimed: st.claimed, reward: st.reward, n: st.list.length, top: st.list.slice(0, 3) }; },
+    uxSeasonClaim: uxSeasonClaim,
+    uxWeekRecord: uxWeekRecord,
+    uxBackupExport: uxBackupExport,
+    uxBackupOpen: function(){ uxBackupOpen(); return !!(uxBkEl && !uxBkEl.hidden); },
+    uxBackupCode: function(c){ if (uxBkIn) uxBkIn.value = c || ''; if (uxBkInBox) uxBkInBox.hidden = false; uxBkPending = ''; uxBackupImportGo(); return uxBackupImportGo(); },
+    uxHazCards: function(){
+      if (!uxHzEl || uxHzEl.hidden) return [];
+      var out = [];
+      for (var i = 0; i < uxHzEl.children.length; i++) out.push(uxHzEl.children[i].getAttribute('data-hid') + ':' + uxHzEl.children[i].className + ':' + uxHzEl.children[i].textContent);
+      return out;
+    },
+    uxHzWeak: function(id, now){ return uxHzWeakTap(id, !!now); },
+    uxHzInfo: function(){ var H = S.haz || {}; return { chg: H.chg || 0, wk: +(H.wk || 0).toFixed(2), wkAll: !!H.wkAll, k: +hazK().toFixed(2), warn: !!(uxHzWarnEl && uxHzWarnEl.className.indexOf('show') >= 0), warnText: uxHzWarnEl ? uxHzWarnEl.textContent : '' }; },
+    uxHazUnlock: function(){ return HAZ_DEFS.map(function(d){ return d.id + ':' + hazUnlockAt(d); }); },
+    uxBossEl: function(lv){ var d = DUEL_FOES[Math.max(0, Math.min(9, (lv | 0) - 1))]; return { id: d.id, el: uxBossElement(d), adv: uxElAdvantage(d), mine: uxPlayerElement() }; },
+    uxDuelHeal: function(){
+      var B = S.boss;
+      if (!B) return null;
+      return { heal: B.heal ? { u: +B.heal.u.toFixed(2), y: +B.heal.y.toFixed(2) } : null,
+               used: B.healUsed || 0, hp: B.hp, hpMax: B.hpMax, php: B.php };
+    },
+    uxDuelForce: function(kind){
+      var B = S.boss; if (!B) return false;
+      if (kind === 'heal'){ B.php = 2; B.hits = 5; uxHealSpawn(B); return !!B.heal; }
+      if (kind === 'combo'){ B.combo = 3; B.comboT = 0.05; B.hits = 5; return true; }
+      return false;
+    },
+    uxHealPos: function(){ var p = uxHealPos(S.boss); return p ? { x: Math.round(p.x), y: Math.round(p.y) } : null; },
+    uxHealTap: function(x, y){ return uxHealTryCollect(x, y); },
+    uxEnv: function(id){
+      if (id === null){ S.env = null; uxEnvChipSync(); return null; }
+      S.env = { id: id || 'shake', t: 0 };
+      uxEnvChipSync();
+      return S.env.id;
+    },
+    uxEnvInfo: function(){ return { env: S.env ? S.env.id : '', chip: uxEnvChipEl ? uxEnvChipEl.textContent : '', hidden: uxEnvChipEl ? !!uxEnvChipEl.hidden : null,
+                                   goldT: S.env ? +(S.env.goldT || 0).toFixed(1) : 0, buff: !!(S.env && S.env.buff) }; },
+    uxFillBots: function(){ return uxAiFill(); },
+    uxLiveDemo: function(envId){
+      var now = Date.now();
+      LIVE.on = true; LIVE.slot = 0; LIVE.code = '1234'; LIVE.phase = 'lobby';
+      LIVE.huAt = now - 73000;
+      LIVE.doc = { k:'duel', code:'1234', df:'normal', cap:4, rn:'검사 방', hn:'검사', hs:'wait',
+                   ev: envId || 'golden', hu: now - 73000,
+                   p3n:'🤖 콩이봇', p3s:'ready', p3f:0, p3u:now, p3c:'kong', p3t:'bot1' };
+      liveShowRoom();
+      return { shown: liveWaitBox ? !liveWaitBox.hidden : false };
+    },
+    uxLiveLobby: function(){
+      return { timer: uxTimerEl ? (uxTimerEl.hidden ? '' : uxTimerEl.textContent) : '',
+               env: uxEnvEl ? (uxEnvEl.hidden ? '' : uxEnvEl.textContent) : '',
+               ai: uxAiBtn ? (uxAiBtn.hidden ? '' : uxAiBtn.textContent) : '',
+               slots: liveSlots ? liveSlots.innerText : '' };
+    },
+    uxLiveOff: function(){ liveLeave(true); return !LIVE.on; },
     fineLevels: function(){ return FINE_LEVELS; },
     // 원하는 층에서 바로 시작(검사용) — reset 뒤 놀이 상태로 만든다
     toFloor: function(n){

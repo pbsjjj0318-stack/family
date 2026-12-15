@@ -64,7 +64,7 @@
     pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
   }
-  body.panel-open .hud{opacity:0;transform:translateY(-8px)}
+  body.panel-open .hud{opacity:0;visibility:hidden;transform:translateY(-8px)}
   body.panel-open .hint{opacity:0 !important}
   .hud-left{display:flex;align-items:center;gap:5px;padding-top:1px;flex-wrap:wrap;min-width:0}
   .block-chip{
@@ -456,7 +456,7 @@
   .illo{width:min(300px,94%);height:auto;display:block;margin:0 auto 4px;animation:illoBob 2.2s ease-in-out infinite}
   @keyframes illoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .sub--big{font-family:Jua,Pretendard,sans-serif;font-size:26px;color:var(--ink);margin:2px 0 8px}
-  .demo{position:relative;height:76px;max-width:340px;margin:2px auto 2px;overflow:hidden}
+  .demo{position:relative;height:98px;max-width:340px;margin:4px auto 2px;overflow:hidden}
   .demo-block{position:absolute;bottom:6px;width:118px;height:26px;border-radius:9px;box-shadow:inset 0 -7px 0 rgba(60,30,70,.16)}
   .demo-block--a{left:8px;background:#ffc2d4}
   .demo-block--b{left:104px;bottom:32px;background:#ffe3a3;animation:demoSlide 2.2s ease-in-out infinite}
@@ -464,7 +464,7 @@
   @keyframes demoSlide{0%{transform:translateX(150px)}45%,100%{transform:translateX(0)}}
   @keyframes demoSlide2{0%,55%{transform:translateX(0)}100%{transform:translateX(-150px)}}
   .demo-bun{position:absolute;z-index:3;left:48px;bottom:28px;font-size:36px;line-height:1;filter:drop-shadow(0 2px 2px rgba(90,40,80,.35));animation:demoJump 2.2s ease-in-out infinite}
-  @keyframes demoJump{0%,38%{transform:translateY(0)}55%{transform:translateY(-30px)}72%,100%{transform:translateY(-26px)}}
+  @keyframes demoJump{0%,38%{transform:translateY(0)}55%{transform:translateY(-24px)}72%,100%{transform:translateY(-20px)}}
   .demo-tap{position:absolute;z-index:4;left:100px;top:2px;font-family:Jua,Pretendard,sans-serif;font-size:17px;color:#e05a8a;opacity:0;animation:demoTap 2.2s ease-in-out infinite}
   @keyframes demoTap{0%,40%{opacity:0;transform:scale(.7)}52%{opacity:1;transform:scale(1.15)}72%,100%{opacity:0}}
   .demo-cap{margin:0 0 12px;font-size:13.5px;font-weight:700;color:var(--ink-soft)}

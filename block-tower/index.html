@@ -4457,8 +4457,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function duelBlock(){ return S.blocks[S.level] || S.blocks[S.blocks.length - 1] || null; }
   function duelArena(){ return (S.boss && S.boss.arena) || null; }
   /* 2026-12-15 '레벨별 보스 크기를 더 키워줘' — 결투 3D 보스 10종을 한 단계(약 1.4배) 크게.
-     그림이 실제로 차지하는 폭은 그림 파일 전체 폭(px)을 결투 키로 환산해 구하고(boss3dPaint와 같은 식),
-     화면에 들어올 만큼만 계산해 390·320 좁은 화면에서도 오른쪽·위(HP 바·목표 띠·등장 띠지 아래)로
+     그림이 실제로 차지하는 폭·높이는 boss3dPaint와 같은 식(box·hr)으로 잉크 끝을 환산해 구하고,
+     화면에 들어올 만큼만 계산해 390·320 좁은 화면에서도 오른쪽·위(HP 바·지금 목표 띠·등장 띠지 아래)로
      잘리지 않게 보스 자리를 안쪽으로 당기고, 모자라면 그만큼만 키운다.
      판정·HP·데미지·코인·방해·의상 진화는 그대로 두고 '그림' 값만 키운다. */
   var BOSS_SIZE = { slime:1.46, bat:1.46, mush:1.40, scorp:1.40, knight:1.40,
@@ -4500,6 +4500,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var id = (B && B.def) ? B.def.id : '';
     var sz = BOSS_SIZE[id] || 1.40;
     h *= sz;
+    // 최종보스만 머리(왕관 끝)를 12px 더 올려 준다 — 가장 작은 320 화면에서도 예전 크기 아래로 줄지 않게
     var topLine = (S.bossTopLine || (S.bossTopLine = bossTopLine())) - (id === 'final' ? 12 : 0);
     var fit = duelBossFit(BOSS3D[id], h, cx, gy, heroX, topLine);
     return { cx: fit.cx, gy: gy, h: fit.h, heroX: heroX };

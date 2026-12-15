@@ -1710,7 +1710,7 @@ function startDuel(){
   buildArena(G.level);
   setSky('night');
   // 캐릭터 → 투기장 왼쪽
-  var left = ARENA.pos.clone().add(rightOf(ARENA.h).multiplyScalar(-1.05)).add(dirOf(ARENA.h).multiplyScalar(-1.05));
+  var left = ARENA.pos.clone().add(rightOf(ARENA.h).multiplyScalar(0.62)).add(dirOf(ARENA.h).multiplyScalar(-1.15));
   CH.group.position.copy(left);
   CH.group.rotation.y = ARENA.h;
   CH.group.visible = true;

@@ -4456,6 +4456,38 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------- 결투 무대 좌표 ---------- */
   function duelBlock(){ return S.blocks[S.level] || S.blocks[S.blocks.length - 1] || null; }
   function duelArena(){ return (S.boss && S.boss.arena) || null; }
+  /* 2026-12-15 '레벨별 보스 크기를 더 키워줘' — 결투 3D 보스 10종을 한 단계(약 1.4배) 크게.
+     그림이 실제로 차지하는 폭은 그림 파일 전체 폭(px)을 결투 키로 환산해 구하고(boss3dPaint와 같은 식),
+     화면에 들어올 만큼만 계산해 390·320 좁은 화면에서도 오른쪽·위(HP 바·목표 띠·등장 띠지 아래)로
+     잘리지 않게 보스 자리를 안쪽으로 당기고, 모자라면 그만큼만 키운다.
+     판정·HP·데미지·코인·방해·의상 진화는 그대로 두고 '그림' 값만 키운다. */
+  var BOSS_SIZE = { slime:1.46, bat:1.46, mush:1.40, scorp:1.40, knight:1.40,
+                    golem:1.40, mage:1.40, ice:1.40, dragon:1.46, final:2.18 };
+  // 머리가 내려와야 하는 선 — HP 바 아래 + 늘 떠 있는 '지금 목표' 띠(.goal-line) 아래
+  function bossTopLine(){
+    var gl = document.getElementById('goal-line'), glBottom = 158;
+    if (gl){
+      var cs = null;
+      try { cs = getComputedStyle(gl); } catch (e){}
+      var gt = cs ? parseFloat(cs.top) : NaN;
+      if (isFinite(gt)) glBottom = gt + 24;                 // 띠 높이 약 22px + 여유
+    }
+    return Math.max(S.duelTop || 90, glBottom) + 2;
+  }
+  function duelBossFit(sp, h, cx, gy, heroX, topLine){
+    if (!sp) return { h: h, cx: cx };
+    var box = sp.box, sc = sp.hr / (box[3] - box[1]);       // 그림 1px → 결투 키(h)
+    var halfW = (box[2] - box[0]) * 0.5 * sc;               // 발 중심에서 그림 잉크 끝까지
+    var head = gy - topLine;
+    if (head > 0 && h * sp.hr > head) h = head / sp.hr;     // 위로 잘리지 않게
+    var mr = Math.max(6, S.W * 0.020) + h * 0.07;           // 오른쪽 여백 + 맞을 때 밀리는 거리(kb = 0.07h)
+    var heroR = heroX + (pet.size || 0) * 0.40 + Math.max(8, S.W * 0.024);
+    var maxW = S.W - mr - heroR;                            // 보스 그림이 쓸 수 있는 가로
+    if (maxW > 0 && h * halfW * 2 > maxW) h = maxW / (halfW * 2);
+    var cxMax = S.W - mr - h * halfW, cxMin = heroR + h * halfW;
+    cx = Math.min(cxMax, Math.max(cxMin, cx));              // 화면 안쪽으로 당긴다
+    return { h: h, cx: cx };
+  }
   function duelMonSpot(){
     var A = duelArena(), b = duelBlock();
     var x = b ? b.x : (A ? A.x : 0);
@@ -4463,16 +4495,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var h = Math.max(84, Math.min(150, S.W * 0.35));
     var cx = sx(x + w * 0.80);
     var B = S.boss;
-    if (B && B.def && B.def.id === 'final'){      // 최종보스는 훨씬 크고 화면 안쪽으로
-      h *= 1.52;
-      cx -= h * 0.16;
-    }
-    return {
-      cx: cx,
-      gy: blockTopY(S.level) + sinkAtLevel(S.level),
-      h: h,
-      heroX: sx(x + w * 0.20)
-    };
+    var gy = blockTopY(S.level) + sinkAtLevel(S.level);
+    var heroX = sx(x + w * 0.20);
+    var id = (B && B.def) ? B.def.id : '';
+    var sz = BOSS_SIZE[id] || 1.40;
+    h *= sz;
+    var topLine = (S.bossTopLine || (S.bossTopLine = bossTopLine())) - (id === 'final' ? 12 : 0);
+    var fit = duelBossFit(BOSS3D[id], h, cx, gy, heroX, topLine);
+    return { cx: fit.cx, gy: gy, h: fit.h, heroX: heroX };
   }
 
   /* ---------- 결투 시작 · 무대 펼치기 ---------- */
@@ -4851,6 +4881,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!duelHudEl || !st || duelHudEl.hidden) return;
     var r = duelHudEl.getBoundingClientRect(), s0 = st.getBoundingClientRect();
     S.duelTop = Math.max(90, r.bottom - s0.top + 8);
+    S.bossTopLine = 0;                        // 보스 머리 선도 다시 잡는다(보스 크기 계산용)
   }
   function duelDomOn(){
     if (duelHudEl){ duelHudEl.hidden = false; }
@@ -6707,7 +6738,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     mage  : { f:'boss_07', asp:0.62, hr:0.95, box:[104,12,408,500], px:512 },
     ice   : { f:'boss_08', asp:0.65, hr:0.95, box:[97,12,415,500], px:512 },
     dragon: { f:'boss_09', asp:1.08, hr:0.88, box:[12,29,500,483], px:512 },
-    // 최종보스는 그림이 크고(640) 결투 키도 1.52배라 다른 보스보다 1.4~1.5배 웅장하다
+    // 최종보스는 그림이 크고(640) 크기 배율도 2.18배(BOSS_SIZE)라 다른 보스보다 1.5배 웅장하다
     final : { f:'boss_10', asp:0.85, hr:0.94, box:[61,17,578,624], px:640 }
   };
   var boss3dImg = {}, boss3dRed = {};
@@ -6926,8 +6957,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var bob = Math.sin(t * 2.2) * m.h * 0.022 + Math.sin(t * 5.1) * m.h * 0.007;
     var shake = B.monHurt > 0 ? Math.sin(B.monHurt * 72) * 5 : 0;
     var kb = B.kd > 0 ? Math.sin((1 - B.kd / 0.26) * Math.PI) * m.h * 0.07 : 0;
-    var lunge = B.monLunge > 0 ? Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.5 : 0;
-    var lungeY = B.monLunge > 0 ? -Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.30 : 0;
+    // 몸짓 값 — 예고(wind) → 타격(strike) → 피격(hurt) 세 값을 그림이 함께 쓴다
+    // (판정·HP는 건드리지 않고 그림만 움직인다)
+    // 2026-12-15 보스를 키우면서(약 1.4배) 돌진 거리는 화면에서 보이던 그대로(절대 픽셀)로 맞췄다
+    var lunge = B.monLunge > 0 ? Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.35 : 0;
+    var lungeY = B.monLunge > 0 ? -Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.22 : 0;
     var cx = m.cx + shake + kb - lunge;
     var gy = m.gy + bob + lungeY;
 
@@ -17800,7 +17834,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var im = boss3dImg[k];
         out[k] = { f: BOSS3D[k].f, ok: !!(im && im.complete && im.naturalWidth),
                    w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0,
-                   red: !!boss3dRed[k], asp: BOSS3D[k].asp, hr: BOSS3D[k].hr };
+                   red: !!boss3dRed[k], asp: BOSS3D[k].asp, hr: BOSS3D[k].hr,
+                   px: BOSS3D[k].px, box: BOSS3D[k].box };
       }
       return out;
     },

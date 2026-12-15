@@ -14998,7 +14998,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var T = e.max, t = e.t, C = charById(e.ch) || charDef();
     var duel = !!e.duel;
     var W = S.W, H = S.H;
-    var cx = W / 2, size = Math.min(W * (duel ? 0.40 : 0.58), H * (duel ? 0.20 : 0.26), duel ? 132 : 208);
+    var low = H < 700 && !duel;              // 작은 폰 — 캐릭터를 조금 줄이고 배너 자리를 따로 잡는다
+    var cx = W / 2, size = Math.min(W * (duel ? 0.40 : (low ? 0.50 : 0.58)),
+                                    H * (duel ? 0.20 : (low ? 0.22 : 0.26)), duel ? 132 : 208);
     var baseY = H * (duel ? 0.56 : 0.60);
     // ① 어두워지기
     var veil = duel ? 0 : Math.min(1, t / 0.26) * Math.min(1, Math.max(0, (T - t) / 0.34));
@@ -15085,7 +15087,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.globalAlpha = ba * Math.min(1, (T - t) / 0.22);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      var by = baseY - size * (duel ? 1.30 : 1.54);
+      var by = baseY - size * (duel ? 1.30 : (low ? 1.18 : 1.54));
       ctx.font = '700 ' + (duel ? 17 : 22) + 'px Jua, Pretendard, sans-serif';
       ctx.fillStyle = '#fff6d8';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
@@ -15102,7 +15104,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.restore();
     }
     // 건너뛰기 안내
-    if (!duel && t < T - 0.35){
+    if (!duel && t < T - 0.35 && H >= 700){
       ctx.save();
       ctx.globalAlpha = 0.55 * Math.min(1, t * 2);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';

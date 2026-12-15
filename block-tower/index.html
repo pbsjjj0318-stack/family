@@ -10670,22 +10670,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   }
 
-  /* 놀이 중 캐릭터 크기 — 2026-12-13 '계단에 비해 캐릭터가 너무 크다' 반영
-     시작 화면 그림·캐릭터 선택 창은 그대로 두고, 블록·발판 위에서 노는 캐릭터만
-     화면폭의 35% → 27%로 줄인다(그린 키 98 → 76px, 390 화면 기준).
-     발판이 좁은 10레벨 하늘 계단(공 66px·구름 125px)에서도 비율이 맞는다.
+  /* 놀이 중 캐릭터 크기 — 2026-12-16 '캐릭터크기를 계단비율과 맞춰 더 줄여줘' 반영
+     시작 화면 그림·캐릭터 선택 창은 그대로 두고, 블록·발판 위에서 노는 캐릭터만 줄인다.
+     한 층 계단 높이 bh(390 화면에서 58.5px)에 견주어 그린 키가 58px → 39px,
+     계단 높이의 0.97배 → 0.67배(모자까지 0.79배)로 아담해진다 — 계단과 다음 블록을 덜 가린다.
+     결투 무대는 예전 크기(PET_DUEL_SCALE 0.58 · 1.55배) 그대로 두어 몬스터와 겨루는 맛을 지킨다.
      판정은 캐릭터 중심점으로 하고, 옆면 충돌 폭은 pet.size를 따라 작아져 조금 더 너그러워진다. */
-  var PET_PLAY_SCALE = 0.58;      // 2026-12-15 '계단에 비해 캐릭터가 너무 크다' — 0.78 → 0.58
+  var PET_PLAY_SCALE = 0.40;      // 2026-12-16 계단 비율에 맞춰 축소 — 0.58 → 0.40
+  var PET_DUEL_SCALE = 0.58;      // 결투 무대는 2026-12-15 크기 그대로(예전 0.58 기준)
 
   function updatePet(dt){
     var p = pet;
     var bh = S.BH;
 
-    // 크기: 블록이 두꺼워져도 동물은 화면폭의 27% 안팎으로 (5종 모두 같은 크기)
+    // 크기: 블록이 두꺼워져도 동물은 화면폭의 14% 안팎으로 (5종 모두 같은 크기)
     var top = S.blocks[S.level] || S.blocks[0];
     var want = Math.min(bh * 2.9, Math.max((top ? top.w : 0.5) * S.W * 1.15, bh * 2.4), S.W * 0.35);
     if (S.boss) want *= 1.55;                   // 결투에서는 캐릭터를 크게
-    want = Math.max(bh * 1.7, want) * PET_PLAY_SCALE;
+    want = Math.max(bh * 1.7, want) * (S.boss ? PET_DUEL_SCALE : PET_PLAY_SCALE);
     if (!p.size) p.size = want;
     p.size += (want - p.size) * (1 - Math.exp(-dt * 9));
 

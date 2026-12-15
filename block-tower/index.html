@@ -1021,16 +1021,22 @@
   .cs-evo{margin:0;text-align:center;font-size:15.5px;font-weight:800;color:#8a5bb5;letter-spacing:-.2px}
   .cs-sub{margin:3px 0 9px;text-align:center;font-size:13px;font-weight:700;color:var(--ink-soft)}
   .cs-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:2px}
-  .cs-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:0 0 10px}
-  .cs-stage{
-    display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 2px;border-radius:12px;
-    background:rgba(140,120,170,.09);font-size:11px;font-weight:700;line-height:1.18;
-    color:var(--ink-soft);text-align:center;letter-spacing:-.3px;
+  .cs-chips{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;margin:0 0 9px;padding:1px 1px 4px;scrollbar-width:none}
+  .cs-chips::-webkit-scrollbar{display:none}
+  .cs-chip{
+    flex:0 0 auto;min-width:44px;padding:6px 8px;border-radius:11px;border:0;cursor:pointer;
+    background:rgba(140,120,170,.10);font:800 12px Pretendard,sans-serif;color:#7b679c;
+    letter-spacing:-.3px;line-height:1.1;text-align:center;font-family:inherit;
   }
-  .cs-stage b{font-size:11px;color:#8a6fb0}
-  .cs-stage.now{background:rgba(255,176,203,.34);box-shadow:inset 0 0 0 1.4px rgba(255,150,185,.7);color:var(--ink)}
-  .cs-stage.now b{color:#a14f86}
-  .cs-stage.lock{opacity:.5}
+  .cs-chip em{display:block;font-style:normal;font-size:9px;font-weight:700;color:#a294bb;margin-top:2px;letter-spacing:-.3px}
+  .cs-chip.have{background:rgba(255,196,214,.30);color:#8a4f76}
+  .cs-chip.pick{background:linear-gradient(180deg,#ffb0cb,#e58fbe);color:#fff;box-shadow:0 2px 0 rgba(190,110,150,.45)}
+  .cs-chip.pick em{color:rgba(255,255,255,.85)}
+  .cs-chip.now::after{content:'';display:block;width:4px;height:4px;border-radius:2px;background:#e0508a;margin:3px auto 0}
+  .cs-chips.lock .cs-chip{opacity:.6}
+  .cs-wear{display:flex;align-items:center;justify-content:center;gap:5px;margin:-4px 0 8px;font:800 12.5px Pretendard,sans-serif;color:#7a5aa8;letter-spacing:-.3px}
+  .cs-wear i{font-style:normal;font-size:13px}
+  .cs-wear .reset{font:800 10.5px Pretendard,sans-serif;color:#a14f86;background:rgba(255,176,203,.26);border:0;border-radius:8px;padding:3px 7px;cursor:pointer;font-family:inherit}
   .cs-stat{display:grid;grid-template-columns:74px 1fr 60px;gap:7px;align-items:center;margin:0 0 5px}
   .cs-stat .lb{font-size:12.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.3px}
   .cs-stat .bar{height:8px;border-radius:999px;background:rgba(140,120,170,.16);overflow:hidden}
@@ -1049,9 +1055,9 @@
     .cs-name{font-size:23px;margin-top:1px}
     .cs-evo{font-size:14px}
     .cs-sub{font-size:12px;margin-bottom:6px}
-    .cs-stages{gap:4px;margin-bottom:8px}
-    .cs-stage{padding:4px 2px;font-size:10px}
-    .cs-stage b{font-size:10px}
+    .cs-chips{gap:4px;margin-bottom:7px}
+    .cs-chip{min-width:40px;padding:5px 6px;font-size:11px}
+    .cs-wear{font-size:11.5px;margin-bottom:6px}
     .cs-stat{grid-template-columns:68px 1fr 54px;gap:6px;margin-bottom:4px}
     .cs-stat .lb,.cs-stat .vl{font-size:11.5px}
     .cs-block{padding:8px 10px;margin-top:8px}
@@ -1062,7 +1068,7 @@
     .cs-btns .btn-ghost{flex:0 0 84px}
   }
   @media (prefers-color-scheme: dark){
-    .cs-stage{background:rgba(255,255,255,.06)}
+    .cs-chip{background:rgba(255,255,255,.06)}
     .cs-block{background:rgba(255,255,255,.06)}
     .cs-stat .bar{background:rgba(255,255,255,.12)}
   }
@@ -1883,7 +1889,8 @@
       <p class="cs-evo" id="cs-evo"></p>
       <p class="cs-sub" id="cs-sub"></p>
       <div class="cs-scroll">
-        <div class="cs-stages" id="cs-stages"></div>
+        <div class="cs-wear" id="cs-wear" hidden></div>
+        <div class="cs-chips" id="cs-chips"></div>
         <div class="cs-stats" id="cs-stats"></div>
         <div class="cs-block" id="cs-abil"></div>
         <div class="cs-block" id="cs-skill"></div>
@@ -1891,6 +1898,7 @@
       </div>
       <div class="cs-btns">
         <button class="btn btn-primary" id="cs-pick" type="button">이 친구로 선택</button>
+        <button class="btn btn-ghost" id="cs-transform" type="button">✨ 변신 보기</button>
         <button class="btn btn-ghost" id="cs-close" type="button">닫기</button>
       </div>
     </div>
@@ -2020,11 +2028,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var csEvo      = document.getElementById('cs-evo');
   var csSub      = document.getElementById('cs-sub');
   var csStats    = document.getElementById('cs-stats');
-  var csStages   = document.getElementById('cs-stages');
+  var csChips    = document.getElementById('cs-chips');
+  var csWear     = document.getElementById('cs-wear');
   var csAbil     = document.getElementById('cs-abil');
   var csSkill    = document.getElementById('cs-skill');
   var csLock     = document.getElementById('cs-lock');
   var csPick     = document.getElementById('cs-pick');
+  var csTransform = document.getElementById('cs-transform');
   var csClose    = document.getElementById('cs-close');
   var csPrev     = document.getElementById('cs-prev');
   var csNext     = document.getElementById('cs-next');
@@ -9211,14 +9221,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       } else if (U2.shift > 0){
         addText(cx, y - S.BH * 8.2, '✨ 별빛 강화 +' + U2.shift + '단계', '#c08a1e');
       }
-      upgFxStart(lvNow);
+      if (!S.evoShow) upgFxStart(lvNow);      // 변신 컷씬이 있으면 빛 기둥은 컷씬이 대신한다
       if (failsBefore > 0) addText(cx, y - S.BH * 6.9, '실패 기회 초기화', '#3aa07a');
       burst(cx, y - S.BH * 0.5, true, true);
       sfx('level');
       S.flash = 1;
       pet.dance = 2.4;
       pet.danceT = 0;
-      S.celebrate = 2.0;             // 축하가 끝날 때까지 다음 계단은 화면 밖에서 기다린다
+      S.celebrate = S.evoShow ? 2.3 : 2.0;   // 축하가 끝날 때까지 다음 계단은 화면 밖에서 기다린다
     }
 
     // 기념일날은 10층마다 특별 선물이 내려온다
@@ -9833,7 +9843,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      화면폭의 35% → 27%로 줄인다(그린 키 98 → 76px, 390 화면 기준).
      발판이 좁은 10레벨 하늘 계단(공 66px·구름 125px)에서도 비율이 맞는다.
      판정은 캐릭터 중심점으로 하고, 옆면 충돌 폭은 pet.size를 따라 작아져 조금 더 너그러워진다. */
-  var PET_PLAY_SCALE = 0.78;
+  var PET_PLAY_SCALE = 0.58;      // 2026-12-15 '계단에 비해 캐릭터가 너무 크다' — 0.78 → 0.58
 
   function updatePet(dt){
     var p = pet;
@@ -10539,15 +10549,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return EVO_ANCHOR[(C && C.id) || ''] || { face:-74, chest:-42, w:26, top:-99 };
   }
   var evoIgnoreHat = false;          // 미리보기 시트 — 모자를 그리지 않으니 머리 자리도 모자 없이
+  // 머리 꼭대기 — 3D 사진 15장의 윤곽을 재서 맞춘 값(왕관·후광·투구가 얹히는 자리)
+  var WEAR_TOP = {
+    bun: -122, macaron: -114, donut: -122, bear: -122, cat: -122, rabbit: -121,
+    jelly: -122, astro: -123, fluffy: -113, fox: -123, gold: -123, dragon: -123,
+    kong: -122, snow: -122, burger: -123
+  };
+  function evoHeadTop(C){ var v = WEAR_TOP[(C && C.id) || '']; return (v == null) ? -126 : v; }
   // 머리(모자를 썼으면 모자) 꼭대기 y — 왕관·후광을 얹는 자리
   function evoTop(C){
     var h = evoIgnoreHat ? '' : hatNow();
     if (h && hatImgs[h]) return -(hatTopUnit(C) - 3);
-    var f = HAT_FIT[(C && C.id) || ''];
-    return f ? f.y : -100;
+    return evoHeadTop(C);
   }
   // 정수리(모자 없이) — 투구처럼 머리를 덮는 파츠가 쓰는 자리
-  function evoSkull(C){ return evoAnchor(C).top; }
+  function evoSkull(C){ return evoHeadTop(C) + 20; }
 
   var EVO = {
     bun: {
@@ -10816,12 +10832,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   });
 
-  E_part('wing', 'back', function(g, p){
+  E_part('wing', 'back', function(g, p, C){
+    var W = wearGeo(C), k = Math.max(0.62, Math.min(1.15, W.w / 30));
     for (var s = -1; s <= 1; s += 2){
       g.save();
-      g.translate(s * 14, -64);
+      g.translate(s * W.w * 0.52, W.neck + W.h * 0.30);
       g.scale(s, 1);
-      var S = p.s;
+      var S = p.s * k;
       var gr = g.createLinearGradient(0, 0, 46 * S, 22 * S);
       gr.addColorStop(0, 'rgba(255,255,255,.96)');
       gr.addColorStop(0.55, evoA(p.c, 0.95));
@@ -10841,12 +10858,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   });
 
-  E_part('dwing', 'back', function(g, p){
+  E_part('dwing', 'back', function(g, p, C){
+    var W = wearGeo(C), k = Math.max(0.62, Math.min(1.15, W.w / 30));
     for (var s = -1; s <= 1; s += 2){
       g.save();
-      g.translate(s * 13, -62);
+      g.translate(s * W.w * 0.50, W.neck + W.h * 0.34);
       g.scale(s, 1);
-      var S = p.s;
+      var S = p.s * k;
       var gr = g.createLinearGradient(0, -20 * S, 50 * S, 16 * S);
       gr.addColorStop(0, evoA(p.c, 0.98));
       gr.addColorStop(1, evoA(p.c2, 0.85));
@@ -10866,11 +10884,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   });
 
-  E_part('fairywing', 'back', function(g, p){
-    var S = p.s;
+  E_part('fairywing', 'back', function(g, p, C){
+    var W = wearGeo(C), k = Math.max(0.6, Math.min(1.15, W.w / 30));
+    var S = p.s * k;
     for (var s = -1; s <= 1; s += 2){
       g.save();
-      g.translate(s * 9, -70);
+      g.translate(s * W.w * 0.42, W.neck + W.h * 0.24);
       g.scale(s, 1);
       var pair = [[21, 10, 16, -6, -0.22], [16, 8, 13, -28, -0.6]];
       for (var i = 0; i < 2; i++){
@@ -10911,31 +10930,41 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   E_part('cloak', 'back', EVO_PART.cape.f);
 
   E_part('halo', 'back', function(g, p, C){
-    var y = evoTop(C) - 7 - 3 * p.s;
-    var rx = 17 * p.s + 4, ry = 5.2 * p.s;
-    var gr = g.createRadialGradient(0, y, 1, 0, y, rx * 1.8);
-    gr.addColorStop(0, evoA(p.c, 0.34));
+    var W = wearGeo(C), y = evoTop(C) - 8 - 3 * p.s;
+    var rx = Math.min(19, Math.max(10, W.w * 0.50)) * p.s + 3, ry = 4.4 * p.s;
+    var gr = g.createRadialGradient(0, y, 1, 0, y, rx * 2.2);
+    gr.addColorStop(0, evoA(p.c, 0.26));
+    gr.addColorStop(0.55, evoA(p.c, 0.12));
     gr.addColorStop(1, evoA(p.c, 0));
     g.fillStyle = gr;
-    g.beginPath(); g.ellipse(0, y, rx * 1.8, rx, 0, 0, 6.2832); g.fill();
-    g.strokeStyle = evoA(p.c, 0.95); g.lineWidth = 2.8;
+    g.beginPath(); g.ellipse(0, y, rx * 2.2, ry * 3.2, 0, 0, 6.2832); g.fill();
+    g.strokeStyle = evoA(p.c, 0.95); g.lineWidth = 2.4;
     g.beginPath(); g.ellipse(0, y, rx, ry, 0, 0, 6.2832); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.0;
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 0.9;
     g.beginPath(); g.ellipse(0, y, rx, ry, 0, 0, 6.2832); g.stroke();
   });
 
   E_part('moon', 'back', function(g, p, C){
-    var y = evoTop(C) + 12, r = 25 * p.s;
-    var gr = g.createRadialGradient(0, y, r * 0.2, 0, y, r * 1.6);
-    gr.addColorStop(0, evoA(p.c, 0.40));
+    var W = wearGeo(C), y = evoTop(C) - 1;
+    var r = Math.min(21, Math.max(11, W.w * 0.58)) * p.s;
+    var gr = g.createRadialGradient(0, y, r * 0.2, 0, y, r * 2.1);
+    gr.addColorStop(0, evoA(p.c, 0.46));
+    gr.addColorStop(0.5, evoA(p.c, 0.18));
     gr.addColorStop(1, evoA(p.c, 0));
     g.fillStyle = gr;
-    g.beginPath(); g.arc(0, y, r * 1.6, 0, 6.2832); g.fill();
-    g.fillStyle = evoA(p.c, 0.95);
-    g.beginPath();
-    g.arc(0, y, r, 0.42 * Math.PI, 1.58 * Math.PI, false);
-    g.arc(r * 0.52, y, r * 0.94, 1.58 * Math.PI, 0.42 * Math.PI, true);
-    g.closePath(); g.fill();
+    g.beginPath(); g.arc(0, y, r * 2.1, 0, 6.2832); g.fill();
+    // 둥근 달 — 가운데가 밝고 가장자리가 은은한 원
+    var mg = g.createRadialGradient(-r * 0.3, y - r * 0.35, r * 0.15, 0, y, r);
+    mg.addColorStop(0, '#ffffff');
+    mg.addColorStop(0.55, evoA(p.c, 0.98));
+    mg.addColorStop(1, evoA(p.c2 || p.c, 0.92));
+    g.fillStyle = mg;
+    g.beginPath(); g.arc(0, y, r, 0, 6.2832); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(0, y, r, 0, 6.2832); g.stroke();
+    g.fillStyle = 'rgba(120,100,150,.14)';
+    g.beginPath(); g.arc(r * 0.42, y - r * 0.24, r * 0.34, 0, 6.2832); g.fill();
+    g.beginPath(); g.arc(-r * 0.30, y + r * 0.34, r * 0.22, 0, 6.2832); g.fill();
   });
 
   E_part('tails', 'back', function(g, p){
@@ -11427,7 +11456,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   });
 
   E_part('weapon', 'front', function(g, p, C){
-    var A = evoAnchor(C), S = p.s, x = A.w + 15, y = A.chest;
+    var F = wearGeo(C), S = p.s, x = F.w * 1.16 + 9, y = F.neck + F.h * 0.45;
     g.save();
     g.translate(x, y);
     g.rotate(0.20);
@@ -11467,7 +11496,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   });
 
   E_part('wand', 'front', function(g, p, C){
-    var A = evoAnchor(C), x = A.w + 13, y = A.chest;
+    var F = wearGeo(C), x = F.w * 1.16 + 8, y = F.neck + F.h * 0.45;
     g.save();
     g.translate(x, y);
     g.rotate(0.28);
@@ -11486,7 +11515,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   });
 
   E_part('shield', 'front', function(g, p, C){
-    var A = evoAnchor(C), x = -(A.w + 12), y = A.chest;
+    var F = wearGeo(C), x = -(F.w * 1.14 + 8), y = F.neck + F.h * 0.45;
     g.save();
     g.translate(x, y);
     var sg = g.createLinearGradient(0, -18, 0, 16);
@@ -11880,8 +11909,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (i = 0; i < list.length; i++){
       if (list[i].k === 'crown'){ hasCrown = true; lastCrown = i; }
     }
-    // 새 '옷' 시스템이 망토·예복을 그리므로, 옛 cloak/cape 파츠는 겹치지 않게 뺀다
-    list = list.filter(function(pp){ return pp.k !== 'cloak' && pp.k !== 'cape'; });
+    // 새 '옷' 시스템이 옷을 입히므로, 옛 옷 파츠(망토·조끼·갑주·띠·앞치마·스카프)는 겹치지 않게 뺀다
+    var CLOTH_PARTS = { cloak:1, cape:1, sash:1, apron:1, scarf:1, armor:1, robe:1, furcoat:1, panel:1,
+                        kimono:1, vest:1, helm:1, explorer:1, captain:1 };
+    list = list.filter(function(pp){ return !CLOTH_PARTS[pp.k]; });
     if (hasCrown){
       var HATS = { chef:1, mage:1, explorer:1, captain:1, helm:1, feather:1 }, keep = [];
       for (i = 0; i < list.length; i++){
@@ -11915,40 +11946,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 외부 이미지 없이 캔버스로만(저작권·용량 안전). 질감·그라데이션·얇은 경계선으로
        화려함을 내고, 굵은 만화 외곽선·원색 덩어리는 쓰지 않는다.
      ========================================================================= */
-  var EVO_HUE = {          // 캐릭터마다 옷 색의 기준 색조(도)
-    bun: 34, macaron: 338, donut: 20, bear: 28, cat: 268,
-    rabbit: 336, jelly: 168, astro: 218, fluffy: 38, fox: 24,
-    gold: 46, dragon: 146, kong: 332, snow: 200, burger: 16
-  };
-  // 캐릭터마다 단계별로 입는 옷(1~9단계) — 같은 옷을 다 같이 쓰지 않는다
-  var EVO_STYLE = {
-    bun:     ['bare','apron','vest','cape','chefcoat','pauldron','longcape','glowrobe','ceremony'],
-    burger:  ['bare','apron','chefcoat','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    macaron: ['bare','frill','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    donut:   ['bare','sash','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    bear:    ['bare','sash','furcoat','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    fluffy:  ['bare','scarf','furcoat','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    cat:     ['bare','scarf','vest','hood','armor','pauldron','longcape','glowrobe','ceremony'],
-    rabbit:  ['bare','ribbon','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    jelly:   ['bare','sash','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    astro:   ['bare','panel','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    fox:     ['bare','kimono','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    gold:    ['bare','frill','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    dragon:  ['bare','sash','scale','cape','armor','pauldron','wingcape','glowrobe','ceremony'],
-    kong:    ['bare','hoodie','vest','cape','armor','pauldron','longcape','glowrobe','ceremony'],
-    snow:    ['bare','scarf','furcoat','cape','armor','pauldron','longcape','glowrobe','ceremony']
-  };
-  var EVO_CLOTH_NAME = {
-    bare:'민무늬 기본형', sash:'허리띠', scarf:'목도리', ribbon:'가슴 리본', apron:'앞치마',
-    frill:'프릴 장식', hood:'후드 망토', hoodie:'후드 조끼', kimono:'깃 장식 옷', panel:'우주복 패널',
-    furcoat:'모피 코트', scale:'비늘 조끼', vest:'조끼', chefcoat:'셰프 옷', cape:'짧은 망토',
-    armor:'갑옷 조각', pauldron:'어깨 견장', longcape:'긴 망토', wingcape:'날개 망토',
-    glowrobe:'빛나는 예복', ceremony:'왕관 완성 예복'
-  };
-  function evoMotif(C, tier){
-    var st = EVO_STYLE[(C && C.id) || ''] || EVO_STYLE.bun;
-    return st[Math.max(0, Math.min(8, (tier || 1) - 1))] || 'bare';
-  }
   function hslHex(h, s, l){
     h = ((h % 360) + 360) % 360;
     s = Math.max(0, Math.min(1, s)); l = Math.max(0, Math.min(1, l));
@@ -11960,21 +11957,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     else if (h < 300){ r = x; b = c; } else { r = c; b = x; }
     function p(v){ v = Math.round((v + m) * 255); v = Math.max(0, Math.min(255, v)); return (v < 16 ? '0' : '') + v.toString(16); }
     return '#' + p(r) + p(g) + p(b);
-  }
-  // 단계 색 — 같은 색의 명도차가 아니라 색조(hue)가 34도씩 돌아간다
-  var EVO_HUE_STEP = [0, 16, -12, 24, -20, 10, -26, 30, -6];   // 단계마다 색조가 바뀌되 고유색 근처에서
-  function evoCloth(C, tier){
-    var base = (C && EVO_HUE[C.id] != null) ? EVO_HUE[C.id] : 300;
-    var h = base + EVO_HUE_STEP[Math.max(0, Math.min(8, (tier || 1) - 1))];
-    return {
-      h: h,
-      deep:  hslHex(h, 0.48, 0.26),
-      main:  hslHex(h, 0.56, 0.40),
-      light: hslHex(h, 0.68, 0.58),
-      trim:  hslHex(h + 16, 0.34, 0.88),
-      gold:  hslHex(h + 46, 0.66, 0.62),
-      shine: hslHex(h + 8, 0.30, 0.95)
-    };
   }
   // 단계가 오를수록 몸집이 커진다 — 그림만(판정 그대로). big = 확대 시트용
   function evoScale(tier, big){
@@ -12027,317 +12009,836 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.beginPath(); g.arc(0, -60, r, 0, Math.PI * 2); g.fill();
   }
 
-  /* ---- 뒤에 그리는 옷(망토·후드·긴 자락) ---- */
-  function evoGarmentBack(g, C, tier, q){
-    var m = evoMotif(C, tier);
-    var a = evoAnchor(C), w = a.w * 2, chest = a.chest;
-    var col = q, i;
-    g.save();
-    // 7단계부터 — 몸 뒤 빛의 고리(단계가 오를수록 밝게)
-    if (tier >= 7){
-      clothAura(g, col.main, w * (2.1 + 0.15 * (tier - 7)), 0.12 + 0.03 * (tier - 7));
-    }
-    if (m === 'hood' || m === 'hoodie'){
-      var hg = g.createLinearGradient(0, chest - 26, 0, chest + 6);
-      hg.addColorStop(0, col.main); hg.addColorStop(1, col.deep);
-      g.fillStyle = hg;
-      g.beginPath();
-      g.moveTo(-w * 0.52, chest + 4);
-      g.quadraticCurveTo(-w * 0.62, chest - 26, 0, chest - 30);
-      g.quadraticCurveTo(w * 0.62, chest - 26, w * 0.52, chest + 4);
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 0.9; g.stroke();
-      if (tier >= 4) clothGem(g, 0, chest - 22, w * 0.07, col);
-    }
-    if (m === 'cape' || m === 'longcape' || m === 'wingcape' || m === 'glowrobe' || m === 'ceremony'){
-      var long = (m === 'longcape' || m === 'wingcape' || m === 'glowrobe' || m === 'ceremony');
-      var top = chest - 9, bot = long ? -4 : -16;
-      var wide = (long ? 1.10 : 0.94) * w;
-      var hgt = Math.max(8, bot - top);
-      var grd = g.createLinearGradient(0, top, 0, bot);
-      grd.addColorStop(0, col.deep);
-      grd.addColorStop(0.55, col.main);
-      grd.addColorStop(1, col.deep);
-      g.fillStyle = grd;
-      g.beginPath();
-      g.moveTo(-wide * 0.30, top);
-      g.quadraticCurveTo(-wide * 0.52, top + hgt * 0.5, -wide * 0.46, bot);
-      if (m === 'wingcape'){                     // 날개처럼 뾰족한 자락
-        g.quadraticCurveTo(-wide * 0.20, bot - hgt * 0.12, 0, bot + hgt * 0.04);
-        g.quadraticCurveTo(wide * 0.20, bot - hgt * 0.12, wide * 0.46, bot);
-      } else {
-        g.quadraticCurveTo(0, bot + hgt * 0.08, wide * 0.46, bot);
+  /* ============================================================================
+     15종 캐릭터 '옷장' — 레벨(1~9단계)마다 옷이 한 벌씩 화려해진다 (2026-12-15 개편)
+     ----------------------------------------------------------------------------
+     지난 판의 '옷'은 배 위에 두른 천 조각처럼 보였다. 이번에는 캐릭터마다 테마에 맞는
+     옷을 목선 → 몸통 → 소매 → 허리띠 → 어깨 장식 → 망토·예복 자락 순으로 겹쳐 입히고,
+     단계가 오를수록 색이 파스텔 → 진한 색 → 금실·보석으로 짙고 화려해진다.
+     · tier 1: 맨몸(민무늬)   · tier 2~4: 띠·스카프·앞치마·조끼·짧은 망토
+     · tier 5~6: 갑주·견장·긴 망토   · tier 7~9: 예복·로열 망토·보석·금실
+     · 그림만 바꾼다 — 판정 상자·점프·속도는 절대 건드리지 않는다.
+     ============================================================================ */
+  // 단계 표기 문법 — '옷종류,목선,겉옷(망토),어깨,허리띠,장식' 을 쉼표로 잇는다
+  var WEAR_CUT  = { none:1, sash:1, apron:1, vest:1, robe:1, coat:1, armor:1, gown:1, scale:1, stage:1 };
+  var WEAR_COL  = { band:1, scarf:1, frill:1, fur:1, gold:1, ribbon:1 };
+  var WEAR_CAPE = { short:1, long:1, royal:1, wing:1, train:1 };
+  var WEAR_SH   = { clasp:1, pauldron:1, gem:1 };
+  var WEAR_PAT  = { sesame:1, sprinkle:1, honey:1, star:1, scale:1, frost:1, flame:1, prism:1, petal:1, stitch:1 };
+  var WEAR = {
+    bun: { hue:34, sat:.62, metal:'gold', pat:'sesame', st:[
+      ['민무늬 몸',        'none'],
+      ['대나무 찜기 허리띠',   'sash,band,belt'],
+      ['만두장인 스카프',      'apron,scarf,belt'],
+      ['요리사 앞치마',       'apron,scarf,belt,short'],
+      ['황금 찐빵 갑주',      'armor,gold,pauldron,belt,gem'],
+      ['찐빵 도포',          'robe,band,belt,long'],
+      ['황금 도포와 망토',     'robe,gold,royal,pauldron,belt,gem'],
+      ['신선의 찐빵 예복',     'gown,frill,royal,gem,belt'],
+      ['하늘 찐빵 제왕 예복',   'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    macaron: { hue:338, sat:.66, metal:'gold', pat:'petal', st:[
+      ['민무늬 몸',     'none'],
+      ['파스텔 프릴 칼라',     'sash,frill,belt'],
+      ['파티시에 스카프',      'apron,scarf,belt'],
+      ['파티시에 케이프',      'vest,frill,short,belt'],
+      ['진주 목걸이 드레스',    'gown,band,belt,gem'],
+      ['로얄 디저트 드레스',    'gown,frill,long,belt,gem'],
+      ['설탕 결정 왕관 드레스',  'gown,frill,royal,gem,belt'],
+      ['무지개 마카롱 오라',    'gown,gold,train,gem,belt,p:star'],
+      ['천상의 마카롱 여왕',    'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    donut: { hue:20, sat:.70, metal:'gold', pat:'sprinkle', st:[
+      ['민무늬 몸',         'none'],
+      ['스프링클 스카프',      'sash,scarf,belt'],
+      ['글레이즈 앞치마',      'apron,band,belt'],
+      ['캔디 링 벨트',        'vest,band,belt,short'],
+      ['글레이즈 망토',       'coat,frill,short,belt'],
+      ['킹스 캔디 아머',       'armor,gold,pauldron,belt,gem'],
+      ['황금 도넛 후광 갑주',   'armor,gold,royal,pauldron,belt,gem'],
+      ['캔디 왕국 예복',       'gown,frill,royal,gem,belt'],
+      ['도넛 은하 군주',       'gown,gold,royal,pauldron,gem,belt,p:star']
+    ]},
+    bear: { hue:28, sat:.60, metal:'gold', pat:'honey', st:[
+      ['민무늬 몸',            'none'],
+      ['숲속 스카프',         'sash,scarf,belt'],
+      ['모험가 조끼',         'vest,band,belt'],
+      ['꿀단지 배낭',         'coat,fur,short,belt'],
+      ['꿀벌 갑주',          'armor,band,pauldron,belt,gem'],
+      ['숲의 곰 왕 망토',      'robe,fur,long,belt'],
+      ['꿀빛 오라 갑주',       'armor,gold,royal,pauldron,belt,gem'],
+      ['꿀벌 제왕 황금 갑주',   'armor,gold,royal,pauldron,gem,belt'],
+      ['태고의 곰 신',        'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    cat: { hue:268, sat:.62, metal:'silver', pat:'star', st:[
+      ['민무늬 몸',         'none'],
+      ['방울 리본',          'sash,ribbon,belt'],
+      ['야경꾼 망토',         'coat,band,short,belt'],
+      ['달빛 브로치',         'vest,band,short,belt,gem'],
+      ['야경꾼 긴 망토',       'coat,gold,long,belt,gem'],
+      ['별자리 망토',         'robe,gold,long,belt,gem'],
+      ['달빛 기사 갑주',       'armor,gold,pauldron,belt,gem'],
+      ['밤하늘 성좌 예복',      'gown,frill,royal,gem,belt'],
+      ['고양이 수호령 예복',    'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    rabbit: { hue:336, sat:.62, metal:'gold', pat:'petal', st:[
+      ['민무늬 몸',          'none'],
+      ['꽃 코사지',          'sash,band,belt'],
+      ['봄바람 스카프',        'apron,scarf,belt'],
+      ['봄바람 케이프',        'vest,frill,short,belt'],
+      ['당근 기사 조끼',       'armor,band,pauldron,belt'],
+      ['달토끼 천의',         'robe,frill,long,belt'],
+      ['달빛 기사 갑주',       'armor,gold,pauldron,belt,gem'],
+      ['달토끼 선녀 예복',      'gown,frill,royal,gem,belt'],
+      ['보름달 천의 예복',      'gown,gold,royal,gem,belt,p:star']
+    ]},
+    jelly: { hue:170, sat:.62, metal:'silver', pat:'prism', st:[
+      ['민무늬 몸',       'none'],
+      ['이슬 방울 리본',       'sash,ribbon,belt'],
+      ['크리스탈 어깨 장식',    'vest,band,belt,clasp'],
+      ['젤리 기사 갑주',       'armor,band,pauldron,belt'],
+      ['물빛 케이프',         'coat,band,short,belt'],
+      ['수정 젤리 군주',       'armor,gold,pauldron,belt,gem'],
+      ['무지개 파동 망토',      'gown,frill,long,gem,belt'],
+      ['프리즘 여왕 드레스',    'gown,frill,royal,gem,belt'],
+      ['프리즘 정령 여왕',      'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    astro: { hue:218, sat:.60, metal:'silver', pat:'star', st:[
+      ['민무늬 몸',      'none'],
+      ['별빛 배지',          'sash,band,belt'],
+      ['미니 바이저 수트',      'vest,band,belt'],
+      ['성간 제트팩',         'coat,band,short,belt'],
+      ['별빛 슈트',          'armor,band,pauldron,belt,gem'],
+      ['은하 탐험가 수트',      'armor,gold,pauldron,belt,gem'],
+      ['성운 망토',          'robe,gold,long,belt,gem'],
+      ['은하 사령관 아머',      'armor,gold,royal,pauldron,gem,belt'],
+      ['성운 우주인 군주',      'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    fluffy: { hue:38, sat:.52, metal:'gold', pat:'frost', st:[
+      ['민무늬 몸',      'none'],
+      ['털목도리',           'sash,fur,belt'],
+      ['솜사탕 스카프',        'apron,scarf,belt'],
+      ['솜사탕 망토',         'coat,fur,short,belt'],
+      ['선물 보따리',         'coat,fur,short,belt,gem'],
+      ['구름 수호자 코트',      'coat,frill,long,belt'],
+      ['폭풍 몽실이 갑주',      'armor,gold,pauldron,belt,gem'],
+      ['극지방 수호자 코트',    'gown,fur,royal,gem,belt'],
+      ['몽실이 눈꽃 신',       'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    fox: { hue:24, sat:.74, metal:'gold', pat:'flame', st:[
+      ['민무늬 몸',          'none'],
+      ['붉은 스카프',         'sash,scarf,belt'],
+      ['여우 신사 조끼',       'vest,band,belt'],
+      ['신사 도포',          'robe,band,belt'],
+      ['여우구슬 도포',        'robe,gold,belt,gem'],
+      ['구미호 금수 도포',      'robe,gold,long,belt,gem'],
+      ['불꽃 여우 갑주',       'armor,gold,pauldron,belt,gem'],
+      ['구미호 선녀 예복',      'gown,gold,royal,gem,belt'],
+      ['아홉 꼬리 요호 예복',    'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    gold: { hue:46, sat:.78, metal:'gold', pat:'star', st:[
+      ['민무늬 몸',          'none'],
+      ['반짝 가루 띠',        'sash,band,belt'],
+      ['요정 프릴 드레스',      'gown,frill,belt'],
+      ['요정 날개 드레스',      'gown,frill,wing,belt'],
+      ['빛의 수호자 드레스',    'gown,frill,long,belt,gem'],
+      ['요정 기사 갑주',       'armor,gold,pauldron,belt,gem'],
+      ['여왕의 시녀 드레스',    'gown,frill,royal,gem,belt'],
+      ['요정 여왕 예복',       'gown,gold,royal,gem,belt'],
+      ['마법에 빠진 요정 여왕',  'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    dragon: { hue:148, sat:.58, metal:'gold', pat:'scale', st:[
+      ['민무늬 몸',        'none'],
+      ['알껍질 허리띠',       'sash,band,belt'],
+      ['새끼용 비늘 조끼',     'scale,band,belt'],
+      ['드레이크 날개 망토',    'coat,band,wing,belt'],
+      ['용 비늘 갑주',        'scale,gold,pauldron,belt,gem'],
+      ['전사 용 갑주',        'armor,gold,pauldron,belt,gem'],
+      ['장로 용 망토',        'robe,gold,royal,belt,gem'],
+      ['용 군주 비늘 갑주',     'armor,gold,royal,pauldron,gem,belt'],
+      ['고대 용왕 예복',       'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    kong: { hue:332, sat:.72, metal:'gold', pat:'star', st:[
+      ['민무늬 몸',          'none'],
+      ['정글 풀 리본',        'sash,band,belt'],
+      ['핑크 후디',          'vest,ribbon,belt'],
+      ['아이돌 무대 의상',      'stage,band,belt,short'],
+      ['마법사 로브',         'robe,band,belt,gem'],
+      ['정글 부족장 망토',      'robe,fur,long,belt'],
+      ['아이돌 여왕 드레스',    'gown,frill,royal,gem,belt'],
+      ['정글 왕 콩이 예복',     'gown,gold,royal,gem,belt'],
+      ['영장류 왕 콩이',       'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    snow: { hue:200, sat:.56, metal:'silver', pat:'frost', st:[
+      ['민무늬 몸',         'none'],
+      ['겨울 목도리',         'sash,scarf,belt'],
+      ['눈꽃 스카프',         'apron,frill,belt'],
+      ['겨울 코트',          'coat,fur,short,belt'],
+      ['서리 수호자 갑주',      'armor,band,pauldron,belt,gem'],
+      ['눈 골렘 얼음 갑주',     'scale,gold,pauldron,belt,gem'],
+      ['서리 왕의 코트',       'coat,gold,royal,belt,gem'],
+      ['눈보라 군주 예복',      'gown,frill,royal,gem,belt'],
+      ['빙하 신의 예복',       'gown,gold,royal,pauldron,gem,belt']
+    ]},
+    burger: { hue:16, sat:.68, metal:'gold', pat:'sesame', st:[
+      ['민무늬 몸',          'none'],
+      ['치즈 스카프',         'sash,band,belt'],
+      ['버거 셰프 코트',       'apron,band,belt'],
+      ['셰프 모자와 앞치마',    'vest,frill,belt'],
+      ['황금 패티 망토',       'coat,gold,short,belt'],
+      ['버거 왕 예복',        'robe,gold,belt,gem'],
+      ['왕실 잔치 망토',       'robe,gold,royal,belt,gem'],
+      ['에픽 버거 제왕',       'gown,gold,royal,gem,belt'],
+      ['미식 버거 신',        'gown,gold,royal,pauldron,gem,belt']
+    ]}
+  };
+  // 표기를 한 번만 풀어 둔다 — 매 프레임 문자열을 나누지 않게
+  (function parseWear(){
+    for (var id in WEAR){
+      if (!WEAR.hasOwnProperty(id)) continue;
+      var W = WEAR[id];
+      W.stg = [];
+      for (var i = 0; i < W.st.length; i++){
+        var nm = W.st[i][0], tok = String(W.st[i][1] || '').split(','), s = {
+          n: nm, cut: 'none', collar: '', cape: '', sh: '', pat: W.pat, belt: 0, gem: 0
+        };
+        for (var j = 0; j < tok.length; j++){
+          var k = tok[j];
+          if (!k) continue;
+          if (k === 'belt'){ s.belt = 1; continue; }
+          if (k === 'gem'){ s.gem = 1; continue; }
+          if (k.slice(0, 2) === 'p:'){ s.pat = k.slice(2); continue; }
+          if (WEAR_CUT[k]) s.cut = k;
+          else if (WEAR_COL[k]) s.collar = k;
+          else if (WEAR_CAPE[k]) s.cape = k;
+          else if (WEAR_SH[k]) s.sh = k;
+        }
+        W.stg.push(s);
       }
-      g.quadraticCurveTo(wide * 0.52, top + hgt * 0.5, wide * 0.30, top);
-      g.quadraticCurveTo(0, top - 5, -wide * 0.30, top);
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.32)'; g.lineWidth = 0.9; g.stroke();
-      if (tier >= 6){
-        g.globalAlpha = 0.30; g.strokeStyle = col.trim; g.lineWidth = 1.4;
-        for (i = -1; i <= 1; i++){
+    }
+  })();
+  function wearOf(C, tier){
+    var W = WEAR[(C && C.id) || ''] || WEAR.bun;
+    var t = Math.max(1, Math.min(9, Math.floor(tier || 1)));
+    return W.stg[t - 1] || W.stg[0];
+  }
+  function wearName(C, tier){ return wearOf(C, tier).n || ''; }
+  function wearW(C){ return WEAR[(C && C.id) || ''] || WEAR.bun; }
+  // 단계 색 — 파스텔(2) → 짙은 색(6) → 금실·보석(8~9)
+  var WEAR_TONE = [
+    { s:.40, l:.88 }, { s:.50, l:.84 }, { s:.60, l:.80 }, { s:.68, l:.76 },
+    { s:.76, l:.72 }, { s:.82, l:.68 }, { s:.86, l:.64 }, { s:.90, l:.60 }
+  ];
+  function evoCloth(C, tier){
+    var W = wearW(C), t = Math.max(1, Math.min(9, Math.floor(tier || 1)));
+    var k = WEAR_TONE[Math.max(0, Math.min(7, t - 2))];
+    var h = W.hue, sat = W.sat, gold = (W.metal === 'silver') ? '#e2ecfb' : '#ffd76a';
+    return {
+      h: h, tier: t, cut: wearOf(C, t).cut,
+      light: hslHex(h, sat * k.s * 0.92, Math.min(0.96, k.l + 0.12)),
+      main:  hslHex(h, sat * k.s, k.l),
+      deep:  hslHex(h, sat * Math.min(1, k.s * 1.04), Math.max(0.30, k.l - 0.13)),
+      dark:  hslHex(h, sat * 0.58, Math.max(0.24, k.l - 0.26)),
+      trim:  (t >= 6) ? gold : hslHex(h + 14, sat * 0.42, 0.93),
+      gold:  gold,
+      shine: hslHex(h, sat * 0.24, 0.97)
+    };
+  }
+
+  /* ---- 몸 자리 — 3D 사진 15장의 폭 프로파일을 재서 손으로 맞춘 목선·몸 반폭 ----
+     neck: 옷깃이 앉는 목(발밑 0, 위로 음수) · w: 몸 반폭(옷은 이보다 살짝 안쪽) ---- */
+  var WEAR_FIT = {
+    bun:     { neck: -22, w: 27 },
+    macaron: { neck: -26, w: 29 },
+    donut:   { neck: -24, w: 27 },
+    bear:    { neck: -50, w: 28 },
+    cat:     { neck: -50, w: 30 },
+    rabbit:  { neck: -46, w: 22 },
+    jelly:   { neck: -28, w: 27 },
+    astro:   { neck: -58, w: 30 },
+    fluffy:  { neck: -58, w: 45 },
+    fox:     { neck: -32, w: 33 },
+    gold:    { neck: -26, w: 18 },
+    dragon:  { neck: -44, w: 36 },
+    kong:    { neck: -86, w: 44 },
+    snow:    { neck: -94, w: 24 },
+    burger:  { neck: -28, w: 33 }
+  };
+
+  function wearGeo(C){
+    var A = evoAnchor(C), fit = WEAR_FIT[(C && C.id) || ''] || { neck: -50, w: 26 };
+    var neck = fit.neck, bot = -1;
+    return { A: A, w: fit.w * 1.14, face: A.face, chest: A.chest, top: A.top,
+             neck: neck, sh: neck, bot: bot, h: Math.max(10, bot - neck),
+             waist: neck + (bot - neck) * 0.52 };
+  }
+  function wearHemY(cut, f){
+    var h = f.h;
+    switch (cut){
+      case 'sash':  return f.neck + h * 0.46;
+      case 'apron': return f.neck + h * 0.88;
+      case 'vest':  return f.neck + h * 0.98;
+      case 'stage': return f.neck + h * 0.94;
+      case 'armor': return f.neck + h * 1.02;
+      case 'scale': return f.neck + h * 1.06;
+      case 'coat':  return f.bot + 4;
+      case 'robe':  return f.bot + 5;
+      case 'gown':  return f.neck + h * 0.58;   // 드레스 몸통은 허리까지 — 치마는 따로
+      default:      return f.neck + h * 0.96;
+    }
+  }
+  // 몸에 딱 붙는 튜닉 — 밑단이 배를 따라 둥글게 올라간다(천막처럼 퍼지지 않게)
+  function wearBodyPath(g, cut, f){
+    var w = f.w, top = f.sh, hem = wearHemY(cut, f), h = Math.max(6, hem - top);
+    var tw = 0.74;
+    var bulge = (cut === 'armor' || cut === 'scale') ? 1.06
+              : (cut === 'gown' ? 1.16 : cut === 'robe' ? 1.12 : cut === 'coat' ? 1.10 : 1.02);
+    g.beginPath();
+    g.moveTo(-w * tw, top);
+    g.bezierCurveTo(-w * (tw + 0.30), top + h * 0.30, -w * (bulge + 0.04), hem - h * 0.18, -w * bulge * 0.84, hem);
+    g.quadraticCurveTo(0, hem + h * 0.17, w * bulge * 0.84, hem);
+    g.bezierCurveTo(w * (bulge + 0.04), hem - h * 0.18, w * (tw + 0.30), top + h * 0.30, w * tw, top);
+    g.quadraticCurveTo(0, top + h * 0.16, -w * tw, top);
+    g.closePath();
+  }
+  // 드레스 치마 — 허리에서 부드럽게 퍼진다
+  function wearSkirtPath(g, f, wf, hem){
+    var w = f.w, top = f.waist - 3, h = Math.max(8, hem - top);
+    g.beginPath();
+    g.moveTo(-w * 0.95, top);
+    g.bezierCurveTo(-w * 1.00, top + h * 0.36, -w * wf, hem - h * 0.22, -w * wf, hem);
+    g.quadraticCurveTo(0, hem + h * 0.16, w * wf, hem);
+    g.bezierCurveTo(w * wf, hem - h * 0.22, w * 1.00, top + h * 0.36, w * 0.95, top);
+    g.quadraticCurveTo(0, top - 3, -w * 0.95, top);
+    g.closePath();
+  }
+  // 목선 곡선 위의 점(t 0~1) — 깃·프릴·털장식을 이 곡선을 따라 앉힌다
+  function wearArcPt(f, t, dy){
+    var w = f.w, y = f.sh + (dy || 0);
+    var x0 = -w * 0.88, y0 = y + w * 0.05, cx = 0, cy = y - w * 0.17, x2 = w * 0.88, y2 = y + w * 0.05;
+    var u = 1 - t;
+    return { x: u * u * x0 + 2 * u * t * cx + t * t * x2,
+             y: u * u * y0 + 2 * u * t * cy + t * t * y2 };
+  }
+  // 옷깃 — 목선을 따라 두르는 띠
+  function wearBand(g, f, colr, thick, dy){
+    var w = f.w, y = f.sh + (dy || 0), th = thick || w * 0.14;
+    g.beginPath();
+    g.moveTo(-w * 0.88, y + w * 0.05);
+    g.quadraticCurveTo(0, y - w * 0.17, w * 0.88, y + w * 0.05);
+    g.quadraticCurveTo(0, y - w * 0.17 + th * 2.1, -w * 0.88, y + w * 0.05);
+    g.closePath();
+    g.fillStyle = colr; g.fill();
+    g.strokeStyle = 'rgba(70,45,80,.20)'; g.lineWidth = 0.7; g.stroke();
+  }
+
+  /* ---- 옷 무늬 — 옷 안쪽에만 그린다 ---- */
+  function wearPattern(g, cut, f, col, pat, tier){
+    if (!pat || pat === 'none' || tier < 3) return;
+    var w = f.w, top = f.sh, hem = wearHemY(cut, f);
+    var i, j, x, y, a = tier >= 7 ? 0.9 : 0.62;
+    g.save();
+    wearBodyPath(g, cut, f);
+    g.clip();
+    g.globalAlpha = a;
+    if (pat === 'sesame'){
+      g.fillStyle = col.dark;
+      for (i = 0; i < 5; i++){
+        for (j = 0; j < 4; j++){
+          x = -w * 0.62 + i * w * 0.31 + (j % 2) * w * 0.12;
+          y = top + 6 + j * (hem - top - 8) / 3.6;
+          g.beginPath(); g.ellipse(x, y, 1.5, 1.05, 0.5, 0, 6.2832); g.fill();
+        }
+      }
+    } else if (pat === 'sprinkle'){
+      var cs = ['#ff6f91', '#6fd2ff', '#ffe066', '#9ef0a0', '#ffffff'];
+      for (i = 0; i < 16; i++){
+        x = -w * 0.72 + ((i * 37) % 143) / 143 * w * 1.44;
+        y = top + 4 + ((i * 53) % 97) / 97 * Math.max(4, hem - top - 4);
+        g.strokeStyle = cs[i % cs.length]; g.lineWidth = 1.7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x - 1.6, y - 1); g.lineTo(x + 1.6, y + 1); g.stroke();
+      }
+    } else if (pat === 'honey'){
+      g.strokeStyle = col.gold; g.lineWidth = 1;
+      var r = Math.max(3, w * 0.15);
+      for (i = -2; i <= 2; i++){
+        for (j = 0; j < 3; j++){
+          x = i * r * 1.72 + (j % 2) * r * 0.86;
+          y = top + 8 + j * r * 1.5;
           g.beginPath();
-          g.moveTo(i * wide * 0.20, top + 3);
-          g.quadraticCurveTo(i * wide * 0.26, top + hgt * 0.55, i * wide * 0.22, bot - 1);
+          for (var n = 0; n < 6; n++){
+            var ang = n * Math.PI / 3;
+            var hx = x + Math.cos(ang) * r, hy = y + Math.sin(ang) * r;
+            if (n === 0) g.moveTo(hx, hy); else g.lineTo(hx, hy);
+          }
+          g.closePath(); g.stroke();
+        }
+      }
+    } else if (pat === 'star'){
+      for (i = 0; i < 12; i++){
+        x = -w * 0.74 + ((i * 41) % 149) / 149 * w * 1.48;
+        y = top + 3 + ((i * 67) % 89) / 89 * Math.max(5, hem - top - 3);
+        evoStar(g, x, y, 1.8 + (i % 3) * 0.5, i % 2 ? col.shine : col.gold, 0.9);
+      }
+    } else if (pat === 'scale'){
+      g.strokeStyle = col.shine; g.lineWidth = 0.9; g.globalAlpha = a * 0.75;
+      for (j = 0; j < 4; j++){
+        y = top + 6 + j * Math.max(4, (hem - top) * 0.22);
+        for (i = -2; i <= 2; i++){
+          x = i * w * 0.30 + (j % 2) * w * 0.15;
+          g.beginPath(); g.arc(x, y, w * 0.16, Math.PI, 0); g.stroke();
+        }
+      }
+    } else if (pat === 'frost'){
+      g.strokeStyle = '#ffffff'; g.lineWidth = 0.9;
+      for (i = 0; i < 8; i++){
+        x = -w * 0.68 + ((i * 43) % 137) / 137 * w * 1.36;
+        y = top + 5 + ((i * 71) % 83) / 83 * Math.max(5, hem - top - 5);
+        for (var k2 = 0; k2 < 3; k2++){
+          var a2 = k2 * Math.PI / 3;
+          g.beginPath();
+          g.moveTo(x - Math.cos(a2) * 3.2, y - Math.sin(a2) * 3.2);
+          g.lineTo(x + Math.cos(a2) * 3.2, y + Math.sin(a2) * 3.2);
           g.stroke();
         }
-        g.globalAlpha = 1;
       }
-      if (m === 'glowrobe' || m === 'ceremony'){
-        g.globalAlpha = 0.55 + 0.22 * Math.sin((S.time || 0) * 2.4);
-        g.strokeStyle = col.trim; g.lineWidth = 2.2;
+    } else if (pat === 'flame'){
+      for (i = -2; i <= 2; i++){
+        x = i * w * 0.26;
         g.beginPath();
-        g.moveTo(-wide * 0.46, bot);
-        g.quadraticCurveTo(0, bot + hgt * 0.08, wide * 0.46, bot);
+        g.moveTo(x - w * 0.09, hem + 1);
+        g.quadraticCurveTo(x - w * 0.12, hem - 7, x, hem - 11);
+        g.quadraticCurveTo(x + w * 0.12, hem - 7, x + w * 0.09, hem + 1);
+        g.closePath();
+        g.fillStyle = col.gold; g.globalAlpha = a * 0.55; g.fill();
+      }
+      g.globalAlpha = a;
+    } else if (pat === 'prism'){
+      var pc = ['#ffd0ea', '#bfe9ff', '#d8ffe9', '#fff2bd'];
+      for (i = 0; i < 9; i++){
+        x = -w * 0.70 + ((i * 47) % 139) / 139 * w * 1.40;
+        y = top + 5 + ((i * 61) % 79) / 79 * Math.max(5, hem - top - 5);
+        g.beginPath();
+        g.moveTo(x, y - 4.4); g.lineTo(x + 3.6, y + 2.6); g.lineTo(x - 3.6, y + 2.6);
+        g.closePath();
+        g.fillStyle = pc[i % pc.length]; g.globalAlpha = a * 0.70; g.fill();
+      }
+      g.globalAlpha = a;
+    } else if (pat === 'petal'){
+      for (i = 0; i < 10; i++){
+        x = -w * 0.72 + ((i * 39) % 131) / 131 * w * 1.44;
+        y = top + 5 + ((i * 57) % 73) / 73 * Math.max(5, hem - top - 5);
+        g.fillStyle = col.shine;
+        g.beginPath(); g.ellipse(x, y, 3.0, 1.7, (i % 4) * 0.7, 0, 6.2832); g.fill();
+      }
+    } else if (pat === 'stitch'){
+      g.strokeStyle = col.gold; g.lineWidth = 0.9; g.setLineDash([2.4, 2.6]);
+      for (i = -1; i <= 1; i++){
+        g.beginPath();
+        g.moveTo(i * w * 0.30, top + 4);
+        g.quadraticCurveTo(i * w * 0.34, (top + hem) / 2, i * w * 0.32, hem - 2);
         g.stroke();
-        g.globalAlpha = 1;
       }
-      if (m === 'wingcape'){                     // 어깨에서 뻗는 날개 결
-        for (i = -1; i <= 1; i += 2){
-          g.globalAlpha = 0.75;
-          g.fillStyle = col.light;
-          g.beginPath();
-          g.moveTo(i * wide * 0.34, top + 2);
-          g.quadraticCurveTo(i * wide * 0.86, top - hgt * 0.28, i * wide * 0.96, top + hgt * 0.34);
-          g.quadraticCurveTo(i * wide * 0.62, top + hgt * 0.12, i * wide * 0.34, top + hgt * 0.22);
-          g.closePath(); g.fill();
-          g.globalAlpha = 1;
-        }
-      }
+      g.setLineDash([]);
     }
     g.restore();
   }
 
-  /* ---- 몸 위에 그리는 옷(조끼·갑옷·견장·예복) ---- */
-  function evoGarmentFront(g, C, tier, q){
-    var m = evoMotif(C, tier);
-    if (m === 'bare') return;
-    var a = evoAnchor(C), w = a.w * 2, chest = a.chest;
-    var col = q, i;
+  /* ================= 뒤에 그리는 옷 — 소매·망토 ================= */
+  function evoGarmentBack(g, C, tier, col){
+    var s = wearOf(C, tier), f = wearGeo(C), t = Math.max(1, tier || 1);
+    var w = f.w, i;
+    // ---- 망토 ----
+    if (s.cape){
+      var bot, wide, top = f.sh - 1, folds = 3;
+      if (s.cape === 'short'){ bot = f.neck + f.h * 0.72; wide = 1.04; }
+      else if (s.cape === 'long'){ bot = f.bot - 1; wide = 1.12; }
+      else if (s.cape === 'royal'){ bot = f.bot - 1.5; wide = 1.18; }
+      else if (s.cape === 'wing'){ bot = f.bot - 2; wide = 1.16; }
+      else { bot = f.bot + 1; wide = 1.26; }                // train — 예복 자락
+      var hgt = Math.max(8, bot - top);
+      g.save();
+      var grd = g.createLinearGradient(0, top, 0, bot);
+      grd.addColorStop(0, col.main);
+      grd.addColorStop(0.55, col.deep);
+      grd.addColorStop(1, col.dark);
+      g.fillStyle = grd;
+      g.beginPath();
+      g.moveTo(-w * 0.34, top);
+      g.quadraticCurveTo(-w * (wide * 0.60), top + hgt * 0.56, -w * wide, bot);
+      if (s.cape === 'wing'){
+        g.lineTo(-w * wide * 0.60, bot - hgt * 0.15);
+        g.lineTo(-w * wide * 0.28, bot + hgt * 0.03);
+        g.lineTo(0, bot - hgt * 0.10);
+        g.lineTo(w * wide * 0.28, bot + hgt * 0.03);
+        g.lineTo(w * wide * 0.60, bot - hgt * 0.15);
+        g.lineTo(w * wide, bot);
+      } else if (s.cape === 'train'){
+        g.quadraticCurveTo(-w * wide * 0.32, bot + 7, 0, bot + 9);
+        g.quadraticCurveTo(w * wide * 0.32, bot + 7, w * wide, bot);
+      } else {
+        g.quadraticCurveTo(0, bot + hgt * 0.10, w * wide, bot);
+      }
+      g.quadraticCurveTo(w * (wide * 0.60), top + hgt * 0.56, w * 0.34, top);
+      g.quadraticCurveTo(0, top - 5, -w * 0.34, top);
+      g.closePath(); g.fill();
+      // 안감 — 가운데만 밝게
+      var inG = g.createLinearGradient(0, top, 0, bot);
+      inG.addColorStop(0, upgRgba(col.light, 0.9));
+      inG.addColorStop(1, upgRgba(col.main, 0.62));
+      g.fillStyle = inG;
+      g.beginPath();
+      g.moveTo(-w * 0.26, top + 1.5);
+      g.quadraticCurveTo(-w * wide * 0.48, top + hgt * 0.58, -w * wide * 0.82, bot - 1);
+      g.quadraticCurveTo(0, bot + hgt * 0.06, w * wide * 0.82, bot - 1);
+      g.quadraticCurveTo(w * wide * 0.48, top + hgt * 0.58, w * 0.26, top + 1.5);
+      g.closePath(); g.fill();
+      // 주름
+      g.globalAlpha = 0.30; g.strokeStyle = col.shine; g.lineWidth = 1;
+      for (i = 1; i <= folds; i++){
+        var k = i / (folds + 1) * 2 - 1;
+        g.beginPath();
+        g.moveTo(w * k * 0.24, top + 3);
+        g.quadraticCurveTo(w * k * 0.48, top + hgt * 0.62, w * k * 0.80, bot - 3);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      if (t >= 6){
+        g.strokeStyle = col.gold; g.lineWidth = 1.6; g.globalAlpha = 0.9;
+        g.beginPath();
+        g.moveTo(-w * wide, bot);
+        g.quadraticCurveTo(0, bot + hgt * 0.08, w * wide, bot);
+        g.stroke(); g.globalAlpha = 1;
+      }
+      if (s.cape === 'royal'){
+        g.fillStyle = col.trim;
+        for (i = -3; i <= 3; i++){
+          g.beginPath(); g.arc(i * w * 0.15, top + 1, w * 0.10, 0, 6.2832); g.fill();
+        }
+      }
+      g.restore();
+    }
+
+  }
+
+  /* ================= 몸 위에 그리는 옷 — 몸통·깃·허리띠 ================= */
+  function evoGarmentFront(g, C, tier, col){
+    var s = wearOf(C, tier), f = wearGeo(C);
+    var cut = s.cut || 'none', t = Math.max(1, tier || 1), w = f.w, i;
+    if (cut === 'none'){
+      if (s.collar) wearCollarFront(g, f, col, s.collar, t);
+      return;
+    }
+    var gold = t >= 6, hem = wearHemY(cut, f), h = Math.max(6, hem - f.sh);
     g.save();
     g.lineJoin = 'round';
-    var lw = Math.max(0.8, w * 0.018);
 
-    if (m === 'sash' || m === 'kimono' || m === 'scale' || m === 'panel' || m === 'vest' || m === 'armor' || m === 'pauldron' || m === 'ceremony' || m === 'chefcoat' || m === 'furcoat' || m === 'frill' || m === 'scarf' || m === 'ribbon' || m === 'apron' || m === 'hoodie'){
-      // 허리띠 — 2단계부터 거의 모두 있다
-      var by = chest + 5, bw = w * 0.98;
-      var bg = g.createLinearGradient(-bw / 2, by, bw / 2, by + 7);
+    /* ---- 드레스 치마 ---- */
+    if (cut === 'gown'){
+      var sHem = (t >= 7 ? 6 : 3), wf = (t >= 7 ? 1.34 : 1.20);
+      // 두 겹 자락(7단계부터)
+      if (t >= 7){
+        wearSkirtPath(g, f, wf * 1.06, sHem + 4);
+        var ug = g.createLinearGradient(0, f.waist, 0, sHem + 4);
+        ug.addColorStop(0, upgRgba(col.light, 0.92));
+        ug.addColorStop(1, upgRgba(col.trim, 0.75));
+        g.fillStyle = ug; g.fill();
+        g.strokeStyle = upgRgba(col.gold, 0.55); g.lineWidth = 1; g.stroke();
+      }
+      wearSkirtPath(g, f, wf, sHem);
+      var sg2 = g.createLinearGradient(0, f.waist - 4, 0, sHem);
+      sg2.addColorStop(0, col.main); sg2.addColorStop(0.6, col.deep); sg2.addColorStop(1, col.dark);
+      g.fillStyle = sg2; g.fill();
+      g.save();
+      wearSkirtPath(g, f, wf, sHem); g.clip();
+      g.globalAlpha = 0.32; g.strokeStyle = col.shine; g.lineWidth = 1;
+      for (i = -2; i <= 2; i++){
+        g.beginPath();
+        g.moveTo(w * i * 0.20, f.waist - 2);
+        g.quadraticCurveTo(w * i * 0.34, f.waist + 8, w * i * 0.46, sHem + 2);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      g.restore();
+      g.strokeStyle = gold ? col.gold : upgRgba(col.trim, 0.9); g.lineWidth = 1.5;
+      wearSkirtPath(g, f, wf, sHem); g.stroke();
+
+    }
+
+    /* ---- 몸통 ---- */
+    wearBodyPath(g, cut, f);
+    var grd = g.createLinearGradient(0, f.sh, 0, hem);
+    grd.addColorStop(0, col.light);
+    grd.addColorStop(0.40, col.main);
+    grd.addColorStop(1, col.deep);
+    g.fillStyle = grd; g.fill();
+    g.save();
+    wearBodyPath(g, cut, f); g.clip();
+    // 옆면 그늘 — 천이 몸을 감싸는 느낌
+    var sh1 = g.createLinearGradient(-w * 1.25, 0, 0, 0);
+    sh1.addColorStop(0, upgRgba(col.dark, 0.5)); sh1.addColorStop(1, upgRgba(col.dark, 0));
+    g.fillStyle = sh1; g.fillRect(-w * 1.4, f.sh - 10, w * 1.4, hem - f.sh + 24);
+    var sh2 = g.createLinearGradient(w * 1.25, 0, 0, 0);
+    sh2.addColorStop(0, upgRgba(col.dark, 0.5)); sh2.addColorStop(1, upgRgba(col.dark, 0));
+    g.fillStyle = sh2; g.fillRect(0, f.sh - 10, w * 1.4, hem - f.sh + 24);
+    // 천 광택 — 왼쪽 어깨에서 흐르는 한 줄
+    g.globalAlpha = 0.22; g.strokeStyle = col.shine; g.lineWidth = w * 0.10;
+    g.beginPath();
+    g.moveTo(-w * 0.46, f.sh + 2);
+    g.quadraticCurveTo(-w * 0.56, f.sh + (hem - f.sh) * 0.5, -w * 0.44, hem - 2);
+    g.stroke(); g.globalAlpha = 1;
+    wearPattern(g, cut, f, col, s.pat, t);
+    g.restore();
+    wearBodyPath(g, cut, f);
+    g.strokeStyle = 'rgba(48,28,60,.26)'; g.lineWidth = 1; g.stroke();
+
+    /* ---- 목선·여밈 ---- */
+    var vD = Math.max(6, hem - f.sh);
+    if (cut === 'coat'){
+      // 앞이 열린 코트 — 안쪽 옷이 보이고 깃이 젖혀진다
+      g.fillStyle = upgRgba(col.shine, 0.92);
+      g.beginPath();
+      g.moveTo(-w * 0.30, f.sh + 1); g.lineTo(0, f.sh + vD * 0.34); g.lineTo(w * 0.30, f.sh + 1);
+      g.lineTo(w * 0.26, hem); g.lineTo(-w * 0.26, hem);
+      g.closePath(); g.fill();
+      for (i = -1; i <= 1; i += 2){
+        g.fillStyle = upgRgba(col.light, 0.97);
+        g.beginPath();
+        g.moveTo(i * w * 0.32, f.sh + 1);
+        g.lineTo(i * w * 0.10, f.sh + vD * 0.36);
+        g.lineTo(i * w * 0.18, f.sh + vD * 0.28);
+        g.lineTo(i * w * 0.84, f.sh + vD * 0.04);
+        g.lineTo(i * w * 0.76, f.sh - 2);
+        g.closePath(); g.fill();
+        g.strokeStyle = gold ? col.gold : 'rgba(255,255,255,.55)'; g.lineWidth = 1.1; g.stroke();
+      }
+    } else if (cut === 'armor' || cut === 'scale'){
+      // 가슴 판 — 둥근 어깨선과 가운데 능선
+      g.fillStyle = upgRgba(col.light, 0.5);
+      g.beginPath();
+      g.moveTo(-w * 0.46, f.sh + 3);
+      g.quadraticCurveTo(0, f.sh + vD * 0.12, w * 0.46, f.sh + 3);
+      g.quadraticCurveTo(0, f.sh - 2.6, -w * 0.46, f.sh + 3);
+      g.closePath(); g.fill();
+      g.strokeStyle = col.gold; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(0, f.sh + 3); g.lineTo(0, hem - 2); g.stroke();
+      g.globalAlpha = 0.55;
+      for (i = -1; i <= 1; i += 2){
+        g.beginPath();
+        g.moveTo(i * w * 0.54, f.sh + vD * 0.2);
+        g.quadraticCurveTo(i * w * 0.36, f.sh + vD * 0.46, i * w * 0.48, hem - vD * 0.12);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+    } else if (cut === 'vest' || cut === 'stage'){
+      g.fillStyle = upgRgba(col.deep, 0.92);
+      g.beginPath();
+      g.moveTo(-w * 0.28, f.sh + 1); g.lineTo(0, f.sh + vD * 0.22); g.lineTo(w * 0.28, f.sh + 1);
+      g.quadraticCurveTo(0, f.sh - 3.4, -w * 0.28, f.sh + 1);
+      g.closePath(); g.fill();
+      g.strokeStyle = upgRgba(col.trim, 0.85); g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(0, f.sh + vD * 0.2); g.lineTo(0, hem - 1); g.stroke();
+      g.fillStyle = col.gold;
+      for (i = 0; i < 3; i++){
+        g.beginPath(); g.arc(0, f.sh + 7 + i * Math.max(4, vD * 0.19), w * 0.033, 0, 6.2832); g.fill();
+      }
+    } else if (cut === 'apron'){
+      // 앞치마 — 가슴받이 + 어깨끈 + 주머니
+      g.fillStyle = upgRgba(col.light, 0.96);
+      g.beginPath();
+      g.moveTo(-w * 0.30, f.sh + 4); g.lineTo(w * 0.30, f.sh + 4);
+      g.lineTo(w * 0.34, hem + 2); g.lineTo(-w * 0.34, hem + 2);
+      g.closePath(); g.fill();
+      g.strokeStyle = gold ? col.gold : upgRgba(col.deep, 0.55); g.lineWidth = 1.1; g.stroke();
+      g.strokeStyle = upgRgba(col.deep, 0.7); g.lineWidth = 1.5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-w * 0.40, f.sh + 6); g.lineTo(-w * 0.26, f.sh - 3); g.stroke();
+      g.beginPath(); g.moveTo(w * 0.40, f.sh + 6); g.lineTo(w * 0.26, f.sh - 3); g.stroke();
+      g.strokeStyle = upgRgba(col.deep, 0.45); g.lineWidth = 1;
+      roundRect(g, -w * 0.18, f.waist + 4, w * 0.36, Math.max(5, w * 0.20), 2);
+      g.stroke();
+    } else {
+      // 도포·드레스 — V 목선과 깃
+      g.fillStyle = upgRgba(col.shine, cut === 'gown' ? 0.88 : 0.78);
+      g.beginPath();
+      g.moveTo(-w * 0.34, f.sh + 1);
+      g.lineTo(0, f.sh + vD * 0.30);
+      g.lineTo(w * 0.34, f.sh + 1);
+      g.quadraticCurveTo(0, f.sh - 3.6, -w * 0.34, f.sh + 1);
+      g.closePath(); g.fill();
+      for (i = -1; i <= 1; i += 2){
+        g.strokeStyle = gold ? col.gold : upgRgba(col.trim, 0.95);
+        g.lineWidth = 1.4;
+        g.beginPath();
+        g.moveTo(i * w * 0.34, f.sh + 1);
+        g.lineTo(0, f.sh + vD * 0.30);
+        g.stroke();
+      }
+      if (cut === 'robe'){
+        g.strokeStyle = upgRgba(col.trim, 0.75); g.lineWidth = 1;
+        g.beginPath(); g.moveTo(0, f.sh + vD * 0.30); g.lineTo(0, hem - 1); g.stroke();
+      }
+    }
+
+    /* ---- 허리띠 ---- */
+    if (s.belt || cut === 'sash'){
+      var by = (cut === 'sash') ? f.chest + 4 : f.waist, th = w * 0.13;
+      var bw = w * (cut === 'gown' ? 1.0 : 0.98);
+      var bg = g.createLinearGradient(0, by - th, 0, by + th * 1.4);
       bg.addColorStop(0, col.deep); bg.addColorStop(0.5, col.main); bg.addColorStop(1, col.deep);
       g.fillStyle = bg;
-      var bh2 = Math.max(3.5, w * 0.12);
       g.beginPath();
-      g.moveTo(-bw / 2, by + bh2 * 0.2);
-      g.quadraticCurveTo(0, by - bh2 * 0.55, bw / 2, by + bh2 * 0.2);
-      g.quadraticCurveTo(0, by + bh2 * 1.35, -bw / 2, by + bh2 * 0.2);
+      g.moveTo(-bw, by - th * 0.45);
+      g.quadraticCurveTo(0, by - th * 0.72, bw, by - th * 0.45);
+      g.quadraticCurveTo(0, by + th * 0.72, -bw, by - th * 0.45);
       g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.40)'; g.lineWidth = lw * 0.8; g.stroke();
-      if (tier >= 5){
-        g.fillStyle = col.gold;
-        g.beginPath(); g.ellipse(bw * 0.28, by + w * 0.06, w * 0.055, w * 0.045, 0.3, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = gold ? col.gold : 'rgba(255,255,255,.42)'; g.lineWidth = 0.9; g.stroke();
+      g.fillStyle = col.gold;
+      g.beginPath(); g.ellipse(0, by + th * 0.05, w * 0.075, w * 0.06, 0, 0, 6.2832); g.fill();
+      clothGem(g, 0, by + th * 0.05, w * 0.045, col);
+    }
+
+    /* ---- 밑단 장식 ---- */
+    if (cut !== 'gown' && t >= 3){
+      g.strokeStyle = gold ? col.gold : upgRgba(col.trim, 0.85); g.lineWidth = 1.4;
+      g.beginPath();
+      g.moveTo(-w * 0.88, hem);
+      g.quadraticCurveTo(0, hem + (hem - f.sh) * 0.14, w * 0.88, hem);
+      g.stroke();
+      if (t >= 5){
+        g.fillStyle = gold ? col.gold : upgRgba(col.trim, 0.85);
+        for (i = -3; i <= 3; i++){
+          g.beginPath(); g.arc(i * w * 0.24, hem + (hem - f.sh) * 0.10 + Math.abs(i) * 0.3, 1.4, 0, 6.2832); g.fill();
+        }
       }
     }
 
-    if (m === 'scarf'){                       // 목도리 — 목 둘레 + 늘어뜨린 자락
-      var sy = chest - 12;
-      g.fillStyle = col.main;
-      g.beginPath(); g.ellipse(0, sy, w * 0.30, w * 0.10, 0, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = lw; g.stroke();
-      g.fillStyle = col.light;
-      g.beginPath();
-      g.moveTo(w * 0.14, sy + 2);
-      g.quadraticCurveTo(w * 0.34, sy + 12, w * 0.24, sy + 22);
-      g.quadraticCurveTo(w * 0.12, sy + 14, w * 0.10, sy + 4);
-      g.closePath(); g.fill();
-    }
-    if (m === 'ribbon'){                      // 가슴 리본
-      var ry = chest - 8;
+    /* ---- 어깨 장식 ---- */
+    if (s.sh){
       for (i = -1; i <= 1; i += 2){
-        g.fillStyle = col.main;
-        g.beginPath(); g.ellipse(i * w * 0.12, ry, w * 0.12, w * 0.075, i * 0.4, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = lw; g.stroke();
-      }
-      clothGem(g, 0, ry, w * 0.05, col);
-    }
-    if (m === 'frill'){                       // 프릴 — 목과 밑단에 물결
-      g.strokeStyle = col.light; g.lineWidth = Math.max(1.1, lw * 1.4);
-      g.beginPath();
-      for (i = 0; i <= 6; i++){
-        var fx = -w * 0.34 + (w * 0.68) * i / 6;
-        g.moveTo(fx, chest - 12);
-        g.quadraticCurveTo(fx + w * 0.045, chest - 7, fx + w * 0.09, chest - 12);
-      }
-      g.stroke();
-      g.strokeStyle = col.trim; g.globalAlpha = 0.7;
-      g.beginPath();
-      for (i = 0; i <= 5; i++){
-        var fx2 = -w * 0.30 + (w * 0.60) * i / 5;
-        g.moveTo(fx2, -2);
-        g.quadraticCurveTo(fx2 + w * 0.04, 4, fx2 + w * 0.08, -2);
-      }
-      g.stroke(); g.globalAlpha = 1;
-    }
-    if (m === 'apron'){                       // 앞치마 — 가슴부터 무릎까지
-      var ax = -w * 0.30, ay = chest - 3, aw = w * 0.60, ah = Math.max(12, Math.abs(a.top) * 0.22);
-      clothPanel(g, ax, ay, aw, ah, col, 3);
-      g.strokeStyle = col.trim; g.lineWidth = lw * 0.9;
-      g.beginPath(); g.moveTo(ax + aw * 0.5, ay); g.lineTo(ax + aw * 0.5, ay - 8); g.stroke();
-    }
-    if (m === 'hoodie'){                      // 후드 조끼 — 목 뒤 후드 + 앞 지퍼
-      clothPanel(g, -w * 0.34, chest - 8, w * 0.68, Math.max(12, Math.abs(a.top) * 0.24), col, 5);
-      g.strokeStyle = col.trim; g.lineWidth = lw;
-      g.beginPath(); g.moveTo(0, chest - 6); g.lineTo(0, chest + 4); g.stroke();
-    }
-    if (m === 'kimono'){                      // 깃이 여며지는 옷
-      g.fillStyle = col.light;
-      g.beginPath();
-      g.moveTo(-w * 0.34, chest - 9);
-      g.lineTo(0, chest + 3);
-      g.lineTo(w * 0.34, chest - 9);
-      g.lineTo(w * 0.22, chest - 12);
-      g.lineTo(0, chest - 2);
-      g.lineTo(-w * 0.22, chest - 12);
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = lw; g.stroke();
-    }
-    if (m === 'panel'){                       // 우주복 패널 + 작은 등
-      clothPanel(g, -w * 0.30, chest - 4, w * 0.60, Math.max(10, Math.abs(a.top) * 0.20), col, 3);
-      g.fillStyle = col.gold;
-      g.beginPath(); g.arc(-w * 0.14, chest + 1, w * 0.035, 0, Math.PI * 2); g.fill();
-      g.fillStyle = col.trim;
-      g.beginPath(); g.arc(w * 0.02, chest + 1, w * 0.028, 0, Math.PI * 2); g.fill();
-    }
-    if (m === 'scale'){                       // 비늘 조끼 — 겹친 비늘 세 줄
-      for (var row = 0; row < 3; row++){
-        var yy = chest - 6 + row * Math.max(3.4, w * 0.10);
-        g.strokeStyle = row % 2 ? col.light : col.main;
-        g.lineWidth = Math.max(1.2, lw * 1.2);
-        g.globalAlpha = 0.9;
-        g.beginPath();
-        for (i = 0; i <= 4; i++){
-          var sx = -w * 0.30 + (w * 0.60) * i / 4;
-          g.moveTo(sx, yy);
-          g.quadraticCurveTo(sx + w * 0.075, yy + w * 0.075, sx + w * 0.15, yy);
-        }
-        g.stroke();
-        g.globalAlpha = 1;
-      }
-    }
-    if (m === 'vest' || m === 'chefcoat'){    // 조끼(앞 여밈) / 셰프 옷(단추 두 줄)
-      var vTop = chest - 7, vBot = -6, vw = w * 0.70;
-      var vg2 = g.createLinearGradient(0, vTop, 0, vBot);
-      vg2.addColorStop(0, col.light); vg2.addColorStop(0.5, col.main); vg2.addColorStop(1, col.deep);
-      g.fillStyle = vg2;
-      for (var sd2 = -1; sd2 <= 1; sd2 += 2){
-        g.beginPath();
-        g.moveTo(sd2 * vw * 0.06, vTop + 1);
-        g.quadraticCurveTo(sd2 * vw * 0.50, vTop + 4, sd2 * vw * 0.46, vBot);
-        g.quadraticCurveTo(sd2 * vw * 0.26, vBot + 2, sd2 * vw * 0.10, vBot);
-        g.quadraticCurveTo(sd2 * vw * 0.16, (vTop + vBot) / 2, sd2 * vw * 0.06, vTop + 1);
-        g.closePath(); g.fill();
-        g.strokeStyle = 'rgba(40,26,52,.22)'; g.lineWidth = lw * 0.8; g.stroke();
-      }
-      g.strokeStyle = 'rgba(255,255,255,.34)'; g.lineWidth = lw;
-      g.beginPath(); g.moveTo(-vw * 0.06, vTop + 2); g.lineTo(-vw * 0.10, vBot); g.stroke();
-      g.beginPath(); g.moveTo(vw * 0.06, vTop + 2); g.lineTo(vw * 0.10, vBot); g.stroke();
-      if (m === 'chefcoat'){
-        g.fillStyle = col.shine;
-        for (i = 0; i < 3; i++){
-          g.beginPath(); g.arc(-vw * 0.16, vTop + 6 + i * 6, 1.3, 0, Math.PI * 2); g.fill();
-          g.beginPath(); g.arc(vw * 0.16, vTop + 6 + i * 6, 1.3, 0, Math.PI * 2); g.fill();
+        var sx2 = i * w * 0.86, sy2 = f.sh + w * 0.10;
+        if (s.sh === 'clasp'){
+          g.fillStyle = col.gold;
+          g.beginPath(); g.arc(sx2, sy2, w * 0.065, 0, 6.2832); g.fill();
+          g.strokeStyle = upgRgba(col.shine, 0.8); g.lineWidth = 0.8; g.stroke();
+        } else if (s.sh === 'pauldron'){
+          g.save();
+          g.translate(i * w * 0.96, f.sh + f.h * 0.16);
+          g.rotate(i * 0.52);
+          var pw2 = w * 0.30, ph2 = w * 0.20;
+          var pg2 = g.createLinearGradient(0, -ph2, 0, ph2 * 0.6);
+          pg2.addColorStop(0, col.shine); pg2.addColorStop(0.5, col.light); pg2.addColorStop(1, col.deep);
+          g.fillStyle = pg2;
+          g.beginPath();
+          g.moveTo(-pw2, -ph2 * 0.15);
+          g.quadraticCurveTo(0, -ph2 * 0.95, pw2, -ph2 * 0.15);
+          g.quadraticCurveTo(pw2 * 0.92, ph2 * 0.62, 0, ph2 * 0.72);
+          g.quadraticCurveTo(-pw2 * 0.92, ph2 * 0.62, -pw2, -ph2 * 0.15);
+          g.closePath(); g.fill();
+          g.strokeStyle = col.gold; g.lineWidth = 1.2; g.stroke();
+          g.strokeStyle = upgRgba(col.shine, 0.7); g.lineWidth = 0.9;
+          g.beginPath();
+          g.moveTo(-pw2 * 0.62, -ph2 * 0.22);
+          g.quadraticCurveTo(0, -ph2 * 0.66, pw2 * 0.62, -ph2 * 0.22);
+          g.stroke();
+          g.fillStyle = col.gold;
+          g.beginPath(); g.arc(0, ph2 * 0.05, w * 0.05, 0, 6.2832); g.fill();
+          if (t >= 7){
+            g.beginPath();
+            g.moveTo(0, -ph2 * 0.55); g.lineTo(-w * 0.05, -ph2 * 1.2); g.lineTo(w * 0.05, -ph2 * 1.05);
+            g.closePath(); g.fill();
+          }
+          g.restore();
+        } else {
+          clothGem(g, sx2, sy2, w * 0.07, col);
         }
       }
     }
-    if (m === 'furcoat'){                     // 모피 코트 — 목에 폭신한 털 + 여밈
-      g.fillStyle = col.trim;
-      g.beginPath();
-      for (i = 0; i <= 6; i++){
-        var fx3 = -w * 0.36 + (w * 0.72) * i / 6;
-        g.moveTo(fx3, chest - 11);
-        g.arc(fx3, chest - 11, w * 0.055, 0, Math.PI * 2);
-      }
-      g.fill();
-      clothPanel(g, -w * 0.34, chest - 7, w * 0.68, Math.max(12, Math.abs(a.top) * 0.22), col, 4);
-    }
-    if (m === 'armor'){                       // 가슴 갑옷 + 금속 테두리
-      var cy2 = chest - 2, aw2 = w * 0.72, ah2 = Math.max(9, w * 0.32);
-      var ag = g.createLinearGradient(0, cy2, 0, cy2 + ah2);
-      ag.addColorStop(0, col.shine); ag.addColorStop(0.35, col.light); ag.addColorStop(1, col.deep);
-      g.fillStyle = ag;
-      g.beginPath();
-      g.moveTo(-aw2 / 2, cy2);
-      g.quadraticCurveTo(0, cy2 - 3, aw2 / 2, cy2);
-      g.quadraticCurveTo(aw2 * 0.56, cy2 + ah2 * 0.7, 0, cy2 + ah2);
-      g.quadraticCurveTo(-aw2 * 0.56, cy2 + ah2 * 0.7, -aw2 / 2, cy2);
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(60,40,70,.28)'; g.lineWidth = lw; g.stroke();
-      g.strokeStyle = col.gold; g.lineWidth = lw * 1.3;
-      g.beginPath(); g.moveTo(0, cy2 + 1.5); g.lineTo(0, cy2 + ah2 * 0.86); g.stroke();
-      clothGem(g, 0, cy2 + ah2 * 0.42, w * 0.055, col);
-    }
-    if (m === 'pauldron'){
-      for (i = -1; i <= 1; i += 2){           // 어깨 견장
-        g.save();
-        g.translate(i * w * 0.42, chest - 5);
-        g.rotate(i * 0.22);
-        var pg2 = g.createLinearGradient(0, -4, 0, 6);
-        pg2.addColorStop(0, col.shine); pg2.addColorStop(0.5, col.light); pg2.addColorStop(1, col.deep);
-        g.fillStyle = pg2;
-        g.beginPath(); g.ellipse(0, 0, w * 0.17, w * 0.10, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(40,26,52,.26)'; g.lineWidth = lw; g.stroke();
-        g.restore();
-      }
-      g.globalAlpha = 0.8;
-      g.strokeStyle = col.trim; g.lineWidth = lw;
-      g.beginPath(); g.arc(0, chest + 5, w * 0.13, 0, Math.PI * 2); g.stroke();
-      g.globalAlpha = 1;
-      clothGem(g, 0, chest + 5, w * 0.05, col);
-    }
-    if (m === 'glowrobe' || m === 'ceremony' || m === 'longcape' || m === 'cape' || m === 'wingcape'){
-      // 예복 자락 — 허리 아래로 펼쳐지는 옷
-      var ry2 = -8, rw2 = w * 0.88, rh2 = 15;
-      var rg2 = g.createLinearGradient(0, ry2, 0, ry2 + rh2);
-      rg2.addColorStop(0, col.main); rg2.addColorStop(1, col.deep);
-      g.fillStyle = rg2;
-      g.beginPath();
-      g.moveTo(-rw2 * 0.34, ry2);
-      g.quadraticCurveTo(-rw2 * 0.60, ry2 + rh2 * 0.6, -rw2 * 0.52, ry2 + rh2);
-      g.quadraticCurveTo(0, ry2 + rh2 + 3, rw2 * 0.52, ry2 + rh2);
-      g.quadraticCurveTo(rw2 * 0.60, ry2 + rh2 * 0.6, rw2 * 0.34, ry2);
-      g.closePath(); g.fill();
-      g.strokeStyle = col.trim; g.lineWidth = lw * 1.2; g.globalAlpha = 0.8;
-      g.beginPath(); g.moveTo(-rw2 * 0.5, ry2 + rh2 - 0.5);
-      g.quadraticCurveTo(0, ry2 + rh2 + 2.5, rw2 * 0.5, ry2 + rh2 - 0.5); g.stroke();
+
+    /* ---- 가슴 보석 ---- */
+    if (s.gem){
+      var gy2 = f.sh + vD * 0.30;
+      clothGem(g, 0, gy2, w * 0.08, col);
+      g.globalAlpha = 0.30 + 0.22 * Math.sin((S.time || 0) * 2.6);
+      g.fillStyle = upgRgba(col.shine, 0.9);
+      g.beginPath(); g.arc(0, gy2, w * 0.13, 0, 6.2832); g.fill();
       g.globalAlpha = 1;
     }
-    if (m === 'glowrobe' || m === 'ceremony'){
-      g.globalAlpha = 0.5 + 0.22 * Math.sin((S.time || 0) * 2.6);
-      g.strokeStyle = col.shine; g.lineWidth = lw * 1.7;
-      g.beginPath(); g.arc(0, chest + 4, w * 0.30, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
-      g.globalAlpha = 1;
-    }
-    if (m === 'ceremony'){                    // 완성 예복 — 목깃·메달·어깨 술
-      var cg = g.createLinearGradient(0, chest - 11, 0, chest + 2);
-      cg.addColorStop(0, col.shine); cg.addColorStop(1, col.gold);
-      g.fillStyle = cg;
-      g.beginPath();
-      g.moveTo(-w * 0.32, chest - 10);
-      g.quadraticCurveTo(0, chest - 3, w * 0.32, chest - 10);
-      g.quadraticCurveTo(0, chest + 1, -w * 0.32, chest - 10);
-      g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = lw; g.stroke();
-      clothGem(g, 0, chest + 9.5, w * 0.075, col);
-      for (i = -1; i <= 1; i += 2){
-        g.strokeStyle = col.trim; g.lineWidth = lw * 1.1; g.globalAlpha = 0.85;
-        g.beginPath();
-        g.moveTo(i * w * 0.44, chest - 3);
-        g.quadraticCurveTo(i * w * 0.50, chest + 6, i * w * 0.47, chest + 13);
-        g.stroke();
-        g.globalAlpha = 1;
-        g.fillStyle = col.gold;
-        g.beginPath(); g.arc(i * w * 0.47, chest + 13.5, w * 0.035, 0, Math.PI * 2); g.fill();
-      }
-    }
+
+    /* ---- 깃 ---- */
+    if (s.collar) wearCollarFront(g, f, col, s.collar, t);
     g.restore();
   }
+
+  // 목선 장식 — 띠·스카프·프릴·털·금깃·리본
+  function wearCollarFront(g, f, col, style, t){
+    var w = f.w, i, nB;
+    f = { A: f.A, w: f.w, face: f.face, chest: f.chest, top: f.top,
+          neck: f.neck + f.h * 0.10, sh: f.sh + f.h * 0.10, bot: f.bot,
+          h: f.h, waist: f.waist };
+    var gold = t >= 6;
+    if (style === 'band' || style === 'gold'){
+      wearBand(g, f, (style === 'gold') ? col.gold : upgRgba(col.trim, 0.98), w * 0.19);
+      if (style === 'gold'){
+        for (i = -1; i <= 1; i += 2){
+          g.fillStyle = upgRgba(col.main, 0.96);
+          g.beginPath();
+          g.moveTo(i * w * 0.52, f.sh + w * 0.05);
+          g.quadraticCurveTo(i * w * 0.92, f.sh - w * 0.30, i * w * 0.66, f.sh - w * 0.34);
+          g.quadraticCurveTo(i * w * 0.70, f.sh - w * 0.06, i * w * 0.42, f.sh + w * 0.06);
+          g.closePath(); g.fill();
+          g.strokeStyle = col.gold; g.lineWidth = 0.9; g.stroke();
+        }
+        clothGem(g, 0, f.sh - w * 0.06, w * 0.06, col);
+      }
+    } else if (style === 'scarf'){
+      wearBand(g, f, upgRgba(col.main, 0.99), w * 0.26);
+      // 늘어뜨린 자락
+      g.fillStyle = upgRgba(col.light, 0.98);
+      g.beginPath();
+      g.moveTo(w * 0.30, f.sh + w * 0.10);
+      g.quadraticCurveTo(w * 0.52, f.sh + w * 0.36, w * 0.40, f.sh + w * 0.70);
+      g.quadraticCurveTo(w * 0.28, f.sh + w * 0.42, w * 0.20, f.sh + w * 0.14);
+      g.closePath(); g.fill();
+      g.strokeStyle = gold ? col.gold : upgRgba(col.trim, 0.85); g.lineWidth = 0.9;
+      g.stroke();
+      g.strokeStyle = upgRgba(col.deep, 0.5); g.lineWidth = 0.8;
+      for (i = 0; i < 3; i++){
+        g.beginPath();
+        g.moveTo(w * (0.27 + i * 0.045), f.sh + w * (0.46 + i * 0.07));
+        g.lineTo(w * (0.25 + i * 0.045), f.sh + w * (0.58 + i * 0.07));
+        g.stroke();
+      }
+    } else if (style === 'frill' || style === 'fur'){
+      nB = style === 'fur' ? 7 : 9;
+      for (i = 0; i < nB; i++){
+        var pt = wearArcPt(f, i / (nB - 1), 0);
+        var rr = (style === 'fur' ? w * 0.15 : w * 0.115);
+        g.fillStyle = (i % 2) ? upgRgba(col.trim, 0.98) : upgRgba(col.shine, 0.98);
+        g.beginPath(); g.arc(pt.x, pt.y - rr * 0.15, rr, 0, 6.2832); g.fill();
+        g.strokeStyle = 'rgba(80,55,90,.14)'; g.lineWidth = 0.7; g.stroke();
+      }
+      g.fillStyle = upgRgba(col.main, 0.5);
+      wearBand(g, f, upgRgba(col.main, 0.45), w * 0.09, w * 0.07);
+    } else if (style === 'ribbon'){
+      for (i = -1; i <= 1; i += 2){
+        g.fillStyle = upgRgba(col.main, 0.98);
+        g.beginPath(); g.ellipse(i * w * 0.24, f.sh + w * 0.04, w * 0.22, w * 0.14, i * 0.35, 0, 6.2832); g.fill();
+        g.strokeStyle = upgRgba(col.shine, 0.55); g.lineWidth = 1; g.stroke();
+      }
+      clothGem(g, 0, f.sh + w * 0.04, w * 0.08, col);
+      g.fillStyle = upgRgba(col.light, 0.95);
+      for (i = -1; i <= 1; i += 2){
+        g.beginPath();
+        g.moveTo(i * w * 0.05, f.sh + w * 0.16);
+        g.quadraticCurveTo(i * w * 0.20, f.sh + w * 0.34, i * w * 0.11, f.sh + w * 0.50);
+        g.quadraticCurveTo(i * w * 0.05, f.sh + w * 0.32, i * w * 0.02, f.sh + w * 0.16);
+        g.closePath(); g.fill();
+      }
+    }
+  }
+
+  // 옛 호출과의 호환 — 지금은 '옷 종류'를 돌려준다
+  function evoMotif(C, tier){ return wearOf(C, tier).cut; }
 
   function evoName(C, tier){
     var E = evoDef(C);
@@ -12420,12 +12921,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   // 확대 시트·비교 시트용 — 그 단계 모습을 dataURL PNG로
-  function evoShotAt(C, level, size){
+  function evoShotAt(C, level, size, pad){
     size = size || 160;
+    var pad2 = Math.max(0, pad || 0);          // 발밑 여유 — 옷자락이 잘리지 않게
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var c = document.createElement('canvas');
-    c.width = Math.round(size * dpr); c.height = Math.round(size * dpr);
-    c.style.width = size + 'px'; c.style.height = size + 'px';
+    c.width = Math.round(size * dpr); c.height = Math.round((size + pad2) * dpr);
+    c.style.width = size + 'px'; c.style.height = (size + pad2) + 'px';
     var g = c.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     drawEvoPortrait(g, C, level, size, size / 2, size - 6);
@@ -14418,14 +14920,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var duel = !!opts.duel || !!(LIVE.on && LIVE.phase === 'play');
     S.evoShow = {
-      t: 0, max: duel ? 1.2 : (opts.note ? 2.7 : 2.2),
+      t: 0, max: duel ? 1.15 : (opts.note ? 2.9 : 2.2),
       from: from, to: to, level: level, name: U.name, color: U.color,
+      wear: wearName(charDef(), to), wearFrom: wearName(charDef(), from),
       note: opts.note || '', duel: duel, ch: charDef().id
     };
     S.upFx = null;
   }
   function evoShowClose(){ if (S.evoShow) S.evoShow = null; }
-  function evoShowTick(dt){ if (S.evoShow){ S.evoShow.t += dt; if (S.evoShow.t >= S.evoShow.max) S.evoShow = null; } }
+  function evoShowTick(dt){ if (S.evoShow && !S.evoHold){ S.evoShow.t += dt; if (S.evoShow.t >= S.evoShow.max) S.evoShow = null; } }
 
   // 캐릭터 하나를 '발밑 (x,y) 기준'으로 size 높이만큼 그린다
   function drawEvoPortrait(g, C, level, size, x, y){
@@ -14449,82 +14952,165 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx = keep;
   }
 
+  function evoSmooth(x, a, b){
+    var t = (x - a) / Math.max(0.0001, b - a);
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  }
+  // 변신 중 캐릭터 — 옛 옷이 빛에 녹고, 새 옷이 망토 → 몸통 → 왕관·무기 순으로 입혀진다
+  function drawEvoCutPet(g, C, tierFrom, tierTo, aOld, aBack, aFront){
+    var cqF = evoCloth(C, tierFrom), cqT = evoCloth(C, tierTo);
+    if (aOld > 0.01){
+      g.save(); g.globalAlpha = aOld;
+      evoGarmentBack(g, C, tierFrom, cqF);
+      drawEvoArts(g, C, tierFrom, 'back');
+      g.restore();
+    }
+    if (aBack > 0.01){
+      g.save(); g.globalAlpha = aBack;
+      evoGarmentBack(g, C, tierTo, cqT);
+      drawEvoArts(g, C, tierTo, 'back');
+      g.restore();
+    }
+    paintPet(g, C, 0, 1);
+    if (aOld > 0.01){
+      g.save(); g.globalAlpha = aOld;
+      drawEvoArts(g, C, tierFrom, 'front');
+      evoGarmentFront(g, C, tierFrom, cqF);
+      g.restore();
+    }
+    if (aFront > 0.01){
+      g.save(); g.globalAlpha = aFront;
+      drawEvoArts(g, C, tierTo, 'front');
+      evoGarmentFront(g, C, tierTo, cqT);
+      g.restore();
+    }
+  }
+  /* ---------------- 레벨업 변신 컷씬 (2026-12-15) ----------------
+     ① 화면이 어두워지며 캐릭터가 중앙에 커진다(지금 레벨 의상)
+     ② 회전하는 빛 고리·반짝이 소용돌이·빛 기둥이 감싼다
+     ③ 새 옷(망토 → 몸통 옷 → 왕관·무기)이 빛과 함께 하나씩 입혀진다
+     ④ '✨ Lv.N 변신 완료! — 새 옷 이름' 배너 + 별빛 폭발 → 플레이로 복귀
+     화면을 톡 누르면 바로 건너뛴다. 외부 영상 없이 캔버스로만(즉시 재생). */
   function drawEvoShow(){
     var e = S.evoShow;
     if (!e) return;
-    var a = Math.min(1, e.t * 6, (e.max - e.t) * 4);
-    if (a <= 0) return;
-    var C = charById(e.ch) || charDef();
-    var pw = Math.min(S.W - 32, 330), ph = Math.min(S.H * 0.44, 268);
-    var px = (S.W - pw) / 2, py = Math.max(24, S.H * 0.20);
-    var pop = 1 + 0.06 * Math.max(0, 1 - e.t * 5);
-    ctx.save();
-    ctx.globalAlpha = Math.min(1, a);
-    ctx.translate(S.W / 2, py + ph / 2);
-    ctx.scale(pop, pop);
-    ctx.translate(-S.W / 2, -(py + ph / 2));
-    // 카드
-    var grd = ctx.createLinearGradient(0, py, 0, py + ph);
-    grd.addColorStop(0, 'rgba(255,255,255,.97)');
-    grd.addColorStop(1, 'rgba(246,240,255,.96)');
-    ctx.fillStyle = grd;
-    roundRect(ctx, px, py, pw, ph, 26);
-    ctx.fill();
-    ctx.strokeStyle = upgRgba(e.color, 0.55);
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    // 빛무리
-    var gl = ctx.createRadialGradient(S.W / 2, py + ph * 0.46, 8, S.W / 2, py + ph * 0.46, pw * 0.62);
-    gl.addColorStop(0, upgRgba(e.color, 0.30));
-    gl.addColorStop(1, upgRgba(e.color, 0));
-    ctx.fillStyle = gl;
-    ctx.fillRect(px, py, pw, ph);
-
-    // 제목
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = shadeColor(e.color, 0.62);
-    ctx.font = '700 ' + (e.duel ? 16 : 19) + 'px Jua, Pretendard, sans-serif';
-    ctx.fillText('✨ 진화! ' + e.name, S.W / 2, py + (e.duel ? 20 : 26));
-
-    var big = Math.min(pw * 0.48, 158);
-    var baseY = py + ph * (e.note ? 0.68 : 0.80);
-    var cy = py + ph * 0.50;
-    if (e.duel){
-      // 대결 중에는 짧게 — 진화 후만 작게
-      drawEvoPortrait(ctx, C, e.level, big * 0.9, S.W / 2, baseY);
-    } else {
-      var lx = S.W / 2 - pw * 0.24, rx = S.W / 2 + pw * 0.24;
-      if (e.from !== e.to){
-        drawEvoPortrait(ctx, C, e.from, big * 0.82, lx, baseY);
-        drawEvoPortrait(ctx, C, e.to, big, rx, baseY);
-        ctx.strokeStyle = upgRgba(e.color, 0.75);
-        ctx.fillStyle = upgRgba(e.color, 0.85);
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(S.W / 2 - 16, cy);
-        ctx.lineTo(S.W / 2 + 10, cy);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(S.W / 2 + 16, cy);
-        ctx.lineTo(S.W / 2 + 6, cy - 7);
-        ctx.lineTo(S.W / 2 + 6, cy + 7);
-        ctx.closePath();
-        ctx.fill();
-        ctx.font = '700 10px Pretendard, sans-serif';
-        ctx.fillStyle = 'rgba(110,90,140,.75)';
-        ctx.fillText('Lv.' + e.from, lx, baseY + 12);
-        ctx.fillText('Lv.' + e.to, rx, baseY + 12);
-      } else {
-        drawEvoPortrait(ctx, C, e.level, big * 1.1, S.W / 2, baseY);
-      }
+    var T = e.max, t = e.t, C = charById(e.ch) || charDef();
+    var duel = !!e.duel;
+    var W = S.W, H = S.H;
+    var cx = W / 2, size = Math.min(W * (duel ? 0.40 : 0.58), H * (duel ? 0.20 : 0.26), duel ? 132 : 208);
+    var baseY = H * (duel ? 0.56 : 0.60);
+    // ① 어두워지기
+    var veil = duel ? 0 : Math.min(1, t / 0.26) * Math.min(1, Math.max(0, (T - t) / 0.34));
+    if (veil > 0){
+      ctx.save();
+      ctx.fillStyle = 'rgba(26,16,38,' + (0.58 * veil).toFixed(3) + ')';
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
     }
-    // 아래 한 줄
-    ctx.font = '700 ' + (e.duel ? 10.5 : 12) + 'px Pretendard, sans-serif';
-    ctx.fillStyle = 'rgba(90,72,120,.86)';
-    var line = e.note || ('Lv.' + e.to + ' — ' + e.name);
-    ctx.fillText(line, S.W / 2, py + ph - (e.duel ? 12 : 20));
+    // ③ 옷이 하나씩 입혀지는 정도
+    var aOld   = 1 - evoSmooth(t, duel ? 0.35 : 0.62, duel ? 0.55 : 1.02);
+    var aBack  = evoSmooth(t, duel ? 0.30 : 0.72, duel ? 0.52 : 1.14);
+    var aFront = evoSmooth(t, duel ? 0.45 : 1.00, duel ? 0.62 : 1.46);
+    var glow   = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 0.10) / (duel ? 0.9 : 1.5))));
+    var done   = evoSmooth(t, duel ? 0.70 : 1.42, duel ? 0.85 : 1.62);
+    var pop    = 0.90 + 0.10 * evoSmooth(t, 0, 0.24) + 0.04 * done;
+
+    // ② 빛 기둥·고리·소용돌이
+    ctx.save();
+    if (glow > 0.02){
+      var pg = ctx.createLinearGradient(0, baseY - size * 1.5, 0, baseY + size * 0.12);
+      pg.addColorStop(0, upgRgba(e.color, 0));
+      pg.addColorStop(0.45, upgRgba(e.color, 0.22 * glow));
+      pg.addColorStop(1, upgRgba('#ffffff', 0.30 * glow));
+      ctx.fillStyle = pg;
+      ctx.fillRect(cx - W * 0.16, baseY - size * 1.5, W * 0.32, size * 1.62);
+      var rg = ctx.createRadialGradient(cx, baseY - size * 0.52, 4, cx, baseY - size * 0.52, size * 1.15);
+      rg.addColorStop(0, upgRgba('#ffffff', 0.30 * glow));
+      rg.addColorStop(0.45, upgRgba(e.color, 0.22 * glow));
+      rg.addColorStop(1, upgRgba(e.color, 0));
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(cx, baseY - size * 0.52, size * 1.15, 0, 6.2832); ctx.fill();
+    }
+    var ringA = Math.max(0, glow) * (1 - done * 0.7);
+    for (var ri = 0; ri < 3; ri++){
+      ctx.save();
+      ctx.translate(cx, baseY - size * 0.50);
+      ctx.rotate(t * (1.5 + ri * 0.7) * (ri % 2 ? -1 : 1));
+      ctx.strokeStyle = upgRgba(ri === 1 ? '#ffffff' : e.color, 0.55 * ringA);
+      ctx.lineWidth = 2.2 - ri * 0.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, size * (0.52 + ri * 0.13), size * (0.16 + ri * 0.05), 0, 0, 6.2832);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 반짝이 소용돌이 — 바깥에서 캐릭터로 모여든다
+    for (var si = 0; si < 20; si++){
+      var ph = (t * 1.6 + si / 20) % 1;
+      var ang = si * 2.399 + t * 3.0;
+      var rad = size * (0.92 - 0.62 * ph);
+      var sa = Math.sin(Math.PI * ph) * Math.max(0, glow) * 0.95;
+      if (sa <= 0.02) continue;
+      evoStar(ctx, cx + Math.cos(ang) * rad, baseY - size * 0.52 + Math.sin(ang) * rad * 0.72,
+              (1.6 + 1.8 * ((si * 7) % 5) / 5) * (0.6 + ph * 0.7),
+              (si % 3 === 0) ? '#ffffff' : e.color, sa);
+    }
     ctx.restore();
+
+    // 캐릭터
+    var tierTo = e.to, tierFrom = e.from;
+    var grow = evoScale(tierTo, true);
+    var sc = (size / 205) * grow;
+    ctx.save();
+    ctx.translate(cx, baseY);
+    ctx.scale(sc * pop, sc * pop);
+    evoIgnoreHat = true;
+    try { drawEvoCutPet(ctx, C, tierFrom, tierTo, aOld, aBack, aFront); } finally { evoIgnoreHat = false; }
+    ctx.restore();
+
+    // 완료 순간 — 별빛 폭발 + 흰 섬광
+    if (done > 0 && done < 1){
+      var fr = done;
+      ctx.save();
+      ctx.strokeStyle = upgRgba('#ffffff', (1 - fr) * 0.55);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(cx, baseY - size * 0.45, size * (0.30 + fr * 0.52), 0, 6.2832); ctx.stroke();
+      ctx.restore();
+    }
+
+    // ④ 배너
+    if (t > (duel ? 0.62 : 1.30)){
+      var ba = Math.min(1, (t - (duel ? 0.62 : 1.30)) * 5);
+      ctx.save();
+      ctx.globalAlpha = ba * Math.min(1, (T - t) / 0.22);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      var by = baseY - size * (duel ? 1.30 : 1.54);
+      ctx.font = '700 ' + (duel ? 17 : 22) + 'px Jua, Pretendard, sans-serif';
+      ctx.fillStyle = '#fff6d8';
+      ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
+      ctx.fillText('✨ Lv.' + e.to + ' 변신 완료!', cx, by);
+      ctx.shadowBlur = 0;
+      var wtag = '👕 ' + (e.wear || e.name);
+      ctx.font = '700 ' + (duel ? 11 : 13) + 'px Pretendard, sans-serif';
+      var tw3 = ctx.measureText(wtag).width;
+      roundRect(ctx, cx - tw3 / 2 - 11, by + (duel ? 15 : 19), tw3 + 22, duel ? 20 : 25, 12);
+      ctx.fillStyle = upgRgba(e.color, 0.92); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(wtag, cx, by + (duel ? 25 : 32));
+      ctx.restore();
+    }
+    // 건너뛰기 안내
+    if (!duel && t < T - 0.35){
+      ctx.save();
+      ctx.globalAlpha = 0.55 * Math.min(1, t * 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 11px Pretendard, sans-serif';
+      ctx.fillStyle = '#f4ecff';
+      ctx.fillText('화면을 톡 누르면 건너뛰어요', cx, baseY + size * 0.46);
+      ctx.restore();
+    }
   }
 
   /* ---------------- 캐릭터 확대 시트 (고르기 → 크게 보기 + 능력치) ----------------
@@ -14553,6 +15139,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function openCharSheet(id){
     if (!charSheet) return;
     sheetId = id || charDef().id;
+    sheetTier = 0;
     charSheet.hidden = false;
     renderCharSheet();
   }
@@ -14567,6 +15154,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (var k = 0; k < CHARS.length; k++) if (CHARS[k].id === sheetId) i = k;
     i = (i + step + CHARS.length) % CHARS.length;
     sheetId = CHARS[i].id;
+    sheetTier = 0;
     renderCharSheet();
     sfx('grab');
   }
@@ -14578,6 +15166,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var byH = Math.round(window.innerHeight * 0.30);
     return Math.max(150, Math.min(214, byW, byH));
   }
+  var sheetTier = 0;          // 확대 시트에서 눌러 본 단계(0 = 지금 내 단계)
   function renderCharSheet(){
     var C = charById(sheetId) || charDef();
     var lvNow = upgLevelNow();
@@ -14586,19 +15175,45 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var locked = charLocked(C);
     var A = ABILITY[C.ab];
     var sk = SKILL[C.id] || SKILL.bun;
-    if (csCanvas) paintEvoCell(csCanvas, C, lvNow, sheetCanvasSize(), true);
+    // 미리보기 단계 — 칩을 누르면 그 단계 옷을 입은 모습으로 바로 바뀐다
+    var pv = (sheetTier >= 1 && sheetTier <= 10) ? sheetTier : 0;
+    var showTier = pv ? upgTier(pv) : tier;
+    var showLv = pv || lvNow;
+    if (csCanvas) paintEvoCell(csCanvas, C, showLv, sheetCanvasSize(), true);
     if (csName) csName.textContent = C.name;
-    if (csEvo) csEvo.textContent = evoName(C, tier) + (U.shift > 0 ? ' · 별빛 +' + U.shift : '');
+    if (csEvo){
+      var evoLine = evoName(C, showTier) + (pv === 10 ? ' · 별빛' : (U.shift > 0 && !pv ? ' · 별빛 +' + U.shift : ''));
+      csEvo.textContent = (pv ? 'Lv.' + pv + ' 미리보기 · ' : '') + evoLine;
+    }
+    if (csWear){
+      csWear.hidden = false;
+      csWear.innerHTML = '<i>👕</i>' + (pv ? ('Lv.' + pv + ' 옷 · ') : '지금 옷 · ')
+        + '<b>' + (wearName(C, showTier) || '민무늬') + '</b>'
+        + (pv ? '<button class="reset" id="cs-wear-reset" type="button">지금 단계</button>' : '');
+      var rs = document.getElementById('cs-wear-reset');
+      if (rs) rs.onclick = function(){ sheetTier = 0; renderCharSheet(); };
+    }
     var bestF = myBest(), bestLv = levelOf(Math.max(1, bestF));
     if (csSub) csSub.textContent = '지금 Lv.' + lvNow + ' · 최고 Lv.' + bestLv + ' (' + bestF + '층)';
-    // 9단계 진행
-    if (csStages){
-      var h = '';
-      for (var i = 1; i <= 9; i++){
-        var cls = 'cs-stage' + (i === tier ? ' now' : '') + (i > tier ? ' lock' : '');
-        h += '<div class="' + cls + '"><b>Lv.' + i + '</b><span>' + evoName(C, i) + '</span></div>';
+    // 진화 칩 1~10 — 누르면 그 단계 모습을 미리 본다
+    if (csChips){
+      var h = '', i;
+      for (i = 1; i <= 10; i++){
+        var cls = 'cs-chip' + (i <= tier ? ' have' : '') + (i === (pv || tier) ? ' pick' : '') + (i === tier ? ' now' : '');
+        h += '<button class="' + cls + '" type="button" data-t="' + i + '">Lv.' + i
+          + '<em>' + (i === 10 ? '별빛' : (i <= tier ? '입음' : '잠김')) + '</em></button>';
       }
-      csStages.innerHTML = h;
+      csChips.innerHTML = h;
+      csChips.className = 'cs-chips' + (locked ? ' lock' : '');
+      var btns = csChips.querySelectorAll('.cs-chip');
+      for (i = 0; i < btns.length; i++){
+        btns[i].onclick = function(){
+          var t2 = parseInt(this.getAttribute('data-t'), 10) || 0;
+          sheetTier = (t2 === (pv || tier)) ? 0 : t2;
+          renderCharSheet();
+          sfx('grab');
+        };
+      }
     }
     // 능력치 막대
     if (csStats){
@@ -14644,6 +15259,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       csPick.textContent = locked ? '아직 잠겨 있어요' : (C.id === charDef().id ? '지금 함께 뛰는 친구' : '이 친구로 선택');
       csPick.disabled = locked;
     }
+  }
+  // 확대 시트에서 그 단계의 변신을 바로 미리 본다 — 시트를 닫고 컷씬을 튼다
+  function sheetTransform(){
+    var C = charById(sheetId) || charDef();
+    var lv = sheetTier ? sheetTier : upgLevelNow();
+    if (lv <= 1) lv = 2;                    // 아직 1단계면 다음 단계 변신을 보여 준다
+    var prev = Math.max(1, lv - 1);
+    closeCharSheet();
+    setChar(C.id);
+    evoShow(lv, prev);
   }
   function sheetPick(){
     var C = charById(sheetId);
@@ -15978,13 +16603,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       elSkill.addEventListener('click', function(e){ e.stopPropagation(); skySkillUse(); });
     }
     if (!charSheet || !csClose) return;
-    [charSheet, csClose, csPick, csPrev, csNext].forEach(function(el){
+    [charSheet, csClose, csPick, csPrev, csNext, csTransform].forEach(function(el){
       if (!el) return;
       el.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
     });
     charSheet.addEventListener('click', function(e){ if (e.target === charSheet) closeCharSheet(); });
     csClose.addEventListener('click', function(e){ e.stopPropagation(); closeCharSheet(); });
     csPick.addEventListener('click', function(e){ e.stopPropagation(); sheetPick(); });
+    if (csTransform) csTransform.addEventListener('click', function(e){ e.stopPropagation(); sheetTransform(); });
     csPrev.addEventListener('click', function(e){ e.stopPropagation(); sheetMove(-1); });
     csNext.addEventListener('click', function(e){ e.stopPropagation(); sheetMove(1); });
     charSheet.addEventListener('keydown', function(e){
@@ -17025,16 +17651,36 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return ps.length;
     },
     // 진화 그림 검사용 — 캔버스에 그 단계 모습을 그려 dataURL로 돌려준다
-    evoShot: function(id, level, size){
+    // 그 단계 모습을 '그려진 범위에 꽉 차게' — 영상·미리보기용
+    evoFit: function(id, level, size){
+      var C = charById(id) || CHARS[0], sz = size || 300;
       var c = document.createElement('canvas');
-      paintEvoCell(c, charById(id) || CHARS[0], level, size || 96);
+      paintEvoCell(c, C, level, sz, true);
+      return c.toDataURL('image/png');
+    },
+    evoShot: function(id, level, size, pad){
+      var C = charById(id) || CHARS[0], sz = size || 96, pd = Math.max(0, pad || 0);
+      var c = document.createElement('canvas');
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.round(sz * dpr); c.height = Math.round((sz + pd) * dpr);
+      c.style.width = sz + 'px'; c.style.height = (sz + pd) + 'px';
+      var g = c.getContext('2d');
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawEvoPortrait(g, C, level, sz, sz / 2, sz - 6);
       return c.toDataURL('image/png');
     },
     evoInfo: function(id, level){
       var C = charById(id) || CHARS[0], t = upgTier(level || 1);
       return { id: C.id, name: C.name, stage: t, evoName: evoName(C, t),
+               wearName: wearName(C, t), cut: wearOf(C, t).cut, collar: wearOf(C, t).collar,
+               cape: wearOf(C, t).cape, pattern: wearOf(C, t).pat,
                parts: evoPartsOf(C, t).length, stages: evoDef(C).stages.length };
     },
+    sil: function(id){ var C = charById(id) || CHARS[0], f = wearGeo(C), ft = WEAR_FIT[C.id] || null;
+      return { id: C.id, fit: ft, geo: { w: +f.w.toFixed(1), neck: +f.neck.toFixed(1),
+               bot: +f.bot.toFixed(1), h: +f.h.toFixed(1), waist: +f.waist.toFixed(1) } }; },
+    silAll: function(){ var o = []; for (var i = 0; i < CHARS.length; i++) o.push(window.__tower.test.sil(CHARS[i].id)); return o; },
+    wearList: function(id){ var C = charById(id) || CHARS[0], o = []; for (var t = 1; t <= 9; t++) o.push({ t: t, n: wearName(C, t), cut: wearOf(C, t).cut }); return o; },
     upgNow: function(){ return upgInfo(upgLevelNow()); },
     upgFx: function(){ return S.upFx ? { on: true, t: +S.upFx.t.toFixed(2), color: S.upFx.color } : { on: false }; },
     upgFire: function(level){ upgFxStart(level == null ? upgLevelNow() : level); return { on: true, color: S.upFx.color }; },
@@ -17224,7 +17870,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return { shown: !!(charSheet && !charSheet.hidden), id: sheetId,
                name: csName ? csName.textContent : '', evo: csEvo ? csEvo.textContent : '',
                sub: csSub ? csSub.textContent : '',
-               stages: csStages ? csStages.children.length : 0,
+               stages: csChips ? csChips.children.length : 0,
+               chips: csChips ? Array.prototype.map.call(csChips.children, function(el){ return el.textContent + (el.className.indexOf('pick') >= 0 ? '*' : ''); }) : [],
+               wear: csWear ? csWear.innerText : '', wearHidden: csWear ? !!csWear.hidden : true,
                stats: csStats ? csStats.children.length : 0,
                statText: csStats ? csStats.innerText : '',
                abil: csAbil ? csAbil.innerText : '', skill: csSkill ? csSkill.innerText : '',
@@ -17236,12 +17884,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sheetClose: function(){ closeCharSheet(); return true; },
     sheetMove: sheetMove,
     sheetPick: function(){ sheetPick(); return charDef().id; },
+    sheetTransform: function(){ sheetTransform(); return !!S.evoShow; },
     evoShow: function(level, prev){ evoShow(level == null ? 10 : level, prev == null ? 9 : prev); return !!S.evoShow; },
     evoShowInfo: function(){ return S.evoShow ? { t: +S.evoShow.t.toFixed(2), max: S.evoShow.max, from: S.evoShow.from, to: S.evoShow.to, name: S.evoShow.name } : null; },
     evoShowClose: evoShowClose,
+    cutAt: function(level, prev, t2){
+      evoShow(level == null ? 10 : level, prev == null ? 9 : prev);
+      if (!S.evoShow) return null;
+      S.evoShow.t = Math.max(0, Math.min(S.evoShow.max - 0.01, t2 || 0));
+      return { t: S.evoShow.t, max: S.evoShow.max, wear: S.evoShow.wear, name: S.evoShow.name };
+    },
+    cutHold: function(on){ S.evoHold = !!on; return !!S.evoHold; },
     cloth: function(id, tier){ var C = charById(id) || CHARS[0]; return evoCloth(C, tier || 1); },
-    clothName: function(tier, id){ var C = charById(id || charDef().id) || CHARS[0]; return EVO_CLOTH_NAME[evoMotif(C, tier || 1)] || ''; },
-    clothNameTier: function(id, tier){ return EVO_CLOTH_NAME[evoMotif(charById(id) || CHARS[0], tier || 1)] || ''; },
+    clothName: function(tier, id){ var C = charById(id || charDef().id) || CHARS[0]; return wearName(C, tier || 1); },
+    clothNameTier: function(id, tier){ return wearName(charById(id) || CHARS[0], tier || 1); },
+    wearName: function(id, tier){ return wearName(charById(id) || CHARS[0], tier || 1); },
+    wearList: function(id){ var C = charById(id) || CHARS[0], o = []; for (var t = 1; t <= 9; t++) o.push({ t: t, n: wearName(C, t), cut: wearOf(C, t).cut }); return o; },
     motifOf: function(id, tier){ return evoMotif(charById(id) || CHARS[0], tier || 1); },
     evoNameAt: function(id, tier){ return evoName(charById(id) || CHARS[0], tier || 1); },
     garmentDemo: function(id, level, size){ var C = charById(id) || CHARS[0]; return evoShotAt(C, level, size || 160); }

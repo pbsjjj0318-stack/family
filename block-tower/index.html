@@ -1015,9 +1015,98 @@
       box-shadow:0 6px 0 rgba(30,22,48,.6), 0 10px 22px rgba(0,0,0,.35)}
   }
 
+  /* ===== v95 첫 화면 캐릭터 줄 — 지금 고른 친구 + 바꾸기 단추 ===== */
+  .char-bar{
+    display:flex;align-items:center;gap:9px;margin:0 0 10px;padding:6px 7px 6px 9px;
+    border-radius:20px;background:rgba(255,255,255,.66);
+    box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.20), 0 7px 18px rgba(120,80,160,.12);
+  }
+  .char-bar .cb-cv{flex:0 0 auto;width:44px;height:44px;display:block;border-radius:14px;background:rgba(255,226,240,.55)}
+  .char-bar .cb-tx{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;text-align:left}
+  .char-bar .cb-tx b{
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16px;line-height:1.1;color:var(--ink);letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .char-bar .cb-tx i{
+    font-style:normal;font-size:11px;font-weight:700;line-height:1.25;color:var(--ink-soft);letter-spacing:-.3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .char-bar .cb-btn{
+    flex:0 0 auto;display:flex;align-items:center;gap:3px;min-height:44px;padding:0 13px;
+    border:0;border-radius:15px;cursor:pointer;white-space:nowrap;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14.5px;color:#fff;letter-spacing:-.3px;
+    background:linear-gradient(180deg,#a98ae8,#7f5ccb);
+    box-shadow:0 3px 0 #66459f, 0 7px 15px rgba(110,70,170,.28), inset 0 0 0 1.2px rgba(255,255,255,.32);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .char-bar .cb-btn em{font-style:normal;font-size:17px;line-height:1;opacity:.9;margin-top:-1px}
+  .char-bar .cb-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #66459f, 0 4px 9px rgba(110,70,170,.24)}
+  .char-bar.is-pop{animation:cbPop .52s cubic-bezier(.3,1.5,.5,1)}
+  @keyframes cbPop{0%{transform:scale(1)}38%{transform:scale(1.045)}100%{transform:scale(1)}}
+  @media (max-width:344px){ .char-bar .cb-btn{padding:0 10px;font-size:13.5px} }
+  @media (prefers-color-scheme: dark){
+    .char-bar{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.13), 0 7px 18px rgba(0,0,0,.28)}
+    .char-bar .cb-cv{background:rgba(255,255,255,.06)}
+  }
+
+  /* ===== v95 캐릭터 고르기 창 — 톡 하면 바로 그 친구로 ===== */
+  .cp-modal{
+    position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(38,28,58,.52);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+    animation:panelIn .2s ease both;
+  }
+  .cp-modal[hidden]{display:none}
+  .cp-card{
+    width:100%;max-width:382px;max-height:100%;display:flex;flex-direction:column;
+    background:var(--card);border:1px solid var(--card-line);border-radius:26px;
+    padding:12px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:var(--card-shadow);
+    animation:cardIn .28s cubic-bezier(.2,1.2,.4,1) both;
+  }
+  .cp-head{display:flex;align-items:center;gap:8px;margin:0 2px 2px}
+  .cp-title{margin:0;flex:1 1 auto;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:20px;color:var(--ink);letter-spacing:-.4px}
+  .cp-x{
+    width:38px;height:38px;flex:0 0 auto;border:0;border-radius:999px;cursor:pointer;
+    background:rgba(150,130,180,.16);color:var(--ink-soft);font-size:15px;font-weight:800;display:grid;place-items:center;
+  }
+  .cp-x:active{transform:scale(.94)}
+  .cp-lead{margin:0 2px 8px;font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;line-height:1.38;word-break:keep-all}
+  .cp-lead b{color:#8a5bb5}
+  .cp-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #char-pick .chars{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 2px 6px;justify-content:stretch}
+  #char-pick .char{
+    flex:none;width:auto;min-width:0;min-height:100px;padding:8px 2px 7px;border-radius:16px;
+    position:relative;gap:1px;
+  }
+  #char-pick .char .char-cv{max-width:60px}
+  #char-pick .char .nm{font-size:12px}
+  #char-pick .char .ab-badge{font-size:9px}
+  #char-pick .char.is-on{box-shadow:inset 0 0 0 2px rgba(255,150,185,.8), 0 6px 14px rgba(220,120,160,.22)}
+  #char-pick .char.is-on::after{
+    content:'✓';position:absolute;top:3px;right:4px;width:21px;height:21px;border-radius:999px;
+    display:grid;place-items:center;font-size:13px;font-weight:900;line-height:1;color:#fff;
+    background:linear-gradient(180deg,#ff8fb8,#e0608f);box-shadow:0 2px 5px rgba(200,90,140,.42);
+  }
+  #char-pick .char.is-locked.is-on::after{background:linear-gradient(180deg,#b9aecd,#8f83a6)}
+  #char-pick .char.is-picked{animation:cpPop .44s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes cpPop{0%{transform:scale(.93)}58%{transform:scale(1.07)}100%{transform:scale(1)}}
+  #char-pick .char:active{transform:scale(.97)}
+  #char-pick .char-cap{margin:2px 2px 0;text-align:center}
+  #char-pick .char-lock{margin:4px 2px 0;text-align:center}
+  .cp-btns{flex:0 0 auto;display:flex;gap:7px;margin-top:9px}
+  .cp-btns .btn{margin:0;width:auto;min-height:52px;padding:12px 10px;font-size:16.5px;border-radius:16px;white-space:nowrap}
+  #cp-pick{flex:1 1 auto;min-width:0}
+  #cp-detail{flex:0 0 auto;padding:12px 13px;font-size:13px}
+  @media (max-width:359px){ #char-pick .chars{grid-template-columns:repeat(3,1fr)} .cp-btns .btn{font-size:15px} }
+  @media (max-height:680px){
+    #char-pick .char{min-height:88px;padding:6px 2px 5px}
+    #char-pick .char .char-cv{max-width:50px}
+    .cp-title{font-size:18px}
+  }
+
   /* ---------- 캐릭터 확대 시트 ---------- */
   .cs-modal{
-    position:absolute;inset:0;z-index:46;display:flex;align-items:center;justify-content:center;
+    position:absolute;inset:0;z-index:64;display:flex;align-items:center;justify-content:center;
     padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
     background:rgba(38,28,58,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   }
@@ -1070,9 +1159,9 @@
   .cs-block .bn{display:block;font-size:12px;font-weight:700;color:var(--ink-soft);line-height:1.42;margin-top:3px;word-break:keep-all}
   .cs-block.cs-lock{background:rgba(224,165,46,.14)}
   .cs-block.cs-lock .bt{color:#b07a1e}
-  .cs-btns{flex:0 0 auto;display:flex;gap:7px;margin-top:7px}
-  .cs-btns .btn{margin:0;flex:1 1 0;min-width:0;padding:11px 5px;font-size:15.5px;white-space:nowrap}
-  .cs-btns .btn-ghost{flex:0 0 auto;padding:11px 9px;font-size:13.5px}
+  .cs-btns{flex:0 0 auto;display:flex;gap:8px;margin-top:8px}
+  .cs-btns .btn{margin:0;flex:1 1 0;width:auto;min-width:0;min-height:52px;padding:13px 6px;font-size:16.5px;white-space:nowrap;border-radius:16px}
+  .cs-btns .btn-ghost{flex:0 0 auto;width:auto;min-width:66px;min-height:52px;padding:13px 13px;font-size:14px}
   #cs-transform{flex:0 0 auto}
   @media (max-height:700px){
     .cs-name{font-size:23px;margin-top:1px}
@@ -1087,8 +1176,8 @@
     .cs-block .bt{font-size:10.5px}
     .cs-block .bl{font-size:12.5px}
     .cs-block .bn{font-size:11px}
-    .cs-btns .btn{padding:13px 8px;font-size:16px}
-    .cs-btns .btn-ghost{flex:0 0 84px}
+    .cs-btns .btn{min-height:54px;padding:14px 8px;font-size:17px}
+    .cs-btns .btn-ghost{flex:0 0 88px}
   }
   @media (prefers-color-scheme: dark){
     .cs-chip{background:rgba(255,255,255,.06)}
@@ -1916,6 +2005,12 @@
       <h1 class="title">블록타워 게임</h1>
       <p class="sub sub--big">블록 오면 톡!</p>
       <button id="btn-opening" class="opening-btn" type="button" aria-label="오프닝 영상 다시 보기">🎬 오프닝</button>
+      <!-- v95 — 첫 화면에서 지금 함께 뛰는 친구를 보여 주고, 스크롤 없이 바꾼다 -->
+      <div class="char-bar" id="char-bar" role="group" aria-label="함께 뛸 친구">
+        <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" aria-hidden="true"></canvas>
+        <span class="cb-tx"><b id="char-bar-nm">함께 뛸 친구</b><i id="char-bar-ab">특기</i></span>
+        <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
+      </div>
       <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 바로 시작</button>
       <div class="demo" aria-hidden="true">
         <span class="demo-bun">🥟</span>
@@ -1944,9 +2039,6 @@
       </div>
       <p class="fold-note">🪙 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
       </details>
-      <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
-      <p class="char-cap" id="char-cap"></p>
-      <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
       <div class="diffs" id="diffs" role="group" aria-label="난이도 고르기">
         <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">0.7x · 느긋해요</span></button>
         <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">1.0x · 알맞게</span></button>
@@ -2291,6 +2383,26 @@
     </div>
   </div>
 
+  <!-- v95 캐릭터 고르기 창 — 첫 화면 캐릭터 줄의 '캐릭터 바꾸기'로 열린다. 톡 하면 바로 그 친구로 바뀐다 -->
+  <div class="cp-modal" id="char-pick" hidden>
+    <div class="cp-card" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+      <div class="cp-head">
+        <p class="cp-title" id="cp-title">함께 뛸 친구</p>
+        <button class="cp-x" id="cp-close" type="button" aria-label="닫기">✕</button>
+      </div>
+      <p class="cp-lead" id="cp-lead">톡 누르면 <b>바로</b> 그 친구로 바뀌어요</p>
+      <div class="cp-scroll">
+        <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
+        <p class="char-cap" id="char-cap"></p>
+        <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
+      </div>
+      <div class="cp-btns">
+        <button class="btn btn-primary" id="cp-pick" type="button">이 친구로 정하고 닫기</button>
+        <button class="btn btn-ghost" id="cp-detail" type="button">📊 자세히</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 2026-12-15 v90 — 시작 직후 10초 요약(움직이는 그림). 톡 누르면 바로 시작 -->
   <div class="ux-intro" id="ux-intro" hidden>
     <div class="ux-intro-card" role="dialog" aria-modal="true" aria-labelledby="ux-intro-t">
@@ -2442,6 +2554,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var elCharLockTip = document.getElementById('char-lock-tip');
   var charBox    = document.getElementById('chars');
   var charBtns   = [];
+  /* v95 — 첫 화면 캐릭터 줄 · 캐릭터 고르기 창 */
+  var cbBar      = document.getElementById('char-bar');
+  var cbCv       = document.getElementById('char-bar-cv');
+  var cbNm       = document.getElementById('char-bar-nm');
+  var cbAb       = document.getElementById('char-bar-ab');
+  var cbBtn      = document.getElementById('char-bar-btn');
+  var cpModal    = document.getElementById('char-pick');
+  var cpClose    = document.getElementById('cp-close');
+  var cpPick     = document.getElementById('cp-pick');
+  var cpDetail   = document.getElementById('cp-detail');
+  var cpLead     = document.getElementById('cp-lead');
   var whoForm    = document.getElementById('who-form');
   var whoSet     = document.getElementById('who-set');
   var whoInput   = document.getElementById('who-input');
@@ -9841,6 +9964,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function startGame(guest){
     if (!guest && !playerName){ whoWarn(); return; }
+    charPickClose();
+    closeCharSheet();
     S.guest = !!guest;
     if (S.guest){ S.best = 0; if (elBestHud) elBestHud.textContent = '0'; }   // 손님은 내 기록 없이 0부터
     if (startBar) startBar.hidden = true;
@@ -16228,7 +16353,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
     }
     if (csPick){
-      csPick.textContent = locked ? '아직 잠겨 있어요' : (C.id === charDef().id ? '지금 함께 뛰는 친구' : '이 친구로 선택');
+      csPick.textContent = locked ? '아직 잠겨 있어요' : (C.id === charDef().id ? '지금 함께 뛰는 친구 ✓' : '이 친구로 선택');
       csPick.disabled = locked;
     }
   }
@@ -16247,6 +16372,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!C || charLocked(C)) return;
     setChar(C.id);
     closeCharSheet();
+    charPickClose();          // 고르기 창에서 '자세히'로 들어온 길도 함께 닫는다
     sfx('level');
   }
 
@@ -17594,6 +17720,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     });
   })();
 
+  /* v95 — 첫 화면 캐릭터 줄 + 캐릭터 고르기 창 열기/닫기 */
+  (function(){
+    function openPick(e){
+      if (e){ e.preventDefault(); e.stopPropagation(); }
+      charPickOpen();
+    }
+    if (cbBtn) cbBtn.addEventListener('click', openPick);
+    if (cbCv) cbCv.addEventListener('click', openPick);
+    if (cbBar) cbBar.addEventListener('click', function(e){
+      if (cbBtn && (e.target === cbBtn || cbBtn.contains(e.target))) return;   // 단추가 이미 처리
+      openPick(e);
+    });
+    if (!cpModal) return;
+    cpModal.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    cpModal.addEventListener('click', function(e){ if (e.target === cpModal) charPickClose(); });
+    if (cpClose) cpClose.addEventListener('click', function(e){ e.stopPropagation(); charPickClose(); sfx('grab', true); });
+    if (cpPick)  cpPick.addEventListener('click', function(e){ e.stopPropagation(); charPickClose(); renderCharBar(true); sfx('level'); });
+    if (cpDetail) cpDetail.addEventListener('click', function(e){ e.stopPropagation(); openCharSheet(charDef().id); });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && cpOpen) charPickClose();
+    });
+  })();
+
   /* 시작은 아래 고정된 '놀이 시작' 단추로만 — 스크롤하다 잘못 시작하지 않게 */
 
   // 함께 뛸 친구 고르기 — 단추마다 그 친구를 직접 작게 그려 넣는다
@@ -17606,6 +17755,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function repaintCharThumb(id){
     var cvs = charCanvases[id], C = charById(id);
     if (cvs && C) paintCharThumb(cvs, C);
+    if (cbCv && C && id === charDef().id) paintCharThumb(cbCv, C, 44);   // 첫 화면 캐릭터 줄 그림도 같이
   }
   function drawLockIcon(g, x, y, r){
     g.save();
@@ -17621,9 +17771,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.beginPath(); g.arc(x, y + r * 0.36, r * 0.15, 0, Math.PI * 2); g.fill();
     g.restore();
   }
-  function paintCharThumb(cvs, C){
+  function paintCharThumb(cvs, C, px){
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var w = 66, h = 66;
+    var w = px || 66, h = w;
     cvs.width  = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
     cvs.style.width  = w + 'px';
@@ -17673,7 +17823,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var A = ABILITY[C.ab];
       if (lock) lockedCount++;
       b.classList.toggle('is-locked', lock);
-      b.disabled = lock;
+      /* v95 — 잠긴 친구도 눌러 볼 수 있게 둔다(누르면 여는 조건을 크게 보여 준다) */
+      b.disabled = false;
       b.setAttribute('aria-disabled', lock ? 'true' : 'false');
       var nm = b.querySelector('.nm');
       if (nm) nm.textContent = lock ? '???' : C.name;
@@ -17727,7 +17878,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       (function(btn){
         btn.addEventListener('click', function(e){
           e.stopPropagation();
-          openCharSheet(btn.getAttribute('data-char'));   // 크게 보기 + 능력치 시트
+          pickChar(btn.getAttribute('data-char'));   // v95 — 톡 하면 바로 그 친구로(잠긴 친구는 여는 조건 시트)
         });
       })(b);
     }
@@ -17746,6 +17897,78 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       charCap.innerHTML = '지금은 <b>' + c.name + '</b>' + josaWa(c.name) + ' 함께 폴짝!'
         + (A ? '<br><span class="cap-ab">' + A.icon + ' ' + A.name + '</span> — ' + A.line : '');
     }
+    renderCharBar(false);
+  }
+
+  /* ============================ v95 캐릭터 고르기 ============================
+     첫 화면 캐릭터 줄(그림·이름·특기 + ‘캐릭터 바꾸기')과 고르기 창.
+     · 전에는 캐릭터 카드 15장이 타이틀 화면 맨 아래(첫 화면 기준 y 776px)에 있어
+       화면 아래 고정 줄(🤝 친구와 실시간 대결)에 가려졌고, 그 줄을 눌러 버렸다.
+     · 이제 첫 화면에서 지금 친구가 보이고, 단추 한 번이면 고르기 창이 뜬다.
+     · 카드를 톡 하면 그 자리에서 바로 그 친구로 바뀐다(✓ 표시 · 살짝 튐 · 소리).
+     ========================================================================== */
+  var cpOpen = false;
+  function josaRo(s){
+    var t = String(s).charCodeAt(String(s).length - 1);
+    if (t >= 0xAC00 && t <= 0xD7A3) return ((t - 0xAC00) % 28 === 0) ? '로' : '으로';
+    return '로';
+  }
+  function renderCharBar(pop){
+    if (!cbBar) return;
+    var C = charDef(), A = ABILITY[C.ab];
+    if (cbCv) paintCharThumb(cbCv, C, 44);
+    if (cbNm) cbNm.textContent = C.name;
+    if (cbAb) cbAb.textContent = A ? (A.icon + ' ' + A.name) : '함께 뛸 친구';
+    if (cbBtn) cbBtn.setAttribute('aria-label', '함께 뛸 친구 바꾸기 — 지금은 ' + C.name);
+    if (pop){
+      cbBar.classList.remove('is-pop');
+      void cbBar.offsetWidth;
+      cbBar.classList.add('is-pop');
+    }
+  }
+  function renderCharPick(){
+    if (!cpModal) return;
+    showChar();                                  // 카드 표시(✓)·캡션을 지금 상태로
+    var C = charDef();
+    if (cpLead) cpLead.innerHTML = '톡 누르면 <b>바로</b> 그 친구로 바뀌어요 — 지금은 <b>' + C.name + '</b>'
+      + (lockedSecretCount() ? ' · 🔒 ' + lockedSecretCount() + '명은 조건을 채우면 열려요' : '');
+    if (cpPick) cpPick.textContent = C.name + josaRo(C.name) + ' 정하고 닫기';
+    if (cpDetail) cpDetail.textContent = '📊 자세히';
+  }
+  function lockedSecretCount(){
+    var n = 0;
+    for (var i = 0; i < CHARS.length; i++) if (charLocked(CHARS[i])) n++;
+    return n;
+  }
+  function charPickOpen(id){
+    if (!cpModal) return false;
+    cpModal.hidden = false;
+    cpOpen = true;
+    if (id && charById(id) && !charLocked(charById(id))) setChar(id);
+    renderCharPick();
+    return true;
+  }
+  function charPickClose(){
+    if (!cpModal) return;
+    cpModal.hidden = true;
+    cpOpen = false;
+  }
+  function pickChar(id){
+    var C = charById(id);
+    if (!C) return false;
+    if (charLocked(C)){ openCharSheet(C.id); sfx('grab', true); return false; }   // 잠긴 친구 — 여는 조건을 시트로 크게
+    var changed = (charDef().id !== id);
+    setChar(id);
+    renderCharPick();
+    for (var i = 0; i < charBtns.length; i++){
+      if (charBtns[i].getAttribute('data-char') !== id) continue;
+      charBtns[i].classList.remove('is-picked');
+      void charBtns[i].offsetWidth;
+      charBtns[i].classList.add('is-picked');
+    }
+    if (changed) sfx('level');
+    renderCharBar(true);
+    return changed;
   }
   function setChar(id){
     if (!charById(id)) return;
@@ -20906,6 +21129,39 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       return res;
     },
     // ---- 캐릭터 확대 시트 · 레벨업 연출 ----
+    pickerOpen: charPickOpen,
+    pickerClose: function(){ charPickClose(); return true; },
+    pickerTap: function(id){ return pickChar(id); },
+    pickerInfo: function(){
+      var C = charDef();
+      var r = cpModal ? cpModal.getBoundingClientRect() : { width: 0, height: 0, top: 0, bottom: 0 };
+      return { shown: !!(cpModal && !cpModal.hidden), current: C.id, currentName: C.name,
+               barName: cbNm ? cbNm.textContent : '', barAbility: cbAb ? cbAb.textContent : '',
+               barBtn: cbBtn ? cbBtn.getBoundingClientRect().height : 0,
+               pickLabel: cpPick ? cpPick.textContent : '',
+               cards: charBtns.length,
+               box: { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom) } };
+    },
+    pickerCards: function(){
+      return charBtns.map(function(b){
+        var r = b.getBoundingClientRect();
+        var e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return { id: b.getAttribute('data-char'), nm: b.querySelector('.nm') ? b.querySelector('.nm').textContent : '',
+                 locked: b.classList.contains('is-locked'), on: b.classList.contains('is-on'),
+                 w: Math.round(r.width), h: Math.round(r.height), y: Math.round(r.y),
+                 hit: e ? (e.id || e.className || e.tagName) : null };
+      });
+    },
+    barInfo: function(){
+      if (!cbBar) return null;
+      var r = cbBar.getBoundingClientRect();
+      var br = cbBtn ? cbBtn.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
+      var e = document.elementFromPoint(br.x + br.width / 2, br.y + br.height / 2);
+      return { name: cbNm ? cbNm.textContent : '', ab: cbAb ? cbAb.textContent : '',
+               rect: { y: Math.round(r.y), h: Math.round(r.height) },
+               btn: { y: Math.round(br.y), h: Math.round(br.height), w: Math.round(br.width) },
+               btnHit: e ? (e.id || e.className || e.tagName) : null };
+    },
     sheetOpen: function(id){ openCharSheet(id || charDef().id); return charSheet && !charSheet.hidden; },
     sheetInfo: function(){
       return { shown: !!(charSheet && !charSheet.hidden), id: sheetId,

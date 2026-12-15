@@ -6686,6 +6686,235 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     final: foeFinal
   };
 
+  /* =========================================================================
+     3D 보스 스프라이트 (2026-12-15)
+     고퀄리티 3D 다크 판타지 보스 10종(_boss3d/boss_01~10.png)을 결투 무대에 그린다.
+     투명 배경 PNG라 뒤에 깔린 오라·어둠 연기·룬 마법진이 그림 사이로 비친다.
+       f   = 그림 파일 이름
+       asp = 그림의 가로/세로 비율
+       hr  = 결투 키(hU) 대비 그림 높이
+       box = 그림 안에서 그림이 실제로 차지하는 영역 [왼,위,오른,아래] (픽셀)
+       px  = 그림 한 변(픽셀)
+     판정·HP·데미지·코인·방해모드와는 아무 상관이 없는 '그림' 값이다.
+     ========================================================================= */
+  var BOSS3D = {
+    slime : { f:'boss_01', asp:1.13, hr:0.84, box:[12,39,500,472], px:512 },
+    bat   : { f:'boss_02', asp:1.28, hr:0.74, box:[12,64,500,448], px:512 },
+    mush  : { f:'boss_03', asp:0.62, hr:0.95, box:[104,12,407,500], px:512 },
+    scorp : { f:'boss_04', asp:0.66, hr:0.95, box:[95,12,417,500], px:512 },
+    knight: { f:'boss_05', asp:0.60, hr:0.95, box:[109,12,403,500], px:512 },
+    golem : { f:'boss_06', asp:0.63, hr:0.95, box:[101,12,411,500], px:512 },
+    mage  : { f:'boss_07', asp:0.62, hr:0.95, box:[104,12,408,500], px:512 },
+    ice   : { f:'boss_08', asp:0.65, hr:0.95, box:[97,12,415,500], px:512 },
+    dragon: { f:'boss_09', asp:1.08, hr:0.88, box:[12,29,500,483], px:512 },
+    // 최종보스는 그림이 크고(640) 결투 키도 1.52배라 다른 보스보다 1.4~1.5배 웅장하다
+    final : { f:'boss_10', asp:0.85, hr:0.94, box:[61,17,578,624], px:640 }
+  };
+  var boss3dImg = {}, boss3dRed = {};
+  function boss3dLoad(){
+    for (var k in BOSS3D){ if (BOSS3D.hasOwnProperty(k)) boss3dGet(k); }
+  }
+  // 그림 하나를 (처음 한 번만) 받아 둔다 — 아직 안 왔으면 null
+  function boss3dGet(id){
+    var sp = BOSS3D[id];
+    if (!sp) return null;
+    var im = boss3dImg[id];
+    if (!im){
+      im = new Image();
+      im.onload = function(){ try { boss3dRed[id] = boss3dRedCopy(im); } catch(e){} };
+      im.src = '_boss3d/' + sp.f + '.png';
+      boss3dImg[id] = im;
+    }
+    return (im.complete && im.naturalWidth) ? im : null;
+  }
+  // 피격 붉은 섬광 — 그림 모양 그대로 붉게 물들인 사본(그림 밖은 칠하지 않는다)
+  function boss3dRedCopy(im){
+    var c = document.createElement('canvas');
+    c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var g = c.getContext('2d');
+    g.drawImage(im, 0, 0);
+    g.globalCompositeOperation = 'source-atop';
+    g.fillStyle = 'rgba(255,46,66,0.95)';
+    g.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  // 단위 공간(발 y=0, 키 1)에 그림을 그린다 — 그림 비율은 그대로, 높이만 hr에 맞춘다
+  function boss3dPaint(g, id, sp, im, hurt){
+    var imgW = im.naturalWidth, imgH = im.naturalHeight;
+    var box = sp.box;
+    var sc = sp.hr / (box[3] - box[1]);               // 그림 1px → 단위 길이(1 = 결투 키)
+    var w = imgW * sc, h = imgH * sc;
+    var x = -((box[0] + box[2]) / 2) * sc;            // 그림 가로 가운데를 발 중심에
+    var y = -box[3] * sc;                             // 그림 아래 끝을 발(y=0)에
+    g.drawImage(im, x, y, w, h);
+    var red = boss3dRed[id];
+    if (hurt > 0 && red){
+      g.save();
+      g.globalAlpha = Math.min(0.70, hurt * 0.85);
+      g.drawImage(red, x, y, w, h);
+      g.restore();
+    }
+  }
+  /* 최종보스 「별을 삼킨 마왕」 전용 배경 — 3D 스프라이트 뒤로 깔린다.
+     빛기둥·겹겹 회전 마법진·퍼지는 빛 고리·궤도 행성·번개 오라 (기존 연출 그대로) */
+  function bossFinalSky(g, t, o){
+    var tg = o.tele || 0;
+    var i, a, px, py;
+    // 아래로 퍼지는 빛기둥 — 왕좌의 빛
+    var beam = g.createLinearGradient(0, -1.30, 0, 0.16);
+    beam.addColorStop(0, 'rgba(255,236,170,0)');
+    beam.addColorStop(0.42, 'rgba(214,172,255,' + (0.30 + tg * 0.16).toFixed(2) + ')');
+    beam.addColorStop(1, 'rgba(140,90,240,0)');
+    g.fillStyle = beam;
+    g.beginPath();
+    g.moveTo(-0.34, 0.16); g.lineTo(-0.58, -1.30); g.lineTo(0.58, -1.30); g.lineTo(0.34, 0.16);
+    g.closePath(); g.fill();
+    // 겹겹이 회전하는 마법진 4겹
+    for (var c = 0; c < 4; c++){
+      var ry = -0.30 - c * 0.10;
+      var rx = 0.80 - c * 0.09;
+      var spin = t * (0.50 - c * 0.10) * (c % 2 ? -1 : 1);
+      g.save();
+      g.translate(0, ry);
+      g.rotate(Math.sin(t * 0.4 + c) * 0.05);
+      g.strokeStyle = c === 0 ? 'rgba(255,214,120,.85)' : (c === 1 ? 'rgba(200,160,255,.80)' : 'rgba(255,248,214,.90)');
+      g.lineWidth = 0.010;
+      g.beginPath(); g.ellipse(0, 0, rx, rx * 0.40, 0, 0, Math.PI * 2); g.stroke();
+      for (i = 0; i < 16; i++){
+        a = spin + i * (Math.PI * 2 / 16);
+        px = Math.cos(a) * rx; py = Math.sin(a) * rx * 0.40;
+        g.save();
+        g.translate(px, py);
+        g.rotate(a);
+        g.fillStyle = 'rgba(255,244,196,.98)';
+        g.fillRect(-0.011, -0.011, 0.022, 0.022);
+        g.restore();
+      }
+      g.restore();
+    }
+    // 한 번씩 퍼지는 빛의 고리
+    var ring = (t * 0.62) % 1;
+    g.save();
+    g.globalAlpha = 0.55 * (1 - ring);
+    g.strokeStyle = '#ffe9a8';
+    g.lineWidth = 0.011;
+    g.beginPath(); g.ellipse(0, -0.34, 0.26 + ring * 0.56, (0.26 + ring * 0.56) * 0.40, 0, 0, Math.PI * 2); g.stroke();
+    g.restore();
+    // 궤도를 도는 별 조각과 행성 — 그림 양옆으로 보이게 조금 크게 돈다
+    for (i = 0; i < 5; i++){
+      var orbA = t * (0.40 + i * 0.06) * (i % 2 ? -1 : 1) + i * 1.26;
+      var orbR = 0.62 + i * 0.10;
+      var ox = Math.cos(orbA) * orbR;
+      var oy = -0.44 + Math.sin(orbA) * orbR * 0.34;
+      var orad = 0.028 + (i % 3) * 0.016;
+      foeGlow(g, ox, oy, orad * 4.2, i % 2 ? '255,214,120' : '196,150,255', 0.30);
+      g.fillStyle = i % 2 ? '#fff3c4' : '#e6d4ff';
+      g.beginPath(); g.arc(ox, oy, orad, 0, Math.PI * 2); g.fill();
+      if (i === 2 || i === 4){
+        g.strokeStyle = 'rgba(255,232,170,.55)';
+        g.lineWidth = 0.008;
+        g.beginPath(); g.ellipse(ox, oy, orad * 2.1, orad * 0.66, 0.5, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    // 번개 오라 — 그림 뒤에서 지지직
+    var flick = Math.sin(t * 21) + Math.sin(t * 7.3);
+    if (tg > 0 || flick > 1.05){
+      g.save();
+      g.strokeStyle = 'rgba(255,252,226,' + (0.75 + tg * 0.25).toFixed(2) + ')';
+      g.lineWidth = 0.015;
+      g.lineJoin = 'round';
+      g.shadowColor = 'rgba(200,150,255,.9)';
+      g.shadowBlur = 0.10;
+      for (i = 0; i < 3; i++){
+        var bx = i === 0 ? -0.60 : (i === 1 ? 0.58 : -0.36);
+        var by = -0.22 - i * 0.18;
+        var d = i === 0 ? 1 : -1;
+        g.beginPath();
+        g.moveTo(bx, by);
+        g.lineTo(bx + 0.06 * d, by - 0.15);
+        g.lineTo(bx - 0.05 * d, by - 0.29);
+        g.lineTo(bx + 0.07 * d, by - 0.46);
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
+  // 최종보스 — 3D 마왕 앞으로 흩날리는 별가루
+  function bossFinalDust(g, t){
+    var i, a, rr, px, py;
+    for (i = 0; i < 16; i++){
+      a = t * (0.6 + (i % 4) * 0.08) + i * 0.449;
+      rr = 0.60 + 0.09 * Math.sin(t * 1.6 + i);
+      px = Math.cos(a) * rr;
+      py = -0.44 + Math.sin(a) * rr * 0.55;
+      g.save();
+      g.globalAlpha = 0.45 + 0.45 * Math.sin(t * 3 + i * 1.3);
+      g.fillStyle = (i % 3 === 0) ? '#fff2b8' : '#e6d4ff';
+      g.beginPath(); g.arc(px, py, 0.011 + (i % 3) * 0.005, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+  }
+  // 3D 보스 타격 — 앞(플레이어 쪽)으로 그어지는 참격 날과 바닥 충격파
+  function boss3dStrike(g, cx, gy, m, k, aura){
+    var ar = hexRgb(aura || '#c07bff');
+    var px = cx - m.h * 0.26, py = gy - m.h * 0.40;
+    var R = m.h * (0.44 + 0.14 * (1 - k));
+    var a0 = Math.PI * 0.60, a1 = Math.PI * 1.40;
+    // 참격 — 얇고 날카로운 날(색 번짐 + 흰 심)
+    g.save();
+    g.lineCap = 'round';
+    g.globalAlpha = 0.72 * k;
+    g.strokeStyle = 'rgba(' + ar[0] + ',' + ar[1] + ',' + ar[2] + ',.95)';
+    g.lineWidth = Math.max(2, m.h * 0.030 * k + 1.4);
+    g.beginPath(); g.arc(px, py, R, a0, a1); g.stroke();
+    g.globalAlpha = 0.98 * k;
+    g.strokeStyle = 'rgba(255,255,250,.99)';
+    g.lineWidth = Math.max(1.6, m.h * 0.013 * k + 1);
+    g.beginPath(); g.arc(px, py, R * 0.995, a0 + 0.05, a1 - 0.05); g.stroke();
+    // 날이 지나간 자리 — 바깥으로 짧게 뻗는 빛가닥
+    g.strokeStyle = 'rgba(255,255,255,.90)';
+    for (var b = 0; b < 5; b++){
+      var ba = a0 + (a1 - a0) * (0.12 + b * 0.19);
+      var bx = px + Math.cos(ba) * R, by = py + Math.sin(ba) * R;
+      var bl = m.h * (0.10 + 0.12 * ((b % 3) / 2)) * (0.4 + 0.6 * k);
+      g.globalAlpha = 0.55 * k;
+      g.lineWidth = Math.max(1.2, m.h * 0.008);
+      g.beginPath();
+      g.moveTo(bx, by);
+      g.lineTo(bx + Math.cos(ba) * bl, by + Math.sin(ba) * bl);
+      g.stroke();
+    }
+    g.restore();
+    // 바닥 충격파 — 발밑에서 퍼지는 고리
+    var q = 1 - k;
+    g.save();
+    g.globalAlpha = 0.55 * k;
+    g.strokeStyle = 'rgba(' + ar[0] + ',' + ar[1] + ',' + ar[2] + ',.92)';
+    g.lineWidth = Math.max(2, m.h * 0.020);
+    g.beginPath();
+    g.ellipse(cx - m.h * 0.08, gy + 3, m.h * (0.30 + 0.46 * q), m.h * (0.075 + 0.12 * q), 0, 0, Math.PI * 2);
+    g.stroke();
+    g.globalAlpha = 0.42 * k;
+    g.strokeStyle = 'rgba(255,244,220,.85)';
+    g.lineWidth = Math.max(1.4, m.h * 0.011);
+    g.beginPath();
+    g.ellipse(cx - m.h * 0.08, gy + 3, m.h * (0.20 + 0.34 * q), m.h * (0.050 + 0.09 * q), 0, 0, Math.PI * 2);
+    g.stroke();
+    // 앞쪽으로 튀는 불티
+    for (var s = 0; s < 6; s++){
+      var sa = Math.PI * (0.78 + s * 0.075) + (1 - k) * 0.5;
+      var sd = m.h * (0.28 + 0.52 * q) * (0.7 + (s % 3) * 0.2);
+      g.globalAlpha = 0.75 * k;
+      g.fillStyle = s % 2 ? '#fff6d8' : 'rgba(' + ar[0] + ',' + ar[1] + ',' + ar[2] + ',.95)';
+      g.beginPath();
+      g.arc(cx - m.h * 0.08 + Math.cos(sa) * sd, gy - m.h * 0.12 + Math.sin(sa) * sd * 0.55,
+            Math.max(1.4, m.h * 0.014 * k), 0, Math.PI * 2);
+      g.fill();
+    }
+    g.restore();
+  }
+  boss3dLoad();
+
   /* ---------- 등장·피격·승리 연출 + 말풍선 ---------- */
   function drawBoss(th){
     var B = S.boss;
@@ -6701,6 +6930,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var lungeY = B.monLunge > 0 ? -Math.sin((1 - B.monLunge / 0.5) * Math.PI) * m.h * 0.30 : 0;
     var cx = m.cx + shake + kb - lunge;
     var gy = m.gy + bob + lungeY;
+
+    // 몸짓 값 — 예고(wind) → 타격(strike) → 피격(hurt) 세 값을 그림이 함께 쓴다
+    // (판정·HP는 건드리지 않고 그림만 움직인다)
+    var tg = B.tele ? Math.min(1, B.tele.t / 0.18) : 0;
+    var windV = (B.tele && B.phase === 'fight') ? Math.min(1, B.tele.t / Math.max(0.001, B.tele.dur)) : 0;
+    var strikeV = B.monLunge > 0 ? Math.sin((1 - B.monLunge / 0.5) * Math.PI) : 0;
+    var o = { hurt: B.monHurt / 0.26, tele: tg, phase: B.phase, win: B.winT,
+              c1: B.def.c1, c2: B.def.c2, aura: B.def.aura,
+              wind: windV, strike: strikeV, t2: t, atk: B.def.atk };
+    var bsp = BOSS3D[B.def.id] || null;
+    var bimg = bsp ? boss3dGet(B.def.id) : null;
 
     // 바닥 그림자
     ctx.save();
@@ -6763,6 +7003,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.restore();
     }
 
+    // 최종보스 — 3D 마왕 뒤로 펼쳐지는 별을 삼킨 우주·성좌 배경
+    // (빛기둥·4겹 회전 마법진·퍼지는 빛 고리·궤도 행성·번개는 그대로 살린다)
+    if (B.def.id === 'final' && bimg){
+      ctx.save();
+      ctx.translate(cx, gy);
+      ctx.scale(m.h, m.h);
+      bossFinalSky(ctx, t, o);
+      ctx.restore();
+    }
+
     // 몬스터 본체 — 단위 공간(발 y=0, 키 1)
     ctx.save();
     ctx.translate(cx, gy);
@@ -6784,17 +7034,47 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var br = 1 + 0.018 * Math.sin(t * 1.7);            // 숨쉬기 — 그림만
     ctx.scale(m.h * br, m.h * (2 - br));
-    var fn = FOE_DRAW[B.def.id] || foeSlime;
-    var tg = B.tele ? Math.min(1, B.tele.t / 0.18) : 0;
-    // 사지 액션 — 예고(wind) → 타격(strike) → 피격(hurt) 세 값을 몬스터 그림이 함께 쓴다
-    var windV = (B.tele && B.phase === 'fight') ? Math.min(1, B.tele.t / Math.max(0.001, B.tele.dur)) : 0;
-    var strikeV = B.monLunge > 0 ? Math.sin((1 - B.monLunge / 0.5) * Math.PI) : 0;
-    var o = { hurt: B.monHurt / 0.26, tele: tg, phase: B.phase, win: B.winT,
-              c1: B.def.c1, c2: B.def.c2, aura: B.def.aura,
-              wind: windV, strike: strikeV, t2: t, atk: B.def.atk };
-    fn(ctx, t, o);
+    // 3D 스프라이트의 몸짓 — 예고엔 들썩이며 앞으로 기울고, 내리칠 땐 더 크게 숙이며,
+    // 맞으면 뒤로 젖혀진다. 2D 벡터 팔 대신 그림 자체의 기울기·잔상·충격파로 속도를 낸다.
+    var lean = -(windV * 0.085 + strikeV * 0.150) + (o.hurt > 0 ? o.hurt * 0.085 : 0)
+               + Math.sin(t * 0.85) * 0.008;
+    if (bimg){
+      // 예고 — 들썩이며 앞으로 기울고 몸집이 살짝 부풀어 오른다
+      ctx.translate(Math.sin(t * 46) * 0.005 * windV, -0.045 * windV);
+      ctx.rotate(lean);
+      if (windV > 0) ctx.scale(1 + 0.014 * windV, 1 + 0.010 * windV);
+      // 내리치는 순간의 잔상 — 뒤쪽으로 두 겹
+      if (strikeV > 0.05){
+        ctx.save();
+        ctx.globalAlpha = 0.10 * strikeV;
+        ctx.translate(0.095, 0);
+        boss3dPaint(ctx, B.def.id, bsp, bimg, 0);
+        ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = 0.17 * strikeV;
+        ctx.translate(0.048, 0);
+        boss3dPaint(ctx, B.def.id, bsp, bimg, 0);
+        ctx.restore();
+      }
+      boss3dPaint(ctx, B.def.id, bsp, bimg, o.hurt);
+    } else {
+      // 그림이 아직 오지 않았으면 예전 도형으로 그려 게임은 그대로 진행된다
+      var fn = FOE_DRAW[B.def.id] || foeSlime;
+      fn(ctx, t, o);
+    }
     foeHurt(ctx, o);
     ctx.restore();
+
+    // 최종보스 — 3D 마왕 앞으로 흩날리는 별가루
+    if (B.def.id === 'final' && bimg){
+      ctx.save();
+      ctx.translate(cx, gy);
+      ctx.scale(m.h, m.h);
+      bossFinalDust(ctx, t);
+      ctx.restore();
+    }
+    // 3D 보스 타격 — 내리치는 참격 날과 바닥 충격파
+    if (bimg && strikeV > 0.03) boss3dStrike(ctx, cx, gy, m, strikeV, B.def.aura);
 
     // 숨쉬기 — 몬스터가 살아 숨쉬는 느낌(그림만, 판정은 그대로)
     // (본체는 위에서 이미 그렸고, 여기서는 예고 시 붉은 차원 링을 수렴시킨다)
@@ -17512,6 +17792,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                tele: document.body.classList.contains('tele-on') };
     },
     foeTable: function(){ return DUEL_FOES.map(function(f){ return f.id + ':' + f.hp + '/' + f.coin; }); },
+    // 3D 보스 그림 로딩 상태 — 그림이 다 왔는지, 그린 크기가 맞는지 확인용
+    boss3d: function(){
+      var out = {};
+      for (var k in BOSS3D){
+        if (!BOSS3D.hasOwnProperty(k)) continue;
+        var im = boss3dImg[k];
+        out[k] = { f: BOSS3D[k].f, ok: !!(im && im.complete && im.naturalWidth),
+                   w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0,
+                   red: !!boss3dRed[k], asp: BOSS3D[k].asp, hr: BOSS3D[k].hr };
+      }
+      return out;
+    },
+    bossSpot: function(){ if (!S.boss) return null; var m = duelMonSpot();
+      return { cx: +m.cx.toFixed(1), gy: +m.gy.toFixed(1), h: +m.h.toFixed(1), heroX: +m.heroX.toFixed(1),
+               id: S.boss.def.id, phase: S.boss.phase, wind: S.boss.tele ? +S.boss.tele.t.toFixed(2) : 0 };
+    },
     levelStep: function(){ return LEVEL_STEP; },
     fineLevels: function(){ return FINE_LEVELS; },
     // 원하는 층에서 바로 시작(검사용) — reset 뒤 놀이 상태로 만든다

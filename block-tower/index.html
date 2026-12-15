@@ -1786,6 +1786,50 @@
   .duel-hint b{color:#ffd76e}
   .duel-hint .dh-good{color:#8fe8c8}
   .duel-hint .dh-bad{color:#ff9ecb}
+
+  /* ===== v94 오프닝 영상 — 첫 화면 전체 화면 인트로 · 🎬 오프닝 다시 보기 ===== */
+  .opening-btn{
+    display:block;margin:-2px 2px 9px auto;border:0;cursor:pointer;
+    padding:6px 12px 7px;border-radius:999px;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:12.5px;letter-spacing:-.2px;color:#fff;
+    background:linear-gradient(180deg,#9a7ae0,#7554c0);
+    box-shadow:0 3px 10px rgba(110,70,170,.30), inset 0 0 0 1.3px rgba(255,255,255,.28);
+    transition:transform .1s ease;
+  }
+  .opening-btn:active{transform:scale(.96)}
+  @media (prefers-color-scheme: dark){ .opening-btn{background:linear-gradient(180deg,#8a6ad4,#66459f)} }
+
+  #opening{position:fixed;inset:0;z-index:150;background:#07040f;overflow:hidden}
+  #opening video{position:absolute;inset:0;z-index:1;display:block;width:100%;height:100%;object-fit:contain;background:#07040f}
+  .op-stills{position:absolute;inset:0;z-index:1;background:#07040f}
+  .op-stills[hidden]{display:none}
+  .op-stills::after{content:'';position:absolute;left:0;right:0;bottom:0;height:44%;pointer-events:none;
+    background:linear-gradient(to top, rgba(6,2,14,.74), rgba(6,2,14,0))}
+  .op-slide{position:absolute;inset:0;opacity:0;transition:opacity .6s ease}
+  .op-slide.on{opacity:1}
+  .op-slide img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 2.6s linear}
+  .op-slide.on img{transform:scale(1.13)}
+  .op-skip{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:5;cursor:pointer;
+    border:0;border-radius:999px;padding:9px 15px;
+    font-family:Jua,Pretendard,sans-serif;font-size:13px;color:#fff;
+    background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);
+  }
+  .op-mute{
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:118px;z-index:5;cursor:pointer;
+    width:38px;height:38px;border:0;border-radius:999px;font-size:15px;line-height:1;color:#fff;
+    background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);
+  }
+  .op-skip:active,.op-mute:active{transform:scale(.95)}
+  .op-cap{
+    position:absolute;left:0;right:0;bottom:13%;z-index:4;padding:0 22px;text-align:center;pointer-events:none;
+    font-family:Jua,Pretendard,sans-serif;opacity:0;transition:opacity .55s ease;
+  }
+  .op-cap.on{opacity:1}
+  .op-cap b{display:block;font-size:10px;font-weight:800;letter-spacing:.34em;color:#e7c176}
+  .op-cap span{display:block;margin-top:7px;font-size:25px;line-height:1.35;color:#fff;
+    text-shadow:0 3px 0 rgba(0,0,0,.45), 0 12px 30px rgba(0,0,0,.85)}
+  .op-fade{position:absolute;inset:0;z-index:6;background:#000;opacity:0;transition:opacity .3s ease;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1871,6 +1915,7 @@
       <canvas class="illo" id="title-illo" width="440" height="320" aria-hidden="true"></canvas>
       <h1 class="title">블록타워 게임</h1>
       <p class="sub sub--big">블록 오면 톡!</p>
+      <button id="btn-opening" class="opening-btn" type="button" aria-label="오프닝 영상 다시 보기">🎬 오프닝</button>
       <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 바로 시작</button>
       <div class="demo" aria-hidden="true">
         <span class="demo-bun">🥟</span>
@@ -19493,6 +19538,124 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
 
   /* ===========================================================================
+     2026-12-16 v94 · 오프닝 영상 — 첫 화면 전체 화면 인트로 + 🎬 오프닝 다시 보기
+     ---------------------------------------------------------------------------
+     · 웹(GitHub Pages): opening-intro.mp4(12초 · 블록 쌓기 → 결투)를 음소거로
+       자동재생하고, 🔇/🔊 단추로 소리를 켜고 끌 수 있다
+     · 미니앱: 폴더 올리기에서 .mp4 가 빠져 영상이 안 뜨므로, 같은 장면의
+       키어트 2컷(opening-still-stack → opening-still-duel)을 천천히 밀어 넣으며
+       3.6초 보여 주고 타이틀로 넘긴다(자막 '별을 삼킨 마왕, 그리고 작은 모험')
+     · 건너뛰기 ⏭️ · 영상이 끝나면 → 타이틀 화면 / 세션 첫 진입에 한 번만 자동
+     ========================================================================= */
+  var OPEN_SESSION_KEY = KEY_PREFIX + 'openingShown';
+  var OPEN_VIDEO = 'opening-intro.mp4';
+  var OPEN_STILLS = ['opening-still-stack.png', 'opening-still-duel.png'];
+  var openingEl = null;
+
+  function openingSeen(){
+    try { return sessionStorage.getItem(OPEN_SESSION_KEY) === '1'; } catch(e){ return false; }
+  }
+  function openingMarkSeen(){
+    try { sessionStorage.setItem(OPEN_SESSION_KEY, '1'); } catch(e){}
+  }
+
+  function openingClose(ov, v){
+    if (!ov || ov.getAttribute('data-done') === '1') return;
+    ov.setAttribute('data-done', '1');
+    if (v){ try { v.pause(); } catch(e){} }
+    var fd = ov.querySelector('.op-fade');
+    if (fd) fd.style.opacity = 1;
+    if (openingEl === ov) openingEl = null;
+    setTimeout(function(){ if (ov.parentNode) ov.parentNode.removeChild(ov); }, 330);
+  }
+
+  function openingOpen(){
+    if (openingEl) return openingEl;
+    openingMarkSeen();
+
+    var ov = document.createElement('div');
+    ov.id = 'opening';
+
+    var v = document.createElement('video');
+    v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('preload', 'auto'); v.setAttribute('muted', '');
+    v.muted = true;
+    v.src = OPEN_VIDEO;
+
+    var stills = document.createElement('div');
+    stills.className = 'op-stills'; stills.hidden = true;
+    var slides = [];
+    for (var si = 0; si < OPEN_STILLS.length; si++){
+      var sl = document.createElement('div'); sl.className = 'op-slide';
+      var im = document.createElement('img'); im.alt = ''; im.src = OPEN_STILLS[si];
+      sl.appendChild(im); stills.appendChild(sl); slides.push(sl);
+    }
+
+    var cap = document.createElement('div');
+    cap.className = 'op-cap';
+    cap.innerHTML = '<b>PROLOGUE</b><span>별을 삼킨 마왕, 그리고 작은 모험</span>';
+
+    var mute = document.createElement('button');
+    mute.className = 'op-mute'; mute.type = 'button';
+    mute.textContent = '🔇'; mute.setAttribute('aria-label', '소리 켜기');
+
+    var skip = document.createElement('button');
+    skip.className = 'op-skip'; skip.type = 'button';
+    skip.textContent = '건너뛰기 ⏭️';
+
+    var fd = document.createElement('div'); fd.className = 'op-fade';
+
+    ov.appendChild(v); ov.appendChild(stills); ov.appendChild(cap);
+    ov.appendChild(mute); ov.appendChild(skip); ov.appendChild(fd);
+    document.body.appendChild(ov);
+    openingEl = ov;
+
+    var timers = [], ended = false, fell = false;
+    function later(ms, fn){ timers.push(setTimeout(fn, ms)); }
+    function clearTimers(){ for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]); timers.length = 0; }
+    function finish(why){ if (ended) return; ended = true; clearTimers(); openingClose(ov, v); }
+
+    skip.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); finish('skip'); });
+    mute.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      v.muted = !v.muted;
+      mute.textContent = v.muted ? '🔇' : '🔊';
+      mute.setAttribute('aria-label', v.muted ? '소리 켜기' : '소리 끄기');
+      if (!v.muted){ try { v.play(); } catch(err){} }
+    });
+    v.addEventListener('ended', function(){ finish('end'); });
+
+    /* 영상이 없거나(미니앱) 못 트는 곳 — 키어트 2컷을 1.9초·1.7초로 겹쳐 넘긴다 */
+    function fallback(){
+      if (ended || fell) return;
+      fell = true;
+      clearTimers();
+      try { v.pause(); } catch(e){}
+      v.style.display = 'none';
+      mute.style.display = 'none';
+      stills.hidden = false;
+      cap.classList.add('on');
+      slides[0].classList.add('on');
+      later(1900, function(){ slides[1].classList.add('on'); });
+      later(3600, function(){ finish('stills'); });
+    }
+    v.addEventListener('error', fallback);
+    try {
+      var pr = v.play();
+      if (pr && typeof pr.catch === 'function') pr.catch(function(){ fallback(); });
+    } catch(e){ fallback(); }
+    later(4000, function(){ if (!ended && !fell && v.readyState < 2) fallback(); });
+    return ov;
+  }
+
+  var btnOpening = document.getElementById('btn-opening');
+  if (btnOpening) btnOpening.addEventListener('click', function(e){
+    e.preventDefault(); e.stopPropagation(); openingOpen();
+  });
+  if (!openingSeen()) openingOpen();      /* 페이지에 처음 들어왔을 때 한 번 자동 재생 */
+
+
+  /* ===========================================================================
      2026-12-16 v93 · 실시간 시네마틱 액션 결투 (+ 10레벨 3D 인트로 영상)
      ---------------------------------------------------------------------------
      판정·HP·데미지·코인·보상·레벨업·저장 규칙은 그대로 두고 '보이는 연출'만 얹는다.
@@ -19502,6 +19665,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
          완벽 방어 반격 빛줄기 · 보스 격파 폭발 — 모두 실시간(플레이 그대로)
        · 조작 단추는 띠 위로 올려 절대 가리지 않는다
        · 10레벨(1000층) 최종보스는 3D 인트로 영상(boss10-intro.mp4)을 먼저 튼다
+     · 2026-12-16 v94 — 첫 화면 오프닝 영상(opening-intro.mp4 / 미니앱은 키어트 2컷)
      ========================================================================= */
   var CINE = (function(){
     var on = false, frozen = false, videoOn = false, did = false;

@@ -16885,7 +16885,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 3D 스프라이트 — 발밑 y=0, 키 130 기준에 맞춰 그린다
   function drawSpritePet(g, C, im){
-    var hh = (C.secret ? 158 : 130) * (C.sprScale || 1);   // 비밀 캐릭터는 더 크게
+    var hh = (C.secret ? 188 : 130) * (C.sprScale || 1);   // 비밀 캐릭터는 더 크게
     var ww = hh * (im.width / im.height) * (C.sprW || 1);
     g.drawImage(im, -ww / 2, -hh, ww, hh);
   }
@@ -17342,7 +17342,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (heroR) drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리
     if (!S.rigOnly) paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1);   // rigOnly — 사지 검사용
     if (heroR) drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹)
-    drawHat(ctx, wig, C);
+    if (!C.secret) drawHat(ctx, wig, C);   // 비밀 캐릭터는 산타모 없이
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
     evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
     drawUpgFront(ctx, U, C);
@@ -18313,11 +18313,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     g.save();
-    var s = h / (C.secret ? 166 : hatTopUnit(C));   // 비밀 캐릭터 전신(158)이 머리까지 안 잘리게
+    var s = h / (C.secret ? 196 : hatTopUnit(C));   // 비밀 캐릭터 전신(188)이 머리까지 안 잘리게
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     paintPet(g, C, 0, 1);
-    drawHat(g, 0, C);
+    if (!C.secret) drawHat(g, 0, C);
     g.restore();
     if (charLocked(C)){
       // 실루엣 — 누구인지 모르게 어둡게 덮고 물음표만 남긴다

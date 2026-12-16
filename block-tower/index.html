@@ -2844,7 +2844,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 1000층(10레벨 끝)에서 최고 속도에 닿는다.
      2026-12-13 보완: 첫 1~5층은 시작 버퍼 — 0.6x·0.72x·0.84x·0.93x·1.0x 로
      천천히 들어와 첫 판에 바로 죽지 않게 한다(6층부터는 원래 속도). */
-  var WARM_SPD = [0.60, 0.72, 0.84, 0.93, 1.0];
+  var WARM_SPD = [0.88, 0.94, 0.98, 1.0, 1.0];   // 첫 블록이 너무 느리면 타이밍이 안 맞아 오히려 어렵다
   function speedAtFloor(n){
     var d = diff();
     var span = FINE_LEVELS * LEVEL_STEP;                      // 1000 — 1~10레벨 전체 층수
@@ -10199,7 +10199,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (hazOn() && S.haz.id === 'mini') w *= hazWidthMul();   // 미니 블록 — 계단 폭이 살짝 좁아진다
     var dir = (S.level % 2 === 0) ? 1 : -1;
     var speed = speedAtFloor(S.level + 1);                    // 레벨이 올라가도 층마다 조금씩만 빨라진다
-    if (S.level === 0) speed *= 0.58;                         // ① 첫 계단은 일부러 천천히 — 손맛 각인
+    if (S.level === 0) speed *= 0.95;                         // ① 첫 계단은 일부러 천천히 — 손맛 각인
     // (예전의 6~10층 '스피드 업'은 없앴다 — 갑자기 연속으로 빨라져 불공평했다)
     var cam = S.camXTarget;
     var goldBonus = (S.goldBonus > 0);                        // 황금 축제 뒤 — 금빛 블록이 이어진다
@@ -10229,7 +10229,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               ? randBlockKind() : dessertKindForLevel(levelOf(S.level + 1)),
       shape: blockShapeForFloor(S.level + 1),
       seed: Math.random() * Math.PI * 2,
-      hold: (S.level === 0) ? 1.6 : 0,   // 첫 계단 — 1.6초 기다렸다가 천천히 들어온다
+      hold: (S.level === 0) ? 0.7 : 0,   // 첫 계단 — 1.6초 기다렸다가 천천히 들어온다
       gold: goldNext || goldBonus || (S.level >= 5 && Math.random() < (S.mission && S.mission.def.id === 'gold' && !S.mission.done ? 0.38 : 0.12)),   // 가끔 황금 블록(황금 미션 중엔 자주)
       goldX2: coinX2,
       shield: S.level >= 8 && Math.random() < 0.10,         // 가끔 방어 블록

@@ -16285,7 +16285,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       line:'rgba(214,120,160,.5)', body:['#ffe6f1','#ffb6d4','#f278ac'], head:'#ffe6f1',
       belly:'rgba(255,255,255,.45)', cheek:'rgba(255,90,140,.35)', paw:'#ffc9de',
       nose:'#d94f86', ink:'#5c2340', earIn:'rgba(255,205,225,.9)', tail:'#ffc9de' },
-    { id:'snow', name:'눈사람', form:'snow', spr:0, ab:'snowBall',
+    { id:'snow', name:'혹한의 서리여왕', form:'snow', spr:0, ab:'snowBall',
       secret:{ cond:'missions', n:5, hint:'미션을 5번 성공하면 열려요' },
       line:'rgba(150,180,210,.5)', body:['#ffffff','#eef4fb','#d8e4f0'], head:'#ffffff',
       belly:'rgba(255,255,255,.7)', cheek:'rgba(255,140,160,.35)', paw:'#f6faff',
@@ -16878,6 +16878,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       })(id);
     }
   }
+  // 비밀 캐릭터 — 다크 판타지 보스 완성형 그림으로 교체
+  var SECRET_IMG = { gold:1, dragon:1, kong:1, snow:1, burger:1, astra:1, solaris:1, abyssdragon:1 };
+  function loadSecretSprites(){
+    for (var id in SECRET_IMG){
+      (function(key){
+        var im = new Image();
+        im.onload = function(){ sprites[key] = im; repaintCharThumb(key); };
+        im.onerror = function(){};
+        im.src = 'secret/' + key + '.jpg';
+      })(id);
+    }
+  }
   var candySprite = null;                   // 작은 선물 사탕 그림
   function loadCandySprite(){
     if (!CANDY_DATA) return;
@@ -16890,6 +16902,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function drawSpritePet(g, C, im){
     var hh = 130 * (C.sprScale || 1);
     var ww = hh * (im.width / im.height) * (C.sprW || 1);
+    if (C.secret){
+      g.save();
+      roundRect(g, -ww / 2, -hh, ww, hh, 18);
+      g.clip();
+      g.drawImage(im, -ww / 2, -hh, ww, hh);
+      g.restore();
+      g.strokeStyle = (typeof BOSS_GLOW !== 'undefined' && BOSS_GLOW[C.id]) || '#c084fc';
+      g.lineWidth = 2.4;
+      roundRect(g, -ww / 2, -hh, ww, hh, 18);
+      g.stroke();
+      return;
+    }
     g.drawImage(im, -ww / 2, -hh, ww, hh);
   }
 
@@ -17377,8 +17401,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 고른 친구를 지금 좌표계(발밑 y=0, 키 130)에 그린다 — 게임 화면과 고르기 단추가 같이 쓴다
   function paintPetBase(g, C, wig, eh){
-    if (C.form === 'kong') return drawKongPet(g, C, eh);   // 콩이 — 3D 스프라이트 + 눈 감기
     var spr = spriteOf(C);
+    if (C.form === 'kong' && !spr) return drawKongPet(g, C, eh);   // 콩이 — 보스 그림 없을 때만
     if (spr){
       var keepS = ctx;
       ctx = g;
@@ -18793,7 +18817,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------------- 시작 ---------------- */
   buildCharPicker();
-  loadSprites();             // 3D 실사 친구 그림은 따로 불러온다(다 읽으면 단추부터 다시 그린다)
+  loadSprites(); loadSecretSprites();             // 3D 실사 친구 그림은 따로 불러온다(다 읽으면 단추부터 다시 그린다)
   loadHats();                // 3D 실사 모자 그림도 따로 불러온다
   loadBlockTextures();       // 블록 실사 재질 결
   loadSkyPhoto();            // 실사 배경 하늘

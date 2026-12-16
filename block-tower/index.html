@@ -15485,8 +15485,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return cv;
   }
   function paintBlockLight(dark, lit, W, H){
-    var topH = Math.max(2.4, H * 0.30);                 // 윗면(깊이 면) 높이
-    var botH = Math.max(2.6, H * 0.24);                 // 아래 두께 면 높이
+    var topH = Math.max(2.4, H * 0.40);                 // 윗면(깊이 면) 높이
+    var botH = Math.max(2.6, H * 0.30);                 // 아래 두께 면 높이
     var cT   = Math.min(0.88, Math.max(0.10, topH / H));// 윗면이 끝나는 비율
     var s2 = Math.min(cT * 0.45, 0.22);                 // 윗면 한가운데
     var s3 = Math.max(s2 + 0.012, cT - 0.05);           // 윗면 뒤쪽
@@ -15494,25 +15494,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     var fg = ctx.createLinearGradient(0, 0, 0, H);
     fg.addColorStop(0, 'rgba(32,16,44,' + (dark ? 0.30 : 0.18) + ')');                 // 위에서 드리운 접지 그림자
-    fg.addColorStop(0.035, 'rgba(255,255,255,' + (dark ? 0.18 : 0.27) * lit + ')');    // 윗면 앞 모서리 반사광
-    fg.addColorStop(s2, 'rgba(255,255,255,' + (dark ? 0.13 : 0.19) * lit + ')');       // 윗면(위에서 본 면)
+    fg.addColorStop(0.035, 'rgba(255,255,255,' + (dark ? 0.24 : 0.38) * lit + ')');    // 윗면 앞 모서리 반사광
+    fg.addColorStop(s2, 'rgba(255,255,255,' + (dark ? 0.18 : 0.28) * lit + ')');       // 윗면(위에서 본 면)
     fg.addColorStop(s3, 'rgba(255,255,255,' + (dark ? 0.12 : 0.16) * lit + ')');
     fg.addColorStop(s4, 'rgba(255,255,255,' + (dark ? 0.17 : 0.27) * lit + ')');       // 능선에 맺힌 빛
-    fg.addColorStop(cT, 'rgba(24,10,34,' + (dark ? 0.26 : 0.17) + ')');                // 윗면과 앞면이 만나는 그늘
+    fg.addColorStop(cT, 'rgba(24,10,34,' + (dark ? 0.38 : 0.28) + ')');                // 윗면과 앞면이 만나는 그늘
     fg.addColorStop(Math.min(cT + 0.045, 0.97), 'rgba(24,10,34,0)');
     fg.addColorStop(0.52, 'rgba(24,10,34,' + (dark ? 0.08 : 0.04) + ')');              // 앞면은 한 단 가라앉는다
     fg.addColorStop(0.74, 'rgba(24,10,34,' + (dark ? 0.13 : 0.08) + ')');
     fg.addColorStop(0.93, 'rgba(22,8,32,' + (dark ? 0.28 : 0.22) + ')');
-    fg.addColorStop(1, 'rgba(18,6,28,' + (dark ? 0.40 : 0.34) + ')');                  // 도톰한 바닥 두께
+    fg.addColorStop(1, 'rgba(18,6,28,' + (dark ? 0.55 : 0.48) + ')');                  // 도톰한 바닥 두께
     ctx.fillStyle = fg;
     ctx.fillRect(-2, -2, W + 4, H + 4);
 
     // 좌우 곡면 — 왼쪽은 빛을 받고 오른쪽은 살짝 그늘
     var hg = ctx.createLinearGradient(0, 0, W, 0);
-    hg.addColorStop(0, 'rgba(255,255,255,' + (dark ? 0.10 : 0.18) * lit + ')');
+    hg.addColorStop(0, 'rgba(255,255,255,' + (dark ? 0.16 : 0.28) * lit + ')');
     hg.addColorStop(0.09, 'rgba(255,255,255,0)');
     hg.addColorStop(0.90, 'rgba(30,14,40,0)');
-    hg.addColorStop(1, 'rgba(30,14,40,' + (dark ? 0.26 : 0.17) + ')');
+    hg.addColorStop(1, 'rgba(30,14,40,' + (dark ? 0.40 : 0.30) + ')');
     ctx.fillStyle = hg;
     ctx.fillRect(-2, -2, W + 4, H + 4);
 
@@ -15544,6 +15544,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 두께 면 맨 윗자리 — 앞면이 아래로 말려 들어가는 밝은 선
     ctx.fillStyle = 'rgba(255,255,255,' + (dark ? 0.09 : 0.20) * lit + ')';
     ctx.fillRect(-2, H - botH, W + 4, Math.max(0.9, H * 0.022));
+
+    // 옆면 베벨 — 왼쪽 모서리는 빛, 오른쪽 모서리는 그늘로 꺾여 보이게
+    ctx.fillStyle = 'rgba(255,255,255,' + (dark ? 0.14 : 0.26) * lit + ')';
+    ctx.fillRect(0, 0, Math.max(1, W * 0.012), H);
+    ctx.fillStyle = 'rgba(20,8,30,' + (dark ? 0.34 : 0.26) + ')';
+    ctx.fillRect(W - Math.max(1.4, W * 0.02), 0, Math.max(1.4, W * 0.02), H);
+    // 윗면 뒤쪽 접지 그림자 — 위 블록이 얹힌 자리처럼 보이게
+    var tg = ctx.createLinearGradient(0, 0, 0, topH);
+    tg.addColorStop(0, 'rgba(24,10,34,' + (dark ? 0.34 : 0.24) + ')');
+    tg.addColorStop(1, 'rgba(24,10,34,0)');
+    ctx.fillStyle = tg;
+    ctx.fillRect(-2, -2, W + 4, topH + 2);
   }
 
   function drawBlockShape(px, py, pw, ph, color, dark, kind, seed, matId, shape){

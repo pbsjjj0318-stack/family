@@ -5219,21 +5219,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 레벨별 보스 10종 — 2026-12-15 신비롭고 사악한 다크 판타지로 전면 재디자인
   // (이름·대사·색만 새로. 체력·코인·선물 등 판정과 밸런스는 그대로 둔다)
   var DUEL_FOES = [
-    { id:'slime',  name:'심연의 점액수',   line:'깊은 곳에서… 너를 기다렸다',      atk:'심연 촉수',
+    { id:'slime',  name:'천상의 백룡',   line:'깊은 곳에서… 너를 기다렸다',      atk:'심연 촉수',
       hp:300, coin:14, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
     { id:'bat',    name:'핏빛 야수 박쥐',  line:'피비린내가 나는구나',              atk:'핏빛 날개',
       hp:325, coin:16, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
     { id:'mush',   name:'독포자 흑마도사', line:'내 버섯밭에 발을 들였구나',       atk:'독포자 폭발',
       hp:350, coin:18, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
-    { id:'scorp',  name:'저주받은 모래망령', line:'모래가… 너를 삼키리라',          atk:'저주 꼬리',
+    { id:'scorp',  name:'성기사 레온', line:'모래가… 너를 삼키리라',          atk:'저주 꼬리',
       hp:375, coin:20, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
-    { id:'knight', name:'멸망의 유령기사', line:'이 계단은… 무덤이다',              atk:'멸망의 검',
+    { id:'knight', name:'태양 요정', line:'이 계단은… 무덤이다',              atk:'멸망의 검',
       hp:400, coin:22, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
-    { id:'golem',  name:'흑요석 거인',    line:'쿠우웅… 부서질 때까지',            atk:'흑요석 주먹',
+    { id:'golem',  name:'엘프 여왕',    line:'쿠우웅… 부서질 때까지',            atk:'흑요석 주먹',
       hp:425, coin:24, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
     { id:'mage',   name:'사악한 호박 대공', line:'네 영혼을 등불로 삼으마',         atk:'저주불',
       hp:450, coin:26, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
-    { id:'ice',    name:'혹한의 서리여왕', line:'얼어붙은 채로 영원히 누워라',      atk:'혹한의 창',
+    { id:'ice',    name:'천사 여신', line:'얼어붙은 채로 영원히 누워라',      atk:'혹한의 창',
       hp:475, coin:28, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
     { id:'dragon', name:'독포자 흑마도사',    line:'여기가… 네 무덤이다',             atk:'심연의 숨결',
       hp:500, coin:34, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
@@ -16295,11 +16295,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       line:'rgba(230,150,40,.65)', body:['#fff7d6','#ffd166','#f59e0b'], head:'#fff7d6',
       belly:'rgba(255,255,240,.85)', cheek:'rgba(255,120,80,.45)', paw:'#ffe9a8',
       nose:'#b45309', ink:'#5a3205', earIn:'rgba(255,190,90,.95)', tail:'#ffd166' },
-    { id:'abyssdragon', name:'심연의 흑룡', kind:'pointy', spr:0, sprScale:1.12, ab:'tail',
-      secret:{ cond:'missions', n:15, hint:'미션을 15번 성공하면 열려요' },
-      line:'rgba(90,60,160,.7)', body:['#4c3a75','#2e2150','#17102e'], head:'#4c3a75',
-      belly:'rgba(167,139,250,.55)', cheek:'rgba(244,114,182,.5)', paw:'#3b2a63',
-      nose:'#c4b5fd', ink:'#efe9ff', earIn:'rgba(244,114,182,.9)', tail:'#2e2150' }
   ];
   var CHAR_KEY = KEY_PREFIX + 'char';
   var charId = 'rabbit';
@@ -16869,7 +16864,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   }
   // 비밀 캐릭터 — 다크 판타지 보스 완성형 그림으로 교체
-  var SECRET_IMG = { gold:1, dragon:1, burger:1, astra:1, solaris:1, abyssdragon:1 };
+  var SECRET_IMG = { gold:1, dragon:1, burger:1, astra:1, solaris:1 };
   function loadSecretSprites(){
     for (var id in SECRET_IMG){
       (function(key){

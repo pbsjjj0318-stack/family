@@ -18362,6 +18362,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!cbBar) return;
     var C = charDef(), A = ABILITY[C.ab];
     if (cbCv) paintCharThumb(cbCv, C, 44);
+    var demoCv2 = document.getElementById('demo-char');
+    if (demoCv2) paintCharThumb(demoCv2, C, 54);
     if (cbNm) cbNm.textContent = C.name;
     if (cbAb) cbAb.textContent = A ? (A.icon + ' ' + A.name) : '함께 뛸 친구';
     if (cbBtn) cbBtn.setAttribute('aria-label', '함께 뛸 친구 바꾸기 — 지금은 ' + C.name);

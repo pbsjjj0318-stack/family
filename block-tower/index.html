@@ -2147,11 +2147,6 @@
       </div>
       <p class="fold-note">🪙 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
       </details>
-      <div class="diffs" id="diffs" role="group" aria-label="난이도 고르기">
-        <button class="dif" type="button" data-diff="easy" aria-pressed="false"><span class="dif-nm">🌱 쉬움</span><span class="dif-sub">0.7x · 느긋해요</span></button>
-        <button class="dif" type="button" data-diff="normal" aria-pressed="true"><span class="dif-nm">⭐ 보통</span><span class="dif-sub">1.0x · 알맞게</span></button>
-        <button class="dif" type="button" data-diff="hard" aria-pressed="false"><span class="dif-nm">🔥 어려움</span><span class="dif-sub">1.4x · 빠르게</span></button>
-      </div>
       <div class="who" id="who">
         <form class="who-form" id="who-form" autocomplete="off">
           <input id="who-input" class="who-input" type="text" maxlength="12" placeholder="내 별명" aria-label="내 별명" enterkeyhint="done" autocapitalize="off" spellcheck="false">
@@ -18455,8 +18450,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function loadDiff(){
     var v = null;
-    try { v = localStorage.getItem(DIFF_KEY); } catch(e){ v = null; }
-    if (v && DIFFS[v]) diffId = v;
+    diffId = 'normal';   // 난이도 고르기 제거 — 레벨이 오를수록 어려워지는 곡선 하나로
     showDiff();
   }
   for (var di = 0; di < difBtns.length; di++){

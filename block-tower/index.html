@@ -17398,6 +17398,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                     astra:'#c084fc', solaris:'#fbbf24', abyssdragon:'#a78bfa' };
   function paintPet(g, C, wig, eh){
     if (!C.secret){ paintPetBase(g, C, wig, eh); return; }
+    if (spriteOf(C)){ paintPetBase(g, C, wig, eh); return; }   // 보스 전신 그림은 장식 없이 형체만
     var glow = BOSS_GLOW[C.id] || '#c084fc';
     g.save();
     // 어둠 오라
@@ -18306,17 +18307,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintCharThumb(cvs, C, px){
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var w = px || 66, h = w;
+    var w = px || 66, h = (!px && C.secret) ? Math.round(w * 1.28) : w;   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
     cvs.width  = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
     cvs.style.width  = w + 'px';
     cvs.style.height = h + 'px';
+    cvs.style.aspectRatio = w + '/' + h;
     var g = cvs.getContext('2d');
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     g.save();
-    var s = h / hatTopUnit(C);            // 모자를 쓴 키에 맞춰 위 여유를 잡는다
+    var s = h / (C.secret ? 166 : hatTopUnit(C));   // 비밀 캐릭터 전신(158)이 머리까지 안 잘리게
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     paintPet(g, C, 0, 1);

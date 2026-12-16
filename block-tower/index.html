@@ -2116,15 +2116,6 @@
         <span class="cb-tx"><b id="char-bar-nm">함께 뛸 친구</b><i id="char-bar-ab">특기</i></span>
         <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
       </div>
-      <!-- v98 — 시작 단계 고르기 — 1단계(0층)부터 열린 단계까지 바로 눌러 고른다 -->
-      <div class="lv-pick" id="lv-pick" role="group" aria-label="시작 단계 고르기">
-        <div class="lp-head">
-          <span class="lp-t">시작 단계</span>
-          <span class="lp-s" id="lv-pick-note">아직 1단계만 열렸어요</span>
-        </div>
-        <div class="lp-rail" id="lv-pick-rail"></div>
-        <button class="lp-first" id="lv-pick-first" type="button" hidden>↩ 1단계(0층)부터</button>
-      </div>
       <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 1단계(0층)부터 시작</button>
       <div class="demo" aria-hidden="true">
         <span class="demo-bun">🥟</span>
@@ -2860,6 +2851,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var d = diff();
     var span = FINE_LEVELS * LEVEL_STEP;                      // 1000 — 1~10레벨 전체 층수
     var p = Math.max(0, Math.min(1, ((n || 1) - 1) / span));
+    p = Math.pow(p, 1.25);   // 레벨별 난이도 — 초반 레벨은 완만하게, 후반 레벨로 갈수록 가파르게(최고 속도는 그대로)
     var v = (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;    // 전체 한 노치 느리게
     if (n >= 1 && n <= WARM_SPD.length) v *= WARM_SPD[n - 1];  // 첫 몇 층은 완만하게
     return v;

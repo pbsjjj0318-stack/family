@@ -501,6 +501,8 @@
   .more-fold>summary::-webkit-details-marker{display:none}
   .fold-note{font-size:13px;font-weight:700;color:var(--ink-soft);line-height:1.5;margin:8px 4px 0}
   .btn-start-top{display:block;width:min(340px,92%);margin:0 auto 10px;padding:16px 0;font-size:21px}
+  .btn-first-top{display:block;width:min(340px,92%);margin:-2px auto 10px;padding:10px 0;font-size:15px;font-weight:800;border:0;border-radius:14px;cursor:pointer;background:rgba(255,255,255,.65);color:#7a4a8c;box-shadow:inset 0 0 0 1.5px rgba(160,120,200,.35);font-family:inherit}
+  .btn-first-top[hidden]{display:none}
   .title{
     font-family:Jua,Pretendard,sans-serif;font-weight:400;
     font-size:37px;line-height:1.14;margin:4px 0 9px;color:var(--ink);
@@ -2117,6 +2119,7 @@
         <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
       </div>
       <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 1단계(0층)부터 시작</button>
+      <button id="btn-first-top" class="btn-first-top" type="button" hidden>↩ 처음 레벨(1단계·0층)부터 시작</button>
       <div class="demo" aria-hidden="true">
         <span class="demo-bun">🥟</span>
         <span class="demo-block demo-block--a"></span>
@@ -3412,6 +3415,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var top = document.getElementById('btn-start-top');
     if (top) top.textContent = lv > 1 ? ('▶ ' + lv + '단계(' + lvFloorLabel(lv) + ')부터 시작')
                                       : '▶ 1단계(0층)부터 시작';
+    var firstTop = document.getElementById('btn-first-top');
+    if (firstTop) firstTop.hidden = !(lv > 1);
     if (startChance){
       var left = (lv > 1) ? (FAIL_LIMIT - loadFails(lv).n) : 0;
       if (lv > 1 && left < FAIL_LIMIT){
@@ -18466,6 +18471,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
   var btnStartTop = document.getElementById('btn-start-top');
   if (btnStartTop) btnStartTop.addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
+  var btnFirstTop = document.getElementById('btn-first-top');
+  if (btnFirstTop) btnFirstTop.addEventListener('click', function(e){ e.stopPropagation(); lvPickChoose(1); startGame(false); });
 
   /* v98 — 시작 단계 칩 — 누르면 그 단계에서 시작하게 바뀐다(해금된 범위 안에서) */
   (function wireLvPick(){

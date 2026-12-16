@@ -16898,10 +16898,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.clip();
       g.drawImage(im, -ww / 2, -hh, ww, hh);
       g.restore();
-      g.strokeStyle = (typeof BOSS_GLOW !== 'undefined' && BOSS_GLOW[C.id]) || '#c084fc';
-      g.lineWidth = 2.4;
-      roundRect(g, -ww / 2, -hh, ww, hh, 18);
-      g.stroke();
       return;
     }
     g.drawImage(im, -ww / 2, -hh, ww, hh);
@@ -18348,7 +18344,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       // 실루엣 — 누구인지 모르게 어둡게 덮고 물음표만 남긴다
       g.save();
       g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = 'rgba(16,8,32,.94)';   // 음영 실루엣 — 외형만 짐작하게
+      var sil = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, Math.max(w, h) * 0.72);
+      sil.addColorStop(0, 'rgba(16,8,32,.96)');   // 음영 실루엣 — 외형만, 사각 테두리 없이
+      sil.addColorStop(0.72, 'rgba(16,8,32,.92)');
+      sil.addColorStop(1, 'rgba(16,8,32,0)');
+      g.fillStyle = sil;
       g.fillRect(0, 0, w, h);
       g.restore();
     }

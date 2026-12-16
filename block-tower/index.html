@@ -11422,6 +11422,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      용으로 놀 때 점프하면 입에서 오른쪽으로 짧게, 10층마다 '용의 승천'이 터지면
      크게 불을 뿜는다. 판정·조작은 건드리지 않고 그림만 더한다. */
   function dragonBreathe(big){
+    return;   // 불 뿜는 효과 제거
     if (!hasAb('ascend')) return;
     var dur = big ? 1.05 : 0.40;
     var left = (S.fire && S.fire.t < S.fire.max) ? (S.fire.max - S.fire.t) : 0;

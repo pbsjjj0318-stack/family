@@ -13317,6 +13317,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 그 단계의 파츠를 뒤(back) 또는 앞(front) 층에 그린다
   function drawEvoArts(g, C, tier, layer){
+    if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
     var list = evoPartsOf(C, tier), pal = evoDef(C).pal, i, p, def, q;
     // 왕관류가 나오면 그 전의 모자(셰프·마법사·탐험·대장·투구·깃털)는 벗고, 왕관은 마지막 하나만 쓴다
     var hasCrown = false, lastCrown = -1;
@@ -13860,6 +13861,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ================= 뒤에 그리는 옷 — 소매·망토 ================= */
   function evoGarmentBack(g, C, tier, col){
+    if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
     var s = wearOf(C, tier), f = wearGeo(C), t = Math.max(1, tier || 1);
     var w = f.w, i;
     // ---- 망토 ----
@@ -13937,6 +13939,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ================= 몸 위에 그리는 옷 — 몸통·깃·허리띠 ================= */
   function evoGarmentFront(g, C, tier, col){
+    if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
     var s = wearOf(C, tier), f = wearGeo(C);
     var cut = s.cut || 'none', t = Math.max(1, tier || 1), w = f.w, i;
     if (cut === 'none'){
@@ -17212,6 +17215,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 몸 뒤에 그리는 사지 — 뒤팔·뒷다리(스프라이트 뒤에서 보인다)
   function drawHeroRigBack(g, C, R, t){
     if (!C) return;
+    if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
     var A = rigAngles(R, t), P = rigPal(C);
     g.save();
     g.translate(A.bodyX || 0, A.bodyY * 0.35);
@@ -17223,6 +17227,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 몸 위에 그리는 사지 — 앞팔(주먹이 몬스터 쪽으로)
   function drawHeroRigFront(g, C, R, t){
     if (!C) return;
+    if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
     var A = rigAngles(R, t), P = rigPal(C);
     g.save();
     g.translate(A.bodyX || 0, A.bodyY * 0.35);

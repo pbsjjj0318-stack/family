@@ -16890,7 +16890,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 3D 스프라이트 — 발밑 y=0, 키 130 기준에 맞춰 그린다
   function drawSpritePet(g, C, im){
-    var hh = 130 * (C.sprScale || 1);
+    var hh = (C.secret ? 158 : 130) * (C.sprScale || 1);   // 비밀 캐릭터는 더 크게
     var ww = hh * (im.width / im.height) * (C.sprW || 1);
     g.drawImage(im, -ww / 2, -hh, ww, hh);
   }
@@ -17419,16 +17419,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.restore();
     paintPetBase(g, C, wig, eh);
     g.save();
-    // 뿔 왕관
-    g.fillStyle = '#241539';
-    g.strokeStyle = glow; g.lineWidth = 1.6;
-    for (var hs = -1; hs <= 1; hs += 2){
-      g.beginPath();
-      g.moveTo(hs * 12, -104);
-      g.quadraticCurveTo(hs * 34, -118, hs * 38, -140);
-      g.quadraticCurveTo(hs * 22, -122, hs * 20, -102);
-      g.closePath(); g.fill(); g.stroke();
-    }
     // 머리 위 빛 고리
     g.strokeStyle = glow; g.lineWidth = 3;
     g.shadowColor = glow; g.shadowBlur = 9;

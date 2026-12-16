@@ -16871,7 +16871,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var im = new Image();
         im.onload = function(){ sprites[key] = im; repaintCharThumb(key); };
         im.onerror = function(){};
-        im.src = 'secret/' + key + '-v3.webp';
+        im.src = 'secret/' + key + '-v4.webp';
       })(id);
     }
   }
@@ -16885,7 +16885,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 3D 스프라이트 — 발밑 y=0, 키 130 기준에 맞춰 그린다
   function drawSpritePet(g, C, im){
-    var hh = (C.secret ? 188 : 130) * (C.sprScale || 1);   // 비밀 캐릭터는 더 크게
+    var hh = (C.secret ? 376 : 130) * (C.sprScale || 1);   // 비밀 캐릭터는 더 크게
     var ww = hh * (im.width / im.height) * (C.sprW || 1);
     g.drawImage(im, -ww / 2, -hh, ww, hh);
   }
@@ -18302,7 +18302,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintCharThumb(cvs, C, px){
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
-    var w = px || 66, h = (!px && C.secret) ? Math.round(w * 1.28) : w;   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
+    var w = px || 66, h = (!px && C.secret) ? Math.round(w * 2.1) : w;   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
     cvs.width  = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
     cvs.style.width  = w + 'px';
@@ -18313,7 +18313,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     g.save();
-    var s = h / (C.secret ? 196 : hatTopUnit(C));   // 비밀 캐릭터 전신(188)이 머리까지 안 잘리게
+    var s = h / (C.secret ? 388 : hatTopUnit(C));   // 비밀 캐릭터 전신(376)이 머리까지 안 잘리게
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     paintPet(g, C, 0, 1);

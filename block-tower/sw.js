@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v1';
+var CACHE = 'block-tower-v2';
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -327,6 +327,9 @@
   .duel-card-s{margin:0 0 16px;font-size:13.5px;font-weight:600;line-height:1.5;color:var(--ink-soft)}
   /* 내 성장에 맞춘 보스 위협 등급 — 결투 머리글·결과 창의 작은 별 */
   .dh-mid .dh-stars, .duel-card-s .dl-stars{font-family:Jua,Pretendard,sans-serif;font-weight:400;color:#e0a11c;letter-spacing:.4px}
+  /* 보스 진화 단계 — 머리글 가운데에 작게 한 줄 더 (초기형·각성형·완성형) */
+  .dh-mid .dh-evo{font-size:8.5px;font-weight:800;letter-spacing:.2px;color:#8a5cd0;margin-top:-1px}
+  @media (prefers-color-scheme: dark){ .dh-mid .dh-evo{color:#c9a6ff} }
   .duel-card-btns{display:flex;gap:8px}
   .duel-card-btns .btn{margin:0;flex:1 1 0;min-width:0;padding:13px 8px;font-size:17px;white-space:nowrap}
   @media (max-width:340px){
@@ -5123,10 +5126,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var id = (B && B.def) ? B.def.id : '';
     var sz = BOSS_SIZE[id] || 1.40;
     h *= sz;
+    // 2026-12-16 v97 보스 진화 단계 — 초기형은 아담하게, 단계가 오를수록 커지고 완성형이 가장 웅장하다.
+    // 크기는 '그림 잉크 높이'로 맞춘다: 그림마다 잉크 높이가 조금씩 달라도 단계별 비율(0.60·0.82·1.0)은 같게.
+    // 진화형 그림을 못 받았으면(404 등) 실제로 그릴 완성형 기준 크기로 그린다 — 그림과 크기가 어깨나게.
+    var ev = B ? bossEvoNow(B) : null;
+    var pk = (ev && ev.k !== 's3' && boss3dFail[boss3dKeyOf(id, ev.k)]) ? boss3dPick(id, ev.k) : null;
+    var useK = pk ? pk.k : (ev ? ev.k : 's3');
+    var sp = pk ? pk.sp : (boss3dSpriteOf(id, useK) || BOSS3D[id]);
+    if (ev && sp && sp.hr && BOSS3D[id] && BOSS3D[id].hr){
+      h *= (BOSS_EVO_SCALE[useK] || 1) * (BOSS3D[id].hr / sp.hr);
+    }
     // 최종보스만 머리(왕관 끝)를 12px 더 올려 준다 — 가장 작은 320 화면에서도 예전 크기 아래로 줄지 않게
     var topLine = (S.bossTopLine || (S.bossTopLine = bossTopLine())) - (id === 'final' ? 12 : 0);
-    var fit = duelBossFit(BOSS3D[id], h, cx, gy, heroX, topLine);
-    return { cx: fit.cx, gy: gy, h: fit.h, heroX: heroX };
+    var fit = duelBossFit(sp, h, cx, gy, heroX, topLine);
+    return { cx: fit.cx, gy: gy, h: fit.h, heroX: heroX, evo: ev };
   }
 
   /* ---------- 결투 시작 · 무대 펼치기 ---------- */
@@ -5140,9 +5153,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (b){ b.sq = 0; b.waveT = -1; b.waveAmp = 0; b.wob = 0; }   // 펼쳐지는 동안 블록은 흔들리지 않게
     var dMul = (diffId === 'easy') ? 0.85 : (diffId === 'hard' ? 1.22 : 1);   // ④ 난이도별 HP
     var grow = uxDuelGrow();                                                  // 내 성장(레벨·진화·스킬)에 맞춘 보스 힘
+    var evo = uxBossEvo({ lv: lv, grow: grow });                              // 내 성장에 맞춘 보스 진화 단계(초기형·각성형·완성형)
     var hpMax = Math.max(60, Math.round(d.hp * dMul * grow.hp));
     S.boss = {
-      lv: lv, def: d, hp: hpMax, hpMax: hpMax, grow: grow,
+      lv: lv, def: d, hp: hpMax, hpMax: hpMax, grow: grow, evo: evo,
       php: DUEL_PHP, phpMax: DUEL_PHP, heal: null, healUsed: 0, comboBroken: 0,
       phase: 'intro', t: 0,
       atkCd: 0, dash: 0, dashPeak: 0, combo: 0, comboT: 0, hits: 0,
@@ -5167,7 +5181,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.camTarget = S.level;
     S.camXTarget = A.cx - 0.5;
     S.banner = null; S.bannerQ = [];          // 방해·날씨 띠지가 결투 입장을 가리지 않게
-    if (!CINE.active()) banner('⚔️ ' + d.name + ' ' + grow.stars + ' 등장!', '#8a5cd0', 2.2);
+    if (!CINE.active()) banner('⚔️ ' + d.name + ' ' + evo.label + ' ' + grow.stars + ' 등장!', '#8a5cd0', 2.2);
     uxHazWarnHide();
     hazHud();
     uxHzCardsSync();
@@ -5592,8 +5606,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (dhMeName) dhMeName.textContent = (_meEl ? _meEl.ico + ' ' : '') + (C ? C.name : '나');
     if (dhFoeName) dhFoeName.textContent = (_foeEl ? _foeEl.ico + ' ' : '') + B.def.name;
     // 이긴 순간에는 이미 다음 레벨로 올라갔으니 머리글의 레벨도 새 레벨을 보여 준다(v92)
-    // 내 성장에 맞춘 위협 등급도 함께 — 싸우는 동안만(이긴 뒤에는 다음 레벨만)
+    // 내 성장에 맞춘 보스 진화 단계(초기형·각성형·완성형)와 위협 등급도 함께 — 싸우는 동안만
     if (dhLv) dhLv.innerHTML = '레벨 ' + (B.phase === 'win' && B.lv < FINE_LEVELS ? (B.lv + 1) : B.lv) +
+                                     ((B.evo && B.phase !== 'win') ? ' <span class="dh-evo">' + B.evo.label + '</span>' : '') +
                                      ((B.grow && B.phase !== 'win') ? ' <span class="dh-stars">' + B.grow.stars + '</span>' : '');
     var pf = Math.max(0, Math.min(1, B.php / B.phpMax));
     var mf = Math.max(0, Math.min(1, B.hp / B.hpMax));
@@ -7431,24 +7446,108 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 최종보스는 그림이 크고(640) 크기 배율도 2.18배(BOSS_SIZE)라 다른 보스보다 1.5배 웅장하다
     final : { f:'boss_10', asp:0.85, hr:0.94, box:[61,17,578,624], px:640 }
   };
-  var boss3dImg = {}, boss3dRed = {};
+  /* =========================================================================
+     보스 성장 단계 — 초기형 · 중기형 · 완성형 (2026-12-16 v97)
+     같은 보스라도 내 성장 단계에 따라 어린 모습으로 나타났다가, 성장할수록
+     각성한 모습(중기형), 끝에는 완성형으로 진화해 등장한다.
+       초기형 1~3단계  _boss3d_evo/boss_XX_s1.png
+       중기형 4~7단계  _boss3d_evo/boss_XX_s2.png
+       완성형 8~10단계 _boss3d/boss_XX.png      (기존 그림 그대로)
+     box 는 그림 속 잉크 영역 [왼,위,오른,아래](픽셀), px 는 그림 한 변(픽셀).
+     hr = (아래-위)/px — 결투 키 대비 그림 잉크 높이. 완성형(BOSS3D)과 같은 식이다.
+     ========================================================================= */
+  var BOSS3D_EVO = {
+    slime : { s1:{ f:'boss_01_s1', px:512, box:[14,20,500,491] },  s2:{ f:'boss_01_s2', px:512, box:[66,14,446,498] } },
+    bat   : { s1:{ f:'boss_02_s1', px:512, box:[16,14,496,498] },  s2:{ f:'boss_02_s2', px:512, box:[34,14,477,498] } },
+    mush  : { s1:{ f:'boss_03_s1', px:512, box:[139,14,375,498] }, s2:{ f:'boss_03_s2', px:512, box:[114,14,399,498] } },
+    scorp : { s1:{ f:'boss_04_s1', px:512, box:[138,14,374,498] }, s2:{ f:'boss_04_s2', px:512, box:[99,14,412,498] } },
+    knight: { s1:{ f:'boss_05_s1', px:512, box:[116,14,395,498] }, s2:{ f:'boss_05_s2', px:512, box:[76,14,435,498] } },
+    golem : { s1:{ f:'boss_06_s1', px:512, box:[112,14,400,498] }, s2:{ f:'boss_06_s2', px:512, box:[72,14,439,498] } },
+    mage  : { s1:{ f:'boss_07_s1', px:512, box:[59,14,453,498] },  s2:{ f:'boss_07_s2', px:512, box:[124,14,387,498] } },
+    ice   : { s1:{ f:'boss_08_s1', px:512, box:[160,14,353,498] }, s2:{ f:'boss_08_s2', px:512, box:[105,15,407,498] } },
+    dragon: { s1:{ f:'boss_09_s1', px:512, box:[55,14,457,498] },  s2:{ f:'boss_09_s2', px:512, box:[30,14,481,498] } },
+    final : { s1:{ f:'boss_10_s1', px:640, box:[138,18,502,622] }, s2:{ f:'boss_10_s2', px:640, box:[128,18,510,622] } }
+  };
+  (function(){
+    for (var id in BOSS3D_EVO){
+      if (!BOSS3D_EVO.hasOwnProperty(id)) continue;
+      var e = BOSS3D_EVO[id];
+      for (var s in e){
+        if (!e.hasOwnProperty(s)) continue;
+        var sp = e[s];
+        sp.dir = '_boss3d_evo/';
+        sp.asp = 1;
+        sp.hr  = (sp.box[3] - sp.box[1]) / sp.px;      // 잉크 높이 / 그림 한 변
+      }
+    }
+  })();
+  // 완성형 잉크 높이를 1로 봤을 때의 단계별 크기 — 초기형은 아담하고 완성형은 압도적
+  var BOSS_EVO_SCALE = { s1: 0.60, s2: 0.82, s3: 1.00 };
+  var BOSS_EVO_LABEL = { s1: '초기형', s2: '각성형', s3: '완성형' };
+
+  var boss3dImg = {}, boss3dRed = {}, boss3dFail = {};
   function boss3dLoad(){
-    for (var k in BOSS3D){ if (BOSS3D.hasOwnProperty(k)) boss3dGet(k); }
+    // 30장(10종 × 3단계)을 화면에 지장 없이 조금씩 미리 받아 둔다 — 초기형부터(먼저 만나는 순서)
+    var order = ['s1', 's2', 's3'], q = [], i, k;
+    for (i = 0; i < order.length; i++){
+      for (k in BOSS3D){ if (BOSS3D.hasOwnProperty(k)) q.push([k, order[i]]); }
+    }
+    var n = 0;
+    (function step(){
+      var c = 0;
+      while (n < q.length && c < 2){ boss3dGet(q[n][0], q[n][1]); n++; c++; }
+      if (n < q.length) setTimeout(step, 40);
+    })();
   }
+  // 그 단계의 그림 정보 — 초기형·중기형이 없으면 완성형 표를 쓴다
+  function boss3dSpriteOf(id, k){
+    var base = BOSS3D[id];
+    if (!base) return null;
+    if (k && k !== 's3'){
+      var e = BOSS3D_EVO[id];
+      if (e && e[k]) return e[k];
+    }
+    return base;
+  }
+  function boss3dKeyOf(id, k){ return id + ':' + (k || 's3'); }
+  function boss3dSrcOf(sp){ return (sp.dir || '_boss3d/') + sp.f + '.png'; }
   // 그림 하나를 (처음 한 번만) 받아 둔다 — 아직 안 왔으면 null
-  function boss3dGet(id){
-    var sp = BOSS3D[id];
+  function boss3dGet(id, k){
+    var sp = boss3dSpriteOf(id, k);
     if (!sp) return null;
-    var im = boss3dImg[id];
+    var key = boss3dKeyOf(id, k);
+    var im = boss3dImg[key];
     if (!im){
       im = new Image();
-      im.onload = function(){ try { boss3dRed[id] = boss3dRedCopy(im); } catch(e){} };
-      im.src = '_boss3d/' + sp.f + '.png';
-      boss3dImg[id] = im;
+      im.onerror = function(){ boss3dFail[key] = 1; };
+      im.src = boss3dSrcOf(sp);
+      boss3dImg[key] = im;
     }
     return (im.complete && im.naturalWidth) ? im : null;
   }
-  // 피격 붉은 섬광 — 그림 모양 그대로 붉게 물들인 사본(그림 밖은 칠하지 않는다)
+  // 지금 단계 그림이 아직 안 왔거나 못 받았으면 완성형 → 중기형 → 초기형 순서로 대신 그린다
+  function boss3dPick(id, k){
+    var order = [k || 's3', 's3', 's2', 's1'], used = {};
+    for (var i = 0; i < order.length; i++){
+      var kk = order[i];
+      if (used[kk]) continue;
+      used[kk] = 1;
+      var sp = boss3dSpriteOf(id, kk);
+      if (!sp) continue;
+      var im = boss3dGet(id, kk);
+      if (im) return { k: kk, sp: sp, im: im, key: boss3dKeyOf(id, kk) };
+    }
+    return null;
+  }
+  // 피격 붉은 섬광 — 그림 모양 그대로 붉게 물들인 사본(그림 밖은 칠하지 않는다).
+  // 30장 사본을 미리 만들면 폰 메모리를 크게 쓰므로, 맞는 순간에 그 단계 것만 만든다.
+  function boss3dRedOf(key, im){
+    var red = boss3dRed[key];
+    if (!red){
+      try { red = boss3dRed[key] = boss3dRedCopy(im); } catch(e){ red = null; }
+    }
+    return red;
+  }
   function boss3dRedCopy(im){
     var c = document.createElement('canvas');
     c.width = im.naturalWidth; c.height = im.naturalHeight;
@@ -7460,7 +7559,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return c;
   }
   // 단위 공간(발 y=0, 키 1)에 그림을 그린다 — 그림 비율은 그대로, 높이만 hr에 맞춘다
-  function boss3dPaint(g, id, sp, im, hurt){
+  function boss3dPaint(g, key, sp, im, hurt){
     var imgW = im.naturalWidth, imgH = im.naturalHeight;
     var box = sp.box;
     var sc = sp.hr / (box[3] - box[1]);               // 그림 1px → 단위 길이(1 = 결투 키)
@@ -7468,7 +7567,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var x = -((box[0] + box[2]) / 2) * sc;            // 그림 가로 가운데를 발 중심에
     var y = -box[3] * sc;                             // 그림 아래 끝을 발(y=0)에
     g.drawImage(im, x, y, w, h);
-    var red = boss3dRed[id];
+    var red = hurt > 0 ? boss3dRedOf(key, im) : null;
     if (hurt > 0 && red){
       g.save();
       g.globalAlpha = Math.min(0.70, hurt * 0.85);
@@ -7663,8 +7762,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var o = { hurt: B.monHurt / 0.26, tele: tg, phase: B.phase, win: B.winT,
               c1: B.def.c1, c2: B.def.c2, aura: B.def.aura,
               wind: windV, strike: strikeV, t2: t, atk: B.def.atk };
-    var bsp = BOSS3D[B.def.id] || null;
-    var bimg = bsp ? boss3dGet(B.def.id) : null;
+    var ev = bossEvoNow(B);                        // 지금 결투의 보스 진화 단계(초기형·각성형·완성형)
+    var bpk = boss3dPick(B.def.id, ev.k);          // 단계 그림(아직 안 왔으면 완성형으로 대신)
+    var bsp = bpk ? bpk.sp : (BOSS3D[B.def.id] || null);
+    var bimg = bpk ? bpk.im : null;
+    var bkey = bpk ? bpk.key : '';
 
     // 바닥 그림자
     ctx.save();
@@ -7729,7 +7831,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 최종보스 — 3D 마왕 뒤로 펼쳐지는 별을 삼킨 우주·성좌 배경
     // (빛기둥·4겹 회전 마법진·퍼지는 빛 고리·궤도 행성·번개는 그대로 살린다)
-    if (B.def.id === 'final' && bimg){
+    // 2026-12-16 v97 — 이 우주 배경은 완성형일 때만. 초기형·각성형은 아담하게 자기 오라만 두른다
+    if (B.def.id === 'final' && bimg && ev.k === 's3'){
       ctx.save();
       ctx.translate(cx, gy);
       ctx.scale(m.h, m.h);
@@ -7772,15 +7875,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.save();
         ctx.globalAlpha = 0.10 * strikeV;
         ctx.translate(0.095, 0);
-        boss3dPaint(ctx, B.def.id, bsp, bimg, 0);
+        boss3dPaint(ctx, bkey, bsp, bimg, 0);
         ctx.restore();
         ctx.save();
         ctx.globalAlpha = 0.17 * strikeV;
         ctx.translate(0.048, 0);
-        boss3dPaint(ctx, B.def.id, bsp, bimg, 0);
+        boss3dPaint(ctx, bkey, bsp, bimg, 0);
         ctx.restore();
       }
-      boss3dPaint(ctx, B.def.id, bsp, bimg, o.hurt);
+      boss3dPaint(ctx, bkey, bsp, bimg, o.hurt);
     } else {
       // 그림이 아직 오지 않았으면 예전 도형으로 그려 게임은 그대로 진행된다
       var fn = FOE_DRAW[B.def.id] || foeSlime;
@@ -7790,7 +7893,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.restore();
 
     // 최종보스 — 3D 마왕 앞으로 흩날리는 별가루
-    if (B.def.id === 'final' && bimg){
+    if (B.def.id === 'final' && bimg && ev.k === 's3'){
       ctx.save();
       ctx.translate(cx, gy);
       ctx.scale(m.h, m.h);
@@ -18872,6 +18975,34 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { tier: tier, skills: sk, hp: hpM, dmg: dmgM, coin: coinM, grade: grade, stars: stars };
   }
 
+  /* ---------- 보스도 단계별로 진화해 나온다 (2026-12-16 v97) ----------
+     위 uxDuelGrow()가 낸 내 성장(진화 tier 1~9 · 익힌 스킬 0~5)과 이번 결투의 레벨(1~10)을
+     하나의 1~10단계로 합쳐, 보스 그림을 초기형 → 각성형 → 완성형으로 갈아 끼운다.
+       stage = 레벨 ×0.60 + 진화단계 ×0.28 + 스킬 ×0.20  (반올림해 1~10)
+         1~3단계 초기형(s1) · 4~7단계 각성형(s2) · 8~10단계 완성형(s3)
+     레벨만으로도 단계가 오르고, 같은 레벨을 다시 싸울 때 내가 진화·스킬을 갖췄으면
+     그 보스가 더 성장한 모습으로 나온다. 체력·보상·등급 같은 판정 값은 uxDuelGrow() 그대로다. */
+  function uxBossEvo(B){
+    var lv = Math.max(1, Math.min(10, (B && B.lv) || 1));
+    var g = (B && B.grow) ? B.grow : null;
+    var tier = 1, sk = 0, grade = 1, stars = '';
+    if (g){ tier = g.tier; sk = g.skills; grade = g.grade; stars = g.stars; }
+    else { var gg = uxDuelGrow(); tier = gg.tier; sk = gg.skills; grade = gg.grade; stars = gg.stars; }
+    tier = Math.max(1, Math.min(9, tier || 1));
+    sk = Math.max(0, sk || 0);
+    var stage = Math.round(lv * 0.60 + tier * 0.28 + sk * 0.20);
+    stage = Math.max(1, Math.min(10, stage));
+    var k = stage <= 3 ? 's1' : (stage <= 7 ? 's2' : 's3');
+    return { stage: stage, k: k, label: BOSS_EVO_LABEL[k], scale: BOSS_EVO_SCALE[k],
+             grade: grade, stars: stars || '', lv: lv, tier: tier, skills: sk };
+  }
+  // 지금 결투의 보스 단계 — 없으면 지금 성장으로 계산
+  function bossEvoNow(B){
+    B = B || (S && S.boss);
+    if (B && B.evo) return B.evo;
+    return uxBossEvo(B);
+  }
+
   /* ---------- ⑥ 실시간 방 환경 효과 ---------- */
   var UX_ENVS = [
     { id:'shake',    name:'흔들림',   ico:'〰️', line:'탑과 계단이 살짝 흔들려요' },
@@ -20479,7 +20610,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         sparks(s.cx, s.gy - s.h * 0.42, '#c9a4ff', 26, 1.1, 240);
         bolt(s.cx - s.h * 0.6, s.gy - s.h * 1.7, s.cx + s.h * 0.2, s.gy - s.h * 0.2, '#d8c2ff', 0.5, 4);
       }
-      showCard({ eyebrow: 'LEVEL ' + lv + (lv >= FINE_LEVELS ? ' · FINAL BOSS' : ' · BOSS'),
+      showCard({ eyebrow: 'LEVEL ' + lv + ' · ' + (S.boss && S.boss.evo ? S.boss.evo.label : 'BOSS') +
+                            (lv >= FINE_LEVELS ? ' · FINAL' : ''),
                  nm: def ? def.name : '', qt: def ? '“' + def.line + '”' : '',
                  y: 0.20, dur: 1.34, fadeIn: 0.20, fadeOut: 0.36 });
       hitCam(1.045, -0.004, 0.3);
@@ -20789,6 +20921,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!B) return { on: false, level: S.level, state: S.state };
       return { on: true, lv: B.lv, id: B.def.id, name: B.def.name, line: B.def.line,
                hp: Math.round(B.hp), hpMax: B.hpMax, php: B.php, phpMax: B.phpMax,
+               evo: B.evo || null,
                phase: B.phase, t: +B.t.toFixed(2), winT: B.winT >= 0 ? +B.winT.toFixed(2) : -1,
                atkCd: +B.atkCd.toFixed(2), hits: B.hits, combo: B.combo,
                tele: B.tele ? { t: +B.tele.t.toFixed(2), dur: +B.tele.dur.toFixed(2) } : null,
@@ -20831,17 +20964,42 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var out = {};
       for (var k in BOSS3D){
         if (!BOSS3D.hasOwnProperty(k)) continue;
-        var im = boss3dImg[k];
+        var im = boss3dImg[k + ':s3'];
         out[k] = { f: BOSS3D[k].f, ok: !!(im && im.complete && im.naturalWidth),
                    w: im ? im.naturalWidth : 0, h: im ? im.naturalHeight : 0,
-                   red: !!boss3dRed[k], asp: BOSS3D[k].asp, hr: BOSS3D[k].hr,
+                   red: !!boss3dRed[k + ':s3'], asp: BOSS3D[k].asp, hr: BOSS3D[k].hr,
                    px: BOSS3D[k].px, box: BOSS3D[k].box };
       }
       return out;
     },
+    // 보스 진화 단계 그림(30장) 로딩 상태 — 2026-12-16 v97 검사용
+    boss3dEvo: function(){
+      var out = {};
+      for (var id in BOSS3D){
+        if (!BOSS3D.hasOwnProperty(id)) continue;
+        out[id] = {};
+        ['s1', 's2', 's3'].forEach(function(k){
+          var sp = boss3dSpriteOf(id, k), im = boss3dImg[boss3dKeyOf(id, k)];
+          out[id][k] = { f: sp.f, src: (sp.dir || '_boss3d/') + sp.f + '.png',
+                         ok: !!(im && im.complete && im.naturalWidth), fail: !!boss3dFail[boss3dKeyOf(id, k)],
+                         px: sp.px, box: sp.box, hr: +sp.hr.toFixed(3) };
+          });
+      }
+      return out;
+    },
+    // 지금(또는 지정) 성장에서 보스가 어느 단계로 나오는지 — 단계 계산 검사용
+    bossEvo: function(lv, grow){
+      var ev = uxBossEvo({ lv: lv || (S.boss ? S.boss.lv : 1), grow: grow || null });
+      var m = S.boss ? duelMonSpot() : null;
+      return { stage: ev.stage, k: ev.k, label: ev.label, scale: ev.scale,
+               tier: ev.tier, skills: ev.skills, stars: ev.stars, grade: ev.grade,
+               now: S.boss && S.boss.evo ? S.boss.evo.stage : null,
+               h: m ? +m.h.toFixed(1) : 0, cx: m ? +m.cx.toFixed(1) : 0 };
+    },
     bossSpot: function(){ if (!S.boss) return null; var m = duelMonSpot();
       return { cx: +m.cx.toFixed(1), gy: +m.gy.toFixed(1), h: +m.h.toFixed(1), heroX: +m.heroX.toFixed(1),
-               id: S.boss.def.id, phase: S.boss.phase, wind: S.boss.tele ? +S.boss.tele.t.toFixed(2) : 0 };
+               id: S.boss.def.id, phase: S.boss.phase, wind: S.boss.tele ? +S.boss.tele.t.toFixed(2) : 0,
+               evo: m.evo ? { stage: m.evo.stage, k: m.evo.k, label: m.evo.label } : null };
     },
     cine: function(){ return CINE.info(); },
 

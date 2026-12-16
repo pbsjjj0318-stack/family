@@ -8545,7 +8545,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     k.hold = true; k.pressed = true; k.pressT = 0; k.walked = 0;
     k.dir = (lx < S.W / 2) ? -1 : 1;
     if (!k.plat){                       // 공중 — 콩이 파동으로 얻은 한 번 더
-      if (k.extra > 0){ k.extra--; k.vy = Math.max(k.vy, 8.2); abilPing('💗 콩이 파동! 한 번 더', '#ff6fae', true); }
+      if (k.extra > 0){ k.extra--; k.vy = Math.max(k.vy, 8.2); abilPing('💗 빛의 파동! 한 번 더', '#ff6fae', true); }
       else if (hasAb('airJump') && !S.airJumped){
         S.airJumped = true;
         k.vy = Math.max(k.vy, 8.6);
@@ -11039,7 +11039,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     starTotal++;
     var doubled = hasAb('starDouble');
     var gained = addShield(doubled ? 2 : 1);        // 별 하나 = 방어 한 번(꿀단지 별은 두 번)
-    var msg = byClone ? '💗 콩이가 대신 잡았어요!'
+    var msg = byClone ? '💗 대신 잡았어요!'
             : (doubled ? '🍯 꿀단지 별! 방어 +' + gained
             : (gained ? '방어 +1!' : '방어 가득!'));
     addText(cx, y - S.BH * 1.0, msg, theme().stars ? '#ffe6a4' : '#b07a1e');
@@ -20238,7 +20238,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       o[sl.st] = 'ready';
       o[sl.f] = 0;
       o[sl.u] = Date.now();
-      o[sl.ch] = ['bun', 'rabbit', 'kong'][filled % 3];
+      o[sl.ch] = ['bun', 'rabbit', 'cat'][filled % 3];
       o[sl.tk] = 'bot' + i;
       filled++;
     }
@@ -21416,7 +21416,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       LIVE.huAt = now - 73000;
       LIVE.doc = { k:'duel', code:'1234', df:'normal', cap:4, rn:'검사 방', hn:'검사', hs:'wait',
                    ev: envId || 'golden', hu: now - 73000,
-                   p3n:'🤖 콩이봇', p3s:'ready', p3f:0, p3u:now, p3c:'kong', p3t:'bot1' };
+                   p3n:'🤖 콩이봇', p3s:'ready', p3f:0, p3u:now, p3c:'cat', p3t:'bot1' };
       liveShowRoom();
       return { shown: liveWaitBox ? !liveWaitBox.hidden : false };
     },
@@ -21573,7 +21573,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var ps = [{slot:0,name:'나',st:'play',f:1,ch:'rabbit'},
                 {slot:1,name:'예주',st:'play',f:110,ch:'dragon'},
                 {slot:2,name:'친구',st:'play',f:210,ch:'snow'},
-                {slot:3,name:'테스터',st:'play',f:410,ch:'kong'}];
+                {slot:3,name:'테스터',st:'play',f:410,ch:'cat'}];
       liveBuildStrip(ps);
       for (var i = 0; i < ps.length; i++) liveUpdateStripRow(ps[i], i, i + 1);
       if (liveStrip) liveStrip.hidden = false;

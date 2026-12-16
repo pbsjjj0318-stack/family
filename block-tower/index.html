@@ -1075,6 +1075,79 @@
     .char-bar .cb-cv{background:rgba(255,255,255,.06)}
   }
 
+  /* ===== v98 시작 단계 고르기 — 타이틀 화면 시작 단추 바로 위 ===== */
+  .lv-pick{
+    margin:0 0 10px;padding:8px 9px 9px;border-radius:20px;text-align:left;
+    background:rgba(255,255,255,.66);
+    box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.20), 0 7px 18px rgba(120,80,160,.12);
+  }
+  .lp-head{display:flex;align-items:baseline;gap:7px;padding:0 2px 6px}
+  .lp-t{flex:0 0 auto;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:14.5px;line-height:1;color:var(--ink);letter-spacing:-.3px}
+  .lp-s{
+    flex:1 1 auto;min-width:0;text-align:right;font-size:10.5px;font-weight:700;line-height:1.2;
+    color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .lp-rail{
+    display:flex;gap:5px;min-width:0;overflow-x:auto;overflow-y:hidden;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px;
+  }
+  .lp-rail::-webkit-scrollbar{display:none}
+  .lp-chip{
+    flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    min-width:46px;min-height:46px;padding:4px 7px;border:0;border-radius:14px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;color:#6b5a86;
+    background:rgba(255,255,255,.9);
+    box-shadow:inset 0 0 0 1.3px rgba(150,130,180,.30), 0 2px 5px rgba(120,90,150,.10);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .lp-chip b{font-weight:400;font-size:17px;line-height:1;letter-spacing:-.3px}
+  .lp-chip i{font-style:normal;font-size:9.5px;font-weight:700;line-height:1.15;color:#8f82a8;margin-top:2px;letter-spacing:-.2px}
+  .lp-chip.is-on{
+    color:#fff;background:linear-gradient(180deg,#ff9dc1,#e4638e);
+    box-shadow:0 3px 0 #c9547b, 0 7px 14px rgba(220,120,160,.30), inset 0 0 0 1.2px rgba(255,255,255,.42);
+  }
+  .lp-chip.is-on i{color:rgba(255,255,255,.92)}
+  .lp-chip.is-lock{background:rgba(255,255,255,.42);color:#b3a9c4;box-shadow:inset 0 0 0 1.3px rgba(150,130,180,.18)}
+  .lp-chip.is-lock i{color:#b8afc9}
+  .lp-chip:active{transform:translateY(1px)}
+  .lp-chip.is-pop{animation:lpPop .42s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes lpPop{0%{transform:scale(1)}55%{transform:scale(1.09)}100%{transform:scale(1)}}
+  .lp-first{
+    display:block;width:auto;max-width:100%;margin:7px auto 0;padding:0 15px;min-height:34px;border:0;border-radius:999px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:12.5px;letter-spacing:-.3px;color:#7a5aa8;
+    background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1.2px rgba(150,130,180,.26);
+  }
+  .lp-first[hidden]{display:none}
+  .lp-first:active{transform:translateY(1px)}
+  @media (max-width:344px){
+    .lp-chip{min-width:42px;min-height:44px;padding:3px 5px}
+    .lp-chip b{font-size:16px}
+    .lp-t{font-size:13.5px}
+  }
+  @media (prefers-color-scheme: dark){
+    .lv-pick{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.13), 0 7px 18px rgba(0,0,0,.28)}
+    .lp-chip{color:#cfc1e8;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.14)}
+    .lp-chip i{color:#a99ec4}
+    .lp-chip.is-lock{background:rgba(255,255,255,.05);color:#7e7498;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.08)}
+    .lp-chip.is-lock i{color:#7a7192}
+    .lp-chip.is-on{color:#fff;background:linear-gradient(180deg,#e0709a,#bb4a75);box-shadow:0 3px 0 #8e3557, 0 7px 14px rgba(0,0,0,.34), inset 0 0 0 1.2px rgba(255,255,255,.22)}
+    .lp-first{color:#d7c9f2;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.14)}
+  }
+
+  /* 게임오버·완주 화면의 '1단계부터 다시' 줄 (v98) */
+  .over-lvpick{margin:10px 0 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .olv-t{font-size:11.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;word-break:keep-all}
+  .olv-b{
+    min-height:38px;padding:8px 14px;border:0;border-radius:13px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:13.5px;letter-spacing:-.3px;color:#7a5aa8;
+    background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1.3px rgba(150,130,180,.28);
+  }
+  .olv-b[hidden]{display:none}
+  .olv-b:active{transform:translateY(1px)}
+  @media (prefers-color-scheme: dark){
+    .olv-b{color:#d7c9f2;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.14)}
+  }
+
   /* ===== v95 캐릭터 고르기 창 — 톡 하면 바로 그 친구로 ===== */
   .cp-modal{
     position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;
@@ -2043,7 +2116,16 @@
         <span class="cb-tx"><b id="char-bar-nm">함께 뛸 친구</b><i id="char-bar-ab">특기</i></span>
         <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
       </div>
-      <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 바로 시작</button>
+      <!-- v98 — 시작 단계 고르기 — 1단계(0층)부터 열린 단계까지 바로 눌러 고른다 -->
+      <div class="lv-pick" id="lv-pick" role="group" aria-label="시작 단계 고르기">
+        <div class="lp-head">
+          <span class="lp-t">시작 단계</span>
+          <span class="lp-s" id="lv-pick-note">아직 1단계만 열렸어요</span>
+        </div>
+        <div class="lp-rail" id="lv-pick-rail"></div>
+        <button class="lp-first" id="lv-pick-first" type="button" hidden>↩ 1단계(0층)부터</button>
+      </div>
+      <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 1단계(0층)부터 시작</button>
       <div class="demo" aria-hidden="true">
         <span class="demo-bun">🥟</span>
         <span class="demo-block demo-block--a"></span>
@@ -2130,6 +2212,11 @@
         <button id="btn-again" class="btn btn-primary" type="button">다시 쌓기</button>
         <button id="btn-home" class="btn btn-ghost" type="button">처음으로</button>
       </div>
+      <!-- v98 — 다음 판을 몇 단계에서 시작할지 여기서 바로 바꾼다 -->
+      <div class="over-lvpick" id="over-lvpick">
+        <span class="olv-t" id="over-lv-note">다음 판은 1단계(0층)부터 시작해요</span>
+        <button class="olv-b" id="over-lv-first" type="button" hidden>↩ 1단계부터 다시</button>
+      </div>
       <div class="protect-note" id="protect-note" hidden>
         <span class="pn-ico">🔒</span>
         <span class="pn-tx" id="protect-text">이 별명은 다른 기기에서 쓰고 있어요</span>
@@ -2154,6 +2241,10 @@
       <div class="over-actions">
         <button id="btn-clear-again" class="btn btn-primary" type="button">한 번 더</button>
         <button id="btn-clear-home" class="btn btn-ghost" type="button">처음으로</button>
+      </div>
+      <div class="over-lvpick">
+        <span class="olv-t">처음 단계부터 다시 쌓아 볼까요?</span>
+        <button class="olv-b" id="clear-lv-first" type="button">↩ 1단계부터 다시</button>
       </div>
     </div>
   </section>
@@ -2592,6 +2683,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var cbNm       = document.getElementById('char-bar-nm');
   var cbAb       = document.getElementById('char-bar-ab');
   var cbBtn      = document.getElementById('char-bar-btn');
+  /* v98 — 시작 단계 고르기 */
+  var lvPickRail = document.getElementById('lv-pick-rail');
+  var lvPickNote = document.getElementById('lv-pick-note');
+  var lvPickFirst= document.getElementById('lv-pick-first');
+  var overLvNote = document.getElementById('over-lv-note');
+  var overLvFirst= document.getElementById('over-lv-first');
   var cpModal    = document.getElementById('char-pick');
   var cpClose    = document.getElementById('cp-close');
   var cpPick     = document.getElementById('cp-pick');
@@ -2704,8 +2801,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var DIFF_KEY = KEY_PREFIX + 'diff';
   var NAME_KEY = KEY_PREFIX + 'player';          // 지금 이 폰으로 놀고 있는 사람의 별명
   var REC_PREFIX = KEY_PREFIX + 'rec.';           // 친구 기록 — 별명 하나에 키 하나
-  var LV_PREFIX  = KEY_PREFIX + 'lv.';            // 도달한 시작 레벨 — 별명 하나에 키 하나
+  var LV_PREFIX  = KEY_PREFIX + 'lv.';            // 고른 시작 레벨 — 별명 하나에 키 하나
+  var UNLOCK_PREFIX = KEY_PREFIX + 'unlock.';     // v98 — 열린(해금) 최고 레벨 — 별명 하나에 키 하나
   var FAIL_PREFIX = KEY_PREFIX + 'fail.';          // 레벨 단계 실패 횟수 — 별명 하나에 키 하나
+  var MAX_LV = 10;                                 // 100계단 × 10 = 1000층 완주
   var GIFT_PREFIX = KEY_PREFIX + 'gifts.';        // 별명별 작은 젤리 개수(예전 판본의 '선물' 키를 그대로 쓴다)
   var BOX_PREFIX  = KEY_PREFIX + 'boxes.';        // 별명별 큰 선물 상자 개수
   var SAVE_MIN_FLOORS = 5;                       // 순위표(scores)·친구 기록은 5층부터만 남긴다(0~1층 짜증나는 기록 방지)
@@ -3244,21 +3343,59 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function recKey(n){ return REC_PREFIX + encodeURIComponent(n); }
   function lvKey(n){ return LV_PREFIX + (n ? encodeURIComponent(n) : '_default'); }
-  function loadStartLevel(){
-    var v = 1;
-    try { v = parseInt(localStorage.getItem(lvKey(playerName)) || '1', 10) || 1; } catch(e){ v = 1; }
-    return Math.max(1, v);
+  function unlockKey(n){ return UNLOCK_PREFIX + (n ? encodeURIComponent(n) : '_default'); }
+
+  /* v98 — 두 가지를 나눠 둔다
+     ① 열린 최고 레벨(해금 기록) — 한 번 열면 줄어들지 않는다
+     ② 시작할 레벨(내가 고른 값) — 1단계부터 열린 최고 레벨 사이를 자유롭게 오간다 */
+  function loadUnlockLevel(){
+    var raw = null;
+    try { raw = localStorage.getItem(unlockKey(playerName)); } catch(e){ raw = null; }
+    if (raw == null){
+      // v97까지는 lv.* 하나에 '최고 도달 레벨'을 저장했다 — 그 값을 해금 기록으로 물려받는다
+      var old = 1;
+      try { old = parseInt(localStorage.getItem(lvKey(playerName)) || '1', 10) || 1; } catch(e){ old = 1; }
+      old = Math.max(1, Math.min(MAX_LV, old));
+      try { localStorage.setItem(unlockKey(playerName), String(old)); } catch(e){}
+      return old;
+    }
+    return Math.max(1, Math.min(MAX_LV, parseInt(raw, 10) || 1));
   }
+  // 저장된 '고른 값' 그대로 — 고른 적이 없으면 null(이어하기로 본다)
+  function loadSelLevel(){
+    var raw = null;
+    try { raw = localStorage.getItem(lvKey(playerName)); } catch(e){ raw = null; }
+    if (raw == null) return null;
+    return Math.max(1, parseInt(raw, 10) || 1);
+  }
+  function loadStartLevel(){
+    var unlock = loadUnlockLevel();
+    var sel = loadSelLevel();
+    if (sel == null) return unlock;                 // 고른 적이 없으면 이어하기(열린 최고 레벨)
+    return Math.max(1, Math.min(unlock, sel));      // 열린 범위 안으로 자른다
+  }
+  // 내가 고른 시작 레벨 — 1단계도 그대로 저장한다(내려가서 고르기)
   function saveStartLevel(lv){
-    if (!(lv > 1)) return;
-    var cur = loadStartLevel();
-    if (lv <= cur) return;
+    var unlock = loadUnlockLevel();
+    lv = Math.max(1, Math.min(unlock, Math.floor(lv) || 1));
     try { localStorage.setItem(lvKey(playerName), String(lv)); } catch(e){}
     updateStartBtn();
   }
-  // 5번 실패해 첫 레벨로 돌아갈 때 — 저장된 시작 레벨을 지워 1레벨부터 시작하게 한다
+  // 새 최고 레벨에 닿았을 때 — 해금 기록만 올린다. 고른 값이 최고 단계였으면(이어하기) 함께 따라 올린다
+  function setUnlockLevel(lv){
+    lv = Math.max(1, Math.min(MAX_LV, Math.floor(lv) || 1));
+    var prev = loadUnlockLevel();
+    if (lv <= prev) return false;
+    var sel = loadSelLevel();
+    var follow = (sel == null || sel === prev);
+    try { localStorage.setItem(unlockKey(playerName), String(lv)); } catch(e){}
+    if (follow){ try { localStorage.setItem(lvKey(playerName), String(lv)); } catch(e){} }
+    updateStartBtn();
+    return true;
+  }
+  // 5번 실패해 첫 레벨로 돌아갈 때 — 고른 값을 1단계로 내린다(열어 둔 단계는 그대로 남는다)
   function clearStartLevel(){
-    try { localStorage.removeItem(lvKey(playerName)); } catch(e){}
+    try { localStorage.setItem(lvKey(playerName), '1'); } catch(e){}
     updateStartBtn();
   }
   var FAIL_LIMIT = 5;          // 같은 레벨 단계에서 5번 실패하면 1레벨로
@@ -3276,10 +3413,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { localStorage.setItem(failKey(playerName), JSON.stringify({ lv: lv, n: n })); } catch(e){}
   }
   function updateStartBtn(){
-    var btn = document.getElementById('btn-start');
-    if (!btn) return;
     var lv = loadStartLevel();
-    btn.textContent = lv > 1 ? ('레벨 ' + lv + '부터 시작') : '놀이 시작';
+    var btn = document.getElementById('btn-start');
+    if (btn) btn.textContent = lv > 1 ? ('레벨 ' + lv + '부터 시작') : '1단계(0층)부터 시작';
+    // 첫 화면의 큰 시작 단추 — 어느 단계에서 시작하는지 단추에 그대로 적는다
+    var top = document.getElementById('btn-start-top');
+    if (top) top.textContent = lv > 1 ? ('▶ ' + lv + '단계(' + lvFloorLabel(lv) + ')부터 시작')
+                                      : '▶ 1단계(0층)부터 시작';
     if (startChance){
       var left = (lv > 1) ? (FAIL_LIMIT - loadFails(lv).n) : 0;
       if (lv > 1 && left < FAIL_LIMIT){
@@ -3290,6 +3430,52 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         startChance.textContent = '';
       }
     }
+    renderLvPick();
+  }
+
+  /* ---------- v98 시작 단계 고르기 — 1단계(0층)부터 열린 단계까지 한눈에 ---------- */
+  function lvFloorLabel(lv){ return (lv <= 1) ? '0층' : String((lv - 1) * LEVEL_STEP + 1) + '층'; }
+  var lvPickSig = '';
+  function renderLvPick(){
+    if (!lvPickRail) return;
+    var unlock = loadUnlockLevel(), sel = loadStartLevel();
+    var sig = unlock + ':' + MAX_LV;
+    if (sig !== lvPickSig){                      // 열린 단계가 바뀔 때만 칩을 다시 그린다(누를 때 화면이 튀지 않게)
+      var sl = lvPickRail.scrollLeft, html = '';
+      for (var i = 1; i <= MAX_LV; i++){
+        var lock = i > unlock;
+        html += '<button class="lp-chip' + (lock ? ' is-lock' : '') + '" type="button" data-lv="' + i + '"' +
+                (lock ? ' aria-disabled="true"' : '') + ' aria-pressed="false">' +
+                '<b>' + (lock ? '🔒' : i) + '</b>' +
+                '<i>' + (lock ? (i + '단계') : lvFloorLabel(i)) + '</i></button>';
+      }
+      lvPickRail.innerHTML = html;
+      lvPickRail.scrollLeft = sl;
+      lvPickSig = sig;
+    }
+    var chips = lvPickRail.getElementsByClassName('lp-chip');
+    for (var k = 0; k < chips.length; k++){
+      var on = (parseInt(chips[k].getAttribute('data-lv'), 10) === sel);
+      if (on){ chips[k].classList.add('is-on'); } else { chips[k].classList.remove('is-on'); }
+      chips[k].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    if (lvPickNote) lvPickNote.textContent = (unlock > 1) ? ('최고 ' + unlock + '단계까지 열림')
+                                                          : '아직 1단계만 열렸어요';
+    if (lvPickFirst) lvPickFirst.hidden = !(sel > 1);
+  }
+  function lvPickChoose(lv){
+    var unlock = loadUnlockLevel();
+    if (lv > unlock){
+      if (lvPickNote){
+        lvPickNote.textContent = lv + '단계는 ' + unlock + '단계를 넘어야 열려요';
+        setTimeout(renderLvPick, 1800);
+      }
+      sfx('fail');
+      return false;
+    }
+    saveStartLevel(lv);
+    sfx('grab');
+    return true;
   }
 
   // 저장된 기록을 전부 읽어 층수 높은 순으로 (별명별 키를 하나씩 흘는다)
@@ -8596,8 +8782,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 레벨이 바뀌면 그 레벨의 새 규칙을 알린다
     if (lv !== lvPrev){
       var rule = skyRuleFor(lv);
-      var prevStart = loadStartLevel();
-      if (lv > prevStart){ saveFails(lv, 0); saveStartLevel(lv); }
+      if (setUnlockLevel(lv)) saveFails(lv, 0);     // 새 단계를 열면 실패 횟수는 0으로(v98)
       banner('레벨 ' + lv + ' — ' + rule.name, theme().stars ? '#9fd8ff' : '#c05a8a', 3.4);
       if (typeof evoShow === 'function') evoShow(lv, lvPrev, { short: LIVE.on && LIVE.phase === 'play' });
       else upgFxStart(lv);
@@ -10412,11 +10597,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 결투 승리로 이미 새 레벨을 알리고 저장한 단계 — 이 계단에서는 또 알리지 않는다(v92)
     if (lvNow !== lvPrev && S.lvDone === lvNow){ S.lvDone = 0; S.lvBump = 0; }
     else if (lvNow !== lvPrev){
-      var prevStart = loadStartLevel();
       var failsBefore = loadFails(Math.max(1, lvNow - 1)).n;   // 방금 마친 레벨 단계의 실패 횟수
-      if (lvNow > prevStart){                                   // 실제로 한 단계 올라섰을 때만
-        saveFails(lvNow, 0);                                    // 실패 횟수는 바로 0으로
-        saveStartLevel(lvNow);
+      if (setUnlockLevel(lvNow)){                                // 실제로 한 단계 올라섰을 때만(v98)
+        saveFails(lvNow, 0);                                     // 실패 횟수는 바로 0으로
       }
       var dKind = dessertKindForLevel(lvNow);
       var shapeNow = blockShapeName(blockShapeForLevel(lvNow));
@@ -10544,7 +10727,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (failN >= FAIL_LIMIT){
         failBack = true;
         failN = 0;
-        clearStartLevel();          // 저장된 시작 레벨을 지워 1레벨 1층부터
+        clearStartLevel();          // 고른 시작 단계를 1단계로 내린다(열어 둔 단계는 그대로 남는다)
         saveFails(1, 0);
       } else {
         saveFails(failLv, failN);
@@ -10560,7 +10743,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (failBack){
           overChance.hidden = false;
           overChance.classList.add('is-back');
-          overChance.textContent = '5번 실패해서 1레벨로 돌아가요! 다음 판은 1층부터 시작해요';
+          overChance.textContent = '5번 실패 — 다음 판은 1단계(0층)부터 시작해요';
         } else if (failLv >= 2){
           overChance.hidden = false;
           overChance.classList.remove('is-back');
@@ -10571,6 +10754,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           overChance.textContent = '';
         }
       }
+      // v98 — 다음 판을 몇 단계에서 시작하는지 적고, 원하면 여기서 1단계로 바꾼다
+      if (overLvNote){
+        var nextLv = loadStartLevel();
+        overLvNote.textContent = '다음 판은 ' + (nextLv > 1 ? (nextLv + '단계(' + lvFloorLabel(nextLv) + ')') : '1단계(0층)') + '부터 시작해요';
+      }
+      if (overLvFirst) overLvFirst.hidden = !(loadStartLevel() > 1);
       if (S.overDuel){
         overTitle.textContent = '결투에서 아쉽게 졌어요';
         overEmoji.textContent = '⚔️';
@@ -18273,6 +18462,45 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   document.getElementById('btn-start').addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
   var btnStartTop = document.getElementById('btn-start-top');
   if (btnStartTop) btnStartTop.addEventListener('click', function(e){ e.stopPropagation(); startGame(false); });
+
+  /* v98 — 시작 단계 칩 — 누르면 그 단계에서 시작하게 바뀐다(해금된 범위 안에서) */
+  (function wireLvPick(){
+    function chipOf(el){
+      while (el && el !== lvPickRail){
+        if (el.classList && el.classList.contains('lp-chip')) return el;
+        el = el.parentNode;
+      }
+      return null;
+    }
+    if (lvPickRail){
+      lvPickRail.addEventListener('click', function(e){
+        var c = chipOf(e.target);
+        if (!c) return;
+        e.stopPropagation();
+        var lv = parseInt(c.getAttribute('data-lv'), 10) || 1;
+        if (lvPickChoose(lv)){
+          c.classList.remove('is-pop'); void c.offsetWidth; c.classList.add('is-pop');
+        }
+      });
+    }
+    if (lvPickFirst) lvPickFirst.addEventListener('click', function(e){
+      e.stopPropagation(); lvPickChoose(1);
+    });
+    // 게임오버·완주 화면 — 1단계로 바꾸고 그 자리에서 바로 다시 시작
+    if (overLvFirst) overLvFirst.addEventListener('click', function(e){
+      e.stopPropagation();
+      lvPickChoose(1);
+      var again = document.getElementById('btn-again');
+      if (again) again.click();
+    });
+    var clearFirst = document.getElementById('clear-lv-first');
+    if (clearFirst) clearFirst.addEventListener('click', function(e){
+      e.stopPropagation();
+      lvPickChoose(1);
+      var again = document.getElementById('btn-clear-again');
+      if (again) again.click();
+    });
+  })();
   if (whoGuest) whoGuest.addEventListener('click', function(e){ e.stopPropagation(); startGame(true); });
   document.getElementById('btn-clear-again').addEventListener('click', function(){
     document.getElementById('panel-clear').hidden = true;
@@ -19423,7 +19651,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (i = 0; i < r.length; i++) recs[r[i].n] = { s: r[i].s, d: r[i].d, g: r[i].g };
     var pack = {
       v: 90, n: playerName, best: (playerName ? myBestFloors() : deviceBest()),
-      coins: coinTotal, jelly: jellyTotal, boxes: boxTotal, lv: loadStartLevel(),
+      coins: coinTotal, jelly: jellyTotal, boxes: boxTotal,
+      lv: loadUnlockLevel(), sel: loadStartLevel(),      // v98 — 열린 최고 단계 + 고른 시작 단계
       ux: uxP, recs: recs, at: todayStr()
     };
     var json = JSON.stringify(pack), code = '';
@@ -19465,8 +19694,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         try { localStorage.setItem(KEY_PREFIX + 'adopt.' + encodeURIComponent(nm), ownerId); } catch(e){}
       }
       if (pack.best > 0) localStorage.setItem(BEST_KEY, String(parseInt(pack.best, 10) || 0));
+      // v98 — 열린 최고 단계는 올려만 두고(이 기기에서 더 열어 둔 단계는 지우지 않는다), 시작 단계는 코드 값으로
+      var upLv = Math.max(1, Math.min(MAX_LV, parseInt(pack.lv, 10) || 1));
+      var upSel = Math.max(1, Math.min(upLv, parseInt(pack.sel, 10) || upLv));
+      var curUnlock = loadUnlockLevel();
+      if (upLv > curUnlock) localStorage.setItem(unlockKey(playerName), String(upLv));
+      localStorage.setItem(lvKey(playerName), String(Math.min(upSel, Math.max(upLv, curUnlock))));
       if (pack.coins >= 0) localStorage.setItem(COIN_KEY2, String(Math.max(0, parseInt(pack.coins, 10) || 0)));
-      if (pack.lv > 1) localStorage.setItem(lvKey(playerName), String(parseInt(pack.lv, 10) || 1));
       if (pack.jelly >= 0) saveJelly(parseInt(pack.jelly, 10) || 0);
       if (pack.boxes >= 0) saveBoxes(parseInt(pack.boxes, 10) || 0);
       if (pack.ux && typeof pack.ux === 'object'){
@@ -19480,6 +19714,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     coinLoad(); loadBest(); loadChar(); loadDiff();
     renderBoards(); refreshCharLocks(); uxHudSync(); uxSeasonRefresh();
+    updateStartBtn();          // v98 — 복원한 열린 단계·시작 단계를 첫 화면에 바로 반영
     uxBkPending = '';
     uxBkNoteSet('🎉 복원 완료! ' + (playerName || '내') + ' 기록으로 돌아왔어요', 'good');
     sfx('best');

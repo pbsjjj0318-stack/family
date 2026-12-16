@@ -17376,7 +17376,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   // 고른 친구를 지금 좌표계(발밑 y=0, 키 130)에 그린다 — 게임 화면과 고르기 단추가 같이 쓴다
-  function paintPet(g, C, wig, eh){
+  function paintPetBase(g, C, wig, eh){
     if (C.form === 'kong') return drawKongPet(g, C, eh);   // 콩이 — 3D 스프라이트 + 눈 감기
     var spr = spriteOf(C);
     if (spr){
@@ -17389,6 +17389,53 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var keep = ctx;
     ctx = g;
     try { paintAnimal(C, wig, eh); } finally { ctx = keep; }
+  }
+
+  // 비밀 캐릭터 — 레벨 보스처럼 어둠 오라·뿔 왕관·빛나는 눈으로 특별하게
+  var BOSS_GLOW = { gold:'#ffd257', dragon:'#4ade80', kong:'#f472b6', snow:'#7dd3fc', burger:'#fb923c',
+                    astra:'#c084fc', solaris:'#fbbf24', abyssdragon:'#a78bfa' };
+  function paintPet(g, C, wig, eh){
+    if (!C.secret){ paintPetBase(g, C, wig, eh); return; }
+    var glow = BOSS_GLOW[C.id] || '#c084fc';
+    g.save();
+    // 어둠 오라
+    var aura = g.createRadialGradient(0, -62, 8, 0, -62, 86);
+    aura.addColorStop(0, 'rgba(30,16,54,.42)');
+    aura.addColorStop(0.62, 'rgba(30,16,54,.20)');
+    aura.addColorStop(1, 'rgba(30,16,54,0)');
+    g.fillStyle = aura;
+    g.beginPath(); g.arc(0, -62, 86, 0, Math.PI * 2); g.fill();
+    // 등 뒤 날개 그림자
+    g.fillStyle = 'rgba(24,12,44,.55)';
+    for (var ws = -1; ws <= 1; ws += 2){
+      g.beginPath();
+      g.moveTo(ws * 14, -52);
+      g.bezierCurveTo(ws * 58, -58, ws * 76, -104, ws * 44, -112);
+      g.bezierCurveTo(ws * 52, -88, ws * 40, -64, ws * 14, -52);
+      g.closePath(); g.fill();
+    }
+    g.restore();
+    paintPetBase(g, C, wig, eh);
+    g.save();
+    // 뿔 왕관
+    g.fillStyle = '#241539';
+    g.strokeStyle = glow; g.lineWidth = 1.6;
+    for (var hs = -1; hs <= 1; hs += 2){
+      g.beginPath();
+      g.moveTo(hs * 12, -104);
+      g.quadraticCurveTo(hs * 34, -118, hs * 38, -140);
+      g.quadraticCurveTo(hs * 22, -122, hs * 20, -102);
+      g.closePath(); g.fill(); g.stroke();
+    }
+    // 머리 위 빛 고리
+    g.strokeStyle = glow; g.lineWidth = 3;
+    g.shadowColor = glow; g.shadowBlur = 9;
+    g.beginPath(); g.ellipse(0, -122, 20, 6, 0, 0, Math.PI * 2); g.stroke();
+    // 빛나는 눈
+    g.fillStyle = glow;
+    g.beginPath(); g.ellipse(-10.4, -73.5, 3.4, 4.4 * (eh || 1), 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(10.4, -73.5, 3.4, 4.4 * (eh || 1), 0, 0, Math.PI * 2); g.fill();
+    g.restore();
   }
 
   function paintAnimal(C, wig, eh){
@@ -18287,10 +18334,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       // 실루엣 — 누구인지 모르게 어둡게 덮고 물음표만 남긴다
       g.save();
       g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = 'rgba(74,60,98,.84)';
+      g.fillStyle = 'rgba(16,8,32,.94)';   // 음영 실루엣 — 외형만 짐작하게
       g.fillRect(0, 0, w, h);
       g.restore();
-      drawQuestion(g, w / 2, h * 0.5, 15);
     }
   }
   function drawQuestion(g, x, y, r){

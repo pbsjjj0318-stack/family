@@ -2511,7 +2511,7 @@
       <div class="cp-scroll">
         <div class="chars" id="chars" role="group" aria-label="함께 뛸 친구 고르기"></div>
         <p class="char-cap" id="char-cap"></p>
-        <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 황금 요정이 열려요</p>
+        <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 천사 여신이 열려요</p>
       </div>
       <div class="cp-btns">
         <button class="btn btn-primary" id="cp-pick" type="button">이 친구로 정하고 닫기</button>
@@ -8766,7 +8766,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (hasAb('happyBurger') && fl % 15 === 0){
       SKY.wide = 3;
       skyWidenNext(3);
-      addText(cx, y - S.BH * 3.2, '🍔 해피 버거! 다음 발판이 넓어져요', '#c96a1e');
+      addText(cx, y - S.BH * 3.2, '🌿 숲의 축복! 다음 발판이 넓어져요', '#c96a1e');
       burst(cx, y - S.BH * 0.5, true, true);
     }
     // 10층마다 응원
@@ -9256,10 +9256,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     fluffy:  { icon:'🌬️', name:'솜사탕 바람',     line:'5초 동안 다음 발판 쪽으로 살며시 밀어 줘요',  cd:18, kind:'aim',     color:'#f6ead6' },
     fox:     { icon:'🌀', name:'꼬리 끌어오기',   line:'다음 발판을 내 쪽으로 끌어와요',             cd:15, kind:'pull',    color:'#f79a4e' },
     gold:    { icon:'✨', name:'황금 물결',       line:'5초 동안 모든 발판이 금빛이 되고 넓어져요',   cd:24, kind:'gold',    color:'#ffd76a' },
-    dragon:  { icon:'🐉', name:'화염 브레스',     line:'불을 뿜으며 하늘로 솟구쳐요',                cd:18, kind:'flame',   color:'#c0392b' },
+    dragon:  { icon:'✨', name:'빛의 돌진',       line:'빛을 두르고 하늘로 솟구쳐요',                cd:18, kind:'flame',   color:'#e8b64c' },
     kong:    { icon:'💗', name:'콩이 파동',       line:'분홍 파동으로 공중에서 한 번 더 뛰어요',      cd:17, kind:'wave',    color:'#ff6fae' },
     snow:    { icon:'🧊', name:'얼음 발판',       line:'머리 위에 미끄러운 얼음 발판을 만들어요',      cd:18, kind:'ice',     color:'#9fe0ff' },
-    burger:  { icon:'🍔', name:'버거 발판 파티',   line:'머리 위에 넓은 버거 발판을 만들어요',         cd:20, kind:'burger',  color:'#e8a33a' }
+    burger:  { icon:'🌿', name:'숲의 발판',       line:'머리 위에 넓은 나뭇잎 발판을 만들어요',       cd:20, kind:'burger',  color:'#5aa469' },
+    astra:   { icon:'🐉', name:'천상의 구름 발판', line:'머리 위에 구름 발판을 만들어 한 층 더 올라가요', cd:18, kind:'cloud',   color:'#c9a6ff' },
+    solaris: { icon:'☀️', name:'햇살 발판',       line:'머리 위에 햇살 발판을 만들어 한 층 더 올라가요', cd:18, kind:'cloud',   color:'#ffd166' }
   };
   function skillOf(C){ return SKILL[(C || charDef()).id] || SKILL.bun; }
   function updateSkillHud(pop){
@@ -10570,7 +10572,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 해피 버거 — 버거찌의 특기: 15층마다 다음 계단 3개가 넓어진다
     if (hasAb('happyBurger') && S.level > 0 && S.level % 15 === 0){
       S.wideSteps = 3;
-      addText(cx, y - S.BH * 5.0, '🍔 해피 버거!', '#c96a1e');
+      addText(cx, y - S.BH * 5.0, '🌿 숲의 축복!', '#c96a1e');
       burst(cx, y - S.BH * 0.5, true, true);
       sfx('level');
     }
@@ -11412,8 +11414,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     burst(cx, y - S.BH * 0.5, true, true);
     burst(cx, y - S.BH * 2.4, true, true);
     dragonBreathe(true);                               // 용의 승천 — 입에서 크게 불을 뿜는다
-    abilPing('🐉 용의 승천! 한 층 더', '#c0392b', true);
-    banner('🐉 용의 승천! 계단을 부수고 한 층 더 올라갔어요', '#c0392b', 2.2);
+    abilPing('✨ 빛의 승천! 한 층 더', '#c08a1e', true);
+    banner('✨ 빛의 승천! 계단을 박차고 한 층 더 올라갔어요', '#c08a1e', 2.2);
     updateHud();
     spawnMover();
   }
@@ -16322,11 +16324,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     float:      { icon:'🌙', name:'무중력 유영',    line:'허공에 오래 떠서 착지가 여유로워요' },
     giftMagnet: { icon:'🎁', name:'선물 자석',      line:'뚝 떨어진 선물이 캐릭터를 따라와요' },
     tail:       { icon:'🌀', name:'여우 꼬리치기',  line:'부딪힐 뻔한 계단을 꼬리로 밀어내요', use:3, fun:1 },
-    goldWave:   { icon:'✨', name:'황금빛 물결',    line:'황금 블록을 밟으면 5초간 계단이 모두 금빚이 돼요', fun:1 },
-    ascend:     { icon:'🐉', name:'용의 승천',      line:'10층마다 계단을 박차고 솟아 한 층 더 올라요', fun:1 },
+    goldWave:   { icon:'✨', name:'황금빛 물결',    line:'황금 블록을 밟으면 5초간 계단이 모두 금빛이 돼요', fun:1 },
+    ascend:     { icon:'✨', name:'빛의 승천',      line:'10층마다 계단을 박차고 솟아 한 층 더 올라요', fun:1 },
     clone:      { icon:'💗', name:'콩이의 응원',    line:'옆에 따라오는 콩이가 별을 대신 잡아 줘요' },
     snowBall:   { icon:'⛄', name:'눈덩이 선물',    line:'5층마다 눈덩이가 굴러와 선물을 내려 줘요' },
-    happyBurger:{ icon:'🍔', name:'해피 버거',     line:'15층마다 다음 계단 3개가 활짝 넓어져요' },
+    happyBurger:{ icon:'🌿', name:'숲의 축복',     line:'15층마다 다음 계단 3개가 활짝 넓어져요' },
   };
   function abNow(){ return ABILITY[charDef().ab] || null; }
   function hasAb(k){ return charDef().ab === k; }

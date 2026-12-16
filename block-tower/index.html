@@ -250,7 +250,7 @@
     .hz-chip.tier2 b{color:#ff9a9a}
   }
   @media (max-width:340px){
-    .hz-line{top:calc(150px + env(safe-area-inset-top))}
+    .hz-line{top:calc(196px + env(safe-area-inset-top))}
     .hz-chip{font-size:10.5px;padding:4px 9px 4px 8px}
     .hz-chip b{font-size:12px}
   }
@@ -423,6 +423,10 @@
     .coin-hud{right:14px;padding:5px 11px 5px 8px}
     .coin-hud .ch-ico{font-size:14px}
     .coin-hud b{font-size:19px}
+  }
+  /* 340 이하 좁은 화면 — 위 줄(미션·날씨·단추)이 74px까지 내려오므로 코인 배지를 그 아래로 내린다 */
+  @media (max-width:340px){
+    .coin-hud{top:calc(110px + env(safe-area-inset-top))}
   }
   .coin-buy{
     pointer-events:auto;padding:7px 10px;border-radius:999px;border:0;
@@ -1405,6 +1409,10 @@
   }
   .goal-line[hidden]{display:none}
   body.panel-open .goal-line{opacity:0}
+  /* 340 이하 — 코인 배지(110px) 아래로 목표 띠를 내려 겹치지 않게 */
+  @media (max-width:340px){
+    .goal-line{top:calc(148px + env(safe-area-inset-top))}
+  }
   .goal-chip{
     display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 40px);min-width:0;
     font-size:11px;font-weight:800;letter-spacing:-.3px;color:#5b4384;
@@ -15560,12 +15568,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.save(); ctx.fillStyle = tg; ctx.fillRect(0, 0, S.W, S.H); ctx.restore();
     }
 
-    // 탑 전체를 하나로 이은 그림자 — 블록마다 blur를 걸지 않고 프레임에 한 번만 흐린다(성능)
+    // 탑 전체를 하나로 이은 그림자 — blur 없이 두 겹(넓게 퍼진 그림자 + 바짝 붙은 그늘)으로
+    // 블록마다 그림자를 그리지 않고 프레임에 두 번만 칠해 성능을 지킨다
     ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.30)' : 'rgba(102,74,126,.12)';
-    ctx.shadowColor = dark ? 'rgba(0,0,0,.55)' : 'rgba(96,64,118,.34)';
-    ctx.shadowBlur = Math.max(4, S.BH * 0.18);
-    ctx.shadowOffsetY = Math.max(2, S.BH * 0.06);
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.16)' : 'rgba(96,64,118,.09)';
+    ctx.beginPath();
+    for (i = 0; i < vis.length; i++){
+      pw = vis[i].b.w * S.W;
+      blockShapePath(vis[i].b.shape, sx(vis[i].b.x) + 1, vis[i].y + gap / 2 + 6, pw, bh * 1.06, true);
+    }
+    ctx.fill();
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.22)' : 'rgba(96,64,118,.13)';
     ctx.beginPath();
     for (i = 0; i < vis.length; i++){
       pw = vis[i].b.w * S.W;

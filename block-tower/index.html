@@ -8806,7 +8806,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (S.gift){
       var tol = S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY;
-      var gh = S.gift.k + (S.gift.big ? 2.45 : 2.55);
+      var gh = S.gift.k + (S.gift.big ? 2.20 : 2.30);
       if (Math.abs(k.x - S.gift.u) < tol + 0.03 && Math.abs(k.y - gh) < 0.5) collectGift();
     }
   }
@@ -11322,7 +11322,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var skipLand = p._skipLand > 0;        // 공중 점프로 포물선을 새로 그린 직후
         if (skipLand) p._skipLand = 0;
         // 기념일 선물 받기 — 뛰어오른 순간 가까이에 있으면 받는다(종류별 크기에 맞춘 판정)
-        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) && p.arc > bh * 0.45) collectGift();
+        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) && p.arc > bh * 0.95) collectGift();   // 머리가 사탕 높이에 닿을 때 획득
         // 방어 별 줍기 — 뛰어올라 별에 닿으면 잡힌다
         if (S.star){
           if (Math.abs(p.u - S.star.u) < 0.12 && p.arc > bh * 1.0) collectStar();
@@ -14497,7 +14497,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 작은 사탕은 머리 위로 조금 더 올려 캐릭터에 가리지 않게
     // 한 층 더 올라간 뒤에도 얼굴을 가리지 않도록 지금 서 있는 층 기준으로 띄운다
     var k = Math.max(g.k, (pet && pet.k != null) ? pet.k : g.k);
-    return blockTopY(k) - S.BH * ((g.big ? 2.45 : 2.55) + 0.07 * Math.sin(S.time * 2.3 + g.ph));
+    return blockTopY(k) - S.BH * ((g.big ? 2.20 : 2.30) + 0.07 * Math.sin(S.time * 2.3 + g.ph));
   }
   /* ---------------- 선물 누적 보상 ------------- */
   // 출현 확률·임계값 — 이 숫자만 바꾸면 자주/드물게, 여유/빡세게 조정된다
@@ -14511,7 +14511,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var GIFT_BOX_SCALE   = 0.66;     // 큰 박스는 예전 크기의 0.66배
   var GIFT_JELLY_SCALE = 0.74;     // 사탕 그림 높이 = 블록 높이의 0.74배(그림 속 몸통 지름도 같은 값 ≈ 0.75블록)
   var GIFT_TOL_BOX     = 0.075;    // 획득 판정 반경(화면 폭 대비) — 스프라이트보다 살짝만 너그럽게
-  var GIFT_TOL_JELLY   = 0.055;    // 사탕 몸통 반지름(화면 폭 대비) — 포장지 끝까지 잡지 않는다
+  var GIFT_TOL_JELLY   = 0.090;    // 사탕 몸통 반지름(화면 폭 대비) — 포장지 끝까지 잡지 않는다
   var OLD_GIFT_UNLOCK  = 10;       // 예전 판본의 해금 조건(전체 선물 10개) — 옮겨 오는 데만 쓴다
   var jellyTotal = 0;              // 지금 별명이 모은 작은 사탕 수
   var boxTotal   = 0;              // 지금 별명이 모은 큰 선물 상자 수
@@ -14665,30 +14665,59 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 작은 선물 — 사탕(포장 캔디). 대부분 이걸로 나온다.
   // 진한 외곽선·드롭섀도·옅은 후광을 겹쳐 어떤 배경 위에서도 '선물'로 보이게 그린다.
   function drawGiftJelly(cx, cy, s, ph){
+    // 막대사탕 — 분홍·흰 소용돌이 무늬, 천천히 흔들리며 반짝인다
     var t = S.time;
-    var bob = Math.sin(t * 3.1 + ph) * s * 0.09;
-    if (!candySprite){ drawGiftJellyOld(cx, cy + bob, s, ph); return; }
-    cy += bob;
-    var im = candySprite;
-    var hh = s;                                  // 그림 높이 ≈ 사탕 몸통 지름(그림을 그렇게 맞췄다)
-    var ww = hh * (im.width / im.height);
-    // 옅은 후광 — 밤·노을 배경에서도 사탕이 떠 보이게
-    var halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.92);
-    halo.addColorStop(0, 'rgba(255,248,240,.38)');
-    halo.addColorStop(0.56, 'rgba(255,238,226,.16)');
-    halo.addColorStop(1, 'rgba(255,238,226,0)');
+    cy += Math.sin(t * 3.1 + ph) * s * 0.09;
+    var r = s * 0.52;
+    var halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.95);
+    halo.addColorStop(0, 'rgba(255,240,246,.42)');
+    halo.addColorStop(1, 'rgba(255,240,246,0)');
     ctx.fillStyle = halo;
-    ctx.beginPath(); ctx.arc(cx, cy, s * 0.92, 0, Math.PI * 2); ctx.fill();
-    // 드롭섀도 — 배경 사진과 확실히 떼어 놓는다
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.95, 0, Math.PI * 2); ctx.fill();
     ctx.save();
-    ctx.shadowColor = 'rgba(58,9,19,.40)';
-    ctx.shadowBlur = Math.max(4, s * 0.30);
-    ctx.shadowOffsetY = Math.max(1.5, s * 0.10);
-    ctx.drawImage(im, cx - ww / 2, cy - hh / 2, ww, hh);
+    ctx.translate(cx, cy);
+    ctx.rotate(Math.sin(t * 2.2 + ph) * 0.14);
+    ctx.shadowColor = 'rgba(58,9,19,.35)';
+    ctx.shadowBlur = Math.max(4, s * 0.26);
+    ctx.shadowOffsetY = Math.max(1.5, s * 0.09);
+    // 막대
+    ctx.fillStyle = '#fff7ee';
+    roundRect(ctx, -s * 0.055, r * 0.55, s * 0.11, s * 0.62, s * 0.05);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    // 사탕 몸통
+    var g = ctx.createRadialGradient(-r * 0.35, -r * 0.4, r * 0.15, 0, 0, r * 1.15);
+    g.addColorStop(0, '#ffe3ef');
+    g.addColorStop(0.55, '#ff9ec4');
+    g.addColorStop(1, '#f25d97');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    // 소용돌이 무늬
+    ctx.save();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.96, 0, Math.PI * 2); ctx.clip();
+    ctx.strokeStyle = 'rgba(255,255,255,.92)';
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 3; i++){
+      ctx.lineWidth = r * 0.30;
+      ctx.beginPath();
+      var a0 = ph + i * (Math.PI * 2 / 3);
+      for (var q = 0; q <= 20; q++){
+        var f = q / 20, ang = a0 + f * Math.PI * 1.55, rr = r * 0.12 + f * r * 0.82;
+        var x = Math.cos(ang) * rr, y = Math.sin(ang) * rr;
+        if (q === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
     ctx.restore();
-    // 반짝
+    ctx.strokeStyle = 'rgba(190,40,95,.55)';
+    ctx.lineWidth = Math.max(1, s * 0.045);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    // 광택
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.46, r * 0.30, r * 0.16, -0.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
     var tw = 0.4 + 0.6 * Math.sin(t * 4 + ph);
-    sparkleShape(cx + ww * 0.33, cy - hh * 0.40, Math.max(2.2, s * 0.16),
+    sparkleShape(cx + r * 0.95, cy - r * 0.85, Math.max(2.2, s * 0.16),
                  'rgba(255,252,238,' + (0.55 * tw).toFixed(2) + ')');
   }
   // 예전 작은 젤리 그림 — 사탕 그림을 못 읽었을 때만 나온다

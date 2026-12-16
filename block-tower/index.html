@@ -3207,7 +3207,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     cv.style.width  = S.W + 'px';
     cv.style.height = S.H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    S.BH = Math.max(42, Math.min(68, S.W * 0.150));   // 한 층 한 층 묵직하게 쌓이는 두툼한 블록
+    S.BH = Math.max(36, Math.min(56, S.W * 0.125));   // 블록 두께 — 조금 얇게
     S.topBaseY = S.H * 0.615;
     buildSky();
     drawBunPeek();

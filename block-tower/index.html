@@ -16893,11 +16893,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var hh = 130 * (C.sprScale || 1);
     var ww = hh * (im.width / im.height) * (C.sprW || 1);
     if (C.secret){
-      g.save();
-      roundRect(g, -ww / 2, -hh, ww, hh, 18);
-      g.clip();
-      g.drawImage(im, -ww / 2, -hh, ww, hh);
-      g.restore();
+      // 사각 그림이 아니라 형체만 — 가장자리를 투명하게 녹인 마스크로 그린다
+      if (!im._masked){
+        var mc = document.createElement('canvas');
+        mc.width = im.width; mc.height = im.height;
+        var mg = mc.getContext('2d');
+        mg.drawImage(im, 0, 0);
+        mg.globalCompositeOperation = 'destination-in';
+        var rg = mg.createRadialGradient(mc.width/2, mc.height*0.46, mc.width*0.08,
+                                         mc.width/2, mc.height*0.46, mc.width*0.52);
+        rg.addColorStop(0, 'rgba(0,0,0,1)');
+        rg.addColorStop(0.62, 'rgba(0,0,0,1)');
+        rg.addColorStop(0.85, 'rgba(0,0,0,.55)');
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        mg.fillStyle = rg;
+        mg.fillRect(0, 0, mc.width, mc.height);
+        im._masked = mc;
+      }
+      g.drawImage(im._masked, -ww / 2, -hh, ww, hh);
       return;
     }
     g.drawImage(im, -ww / 2, -hh, ww, hh);

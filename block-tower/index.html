@@ -489,7 +489,7 @@
   .demo-block--b{left:96px;bottom:34px;background:linear-gradient(180deg,#d8f7e2,#a9e8c2);animation:demoSlide 2.4s ease-in-out infinite}
   .demo-block--c{display:none}
   @keyframes demoSlide{0%{transform:translateX(190px)}42%,100%{transform:translateX(0)}}
-  .demo-bun{position:absolute;z-index:3;left:66px;bottom:30px;font-size:36px;line-height:1;filter:drop-shadow(0 3px 3px rgba(90,40,80,.35));animation:demoJump 2.4s ease-in-out infinite}
+  .demo-bun{position:absolute;z-index:3;left:58px;bottom:26px;width:54px;height:54px;filter:drop-shadow(0 3px 3px rgba(90,40,80,.35));animation:demoJump 2.4s ease-in-out infinite}
   @keyframes demoJump{0%,36%{transform:translate(0,0) rotate(0deg)}52%{transform:translate(44px,-52px) rotate(-8deg)}66%,100%{transform:translate(88px,-28px) rotate(0deg)}}
   .demo-tap{position:absolute;z-index:4;left:158px;top:0;font-family:Jua,Pretendard,sans-serif;font-size:18px;color:#e05a8a;opacity:0;animation:demoTap 2.4s ease-in-out infinite}
   @keyframes demoTap{0%,38%{opacity:0;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}68%,100%{opacity:0}}
@@ -2121,7 +2121,7 @@
       <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 1단계(0층)부터 시작</button>
       <button id="btn-first-top" class="btn-first-top" type="button" hidden>↩ 처음 레벨(1단계·0층)부터 시작</button>
       <div class="demo" aria-hidden="true">
-        <span class="demo-bun">🥟</span>
+        <canvas class="demo-bun" id="demo-char" width="108" height="108" aria-hidden="true"></canvas>
         <span class="demo-block demo-block--a"></span>
         <span class="demo-block demo-block--b"></span>
         <span class="demo-block demo-block--c"></span>
@@ -18199,6 +18199,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var cvs = charCanvases[id], C = charById(id);
     if (cvs && C) paintCharThumb(cvs, C);
     if (cbCv && C && id === charDef().id) paintCharThumb(cbCv, C, 44);   // 첫 화면 캐릭터 줄 그림도 같이
+    var demoCv = document.getElementById('demo-char');
+    if (demoCv && C && id === charDef().id) paintCharThumb(demoCv, C, 54);   // 시범 그림에도 실제 캐릭터
   }
   function drawLockIcon(g, x, y, r){
     g.save();

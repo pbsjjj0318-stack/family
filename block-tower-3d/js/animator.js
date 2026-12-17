@@ -96,7 +96,7 @@ export class Animator {
     const P = {};
     for (const k of KEYS) P[k] = 0;
     Object.assign(P, {
-      hipsY: -0.038, hipsPitch: 0.014, spineX: 0.024, chestX: 0.012,
+      hipsY: -0.014, hipsPitch: 0.014, spineX: 0.024, chestX: 0.012,
       neckX: -0.022, headX: 0.006, chestScale: 1,
       armZL: 0.115, armZR: 0.115, elbowL: 0.17, elbowR: 0.17, finger: 0.05,
       footYL: DIM.ankleY, footYR: DIM.ankleY,
@@ -199,7 +199,7 @@ export class Animator {
     // 골반 — 좌우로 돌고, 두 번 오르내린다
     P.hipsYaw = -0.13 * Math.cos(tau * ph);
     P.hipsRoll = 0.045 * Math.sin(tau * ph) - 0.02;
-    P.hipsY = B.hipsY - 0.022 * Math.cos(tau * 2 * ph) - 0.006;
+    P.hipsY = B.hipsY - 0.020 * Math.cos(tau * 2 * ph) - 0.004;
     P.hipsPitch = B.hipsPitch + 0.02;
 
     // 상체는 골반과 반대로 비틀린다
@@ -293,7 +293,7 @@ export class Animator {
     if (this.jphase === 'crouch') {
       // 예비동작 — 무릎이 풀리고 엉덩이가 내려가며 팔이 뒤로, 고개는 앞을 지킨다
       const e = easeOutCubic(clamp(t / 0.17, 0, 1));
-      P.hipsY = -0.038 - 0.150 * e;
+      P.hipsY = -0.014 - 0.150 * e;
       P.hipsPitch = 0.014 + 0.10 * e;
       P.spineX = 0.024 + 0.24 * e;
       P.chestX = 0.012 + 0.05 * e;
@@ -307,7 +307,7 @@ export class Animator {
     } else if (this.jphase === 'push') {
       // 도약 — 다리를 폭발적으로 펴고 팔을 앞위로 던진다
       const e = easeInCubic(clamp(t / 0.13, 0, 1));
-      P.hipsY = -0.188 + 0.206 * e;
+      P.hipsY = -0.164 + 0.206 * e;
       P.hipsPitch = 0.114 - 0.09 * e;
       P.spineX = 0.264 - 0.25 * e;
       P.chestX = 0.062 - 0.05 * e;
@@ -346,7 +346,7 @@ export class Animator {
       // 착지 — 닿는 순간 깊게 흡수하고, 오버슈트로 다시 선다
       const absorb = t < 0.085 ? easeOutCubic(t / 0.085)
         : 1 - easeInOut(clamp((t - 0.085) / 0.34, 0, 1));
-      P.hipsY = -0.038 - 0.175 * absorb;
+      P.hipsY = -0.014 - 0.175 * absorb;
       P.hipsPitch = 0.014 + 0.09 * absorb;
       P.spineX = 0.024 + 0.26 * absorb;
       P.chestX = 0.012 + 0.09 * absorb;

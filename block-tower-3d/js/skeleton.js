@@ -15,7 +15,7 @@ export const DIM = {
   groundY: 0,
   hipY: 0.98,          // 골반 뼈 시작
   hipJointY: 0.92,     // 다리 관절
-  hipJointX: 0.095,
+  hipJointX: 0.089,
   kneeY: 0.50,
   ankleY: 0.09,
   spineY: 1.06,
@@ -256,9 +256,9 @@ export function buildHuman() {
 
   /* 몸통 -------------------------------------------------- */
   const torsoGeo = makeTube({
-    points: [[0, 0.965, 0], [0, 1.03, 0.005], [0, 1.20, 0.002], [0, 1.34, -0.004],
+    points: [[0, 1.005, 0], [0, 1.045, 0.004], [0, 1.20, 0.002], [0, 1.34, -0.004],
              [0, DIM.shoulderY, 0], [0, 1.462, 0], [0, 1.487, 0]],
-    radii: [{ rx: 0.126, rz: 0.096 }, { rx: 0.148, rz: 0.103 }, { rx: 0.168, rz: 0.115 },
+    radii: [{ rx: 0.130, rz: 0.099 }, { rx: 0.150, rz: 0.104 }, { rx: 0.170, rz: 0.115 },
             { rx: 0.192, rz: 0.117 }, { rx: 0.204, rz: 0.107 }, { rx: 0.126, rz: 0.085 },
             { rx: 0.046, rz: 0.044 }],
     bones: ['hips', 'spine', 'chest', 'chest', 'chest', 'chest'],
@@ -268,8 +268,8 @@ export function buildHuman() {
 
   /* 골반 — 다리 사이를 부드럽게 채운다 */
   const pelvisGeo = makeTube({
-    points: [[0, 0.885, 0.004], [0, 0.96, 0.002], [0, 1.015, 0]],
-    radii: [{ rx: 0.100, rz: 0.090 }, { rx: 0.107, rz: 0.092 }, { rx: 0.109, rz: 0.093 }],
+    points: [[0, 0.885, 0.004], [0, 0.98, 0.002], [0, 1.045, 0]],
+    radii: [{ rx: 0.098, rz: 0.089 }, { rx: 0.106, rz: 0.092 }, { rx: 0.110, rz: 0.094 }],
     bones: ['hips', 'hips'], boneIndex, segSteps: 3, radial: 20,
     capStart: true, capStartDepth: 0.75,
   });
@@ -299,12 +299,12 @@ export function buildHuman() {
     // 반소매
     // 반소매 — 팔을 감싸는 짧은 소매 (끝단이 팔에 딱 붙는다)
     const sleeveGeo = makeTube({
-      points: [[s * DIM.shoulderX, DIM.shoulderY + 0.004, 0],
-               [s * DIM.shoulderX, 1.365, 0.002],
-               [s * DIM.shoulderX, 1.305, 0.003]],
+      points: [[s * DIM.shoulderX, DIM.shoulderY - 0.012, 0],
+               [s * DIM.shoulderX, 1.36, 0.002],
+               [s * DIM.shoulderX, 1.30, 0.003]],
       radii: [{ rx: 0.067, rz: 0.067 }, { rx: 0.063, rz: 0.063 }, { rx: 0.057, rz: 0.058 }],
       bones: ['upperArm' + L, 'upperArm' + L], boneIndex, prevBone: 'shoulder' + L,
-      segSteps: 3, radial: 16, capStart: true, capStartDepth: 0.34,
+      segSteps: 3, radial: 16, capStart: true, capStartDepth: 0.85,
     });
     skinMesh(sleeveGeo, M.shirt);
 
@@ -313,7 +313,7 @@ export function buildHuman() {
                [s * DIM.hipJointX, 0.80, 0.002],
                [s * DIM.hipJointX, DIM.kneeY, 0.004],
                [s * DIM.hipJointX, DIM.ankleY + 0.03, 0]],
-      radii: [{ rx: 0.101, rz: 0.101 }, { rx: 0.097, rz: 0.098 }, { rx: 0.072, rz: 0.074 }, { rx: 0.043, rz: 0.045 }],
+      radii: [{ rx: 0.094, rz: 0.094 }, { rx: 0.094, rz: 0.095 }, { rx: 0.072, rz: 0.074 }, { rx: 0.043, rz: 0.045 }],
       bones: ['thigh' + L, 'shin' + L], boneIndex, prevBone: 'hips',
       segSteps: 4, radial: 14, capStart: true, capStartDepth: 0.1, blend: 0.55,
     });
@@ -363,7 +363,7 @@ export function buildHuman() {
     fb.add(g);
 
     const shoe = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 14), M.shoe);
-    shoe.scale.set(0.055, 0.052, 0.148);
+    shoe.scale.set(0.059, 0.055, 0.155);
     shoe.position.set(0, -0.030, 0.062);
     shoe.castShadow = true; shoe.receiveShadow = true;
     g.add(shoe);
@@ -375,7 +375,7 @@ export function buildHuman() {
     g.add(collar);
 
     const sole = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), M.sole);
-    sole.scale.set(0.056, 0.014, 0.166);
+    sole.scale.set(0.059, 0.015, 0.172);
     sole.position.set(0, -0.076, 0.080);
     sole.receiveShadow = true;
     g.add(sole);

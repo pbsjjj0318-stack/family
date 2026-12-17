@@ -50,9 +50,9 @@ const state = {
   y: 0,
   jumping: false,
   jumpT: 0,
-  jumpDelay: 0.12,
-  jumpAir: 0.62,
-  jumpApex: 0.92,
+  jumpDelay: 0.22,
+  jumpAir: 0.70,
+  jumpApex: 0.78,
   oneShot: null,
   clipName: 'Idle',
   fps: 0,
@@ -245,11 +245,13 @@ async function fetchGLB(url) {
         const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
         buf = await new Response(stream).arrayBuffer();
       }
+      state.transport = 'gzip';
       return buf;
     }
   } catch (e) {
     console.warn('[model] gzip 판 실패 → 원본 사용:', e && e.message);
   }
+  state.transport = 'plain';
   const r = await fetch(url);
   if (!r.ok) throw new Error(url + ' 내려받기 실패 (' + r.status + ')');
   return await r.arrayBuffer();
@@ -554,7 +556,9 @@ $('btnJump').addEventListener('click', jump);
 
 document.querySelectorAll('#pets button').forEach((b) => {
   b.addEventListener('click', async () => {
-    if (state.pet === b.dataset.pet || bootEl.classList.contains('gone') === false) return;
+    if (state.pet === b.dataset.pet) return;
+    bootMsg.textContent = (b.dataset.pet === 'fox' ? '여우' : '허스키') + ' 모델을 불러오는 중';
+    bootEl.classList.remove('gone');
     try {
       await loadPet(b.dataset.pet);
     } catch (e) {

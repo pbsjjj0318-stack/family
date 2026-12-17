@@ -649,7 +649,8 @@ function tick() {
 
   // 이동 중에는 캐릭터 뒤 3/4 지점에서 따라간다
   if (state.mode !== 'idle' && !drag && performance.now() > azHoldUntil) {
-    const wantAz = -state.angle + 0.62;
+    // 캐릭터 뒤쪽 3/4 지점(왼쪽 어깨 너머)에서 따라간다
+    const wantAz = state.angle - Math.PI / 2 + 0.9;
     let dAz = ((wantAz - cam.az + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
     cam.az += dAz * (1 - Math.pow(0.12, dt));
   }

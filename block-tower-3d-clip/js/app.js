@@ -350,13 +350,15 @@ async function loadPet(name) {
       mats.forEach((mm) => {
         if (!mm) return;
         mm.envMapIntensity = 0.6;
+        mm.metalness = 0;
+        mm.roughness = Math.max(0.72, mm.roughness ?? 1);
         mm.needsUpdate = true;
       });
     }
   });
 
   // 카메라 거리: 화면 비율에 맞춰 모델이 다 들어오게
-  camTargetY = pet.height * 0.68;
+  camTargetY = pet.height * 0.30;
   fitCamera(m.radius);
 
   // 애니메이션
@@ -452,7 +454,7 @@ let shake = 0;
 /* ── 카메라 궤도 ── */
 const cam = {
   az: Math.PI * 0.72,
-  el: 0.28,
+  el: 0.25,
   dist: 5.5,
   target: new THREE.Vector3(0, 0.8, 0)
 };

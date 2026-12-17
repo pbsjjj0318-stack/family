@@ -381,7 +381,7 @@ async function loadPet(name) {
   charGroup.rotation.set(0, 0, 0);
   model.rotation.y = pet.facing;
   charGroup.add(model);
-  model.updateMatrixWorld(true);
+  charGroup.updateMatrixWorld(true);
 
   let m = measureSkinned(model);
   const rawH = Math.max(0.0001, m.box.max.y - m.box.min.y);

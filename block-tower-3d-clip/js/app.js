@@ -38,8 +38,8 @@ const LABEL = {
 };
 
 const PETS = {
-  fox:   { url: './assets/fox.glb',   height: 1.26, facing: Math.PI, radius: 3.1 },
-  husky: { url: './assets/husky.glb', height: 1.34, facing: Math.PI, radius: 3.1 }
+  fox:   { url: './assets/fox.glb',   height: 1.30, facing: 0, radius: 6.0 },
+  husky: { url: './assets/husky.glb', height: 1.36, facing: 0, radius: 6.0 }
 };
 
 const state = {
@@ -99,10 +99,10 @@ const key = new THREE.DirectionalLight(0xffd9b4, 2.5);
 key.position.set(5.5, 9, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
-key.shadow.camera.left = -7;
-key.shadow.camera.right = 7;
-key.shadow.camera.top = 7;
-key.shadow.camera.bottom = -7;
+key.shadow.camera.left = -12;
+key.shadow.camera.right = 12;
+key.shadow.camera.top = 12;
+key.shadow.camera.bottom = -12;
 key.shadow.camera.near = 1;
 key.shadow.camera.far = 32;
 key.shadow.bias = -0.0006;
@@ -244,6 +244,53 @@ function disposeModel() {
   model = null;
 }
 
+/* 스킨(뼈대)까지 반영한 실제 크기 측정 */
+const _tmpBox = new THREE.Box3();
+function measureSkinned(root) {
+  const box = new THREE.Box3();
+  root.updateMatrixWorld(true);
+  root.traverse((o) => {
+    if (o.isSkinnedMesh) {
+      if (o.skeleton) o.skeleton.update();
+      o.computeBoundingBox();
+      if (o.boundingBox) { _tmpBox.copy(o.boundingBox).applyMatrix4(o.matrixWorld); box.union(_tmpBox); }
+    } else if (o.isMesh) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+      _tmpBox.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      box.union(_tmpBox);
+    }
+  });
+  if (box.isEmpty()) box.setFromObject(root);
+  const center = box.getCenter(new THREE.Vector3());
+  const radius = box.getBoundingSphere(new THREE.Sphere()).radius;
+  return { box, center, radius };
+}
+
+let modelRadius = 1.8;
+let camTargetY = 0.7;
+
+function fitCamera(radius) {
+  modelRadius = radius;
+  const vfov = THREE.MathUtils.degToRad(camera.fov);
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
+  const half = Math.min(vfov, hfov) / 2;
+  cam.dist = Math.max(3.8, (radius * 0.96) / Math.sin(half));
+  camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
+  placeCamera(true);
+}
+
+function placeCamera(instant) {
+  const ce = Math.cos(cam.el), se = Math.sin(cam.el);
+  const want = new THREE.Vector3(
+    camTarget.x + Math.cos(cam.az) * cam.dist * ce,
+    camTarget.y + se * cam.dist + 0.25,
+    camTarget.z + Math.sin(cam.az) * cam.dist * ce
+  );
+  if (instant) camera.position.copy(want);
+  camera.lookAt(camTarget.x, camTarget.y + 0.04, camTarget.z);
+}
+
 async function loadPet(name) {
   const pet = PETS[name];
   bootMsg.textContent = (name === 'fox' ? '여우' : '허스키') + ' 모델을 불러오는 중';
@@ -255,36 +302,41 @@ async function loadPet(name) {
   disposeModel();
   model = gltf.scene;
 
-  // 크기·위치 정리: 키를 pet.height로 맞추고 발을 y=0에
-  const box = new THREE.Box3().setFromObject(model);
-  const size = new THREE.Vector3();
-  box.getSize(size);
-  const s = pet.height / (size.y || 1);
-  model.scale.setScalar(s);
-
-  const box2 = new THREE.Box3().setFromObject(model);
-  const c2 = new THREE.Vector3();
-  box2.getCenter(c2);
-  model.position.x -= c2.x;
-  model.position.z -= c2.z;
-  model.position.y -= box2.min.y;
-
+  // 크기·위치 정리: 스킨(뼈대)까지 반영한 실제 크기로 키를 맞춘다
+  charGroup.position.set(0, 0, 0);
+  charGroup.rotation.set(0, 0, 0);
   model.rotation.y = pet.facing;
+  charGroup.add(model);
+  model.updateMatrixWorld(true);
+
+  let m = measureSkinned(model);
+  const rawH = Math.max(0.0001, m.box.max.y - m.box.min.y);
+  model.scale.multiplyScalar(pet.height / rawH);
+  model.updateMatrixWorld(true);
+
+  m = measureSkinned(model);
+  model.position.x -= m.center.x;
+  model.position.z -= m.center.z;
+  model.position.y -= m.box.min.y;
+  model.updateMatrixWorld(true);
+
   model.traverse((o) => {
     if (o.isMesh || o.isSkinnedMesh) {
       o.castShadow = true;
       o.receiveShadow = false;
       o.frustumCulled = false;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
-      mats.forEach((m) => {
-        if (!m) return;
-        m.envMapIntensity = 0.6;
-        m.roughness = Math.min(1, (m.roughness ?? 0.8) * 1.0);
-        m.needsUpdate = true;
+      mats.forEach((mm) => {
+        if (!mm) return;
+        mm.envMapIntensity = 0.6;
+        mm.needsUpdate = true;
       });
     }
   });
-  charGroup.add(model);
+
+  // 카메라 거리: 화면 비율에 맞춰 모델이 다 들어오게
+  camTargetY = pet.height * 0.52;
+  fitCamera(m.radius);
 
   // 애니메이션
   mixer = new THREE.AnimationMixer(model);
@@ -483,7 +535,7 @@ function tick() {
     charGroup.position.x = Math.cos(state.angle) * R;
     charGroup.position.z = Math.sin(state.angle) * R;
     // 원의 접선 방향으로 몸을 돌린다
-    charGroup.rotation.y = -state.angle - Math.PI / 2;
+    charGroup.rotation.y = -state.angle;
   }
 
   // 점프 궤적
@@ -514,16 +566,16 @@ function tick() {
   }
 
   // 카메라: 캐릭터를 부드럽게 따라간다
-  const want = new THREE.Vector3(charGroup.position.x, 0.82, charGroup.position.z);
+  const want = new THREE.Vector3(charGroup.position.x, camTargetY, charGroup.position.z);
   camTarget.lerp(want, 1 - Math.pow(0.0016, dt));
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
   const wantPos = new THREE.Vector3(
     camTarget.x + Math.cos(cam.az) * cam.dist * ce,
-    camTarget.y + se * cam.dist + 0.35,
+    camTarget.y + se * cam.dist + 0.25,
     camTarget.z + Math.sin(cam.az) * cam.dist * ce
   );
   camera.position.lerp(wantPos, 1 - Math.pow(0.0009, dt));
-  camera.lookAt(camTarget.x, camTarget.y + 0.05, camTarget.z);
+  camera.lookAt(camTarget.x, camTarget.y + 0.04, camTarget.z);
 
   if (shake > 0.0005) {
     camera.position.y += (Math.random() - 0.5) * shake;
@@ -559,6 +611,7 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  fitCamera(modelRadius);
 });
 
 /* ── 디버그 훅(스크린샷·검증용) ── */

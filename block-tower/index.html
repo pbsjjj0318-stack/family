@@ -11013,6 +11013,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   function addText(x, y, t, color){
+    // 캐릭터 위 글자는 숫자(+5·-1)만 짧게 띄우고, 무슨 일이 있었는지 알려 주는 말은 위쪽 띠 한 곳으로 모은다
+    var s = String(t);
+    if (!/^[+\-]\d+$/.test(s)){ banner(s, color || '#4b3f5e', 1.5); return; }
+    // 글자가 겹쳐 안 보이지 않게 — 가까운 글자가 있으면 위로 한 줄씩 올리고, 너무 많으면 오래된 것부터 지운다
+    var gap = S.BH * 1.15, i, j, moved = true, guard = 0;
+    while (moved && guard++ < 6){
+      moved = false;
+      for (i = 0; i < S.texts.length; i++){
+        var o = S.texts[i];
+        if (Math.abs(o.x - x) < S.BH * 3.2 && Math.abs(o.y - y) < gap){ y = o.y - gap; moved = true; }
+      }
+    }
+    while (S.texts.length >= 4) S.texts.shift();
     S.texts.push({ x: x, y: y, t: t, life: 0, max: 0.85, color: color || '#4b3f5e',
                    cx: S.camX, cc: S.cam });   // 카메라가 움직여도 탑을 따라가게
   }
@@ -16745,7 +16758,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 배너는 하나만 뜨므로, 앞 배너가 끝나면 다음 배너가 이어서 뜬다
   function banner(text, color, max){
     var b = { text: text, color: color || '#d9435e', life: 0, max: max || 2.2 };
-    if (S.banner){ (S.bannerQ = S.bannerQ || []).push(b); return; }
+    if (S.banner){
+      S.bannerQ = S.bannerQ || [];
+      if (S.bannerQ.length >= 2) return;      // 밀리면 새 말은 버린다 — 화면에 쌓이지 않게
+      S.bannerQ.push(b); return;
+    }
     S.banner = b;
   }
   // 게임을 시작할 때마다 — 그 친구의 특기를 먼저 알려 준다

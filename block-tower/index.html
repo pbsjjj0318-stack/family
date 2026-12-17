@@ -71,7 +71,18 @@
   }
   body.panel-open .hud{opacity:0;visibility:hidden;transform:translateY(-8px)}
   body.panel-open .hint{opacity:0 !important}
-  .hud-left{display:flex;align-items:center;gap:5px;padding-top:1px;flex-wrap:wrap;min-width:0}
+  .hud-left{display:flex;align-items:center;gap:5px;padding-top:1px;flex-wrap:nowrap;min-width:0;overflow:hidden}
+  /* 좁은 화면 — 위 여섯 칩이 두 줄로 접혀 아래 칩과 겹치지 않게 한 줄에 맞춰 줄인다 */
+  @media (max-width:400px){
+    .hud-left .block-chip{font-size:11.5px;padding:5px 9px 5px 8px;gap:3px}
+    .hud-left .block-chip b{font-size:16px}
+    .hud-left .lv-chip{font-size:11.5px;padding:5px 9px}
+    .hud-left .lv-chip b{font-size:16px}
+    .hud-left .lv-word{display:none}
+    .hud-left .jelly-chip{font-size:10.5px;padding:4px 7px}
+    .hud-left .jelly-chip b{font-size:13px}
+    .hud-left .gift-sep{display:none}
+  }
   .block-chip{
     display:inline-flex;align-items:center;gap:4px;
     font-size:13px;font-weight:700;letter-spacing:.1px;color:var(--ink-soft);
@@ -167,7 +178,7 @@
   body.panel-open.panel-scrolled .wx-btns{opacity:0;pointer-events:none}
   /* 게임 중 — 지금 함께 뛰는 친구의 특기(아이콘 + 이름 + 남은 횟수) */
   .ab-strip{
-    position:absolute;left:18px;bottom:calc(66px + env(safe-area-inset-bottom));
+    position:absolute;left:18px;top:calc(96px + env(safe-area-inset-top));
     z-index:5;display:flex;align-items:center;gap:6px;pointer-events:none;
     max-width:calc(100% - 36px);
     transition:opacity .3s ease, transform .3s ease;
@@ -193,7 +204,7 @@
     .ab-chip .ab-use{background:rgba(180,150,255,.18);color:#d9c4ff}
   }
   @media (max-width:340px){
-    .ab-strip{left:12px;bottom:calc(62px + env(safe-area-inset-bottom))}
+    .ab-strip{left:12px;top:calc(90px + env(safe-area-inset-top))}
     .ab-chip{font-size:10.5px;padding:4px 9px 4px 8px}
   }
   .mission-chip{
@@ -15084,8 +15095,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var bw = tw + 36;
     var bcx = res ? (boxL + boxR) / 2 : S.W / 2;
-    // 좁은 화면(320)에서는 위 HUD 띠와 겹치지 않게 띠지를 조금 아래로
-    var by = S.H * 0.11 + (S.W < 360 ? 46 : 0);
+    // 위쪽 칩(층·특기·방해 예고)과 겹치지 않게 띠지는 그 아래에 둔다
+    var by = Math.max(S.H * 0.26, 150);
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     roundRect(ctx, bcx - bw / 2, by, bw, 32, 16);
     ctx.fill();

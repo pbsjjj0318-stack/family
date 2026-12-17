@@ -296,7 +296,7 @@ function fitCamera(radius) {
   modelRadius = radius;
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   // 세로 화면은 캐릭터가 길어서(nose~tail) 조금 멀리서
-  cam.dist = radius * (aspect < 1 ? 3.0 : 1.85) + 0.3;
+  cam.dist = radius * (aspect < 1 ? 3.3 : 2.2) + 0.35;
   camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
   placeCamera(true);
 }
@@ -358,7 +358,7 @@ async function loadPet(name) {
   });
 
   // 카메라 거리: 화면 비율에 맞춰 모델이 다 들어오게
-  camTargetY = pet.height * 0.30;
+  camTargetY = pet.height * 0.42;
   fitCamera(m.radius);
 
   // 애니메이션

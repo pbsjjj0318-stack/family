@@ -8,6 +8,13 @@ import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
    ───────────────────────────────────────────── */
 
 const $ = (id) => document.getElementById(id);
+
+/* 검증용 오류 수집 */
+window.__errors = [];
+window.addEventListener('error', (e) => window.__errors.push(String(e.message || e.error)));
+window.addEventListener('unhandledrejection', (e) => window.__errors.push('rejection: ' + String(e.reason && (e.reason.message || e.reason))));
+const _cerr = console.error.bind(console);
+console.error = (...a) => { window.__errors.push(a.map(String).join(' ')); _cerr(...a); };
 const stage = $('stage');
 const bootEl = $('boot');
 const bootMsg = $('bootmsg');

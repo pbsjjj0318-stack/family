@@ -569,6 +569,20 @@ window.__proto = {
   jump,
   playClip: (n) => { state.oneShot = n; play(n, 0.14, true); },
   listClips: () => Object.keys(actions),
+  info: () => {
+    const b = new THREE.Box3().setFromObject(model);
+    const sz = new THREE.Vector3(); b.getSize(sz);
+    return {
+      size: sz.toArray().map((v) => +v.toFixed(3)),
+      min: b.min.toArray().map((v) => +v.toFixed(3)),
+      max: b.max.toArray().map((v) => +v.toFixed(3)),
+      scale: model.scale.x,
+      cam: camera.position.toArray().map((v) => +v.toFixed(2)),
+      target: camTarget.toArray().map((v) => +v.toFixed(2)),
+      dist: cam.dist,
+      charPos: charGroup.position.toArray().map((v) => +v.toFixed(2))
+    };
+  },
   // 점프 정점에서 멈춘 것처럼 보이게 (검증용)
   jumpApex() {
     jump();

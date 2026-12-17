@@ -294,9 +294,51 @@ let camTargetY = 0.7;
 
 function fitCamera(radius) {
   modelRadius = radius;
-  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-  // 세로 화면은 캐릭터가 길어서(nose~tail) 조금 멀리서
-  cam.dist = radius * (aspect < 1 ? 3.3 : 2.2) + 0.35;
+  cam.dist = Math.max(4.4, radius * 2.6);
+  if (!model) { camTarget.set(0, camTargetY, 0); placeCamera(true); return; }
+
+  // 실제 투영으로 여백 맞추기: 캐릭터 8개 모서리가 화면 안에 들어오게
+  const keepPos = charGroup.position.clone();
+  const keepRot = charGroup.rotation.y;
+  charGroup.position.set(0, 0, 0);
+  charGroup.rotation.set(0, 0, 0);
+  charGroup.updateMatrixWorld(true);
+
+  const m = measureSkinned(model);
+  const corners = [];
+  for (const x of [m.box.min.x, m.box.max.x])
+    for (const y of [m.box.min.y, m.box.max.y])
+      for (const z of [m.box.min.z, m.box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+
+  camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.updateProjectionMatrix();
+
+  for (let i = 0; i < 8; i++) {
+    camTarget.set(0, camTargetY, 0);
+    placeCamera(true);
+    let mx = 0, my = 0;
+    corners.forEach((c) => {
+      const p = c.clone().project(camera);
+      mx = Math.max(mx, Math.abs(p.x));
+      my = Math.max(my, Math.abs(p.y));
+    });
+    const k = Math.max(mx / 0.86, my / 0.70);   // 가로 86%, 세로 70% 안에
+    if (k > 1.02 || k < 0.96) cam.dist *= k; else break;
+    cam.dist = Math.min(16, Math.max(4.4, cam.dist));
+  }
+
+  // 캐릭터 중심을 화면 가운데보다 살짝 위로
+  camTarget.set(0, camTargetY, 0);
+  placeCamera(true);
+  const c = m.center.clone().project(camera);
+  const visH = 2 * cam.dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+  camTargetY += (c.y - 0.12) * visH * 0.5;
+  camTargetY = Math.max(0.15, camTargetY);
+
+  charGroup.position.copy(keepPos);
+  charGroup.rotation.y = keepRot;
+  charGroup.updateMatrixWorld(true);
+
   camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
   placeCamera(true);
 }

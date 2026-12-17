@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v11';   // 2026-12-17 비밀 친구 5명 규칙 특기·v8 그림·살아 있는 그림
+var CACHE = 'block-tower-v12';   // 2026-12-17 비밀 친구 5명 규칙 특기·v8 그림·살아 있는 그림
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

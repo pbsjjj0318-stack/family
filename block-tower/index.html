@@ -2992,8 +2992,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.arc = 0; pet.squash = 0;
     pet.face = 1;
     if (hasAb('ascend')) dragonBreathe(false);        // 용 — 뛰어오를 때 입에서 불을 짧게 뿜는다
-    if (high) abilPing('🎈 깡총! 아주 높이', '#e8618b');
-    else if (hasAb('float') && !S.floatPinged){ S.floatPinged = true; abilPing('🌙 무중력 유영!', '#6f63cc'); }
+    // 불필요한 점프 안내 문구는 띄우지 않는다 — 특기 칩에 이미 표시됨
     sfx('jump');
     dismissHint();
     return true;
@@ -10310,11 +10309,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     updateHud();
     updateStartBtn();
     if (scene !== 'quiet') showHint(true);
-    // 첫 계단이 들어오기 전 1초 남짓 — '준비!' 한마디로 기다리는 시간을 알린다
-    if (scene !== 'quiet' && !skyOn() && S.level === 0){
-      addText(sx(pet.u), blockTopY(pet.k) - S.BH * 2.4, '준비!', '#7a4fb0');
-      addText(sx(pet.u), blockTopY(pet.k) - S.BH * 4.6, '가운데에서 톡! 하면 완벽!', '#e8618b');
-    }
   }
 
   // 새 블록은 화면 밖에서부터 탑을 향해 멈추지 않고 미끄러져 들어온다(끝까지 지나가면 반대편에서 다시).
@@ -10460,8 +10454,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     coinHud();                       // 코인 줄을 처음부터 보여 준다
     goalHud();                       // 다음 결투까지 몇 층
     refreshPauseBtn();
-    // 시작할 때 “○○의 특기: △△”를 1~2초 먼저 띄워 처음 하는 사람도 알게 한다
-    announceAbility();
+    updateAbHud(true);               // 특기 칩만 조용히 갱신(중복 안내 띠지 생략)
     if (elRecordBanner) elRecordBanner.hidden = true;
     if (guest) banner('🙂 손님으로 놀아요 · 순위표에는 저장되지 않아요', '#6f6a86', 2.8);
     if (HOLIDAY) banner(HOLIDAY.name + ' 특별 이벤트! ' + (HOLIDAY.line || ''), HOLIDAY.c2 || '#d9435e', 3.6);
@@ -15119,13 +15112,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var bw = tw + 36;
     var bcx = res ? (boxL + boxR) / 2 : S.W / 2;
-    // 위쪽 칩(#top-hud) 아래에 띠지를 두어 절대 겹치지 않게 한다
+    // 위쪽 칩(#top-hud) 바로 아래에 두어 캐릭터를 절대 가리지 않는다
     var hudB = 196;
     try {
       var th = document.getElementById('top-hud'), st = document.getElementById('stage');
-      if (th && st) hudB = th.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 12;
+      if (th && st) hudB = th.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 10;
     } catch (e){}
-    var by = Math.max(S.H * 0.30, hudB);
+    var by = hudB;
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     roundRect(ctx, bcx - bw / 2, by, bw, 32, 16);
     ctx.fill();

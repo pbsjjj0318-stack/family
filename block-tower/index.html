@@ -163,6 +163,7 @@
   }
   body:not(.panel-open) .wx-strip{top:calc(56px + env(safe-area-inset-top))}
   .wx-strip .block-chip.star{align-self:center}
+  .wx-strip > *{min-width:0}
   .wx-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto;pointer-events:auto;margin-top:-3px}
   .wx-btns .icon-btn{pointer-events:auto;flex:0 0 auto;width:36px;height:36px;font-size:16px}
   .wx-btns .icon-btn[hidden]{display:none}
@@ -2081,7 +2082,6 @@
       <span class="lv-chip" id="lv-chip">🥟 <span class="lv-word">레벨 </span><b id="lv-num">1</b></span>
       <span class="block-chip tier-chip" id="tier-chip" hidden><b id="tier-nm">나무</b></span>
       <span class="block-chip" id="shield-chip" hidden>🛡 보호막 <b id="shield-num">0</b></span>
-      <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 사탕 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 선물 <b id="box-num">0</b></span>
     </div>
     <div class="hud-right">
       <div class="best-pill">🏆 <span class="bp-lbl">최고 </span><b id="best-hud">0</b></div>
@@ -2090,6 +2090,7 @@
 
 
   <div class="wx-strip" id="wx-strip">
+    <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 <b id="box-num">0</b></span>
     <div class="mission-chip" id="mission-chip" hidden><span class="mc-ico">🎯</span><span class="mc-t" id="mission-text">미션</span><b id="mission-prog"></b></div>
     <span class="block-chip gold-time" id="gold-chip" hidden>✨ <span id="gold-label">황금</span> <b id="gold-num">10</b>s</span>
     <div class="wx-chip" id="wx-chip" hidden><span class="wx-ico" id="wx-ico">❄</span><span id="wx-name">눈</span></div>

@@ -55,7 +55,8 @@ const state = {
   jumpApex: 0.92,
   oneShot: null,
   clipName: 'Idle',
-  fps: 0
+  fps: 0,
+  freeze: false
 };
 
 /* ── 렌더러 · 씬 ── */
@@ -594,7 +595,8 @@ let acc = 0, frames = 0;
 const camTarget = new THREE.Vector3(0, 0.8, 0);
 
 function tick() {
-  const dt = Math.min(0.05, clock.getDelta());
+  const raw = clock.getDelta();
+  const dt = state.freeze ? 0 : Math.min(0.05, raw);
 
   // 걷기·달리기: 원을 따라 이동
   if (state.mode !== 'idle' && !state.jumping) {
@@ -752,12 +754,56 @@ window.__proto = {
     };
   },
   // 점프 정점에서 멈춘 것처럼 보이게 (검증용)
+  freeze(v = true) { state.freeze = v; return state.freeze; },
   jumpApex() {
+    state.freeze = false;
     jump();
     state.jumpT = state.jumpDelay + state.jumpAir * 0.5;
     state.y = state.jumpApex;
-    if (actions[state.oneShot]) actions[state.oneShot].time = 0.42;
+    if (actions[state.oneShot]) actions[state.oneShot].time = 0.45;
     charGroup.position.y = state.y;
+    state.freeze = true;
+  },
+  // 세로 화면(예: 390x844)에서 구도가 어떻게 되는지 숫자로 확인
+  fitPreview(w, h) {
+    const keepAspect = camera.aspect;
+    const keepDist = cam.dist;
+    const keepTargetY = camTargetY;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    cam.dist = Math.max(4.4, modelRadius * 2.6);
+    camTargetY = PETS[state.pet].height * 0.42;
+    camTarget.set(0, camTargetY, 0);
+    const m = measureSkinned(model);
+    const corners = [];
+    for (const x of [m.box.min.x, m.box.max.x])
+      for (const y of [m.box.min.y, m.box.max.y])
+        for (const z of [m.box.min.z, m.box.max.z]) corners.push(new THREE.Vector3(x, y, z));
+    let worstY = 0, worstX = 0;
+    for (let i = 0; i < 8; i++) {
+      let k = 0;
+      worstY = 0; worstX = 0;
+      for (const az of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+        cam.az = az;
+        placeCamera(true);
+        corners.forEach((c) => {
+          const p = c.clone().project(camera);
+          worstX = Math.max(worstX, Math.abs(p.x));
+          worstY = Math.max(worstY, Math.abs(p.y));
+        });
+        k = Math.max(k, worstX / 0.86, worstY / 0.66);
+      }
+      if (k > 1.02 || k < 0.96) cam.dist *= k; else break;
+      cam.dist = Math.min(16, Math.max(4.4, cam.dist));
+    }
+    const out = { aspect: +(w / h).toFixed(3), dist: +cam.dist.toFixed(2), ndcX: +worstX.toFixed(2), ndcY: +worstY.toFixed(2), screenShareH: +((worstY * 100) / 1).toFixed(0) };
+    camera.aspect = keepAspect;
+    camera.updateProjectionMatrix();
+    cam.dist = keepDist;
+    camTargetY = keepTargetY;
+    camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
+    placeCamera(true);
+    return out;
   }
 };
 

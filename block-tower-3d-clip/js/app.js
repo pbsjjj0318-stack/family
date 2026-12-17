@@ -64,7 +64,7 @@ renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.06;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 stage.appendChild(renderer.domElement);
@@ -93,9 +93,9 @@ function makeSky() {
 }
 
 /* ── 조명 3점 + 환경광 ── */
-scene.add(new THREE.HemisphereLight(0xa9bce6, 0x181524, 0.66));
+scene.add(new THREE.HemisphereLight(0xa9bce6, 0x181524, 0.5));
 
-const key = new THREE.DirectionalLight(0xfff2e0, 2.35);
+const key = new THREE.DirectionalLight(0xfff4e6, 3.1);
 key.position.set(5.5, 9, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -109,11 +109,11 @@ key.shadow.bias = -0.0006;
 key.shadow.normalBias = 0.02;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0x7f9dff, 0.62);
+const fill = new THREE.DirectionalLight(0x7f9dff, 0.5);
 fill.position.set(-7, 4.5, 3);
 scene.add(fill);
 
-const rim = new THREE.DirectionalLight(0x82d8ff, 0.95);
+const rim = new THREE.DirectionalLight(0x82d8ff, 1.05);
 rim.position.set(-3, 3.4, -8);
 scene.add(rim);
 
@@ -123,7 +123,7 @@ scene.add(charGroup);
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(70, 70),
-  new THREE.MeshStandardMaterial({ color: 0x101322, roughness: 0.95, metalness: 0.0 })
+  new THREE.MeshStandardMaterial({ color: 0x121627, roughness: 0.95, metalness: 0.0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
@@ -132,7 +132,7 @@ scene.add(ground);
 const rings = new THREE.Mesh(
   new THREE.PlaneGeometry(34, 34),
   new THREE.MeshBasicMaterial({
-    map: makeRings(), transparent: true, opacity: 0.5,
+    map: makeRings(), transparent: true, opacity: 0.55,
     depthWrite: false, blending: THREE.AdditiveBlending
   })
 );
@@ -188,6 +188,29 @@ function makeRings() {
 })();
 
 /* ── 캐릭터 그릇은 위에서 만듦 ── */
+
+/* ── 캐릭터 아래 따뜻한 빛 웅덩이 ── */
+(function pool() {
+  const s2 = 256;
+  const c = document.createElement('canvas');
+  c.width = c.height = s2;
+  const g = c.getContext('2d');
+  const rg = g.createRadialGradient(s2 / 2, s2 / 2, 0, s2 / 2, s2 / 2, s2 / 2);
+  rg.addColorStop(0, 'rgba(255,203,148,0.30)');
+  rg.addColorStop(0.45, 'rgba(255,180,120,0.10)');
+  rg.addColorStop(1, 'rgba(255,170,110,0)');
+  g.fillStyle = rg;
+  g.fillRect(0, 0, s2, s2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.4, 5.4),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })
+  );
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.006;
+  charGroup.add(m);
+})();
 
 /* ── 먼지 링(착지) ── */
 const dust = new THREE.Mesh(
@@ -273,7 +296,7 @@ function fitCamera(radius) {
   modelRadius = radius;
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   // 세로 화면은 캐릭터가 길어서(nose~tail) 조금 멀리서
-  cam.dist = radius * (aspect < 1 ? 3.5 : 2.25) + 0.35;
+  cam.dist = radius * (aspect < 1 ? 3.0 : 1.85) + 0.3;
   camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
   placeCamera(true);
 }
@@ -429,7 +452,7 @@ let shake = 0;
 /* ── 카메라 궤도 ── */
 const cam = {
   az: Math.PI * 0.72,
-  el: 0.24,
+  el: 0.28,
   dist: 5.5,
   target: new THREE.Vector3(0, 0.8, 0)
 };

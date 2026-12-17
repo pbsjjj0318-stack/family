@@ -71,7 +71,7 @@ stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = makeSky();
-scene.fog = new THREE.Fog(0x191c33, 13, 46);
+scene.fog = new THREE.Fog(0x22224a, 13, 48);
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
 
@@ -93,7 +93,7 @@ function makeSky() {
 }
 
 /* ── 조명 3점 + 환경광 ── */
-scene.add(new THREE.HemisphereLight(0xa9bce6, 0x181524, 0.5));
+scene.add(new THREE.HemisphereLight(0xcfd8ea, 0x1c1826, 0.55));
 
 const key = new THREE.DirectionalLight(0xfff4e6, 3.1);
 key.position.set(5.5, 9, 6);
@@ -109,11 +109,11 @@ key.shadow.bias = -0.0006;
 key.shadow.normalBias = 0.02;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0x7f9dff, 0.5);
+const fill = new THREE.DirectionalLight(0xa8bcff, 0.5);
 fill.position.set(-7, 4.5, 3);
 scene.add(fill);
 
-const rim = new THREE.DirectionalLight(0x82d8ff, 1.05);
+const rim = new THREE.DirectionalLight(0xbfe0ff, 0.85);
 rim.position.set(-3, 3.4, -8);
 scene.add(rim);
 
@@ -313,19 +313,25 @@ function fitCamera(radius) {
   camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
   camera.updateProjectionMatrix();
 
+  const azKeep = cam.az;
   for (let i = 0; i < 8; i++) {
-    camTarget.set(0, camTargetY, 0);
-    placeCamera(true);
-    let mx = 0, my = 0;
-    corners.forEach((c) => {
-      const p = c.clone().project(camera);
-      mx = Math.max(mx, Math.abs(p.x));
-      my = Math.max(my, Math.abs(p.y));
-    });
-    const k = Math.max(mx / 0.86, my / 0.70);   // 가로 86%, 세로 70% 안에
+    let k = 0;
+    for (const az of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) {
+      cam.az = az;
+      camTarget.set(0, camTargetY, 0);
+      placeCamera(true);
+      let mx = 0, my = 0;
+      corners.forEach((c) => {
+        const p = c.clone().project(camera);
+        mx = Math.max(mx, Math.abs(p.x));
+        my = Math.max(my, Math.abs(p.y));
+      });
+      k = Math.max(k, mx / 0.86, my / 0.66);   // 어느 방위에서도 화면 안에
+    }
     if (k > 1.02 || k < 0.96) cam.dist *= k; else break;
     cam.dist = Math.min(16, Math.max(4.4, cam.dist));
   }
+  cam.az = azKeep;
 
   // 캐릭터 중심을 화면 가운데보다 살짝 위로
   camTarget.set(0, camTargetY, 0);
@@ -516,7 +522,9 @@ el.addEventListener('pointermove', (e) => {
   cam.az = drag.az - dx * 0.0075;
   cam.el = Math.min(0.72, Math.max(0.06, drag.el + dy * 0.0035));
 });
+let azHoldUntil = 0;
 el.addEventListener('pointerup', (e) => {
+  azHoldUntil = performance.now() + 2600;    // 직접 돌린 뒤엔 잠시 그대로
   if (drag && drag.moved < 9 && performance.now() - drag.t < 340) {
     const hit = pick(e.clientX, e.clientY);
     if (hit) jump();
@@ -628,6 +636,13 @@ function tick() {
       dust.material.opacity = 0.55 * (1 - k);
       dust.scale.setScalar(1 + k * 3.2);
     }
+  }
+
+  // 이동 중에는 캐릭터 뒤 3/4 지점에서 따라간다
+  if (state.mode !== 'idle' && !drag && performance.now() > azHoldUntil) {
+    const wantAz = -state.angle + 0.62;
+    let dAz = ((wantAz - cam.az + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+    cam.az += dAz * (1 - Math.pow(0.12, dt));
   }
 
   // 카메라: 캐릭터를 부드럽게 따라간다

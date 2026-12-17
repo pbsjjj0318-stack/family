@@ -569,6 +569,27 @@ window.__proto = {
   jump,
   playClip: (n) => { state.oneShot = n; play(n, 0.14, true); },
   listClips: () => Object.keys(actions),
+  info2: () => {
+    const bones = [];
+    model.traverse((o) => { if (o.isBone) bones.push(o); });
+    const v = new THREE.Vector3();
+    let mn = new THREE.Vector3(Infinity, Infinity, Infinity);
+    let mx = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+    bones.forEach((b) => {
+      b.getWorldPosition(v);
+      mn.min(v); mx.max(v);
+    });
+    const meshes = [];
+    model.traverse((o) => {
+      if (o.isSkinnedMesh) {
+        o.skeleton.update();
+        let local = null;
+        try { o.computeBoundingBox(); local = o.boundingBox ? [o.boundingBox.min.toArray(), o.boundingBox.max.toArray()] : null; } catch (e) {}
+        meshes.push({ name: o.name, scale: o.getWorldScale(new THREE.Vector3()).toArray().map((x) => +x.toFixed(3)), skinnedBox: local });
+      }
+    });
+    return { bones: bones.length, boneMin: mn.toArray().map((x) => +x.toFixed(2)), boneMax: mx.toArray().map((x) => +x.toFixed(2)), meshes, modelScale: model.scale.x };
+  },
   info: () => {
     const b = new THREE.Box3().setFromObject(model);
     const sz = new THREE.Vector3(); b.getSize(sz);

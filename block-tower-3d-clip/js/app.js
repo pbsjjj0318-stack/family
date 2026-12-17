@@ -100,10 +100,10 @@ const key = new THREE.DirectionalLight(0xfff4e6, 3.1);
 key.position.set(5.5, 9, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
-key.shadow.camera.left = -12;
-key.shadow.camera.right = 12;
-key.shadow.camera.top = 12;
-key.shadow.camera.bottom = -12;
+key.shadow.camera.left = -8.5;
+key.shadow.camera.right = 8.5;
+key.shadow.camera.top = 8.5;
+key.shadow.camera.bottom = -8.5;
 key.shadow.camera.near = 1;
 key.shadow.camera.far = 32;
 key.shadow.bias = -0.0006;
@@ -352,10 +352,11 @@ function fitCamera(radius) {
 
 function placeCamera(instant) {
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
+  const dEff = cam.dist + cam.extra;
   const want = new THREE.Vector3(
-    camTarget.x + Math.cos(cam.az) * cam.dist * ce,
-    camTarget.y + se * cam.dist + 0.25,
-    camTarget.z + Math.sin(cam.az) * cam.dist * ce
+    camTarget.x + Math.cos(cam.az) * dEff * ce,
+    camTarget.y + se * dEff + 0.25,
+    camTarget.z + Math.sin(cam.az) * dEff * ce
   );
   if (instant) camera.position.copy(want);
   camera.lookAt(camTarget.x, camTarget.y + 0.04, camTarget.z);
@@ -506,6 +507,7 @@ const cam = {
   az: Math.PI * 0.72,
   el: 0.25,
   dist: 5.5,
+  extra: 0,
   target: new THREE.Vector3(0, 0.8, 0)
 };
 
@@ -652,7 +654,8 @@ function tick() {
   const want = new THREE.Vector3(charGroup.position.x, camTargetY + state.y * 0.42, charGroup.position.z);
   camTarget.lerp(want, 1 - Math.pow(0.00035, dt));
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
-  const dEff = cam.dist + state.y * 0.75;      // 점프하면 살짝 물러난다
+  cam.extra = state.y * 0.75;                  // 점프하면 살짝 물러난다
+  const dEff = cam.dist + cam.extra;
   const wantPos = new THREE.Vector3(
     camTarget.x + Math.cos(cam.az) * dEff * ce,
     camTarget.y + se * dEff + 0.25,
@@ -762,6 +765,9 @@ window.__proto = {
     state.y = state.jumpApex;
     if (actions[state.oneShot]) actions[state.oneShot].time = 0.45;
     charGroup.position.y = state.y;
+    camTarget.set(charGroup.position.x, camTargetY + state.y * 0.42, charGroup.position.z);
+    cam.extra = state.y * 0.75;
+    placeCamera(true);
     state.freeze = true;
   },
   // 세로 화면(예: 390x844)에서 구도가 어떻게 되는지 숫자로 확인
@@ -769,6 +775,7 @@ window.__proto = {
     const keepAspect = camera.aspect;
     const keepDist = cam.dist;
     const keepTargetY = camTargetY;
+    const keepAz = cam.az;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     cam.dist = Math.max(4.4, modelRadius * 2.6);
@@ -797,6 +804,7 @@ window.__proto = {
       cam.dist = Math.min(16, Math.max(4.4, cam.dist));
     }
     const out = { aspect: +(w / h).toFixed(3), dist: +cam.dist.toFixed(2), ndcX: +worstX.toFixed(2), ndcY: +worstY.toFixed(2), screenShareH: +((worstY * 100) / 1).toFixed(0) };
+    cam.az = keepAz;
     camera.aspect = keepAspect;
     camera.updateProjectionMatrix();
     cam.dist = keepDist;

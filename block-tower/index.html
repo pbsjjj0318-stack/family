@@ -2453,6 +2453,18 @@
       </div>
     </div>
   </div>
+  <!-- 계단을 놓쳤을 때 — 코인으로 이어할지, 안 쓰고 끝낼지 고르기 -->
+  <div class="duel-modal" id="panel-coin-ask" hidden>
+    <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="ca-title">
+      <div class="duel-card-ico">🪙</div>
+      <p class="duel-card-t" id="ca-title">코인으로 이어할까요?</p>
+      <p class="duel-card-s" id="ca-sub">코인 5개로 이 층에서 이어서 올라요.</p>
+      <div class="dl-btns">
+        <button id="ca-yes" class="btn btn-primary" type="button">🪙 코인 5개로 이어하기</button>
+        <button id="ca-no" class="btn btn-ghost" type="button">코인 안 쓰고 끝내기</button>
+      </div>
+    </div>
+  </div>
   <div class="start-bar" id="start-bar">
     <button id="btn-live" class="btn btn-live" type="button">🤝 친구와 실시간 대결</button>
     <button id="btn-start" class="btn btn-primary" type="button">▶ 바로 시작</button>
@@ -3545,6 +3557,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { saved:true, best: floors, prev: prevS, g: g };
   }
 
+  // 공동 순위 — 같은 층수면 같은 등수(1·1·3 …). 나보다 높은 기록의 수 + 1
+  function rankAt(list, i){
+    if (!list || !list[i]) return 0;
+    var s = list[i].s, r = 1;
+    for (var j = 0; j < list.length; j++){ if (list[j].s > s) r++; }
+    return r;
+  }
   function renderBoard(listEl, emptyEl){
     if (!listEl) return;
     var all = allRecords();
@@ -3558,7 +3577,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       li.className = 'board-row' + (playerName && r.n === playerName ? ' me' : '');
       var rk = document.createElement('span');
       rk.className = 'board-rank';
-      rk.textContent = i < 3 ? medals[i] : String(i + 1);
+      var rkNo = rankAt(all, i);                        // 같은 층수면 같은 등수(공동 1위)
+      rk.textContent = rkNo <= 3 ? medals[rkNo - 1] : String(rkNo);
       var nmCell = document.createElement('span');
       nmCell.className = 'board-nmc';
       var nm = document.createElement('span');
@@ -5182,6 +5202,30 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (S.state !== 'playing') return;
     if (Math.abs(pet.u - (m.x + m.w / 2)) > m.w * 0.5 + 0.05) return;
     coinTakeMover(m, coinMoverCX(m), coinMoverY());
+  }
+  /* ---- 코인 이어하기 — 예전에는 있으면 자동으로 썼다. 이제는 묻고 고른다 ---- */
+  var coinAskEl   = document.getElementById('panel-coin-ask');
+  var caTitleEl   = document.getElementById('ca-title');
+  var caSubEl     = document.getElementById('ca-sub');
+  var caYesEl     = document.getElementById('ca-yes');
+  var caNoEl      = document.getElementById('ca-no');
+  var coinAskPending = null;        // 고르기 전까지 잡아 두는 상황(land·hit + 그 블록)
+  var coinRejoin = false;           // '코인으로 이어하기'를 골라 다시 착지할 때
+  function coinAskOpen(kind, m){
+    if (coinTotal < COIN_REVIVE_PRICE) return false;     // 코인이 모자라면 묻지 않는다
+    coinAskPending = { kind: kind, m: m };
+    if (caTitleEl) caTitleEl.textContent = (kind === 'hit') ? '블록에 부딪히기 직전이에요' : '계단을 놓칩니다';
+    if (caSubEl) caSubEl.textContent = '🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어할까요? (지금 ' + coinTotal + '개 있어요)';
+    if (caYesEl) caYesEl.textContent = '🪙 코인 ' + COIN_REVIVE_PRICE + '개 써서 이어하기';
+    if (caNoEl) caNoEl.textContent = '코인 안 쓰고 끝내기';
+    if (coinAskEl) coinAskEl.hidden = false;
+    S.paused = true;                                    // 고를 때까지 판을 멈춘다
+    return true;
+  }
+  function coinAskHide(){
+    if (coinAskEl) coinAskEl.hidden = true;
+    if (S.paused){ S.paused = false; last = 0; }
+    refreshPauseBtn();
   }
   // 계단을 놓쳐 떨어질 때 — 코인 5개로 그 층에서 이어서 오른다
   function coinRescue19(){
@@ -8340,6 +8384,41 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (duelLoseEl) duelLoseEl.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
   })();
 
+  /* ---- 코인 이어하기 고르기 — 쓴다 / 그냥 끝는다 ---- */
+  (function(){
+    if (caYesEl){
+      caYesEl.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+      caYesEl.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        var p = coinAskPending; coinAskPending = null;
+        coinAskHide();
+        if (!p || coinTotal < COIN_REVIVE_PRICE){ fail(); return; }
+        if (p.kind === 'land'){
+          var below = S.blocks[S.level];
+          if (!below){ fail(); return; }
+          coinTotal -= COIN_REVIVE_PRICE; coinSave();
+          abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
+          S.flash = Math.max(S.flash || 0, 0.8);
+          coinRejoin = true;
+          p.m.x = below.x + below.w / 2 - p.m.w / 2;
+          landBlock(p.m);
+        } else {
+          coinHitRescue(p.m);
+        }
+      });
+    }
+    if (caNoEl){
+      caNoEl.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+      caNoEl.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        var p = coinAskPending; coinAskPending = null;
+        coinAskHide();
+        if (p) fail();                       // 코인을 안 쓰고 그냥 끝는다
+      });
+    }
+    if (coinAskEl) coinAskEl.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+  })();
+
   /* ============================================================================
      레벨 10(451층)부터 — '하늘 발판' (결투판에서는 열지 않는다 — SKY_FROM 1001)
      ----------------------------------------------------------------------------
@@ -10452,9 +10531,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         rescued = true;
       } else if (catRescue()){
         return;                                              // 고양이 착지 — 공중에서 되돌아와 살아난다
-      } else if (coinRescue19()){                             // 코인 5개 — 그 층에서 이어서 오른다
+      } else if (coinRejoin){                                // 골랐던 '코인으로 이어하기' — 그 층에서 이어서 오른다
+        coinRejoin = false;
         landX = below.x + below.w / 2 - baseW / 2;
         rescued = true; coinRescued = true;
+      } else if (coinAskOpen('land', m)){                    // 코인을 쓸지 그때 묻는다 — 쓴다고 하면 그 층에서 이어서 오른다
+        return;
       } else { fail(); return; }
     }
 
@@ -11389,7 +11471,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (skyGlideStart()) return;       // 천상의 백룡 — 떨어지는 대신 활강
       if (angelCatch()) return;          // 천사 여신 — 수호의 날개가 받아 준다
       if (catRescue()) return;           // 고양이 — 공중에서 되돌아온다
-      if (coinHitRescue(m)) return;      // 코인 5개 — 부딪히기 직전 한 번 넘긴다
+      if (coinAskOpen('hit', m)) return; // 코인을 쓸지 물어보고, 쓴다고 하면 한 번 넘긴다
       fail();
     }
   }
@@ -17614,7 +17696,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 뻗는 다리를 몸 앞에 그릴 자세인가 — 차기만
   function legRigFront(R){ return !!(R && R.k === 'attack' && R.kind === 'kick'); }
 
-  var CHAR_H_K = 0.90;                // 캐릭터 키 — 블록 높이 대비(전체 크기 조절점, 예전 0.72)
+  var CHAR_H_K = 0.72;                // 캐릭터 키 — 블록 높이 대비(일반 친구도 비밀 친구와 같은 최종 크기로)
   var SECRET_GROW = 238 / 130;        // 일반 친구를 비밀 캐릭터와 같은 크기로 — 238(비밀 도안 높이)/130(일반 도안 높이)
   function drawPet(){
     if (!S.blocks.length) return;
@@ -19434,7 +19516,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function myRankInfo(){
     var all = allRecords(), top = all.length ? all[0] : null, idx = -1, i;
     for (i = 0; i < all.length; i++){ if (normName(all[i].n) === playerName){ idx = i; break; } }
-    return { rank: idx + 1, count: all.length, mine: idx >= 0 ? all[idx].s : 0,
+    return { rank: idx >= 0 ? rankAt(all, idx) : 0, count: all.length, mine: idx >= 0 ? all[idx].s : 0,
              top: top ? top.s : 0, topName: top ? top.n : '',
              owned: idx >= 0 ? (all[idx].o || '') : '' };
   }

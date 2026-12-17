@@ -61,15 +61,26 @@
   html{-webkit-text-size-adjust:100%;touch-action:manipulation}
   button,a,input,label,summary{touch-action:manipulation;-ms-touch-action:manipulation}
 
-  /* ---------- HUD ---------- */
+  /* ---------- HUD (세로 흐름 컨테이너 — 위 칩·버튼·목표 띠가 절대 겹치지 않는다) ---------- */
+  .top-hud{
+    position:absolute;left:0;right:0;top:0;z-index:14;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 0;
+    display:flex;flex-direction:column;gap:5px;pointer-events:none;
+  }
   .hud{
-    position:absolute;left:0;right:0;top:0;z-index:5;
-    padding:calc(14px + env(safe-area-inset-top)) 18px 0;
-    display:flex;justify-content:space-between;align-items:flex-start;
+    position:relative;z-index:5;width:100%;
+    display:flex;justify-content:space-between;align-items:center;gap:6px;
     pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
   }
-  body.panel-open .hud{opacity:0;visibility:hidden;transform:translateY(-8px)}
+  body.panel-open .hud,
+  body.panel-open .ab-coin-row,
+  body.panel-open .coin-bar,
+  body.panel-open .goal-line,
+  body.panel-open .hz-line,
+  body.panel-open .hz-cards,
+  body.panel-open .hz-warn,
+  body.panel-open .live-strip{display:none !important}
   body.panel-open .hint{opacity:0 !important}
   .hud-left{display:flex;align-items:center;gap:5px;padding-top:1px;flex-wrap:nowrap;min-width:0;overflow:hidden}
   /* 좁은 화면 — 위 여섯 칩이 두 줄로 접혀 아래 칩과 겹치지 않게 한 줄에 맞춰 줄인다 */
@@ -155,16 +166,14 @@
   /* 소리·일시정지 단추는 시작 화면에서도 카드 위로 떠서 눌린다(z-index 14 > panel 10)
      — 시작·결과 화면에서는 화면 맨 위 모서리에, 플레이 중에는 HUD 둘째 줄에 둔다 */
   .wx-strip{
-    position:absolute;left:18px;right:18px;
-    top:calc(8px + env(safe-area-inset-top));
-    z-index:14;display:flex;align-items:flex-start;justify-content:space-between;gap:6px;
+    position:relative;width:100%;
+    z-index:14;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;
     pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
   }
-  body:not(.panel-open) .wx-strip{top:calc(56px + env(safe-area-inset-top))}
   .wx-strip .block-chip.star{align-self:center}
   .wx-strip > *{min-width:0}
-  .wx-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto;pointer-events:auto;margin-top:-3px}
+  .wx-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto;pointer-events:auto;margin-left:auto}
   .wx-btns .icon-btn{pointer-events:auto;flex:0 0 auto;width:36px;height:36px;font-size:16px}
   .wx-btns .icon-btn[hidden]{display:none}
   .wx-btns #pause-btn{background:linear-gradient(180deg,#fff6fb,#ffe0ee);box-shadow:0 4px 12px rgba(210,110,150,.22)}
@@ -173,15 +182,18 @@
   }
   /* 시작·결과 화면에서는 미션·날씨 칩만 숨기고 단추는 그대로 둔다 */
   body.panel-open .wx-strip::after{content:''}
-  body.panel-open .wx-strip > *:not(.wx-btns){opacity:0;pointer-events:none}
+  body.panel-open .wx-strip > *:not(.wx-btns){visibility:hidden;pointer-events:none}
   body.panel-open .wx-strip .wx-btns{opacity:1;transform:none;transition:opacity .2s ease}
-  /* 카드 안을 스크봘하면 단추를 잠시 숨간다 — 스크롤해서 올라온 글자를 가리지 않게 */
+  /* 카드 안을 스크롤하면 단추를 잠시 숨긴다 — 스크롤해서 올라온 글자를 가리지 않게 */
   body.panel-open.panel-scrolled .wx-btns{opacity:0;pointer-events:none}
-  /* 게임 중 — 지금 함께 뛰는 친구의 특기(아이콘 + 이름 + 남은 횟수) */
+  /* 게임 중 — 지금 함께 뛰는 친구의 특기(왼쪽) + 코인 수량(오른쪽) 한 줄 */
+  .ab-coin-row{
+    display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;
+    pointer-events:none;
+  }
   .ab-strip{
-    position:absolute;left:18px;top:calc(96px + env(safe-area-inset-top));
-    z-index:5;display:flex;align-items:center;gap:6px;pointer-events:none;
-    max-width:calc(100% - 36px);
+    position:relative;flex:1 1 auto;min-width:0;
+    z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:6px;pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
   }
   body.panel-open .ab-strip{opacity:0;transform:translateY(-8px)}
@@ -236,7 +248,7 @@
   .wx-chip.flash{animation:lvPop .8s ease}
   /* 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 HUD 아래 한 줄로 */
   .hz-line{
-    position:absolute;left:0;right:0;top:calc(192px + env(safe-area-inset-top));
+    position:relative;width:100%;
     z-index:13;display:flex;justify-content:center;pointer-events:none;
     transition:opacity .25s ease, transform .25s ease;
   }
@@ -412,8 +424,8 @@
   .start-bar .btn-live:active{box-shadow:0 2px 0 #4f3fbe, 0 5px 10px rgba(94,74,210,.24)}
   /* 별빛 코인 — 모은 개수와 바로 쓰는 단추 */
   .coin-bar{
-    position:absolute;left:18px;top:calc(130px + env(safe-area-inset-top));z-index:11;
-    display:flex;align-items:center;gap:5px;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 36px);
+    position:relative;width:100%;z-index:11;
+    display:flex;align-items:center;gap:5px;pointer-events:none;flex-wrap:wrap;
   }
   @media (max-width: 360px){
     .coin-bar{gap:4px}
@@ -423,7 +435,7 @@
   /* 코인 수량 — 화면 위쪽에 늘 또렷하게 보이는 금빛 지갑 배지 (2026-12-16) */
   .coin-hud{
     /* 정보만 — 화면을 눌러 점프할 때 이 배지가 터치를 가로채지 않는다 */
-    position:absolute;right:18px;top:calc(92px + env(safe-area-inset-top));z-index:12;
+    position:relative;z-index:12;flex:0 0 auto;
     pointer-events:none;display:inline-flex;align-items:center;gap:5px;
     padding:6px 14px 6px 10px;border-radius:999px;white-space:nowrap;
     background:linear-gradient(180deg,#fff8d8 0%,#ffdf85 44%,#f0b52f 100%);
@@ -834,7 +846,7 @@
 
   /* 게임 중 — 참가자별 층수 패널(내 칸 강조) */
   .live-strip{
-    position:absolute;left:14px;top:calc(122px + env(safe-area-inset-top));
+    position:relative;align-self:flex-start;
     z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:3px;
     max-width:238px;pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
@@ -1524,16 +1536,11 @@
 
   /* ---------- ⑤ 지금 목표 띠 — 다음 결투·다음 방해까지 몇 층 ---------- */
   .goal-line{
-    position:absolute;left:0;right:0;top:calc(164px + env(safe-area-inset-top));
+    position:relative;width:100%;
     z-index:12;display:flex;justify-content:center;pointer-events:none;
     transition:opacity .25s ease;
   }
   .goal-line[hidden]{display:none}
-  body.panel-open .goal-line{opacity:0}
-  /* 340 이하 — 코인 배지·버튼 아래로 목표 띠를 내려 겹치지 않게 */
-  @media (max-width:340px){
-    .goal-line{top:calc(174px + env(safe-area-inset-top))}
-  }
   .goal-chip{
     display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 40px);min-width:0;
     font-size:11px;font-weight:800;letter-spacing:-.3px;color:#5b4384;
@@ -1815,8 +1822,8 @@
 
   /* ⑤ 방해 패턴 카드 — 예고 때 상단에 세 장 */
   .hz-cards{
-    position:absolute;left:0;right:0;top:calc(222px + env(safe-area-inset-top));
-    z-index:13;display:flex;gap:5px;justify-content:center;padding:0 12px;
+    position:relative;width:100%;
+    z-index:13;display:flex;gap:5px;justify-content:center;padding:0;
     pointer-events:none;transition:opacity .25s ease;
   }
   .hz-cards[hidden]{display:none}
@@ -1855,14 +1862,14 @@
 
   /* ⑥ 방해 예고 크게 — 첫 방해는 특히 눈에 띄게 */
   .hz-warn{
-    position:absolute;left:50%;top:calc(232px + env(safe-area-inset-top));transform:translateX(-50%) scale(.9);
-    z-index:14;max-width:calc(100% - 28px);padding:9px 15px;border-radius:16px;text-align:center;
+    position:relative;align-self:center;
+    z-index:14;max-width:100%;padding:9px 15px;border-radius:16px;text-align:center;
     background:linear-gradient(180deg,rgba(255,246,252,.97),rgba(255,222,240,.95));
     color:#8a2b62;font-size:12.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35;
     box-shadow:0 8px 22px rgba(190,80,140,.24), inset 0 0 0 1.6px rgba(255,150,200,.6);
-    pointer-events:none;opacity:0;transition:opacity .25s ease, transform .25s ease;
+    pointer-events:none;display:none;transition:opacity .25s ease, transform .25s ease;
   }
-  .hz-warn.show{opacity:1;transform:translateX(-50%) scale(1);animation:hzWarnPulse 1.3s ease-in-out infinite}
+  .hz-warn.show{display:block;opacity:1;transform:scale(1);animation:hzWarnPulse 1.3s ease-in-out infinite}
   @keyframes hzWarnPulse{0%,100%{box-shadow:0 8px 22px rgba(190,80,140,.24), inset 0 0 0 1.6px rgba(255,150,200,.6)}
     50%{box-shadow:0 10px 28px rgba(220,70,150,.38), inset 0 0 0 2px rgba(255,120,185,.9)}}
   .hz-warn b{color:#c0397b}
@@ -2076,6 +2083,7 @@
   <!-- 크리스마스 배경음악 — 게임을 시작하면 일곱 곡(잔잔한 곡과 경쾌한 캐럴)이 번갈아 은은하게 흐른다(상단 소리 단추로 끄고 켠다) -->
   <audio id="bgm" preload="none" playsinline hidden></audio>
 
+  <div class="top-hud" id="top-hud">
   <div class="hud" id="hud">
     <div class="hud-left">
       <span class="block-chip"><span class="ico">🧱</span><b id="block-num">0</b><span class="bc-u">층</span></span>
@@ -2088,7 +2096,6 @@
     </div>
   </div>
 
-
   <div class="wx-strip" id="wx-strip">
     <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 사탕 · 큰 선물 상자">🍬 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 <b id="box-num">0</b></span>
     <div class="mission-chip" id="mission-chip" hidden><span class="mc-ico">🎯</span><span class="mc-t" id="mission-text">미션</span><b id="mission-prog"></b></div>
@@ -2100,28 +2107,40 @@
     </div>
   </div>
 
-  <!-- 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 한 줄로 알린다 -->
-  <div class="hz-cards" id="hz-cards" hidden></div>
-  <div class="hz-warn" id="hz-warn" aria-live="polite"></div>
-
-  <div class="hz-line" id="hz-line" hidden>
-    <span class="hz-chip" id="hz-chip"><span id="hz-ico">⚠️</span><span id="hz-txt">방해 예고</span><b id="hz-left"></b></span>
+  <div class="ab-coin-row">
+    <div class="ab-strip" id="ab-strip">
+      <span class="ab-chip" id="ab-chip"><span class="ab-ico" id="ab-ico">✨</span><span id="ab-nm">특기</span><i class="ab-use" id="ab-use" hidden>1</i></span>
+      <span class="combo-chip" id="combo-chip" hidden>🔥 <b id="combo-n">2</b> 콤보</span>
+    </div>
+    <!-- 코인 수량 — 놀이 중 화면 위쪽에 늘 보이게 (쓰는 단추는 아래 줄에 그대로) -->
+    <div id="coin-hud" class="coin-hud" hidden><span class="ch-ico">🪙</span><b id="coin-num">0</b></div>
   </div>
-
-  <div class="ab-strip" id="ab-strip">
-    <span class="ab-chip" id="ab-chip"><span class="ab-ico" id="ab-ico">✨</span><span id="ab-nm">특기</span><i class="ab-use" id="ab-use" hidden>1</i></span>
-    <span class="combo-chip" id="combo-chip" hidden>🔥 <b id="combo-n">2</b> 콤보</span>
-  </div>
-
-  <div class="live-strip" id="live-strip" hidden></div>
 
   <div id="coin-bar" class="coin-bar" hidden>
     <button id="coin-shield" class="coin-buy" type="button">🛡 코인 5개로 보호막 사기</button>
     <span id="coin-revive" class="coin-buy coin-info">🪙 코인 5개로 이어하기</span>
   </div>
 
-  <!-- 코인 수량 — 놀이 중 화면 위쪽에 늘 보이게 (쓰는 단추는 아래 줄에 그대로) -->
-  <div id="coin-hud" class="coin-hud" hidden><span class="ch-ico">🪙</span><b id="coin-num">0</b></div>
+  <!-- 지금 목표 — 다음 결투·다음 방해까지 몇 층 -->
+  <div class="goal-line" id="goal-line" hidden>
+    <span class="goal-chip" id="goal-chip">
+      <span class="gl-ico" id="gl-ico">⚔️</span>
+      <span class="gl-txt" id="gl-txt">다음 결투</span>
+      <span class="gl-bar"><i id="gl-fill"></i></span>
+      <b id="gl-num">100층</b>
+    </span>
+  </div>
+
+  <div class="hz-line" id="hz-line" hidden>
+    <span class="hz-chip" id="hz-chip"><span id="hz-ico">⚠️</span><span id="hz-txt">방해 예고</span><b id="hz-left"></b></span>
+  </div>
+
+  <!-- 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 한 줄로 알린다 -->
+  <div class="hz-cards" id="hz-cards" hidden></div>
+  <div class="hz-warn" id="hz-warn" aria-live="polite"></div>
+
+  <div class="live-strip" id="live-strip" hidden></div>
+  </div>
 
 
   <!-- 레벨 10부터 열리는 고유 스킬 — 한 손으로 누르는 단추 하나 -->
@@ -2137,16 +2156,6 @@
   <div id="judge" class="judge" aria-hidden="true">
     <span class="jd-t" id="judge-t">완벽!</span>
     <span class="jd-sub" id="judge-sub" hidden></span>
-  </div>
-
-  <!-- 지금 목표 — 다음 결투·다음 방해까지 몇 층 -->
-  <div class="goal-line" id="goal-line" hidden>
-    <span class="goal-chip" id="goal-chip">
-      <span class="gl-ico" id="gl-ico">⚔️</span>
-      <span class="gl-txt" id="gl-txt">다음 결투</span>
-      <span class="gl-bar"><i id="gl-fill"></i></span>
-      <b id="gl-num">100층</b>
-    </span>
   </div>
 
   <section id="panel-start" class="panel">
@@ -5332,12 +5341,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 위쪽 HUD·안내 띠의 아래 끝 — 결투 이름·체력 줄을 그 밑에 두려고
   function bossHudBottom(){
-    var el = document.getElementById('wx-strip') || document.getElementById('hud');
+    var el = document.getElementById('top-hud') || document.getElementById('wx-strip') || document.getElementById('hud');
     var stage = document.getElementById('stage');
     if (!el || !stage) return Math.min(S.H * 0.24, 150);
     var r = el.getBoundingClientRect(), st = stage.getBoundingClientRect();
-    var y = r.bottom - st.top + 26;
-    return Math.max(96, Math.min(200, y));
+    var y = r.bottom - st.top + 14;
+    return Math.max(96, Math.min(260, y));
   }
 
   /* ---------- 결투 무대 좌표 ---------- */
@@ -5352,12 +5361,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                     golem:1.40, mage:1.40, ice:1.40, dragon:1.46, final:2.18 };
   // 머리가 내려와야 하는 선 — HP 바 아래 + 늘 떠 있는 '지금 목표' 띠(.goal-line) 아래
   function bossTopLine(){
-    var gl = document.getElementById('goal-line'), glBottom = 158;
-    if (gl){
-      var cs = null;
-      try { cs = getComputedStyle(gl); } catch (e){}
-      var gt = cs ? parseFloat(cs.top) : NaN;
-      if (isFinite(gt)) glBottom = gt + 24;                 // 띠 높이 약 22px + 여유
+    var gl = document.getElementById('goal-line'), st = document.getElementById('stage'), glBottom = 178;
+    if (gl && st && !gl.hidden){
+      try { glBottom = gl.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 4; } catch (e){}
     }
     return Math.max(S.duelTop || 90, glBottom) + 2;
   }
@@ -10446,6 +10452,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     document.body.classList.remove('panel-open');
     document.body.classList.remove('panel-scrolled');
     reset(null, guest ? 0 : undefined);
+    S.freeRevives = 3;               // 한 판에 처음 3번까지는 코인 없이 바로 부활
     S.state = 'playing';
     S.paused = false;
     S.time = 0;
@@ -10547,6 +10554,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         coinRejoin = false;
         landX = below.x + below.w / 2 - baseW / 2;
         rescued = true; coinRescued = true;
+      } else if (S.freeRevives > 0){                         // 처음 3번까지는 코인 없이 바로 무료 부활
+        S.freeRevives--;
+        landX = below.x + below.w / 2 - baseW / 2;
+        rescued = true;
+        S.flash = Math.max(S.flash || 0, 0.8);
+        abilPing('💚 무료 부활! (남은 ' + S.freeRevives + '번)', '#3a9b6c', true);
       } else if (coinAskOpen('land', m)){                    // 코인을 쓸지 그때 묻는다 — 쓴다고 하면 그 층에서 이어서 오른다
         return;
       } else { fail(); return; }
@@ -11496,6 +11509,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (skyGlideStart()) return;       // 천상의 백룡 — 떨어지는 대신 활강
       if (angelCatch()) return;          // 천사 여신 — 수호의 날개가 받아 준다
       if (catRescue()) return;           // 고양이 — 공중에서 되돌아온다
+      if (S.freeRevives > 0){            // 처음 3번까지는 코인 없이 바로 무료 부활
+        S.freeRevives--;
+        pushPiece(m.x, m.w, S.level + 1, m.dir, m.kind, m.seed, m.shape);
+        S.mover = null;
+        pet.grace = 1.15; pet.squash = 1; pet.ring = 1;
+        abilPing('💚 무료 부활! (남은 ' + S.freeRevives + '번)', '#3a9b6c', true);
+        S.flash = Math.max(S.flash || 0, 0.8); S.shake = 3;
+        spawnMover();
+        return;
+      }
       if (coinAskOpen('hit', m)) return; // 코인을 쓸지 물어보고, 쓴다고 하면 한 번 넘긴다
       fail();
     }
@@ -15096,8 +15119,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var bw = tw + 36;
     var bcx = res ? (boxL + boxR) / 2 : S.W / 2;
-    // 위쪽 칩(층·특기·코인·목표·방해 예고)과 겹치지 않게 띠지는 그 아래에 둔다
-    var by = Math.max(S.H * 0.30, 226);
+    // 위쪽 칩(#top-hud) 아래에 띠지를 두어 절대 겹치지 않게 한다
+    var hudB = 196;
+    try {
+      var th = document.getElementById('top-hud'), st = document.getElementById('stage');
+      if (th && st) hudB = th.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 12;
+    } catch (e){}
+    var by = Math.max(S.H * 0.30, hudB);
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     roundRect(ctx, bcx - bw / 2, by, bw, 32, 16);
     ctx.fill();

@@ -2174,7 +2174,7 @@
         <span class="cb-tx"><b id="char-bar-nm">함께 뛸 친구</b><i id="char-bar-ab">특기</i></span>
         <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
       </div>
-      <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 1단계(0층)부터 시작</button>
+      <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 게임 시작</button>
       <button id="btn-first-top" class="btn-first-top" type="button" hidden>↩ 처음 레벨(1단계·0층)부터 시작</button>
       <p class="pc-tip">PC는 <b>스페이스바</b>로 점프해요</p>
       <button id="btn-howto" class="howto" type="button">
@@ -3465,11 +3465,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function updateStartBtn(){
     var lv = loadStartLevel();
     var btn = document.getElementById('btn-start');
-    if (btn) btn.textContent = lv > 1 ? ('레벨 ' + lv + '부터 시작') : '1단계(0층)부터 시작';
+    if (btn) btn.textContent = lv > 1 ? ('레벨 ' + lv + '부터 시작') : '게임 시작';
     // 첫 화면의 큰 시작 단추 — 어느 단계에서 시작하는지 단추에 그대로 적는다
     var top = document.getElementById('btn-start-top');
     if (top) top.textContent = lv > 1 ? ('▶ ' + lv + '단계(' + lvFloorLabel(lv) + ')부터 시작')
-                                      : '▶ 1단계(0층)부터 시작';
+                                      : '▶ 게임 시작';
     var firstTop = document.getElementById('btn-first-top');
     if (firstTop) firstTop.hidden = !(lv > 1);
     if (startChance){

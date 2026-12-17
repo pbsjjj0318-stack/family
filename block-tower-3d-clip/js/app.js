@@ -1,0 +1,575 @@
+import * as THREE from 'three';
+import { GLTFLoader } from '../vendor/loaders/GLTFLoader.js';
+
+/* ─────────────────────────────────────────────
+   CC0 3D 모델 + 모션 클립 시제품
+   - 모델: Quaternius Ultimate Animated Animals (CC0-1.0)
+   - three.js GLTFLoader + AnimationMixer, 클립 크로스페이드
+   ───────────────────────────────────────────── */
+
+const $ = (id) => document.getElementById(id);
+const stage = $('stage');
+const bootEl = $('boot');
+const bootMsg = $('bootmsg');
+const errEl = $('err');
+const fpsEl = $('fps');
+const clipEl = $('clipname');
+
+const LABEL = {
+  Idle: '대기',
+  Walk: '걷기',
+  Gallop: '달리기',
+  Jump_ToIdle: '점프(제자리)',
+  Gallop_Jump: '점프(달리며)',
+  Attack: '공격',
+  Eating: '먹기',
+  Death: '쓰러지기',
+  Idle_2: '대기2',
+  Idle_2_HeadLow: '고개 숙임',
+  Idle_HitReact1: '피격1',
+  Idle_HitReact2: '피격2'
+};
+
+const PETS = {
+  fox:   { url: './assets/fox.glb',   height: 1.26, facing: Math.PI, radius: 3.1 },
+  husky: { url: './assets/husky.glb', height: 1.34, facing: Math.PI, radius: 3.1 }
+};
+
+const state = {
+  pet: 'fox',
+  mode: 'idle',          // idle | walk | gallop
+  angle: 0,              // 원 위 위치(라디안)
+  speed: 0,
+  y: 0,
+  jumping: false,
+  jumpT: 0,
+  jumpDelay: 0.12,
+  jumpAir: 0.62,
+  jumpApex: 0.92,
+  oneShot: null,
+  clipName: 'Idle',
+  fps: 0
+};
+
+/* ── 렌더러 · 씬 ── */
+const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = makeSky();
+scene.fog = new THREE.Fog(0x11132a, 16, 40);
+
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
+
+function makeSky() {
+  const c = document.createElement('canvas');
+  c.width = 8; c.height = 256;
+  const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0.00, '#070812');
+  grad.addColorStop(0.42, '#111634');
+  grad.addColorStop(0.70, '#22224a');
+  grad.addColorStop(0.88, '#3b3157');
+  grad.addColorStop(1.00, '#4a3653');
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 8, 256);
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ── 조명 3점 + 환경광 ── */
+scene.add(new THREE.HemisphereLight(0x8ea2d8, 0x1b1522, 0.62));
+
+const key = new THREE.DirectionalLight(0xffd9b4, 2.5);
+key.position.set(5.5, 9, 6);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.camera.left = -7;
+key.shadow.camera.right = 7;
+key.shadow.camera.top = 7;
+key.shadow.camera.bottom = -7;
+key.shadow.camera.near = 1;
+key.shadow.camera.far = 32;
+key.shadow.bias = -0.0006;
+key.shadow.normalBias = 0.02;
+scene.add(key);
+
+const fill = new THREE.DirectionalLight(0x7f9dff, 0.75);
+fill.position.set(-7, 4.5, 3);
+scene.add(fill);
+
+const rim = new THREE.DirectionalLight(0xff9acd, 1.35);
+rim.position.set(-3, 3.4, -8);
+scene.add(rim);
+
+/* ── 바닥 · 링 ── */
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(70, 70),
+  new THREE.MeshStandardMaterial({ color: 0x151829, roughness: 0.96, metalness: 0.0 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const rings = new THREE.Mesh(
+  new THREE.PlaneGeometry(34, 34),
+  new THREE.MeshBasicMaterial({
+    map: makeRings(), transparent: true, opacity: 0.42,
+    depthWrite: false, blending: THREE.AdditiveBlending
+  })
+);
+rings.rotation.x = -Math.PI / 2;
+rings.position.y = 0.004;
+charGroup.add(rings);
+
+function makeRings() {
+  const s = 1024;
+  const c = document.createElement('canvas');
+  c.width = c.height = s;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, s, s);
+  g.translate(s / 2, s / 2);
+  const radii = [s * 0.10, s * 0.155, s * 0.235, s * 0.33, s * 0.45];
+  radii.forEach((r, i) => {
+    g.beginPath();
+    g.arc(0, 0, r, 0, Math.PI * 2);
+    g.strokeStyle = `rgba(143,214,200,${0.30 - i * 0.045})`;
+    g.lineWidth = 2.4;
+    g.stroke();
+  });
+  // 흐릿한 중심 원
+  const rg = g.createRadialGradient(0, 0, 0, 0, 0, s * 0.2);
+  rg.addColorStop(0, 'rgba(120,200,190,0.16)');
+  rg.addColorStop(1, 'rgba(120,200,190,0)');
+  g.fillStyle = rg;
+  g.beginPath(); g.arc(0, 0, s * 0.2, 0, Math.PI * 2); g.fill();
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/* ── 별 ── */
+(function stars() {
+  const n = 620;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 45 + Math.random() * 25;
+    const th = Math.random() * Math.PI * 2;
+    const ph = Math.random() * Math.PI * 0.42;      // 위쪽 하늘만
+    pos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+    pos[i * 3 + 1] = r * Math.cos(ph) * 0.9 + 3;
+    pos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const mat = new THREE.PointsMaterial({
+    color: 0xdfe6ff, size: 0.55, sizeAttenuation: true,
+    transparent: true, opacity: 0.55, depthWrite: false, fog: false
+  });
+  scene.add(new THREE.Points(geo, mat));
+})();
+
+/* ── 캐릭터 그릇 ── */
+const charGroup = new THREE.Group();       // 월드 위치·방향
+scene.add(charGroup);
+
+/* ── 먼지 링(착지) ── */
+const dust = new THREE.Mesh(
+  new THREE.RingGeometry(0.26, 0.46, 48),
+  new THREE.MeshBasicMaterial({ color: 0x9fe8d8, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })
+);
+dust.rotation.x = -Math.PI / 2;
+dust.position.y = 0.02;
+charGroup.add(dust);
+let dustT = -1;
+
+/* ── 애니메이션 ── */
+let mixer = null;
+let actions = {};
+let model = null;
+let baseClip = 'Idle';
+let curClip = null;
+
+const loader = new GLTFLoader();
+
+async function fetchGLB(url) {
+  // 1) gzip 판(작음)을 먼저 시도, 실패하면 원본
+  try {
+    const r = await fetch(url + '.gz', { cache: 'force-cache' });
+    if (r.ok) {
+      let buf = await r.arrayBuffer();
+      const head = new Uint8Array(buf.slice(0, 4));
+      const isGlb = head[0] === 0x67 && head[1] === 0x6c && head[2] === 0x54 && head[3] === 0x46;
+      if (!isGlb) {
+        if (typeof DecompressionStream === 'undefined') throw new Error('no DecompressionStream');
+        const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+        buf = await new Response(stream).arrayBuffer();
+      }
+      return buf;
+    }
+  } catch (e) {
+    console.warn('[model] gzip 판 실패 → 원본 사용:', e && e.message);
+  }
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(url + ' 내려받기 실패 (' + r.status + ')');
+  return await r.arrayBuffer();
+}
+
+function disposeModel() {
+  if (!model) return;
+  charGroup.remove(model);
+  model.traverse((o) => {
+    if (o.isMesh) {
+      o.geometry && o.geometry.dispose();
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => m && m.dispose());
+    }
+  });
+  model = null;
+}
+
+async function loadPet(name) {
+  const pet = PETS[name];
+  bootMsg.textContent = (name === 'fox' ? '여우' : '허스키') + ' 모델을 불러오는 중';
+  const buf = await fetchGLB(pet.url);
+  const gltf = await new Promise((resolve, reject) => {
+    loader.parse(buf, '', resolve, reject);
+  });
+
+  disposeModel();
+  model = gltf.scene;
+
+  // 크기·위치 정리: 키를 pet.height로 맞추고 발을 y=0에
+  const box = new THREE.Box3().setFromObject(model);
+  const size = new THREE.Vector3();
+  box.getSize(size);
+  const s = pet.height / (size.y || 1);
+  model.scale.setScalar(s);
+
+  const box2 = new THREE.Box3().setFromObject(model);
+  const c2 = new THREE.Vector3();
+  box2.getCenter(c2);
+  model.position.x -= c2.x;
+  model.position.z -= c2.z;
+  model.position.y -= box2.min.y;
+
+  model.rotation.y = pet.facing;
+  model.traverse((o) => {
+    if (o.isMesh || o.isSkinnedMesh) {
+      o.castShadow = true;
+      o.receiveShadow = false;
+      o.frustumCulled = false;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => {
+        if (!m) return;
+        m.envMapIntensity = 0.6;
+        m.roughness = Math.min(1, (m.roughness ?? 0.8) * 1.0);
+        m.needsUpdate = true;
+      });
+    }
+  });
+  charGroup.add(model);
+
+  // 애니메이션
+  mixer = new THREE.AnimationMixer(model);
+  mixer.addEventListener('finished', onMixerFinished);
+  actions = {};
+  gltf.animations.forEach((clip) => {
+    const a = mixer.clipAction(clip);
+    a.enabled = true;
+    actions[clip.name] = a;
+  });
+
+  state.pet = name;
+  state.mode = 'idle';
+  state.angle = 0;
+  state.jumping = false; state.jumpT = 0; state.y = 0;
+  state.oneShot = null;
+
+  baseClip = 'Idle';
+  curClip = null;
+  play('Idle', 0);
+
+  buildClips(gltf.animations.map((c) => c.name));
+  document.querySelectorAll('#pets button').forEach((b) => b.classList.toggle('on', b.dataset.pet === name));
+  updateButtons();
+
+  // 첫 프레임이 그려질 시간을 준다
+  await new Promise((r) => setTimeout(r, 60));
+  bootEl.classList.add('gone');
+  window.__ready = true;
+  if (window.__proto) window.__proto.ready = true;
+}
+
+/* 클립 재생 */
+function play(name, fade = 0.22, once = false) {
+  const next = actions[name];
+  if (!next) return false;
+  if (curClip === name && !once) return true;
+
+  next.reset();
+  next.enabled = true;
+  next.setEffectiveTimeScale(1);
+  next.setEffectiveWeight(1);
+  next.clampWhenFinished = once;
+  next.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, once ? 1 : Infinity);
+
+  if (curClip && actions[curClip] && actions[curClip] !== next) {
+    next.crossFadeFrom(actions[curClip], fade, false);
+  }
+  next.play();
+  curClip = name;
+  state.clipName = name;
+  clipEl.textContent = (LABEL[name] || name) + ' · ' + name;
+  return true;
+}
+
+function backToBase(fade = 0.25) {
+  state.oneShot = null;
+  play(baseClip, fade);
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  baseClip = mode === 'walk' ? 'Walk' : mode === 'gallop' ? 'Gallop' : 'Idle';
+  if (!state.oneShot) play(baseClip, 0.24);
+  updateButtons();
+}
+
+function updateButtons() {
+  $('btnWalk').classList.toggle('on', state.mode === 'walk');
+  $('btnRun').classList.toggle('on', state.mode === 'gallop');
+}
+
+/* 점프 */
+function jump() {
+  if (state.jumping || !mixer) return;
+  state.jumping = true;
+  state.jumpT = 0;
+  const moving = state.mode !== 'idle';
+  const clip = moving ? 'Gallop_Jump' : 'Jump_ToIdle';
+  state.oneShot = clip;
+  play(clip, 0.10, true);
+}
+
+function land() {
+  dustT = 0;
+  shake = 0.055;
+}
+
+/* 착지 먼지 · 카메라 흔들림 */
+let shake = 0;
+
+/* ── 카메라 궤도 ── */
+const cam = {
+  az: Math.PI * 0.72,
+  el: 0.24,
+  dist: 5.5,
+  target: new THREE.Vector3(0, 0.8, 0)
+};
+
+/* ── 입력: 끌어서 회전 ── */
+let drag = null;
+const el = renderer.domElement;
+el.addEventListener('pointerdown', (e) => {
+  drag = { x: e.clientX, y: e.clientY, az: cam.az, el: cam.el, moved: 0, t: performance.now() };
+  el.setPointerCapture(e.pointerId);
+});
+el.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x;
+  const dy = e.clientY - drag.y;
+  drag.moved = Math.max(drag.moved, Math.hypot(dx, dy));
+  cam.az = drag.az - dx * 0.0075;
+  cam.el = Math.min(0.72, Math.max(0.06, drag.el + dy * 0.0035));
+});
+el.addEventListener('pointerup', (e) => {
+  if (drag && drag.moved < 9 && performance.now() - drag.t < 340) {
+    const hit = pick(e.clientX, e.clientY);
+    if (hit) jump();
+  }
+  drag = null;
+});
+el.addEventListener('pointercancel', () => { drag = null; });
+
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+function pick(x, y) {
+  if (!model) return false;
+  ndc.x = (x / window.innerWidth) * 2 - 1;
+  ndc.y = -(y / window.innerHeight) * 2 + 1;
+  ray.setFromCamera(ndc, camera);
+  return ray.intersectObject(model, true).length > 0;
+}
+
+/* ── 단추 ── */
+$('btnWalk').addEventListener('click', () => setMode(state.mode === 'walk' ? 'idle' : 'walk'));
+$('btnRun').addEventListener('click', () => setMode(state.mode === 'gallop' ? 'idle' : 'gallop'));
+$('btnJump').addEventListener('click', jump);
+
+document.querySelectorAll('#pets button').forEach((b) => {
+  b.addEventListener('click', async () => {
+    if (state.pet === b.dataset.pet || bootEl.classList.contains('gone') === false) return;
+    try {
+      await loadPet(b.dataset.pet);
+    } catch (e) {
+      fail(e);
+    }
+  });
+});
+
+function buildClips(names) {
+  const box = $('clips');
+  box.innerHTML = '';
+  names.forEach((n) => {
+    const b = document.createElement('button');
+    b.textContent = LABEL[n] || n;
+    b.dataset.clip = n;
+    b.addEventListener('click', () => {
+      if (n === 'Idle' || n === 'Walk' || n === 'Gallop') {
+        setMode(n === 'Walk' ? 'walk' : n === 'Gallop' ? 'gallop' : 'idle');
+        return;
+      }
+      if (state.jumping) return;
+      state.oneShot = n;
+      play(n, 0.14, true);
+    });
+    box.appendChild(b);
+  });
+}
+
+/* ── 실패 화면 ── */
+function fail(e) {
+  console.error(e);
+  errEl.style.display = 'flex';
+  errEl.textContent = '모델을 불러오지 못했어요.\n' + (e && (e.message || e)) + '\n\n새로고침 해 보세요.';
+  bootEl.classList.add('gone');
+}
+
+/* ── 매 프레임 ── */
+const clock = new THREE.Clock();
+let acc = 0, frames = 0;
+const camTarget = new THREE.Vector3(0, 0.8, 0);
+
+function tick() {
+  const dt = Math.min(0.05, clock.getDelta());
+
+  // 걷기·달리기: 원을 따라 이동
+  if (state.mode !== 'idle' && !state.jumping) {
+    const v = state.mode === 'gallop' ? 0.95 : 0.34;      // rad/s
+    state.angle += v * dt;
+  } else if (state.mode !== 'idle' && state.jumping) {
+    const v = state.mode === 'gallop' ? 0.72 : 0.26;
+    state.angle += v * dt;
+  }
+  const R = PETS[state.pet].radius;
+  if (state.mode !== 'idle') {
+    charGroup.position.x = Math.cos(state.angle) * R;
+    charGroup.position.z = Math.sin(state.angle) * R;
+    // 원의 접선 방향으로 몸을 돌린다
+    charGroup.rotation.y = -state.angle - Math.PI / 2;
+  }
+
+  // 점프 궤적
+  if (state.jumping) {
+    state.jumpT += dt;
+    const t = state.jumpT - state.jumpDelay;
+    if (t > 0 && t < state.jumpAir) {
+      const g = (8 * state.jumpApex) / (state.jumpAir * state.jumpAir);
+      const v0 = (4 * state.jumpApex) / state.jumpAir;
+      state.y = Math.max(0, v0 * t - 0.5 * g * t * t);
+    } else if (t >= state.jumpAir) {
+      if (state.y > 0.01) { state.y = 0; land(); }
+    }
+  } else {
+    state.y *= Math.pow(0.0001, dt);
+  }
+  charGroup.position.y = state.y;
+
+  // 착지 먼지
+  if (dustT >= 0) {
+    dustT += dt;
+    const k = dustT / 0.55;
+    if (k >= 1) { dustT = -1; dust.material.opacity = 0; dust.scale.setScalar(1); }
+    else {
+      dust.material.opacity = 0.55 * (1 - k);
+      dust.scale.setScalar(1 + k * 3.2);
+    }
+  }
+
+  // 카메라: 캐릭터를 부드럽게 따라간다
+  const want = new THREE.Vector3(charGroup.position.x, 0.82, charGroup.position.z);
+  camTarget.lerp(want, 1 - Math.pow(0.0016, dt));
+  const ce = Math.cos(cam.el), se = Math.sin(cam.el);
+  const wantPos = new THREE.Vector3(
+    camTarget.x + Math.cos(cam.az) * cam.dist * ce,
+    camTarget.y + se * cam.dist + 0.35,
+    camTarget.z + Math.sin(cam.az) * cam.dist * ce
+  );
+  camera.position.lerp(wantPos, 1 - Math.pow(0.0009, dt));
+  camera.lookAt(camTarget.x, camTarget.y + 0.05, camTarget.z);
+
+  if (shake > 0.0005) {
+    camera.position.y += (Math.random() - 0.5) * shake;
+    camera.position.x += (Math.random() - 0.5) * shake;
+    shake *= Math.pow(0.02, dt);
+  }
+
+  if (mixer) mixer.update(dt);
+  renderer.render(scene, camera);
+
+  // fps
+  acc += dt; frames++;
+  if (acc >= 0.5) {
+    state.fps = Math.round(frames / acc);
+    fpsEl.textContent = state.fps;
+    acc = 0; frames = 0;
+  }
+}
+
+/* ── 믹서 이벤트: 한 번 재생이 끝나면 기본 동작으로 ── */
+function onMixerFinished(e) {
+  const done = e.action;
+  if (state.oneShot && actions[state.oneShot] === done) {
+    if (state.jumping) {
+      state.jumping = false;
+      state.y = 0;
+    }
+    backToBase(0.28);
+  }
+}
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+/* ── 디버그 훅(스크린샷·검증용) ── */
+window.__proto = {
+  ready: false,
+  state,
+  setMode,
+  jump,
+  playClip: (n) => { state.oneShot = n; play(n, 0.14, true); },
+  listClips: () => Object.keys(actions),
+  // 점프 정점에서 멈춘 것처럼 보이게 (검증용)
+  jumpApex() {
+    jump();
+    state.jumpT = state.jumpDelay + state.jumpAir * 0.5;
+    state.y = state.jumpApex;
+    if (actions[state.oneShot]) actions[state.oneShot].time = 0.42;
+    charGroup.position.y = state.y;
+  }
+};
+
+renderer.setAnimationLoop(tick);
+loadPet('fox').catch(fail);

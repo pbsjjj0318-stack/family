@@ -71,7 +71,7 @@ stage.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 scene.background = makeSky();
-scene.fog = new THREE.Fog(0x11132a, 16, 40);
+scene.fog = new THREE.Fog(0x191c33, 13, 46);
 
 const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 120);
 
@@ -95,7 +95,7 @@ function makeSky() {
 /* ── 조명 3점 + 환경광 ── */
 scene.add(new THREE.HemisphereLight(0xa9bce6, 0x181524, 0.66));
 
-const key = new THREE.DirectionalLight(0xfff0da, 2.15);
+const key = new THREE.DirectionalLight(0xfff2e0, 2.35);
 key.position.set(5.5, 9, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -113,7 +113,7 @@ const fill = new THREE.DirectionalLight(0x7f9dff, 0.62);
 fill.position.set(-7, 4.5, 3);
 scene.add(fill);
 
-const rim = new THREE.DirectionalLight(0x8fe6d2, 1.15);
+const rim = new THREE.DirectionalLight(0x82d8ff, 0.95);
 rim.position.set(-3, 3.4, -8);
 scene.add(rim);
 
@@ -123,7 +123,7 @@ scene.add(charGroup);
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(70, 70),
-  new THREE.MeshStandardMaterial({ color: 0x141726, roughness: 0.95, metalness: 0.0 })
+  new THREE.MeshStandardMaterial({ color: 0x101322, roughness: 0.95, metalness: 0.0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
@@ -132,7 +132,7 @@ scene.add(ground);
 const rings = new THREE.Mesh(
   new THREE.PlaneGeometry(34, 34),
   new THREE.MeshBasicMaterial({
-    map: makeRings(), transparent: true, opacity: 0.42,
+    map: makeRings(), transparent: true, opacity: 0.5,
     depthWrite: false, blending: THREE.AdditiveBlending
   })
 );
@@ -273,7 +273,7 @@ function fitCamera(radius) {
   modelRadius = radius;
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
   // 세로 화면은 캐릭터가 길어서(nose~tail) 조금 멀리서
-  cam.dist = radius * (aspect < 1 ? 4.0 : 2.75) + 0.4;
+  cam.dist = radius * (aspect < 1 ? 3.5 : 2.25) + 0.35;
   camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
   placeCamera(true);
 }
@@ -333,7 +333,7 @@ async function loadPet(name) {
   });
 
   // 카메라 거리: 화면 비율에 맞춰 모델이 다 들어오게
-  camTargetY = pet.height * 0.62;
+  camTargetY = pet.height * 0.68;
   fitCamera(m.radius);
 
   // 애니메이션
@@ -564,13 +564,14 @@ function tick() {
   }
 
   // 카메라: 캐릭터를 부드럽게 따라간다
-  const want = new THREE.Vector3(charGroup.position.x, camTargetY + state.y * 0.5, charGroup.position.z);
+  const want = new THREE.Vector3(charGroup.position.x, camTargetY + state.y * 0.42, charGroup.position.z);
   camTarget.lerp(want, 1 - Math.pow(0.00035, dt));
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
+  const dEff = cam.dist + state.y * 0.75;      // 점프하면 살짝 물러난다
   const wantPos = new THREE.Vector3(
-    camTarget.x + Math.cos(cam.az) * cam.dist * ce,
-    camTarget.y + se * cam.dist + 0.25,
-    camTarget.z + Math.sin(cam.az) * cam.dist * ce
+    camTarget.x + Math.cos(cam.az) * dEff * ce,
+    camTarget.y + se * dEff + 0.25,
+    camTarget.z + Math.sin(cam.az) * dEff * ce
   );
   camera.position.lerp(wantPos, 1 - Math.pow(0.00025, dt));
   camera.lookAt(camTarget.x, camTarget.y + 0.04, camTarget.z);

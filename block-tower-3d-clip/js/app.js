@@ -339,7 +339,7 @@ function fitCamera(radius) {
   const c = m.center.clone().project(camera);
   const visH = 2 * cam.dist * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
   camTargetY += (c.y - 0.12) * visH * 0.5;
-  camTargetY = Math.max(0.15, camTargetY);
+  camTargetY = Math.min(2.2, Math.max(0.15, camTargetY));
 
   charGroup.position.copy(keepPos);
   charGroup.rotation.y = keepRot;
@@ -358,6 +358,7 @@ function placeCamera(instant) {
   );
   if (instant) camera.position.copy(want);
   camera.lookAt(camTarget.x, camTarget.y + 0.04, camTarget.z);
+  camera.updateMatrixWorld(true);
 }
 
 async function loadPet(name) {

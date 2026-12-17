@@ -236,7 +236,7 @@
   .wx-chip.flash{animation:lvPop .8s ease}
   /* 방해모드 — 3층 전 예고와 지금 진행 중인 방해를 HUD 아래 한 줄로 */
   .hz-line{
-    position:absolute;left:0;right:0;top:calc(162px + env(safe-area-inset-top));
+    position:absolute;left:0;right:0;top:calc(192px + env(safe-area-inset-top));
     z-index:13;display:flex;justify-content:center;pointer-events:none;
     transition:opacity .25s ease, transform .25s ease;
   }
@@ -267,7 +267,7 @@
     .hz-chip.tier2 b{color:#ff9a9a}
   }
   @media (max-width:340px){
-    .hz-line{top:calc(196px + env(safe-area-inset-top))}
+    .hz-line{top:calc(202px + env(safe-area-inset-top))}
     .hz-chip{font-size:10.5px;padding:4px 9px 4px 8px}
     .hz-chip b{font-size:12px}
   }
@@ -412,7 +412,7 @@
   .start-bar .btn-live:active{box-shadow:0 2px 0 #4f3fbe, 0 5px 10px rgba(94,74,210,.24)}
   /* 별빛 코인 — 모은 개수와 바로 쓰는 단추 */
   .coin-bar{
-    position:absolute;left:18px;top:calc(124px + env(safe-area-inset-top));z-index:11;
+    position:absolute;left:18px;top:calc(130px + env(safe-area-inset-top));z-index:11;
     display:flex;align-items:center;gap:5px;pointer-events:none;flex-wrap:wrap;max-width:calc(100% - 36px);
   }
   @media (max-width: 360px){
@@ -1524,15 +1524,15 @@
 
   /* ---------- ⑤ 지금 목표 띠 — 다음 결투·다음 방해까지 몇 층 ---------- */
   .goal-line{
-    position:absolute;left:0;right:0;top:calc(134px + env(safe-area-inset-top));
+    position:absolute;left:0;right:0;top:calc(164px + env(safe-area-inset-top));
     z-index:12;display:flex;justify-content:center;pointer-events:none;
     transition:opacity .25s ease;
   }
   .goal-line[hidden]{display:none}
   body.panel-open .goal-line{opacity:0}
-  /* 340 이하 — 코인 배지(110px) 아래로 목표 띠를 내려 겹치지 않게 */
+  /* 340 이하 — 코인 배지·버튼 아래로 목표 띠를 내려 겹치지 않게 */
   @media (max-width:340px){
-    .goal-line{top:calc(148px + env(safe-area-inset-top))}
+    .goal-line{top:calc(174px + env(safe-area-inset-top))}
   }
   .goal-chip{
     display:inline-flex;align-items:center;gap:5px;max-width:calc(100% - 40px);min-width:0;
@@ -1815,7 +1815,7 @@
 
   /* ⑤ 방해 패턴 카드 — 예고 때 상단에 세 장 */
   .hz-cards{
-    position:absolute;left:0;right:0;top:calc(200px + env(safe-area-inset-top));
+    position:absolute;left:0;right:0;top:calc(222px + env(safe-area-inset-top));
     z-index:13;display:flex;gap:5px;justify-content:center;padding:0 12px;
     pointer-events:none;transition:opacity .25s ease;
   }
@@ -15096,8 +15096,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var bw = tw + 36;
     var bcx = res ? (boxL + boxR) / 2 : S.W / 2;
-    // 위쪽 칩(층·특기·방해 예고)과 겹치지 않게 띠지는 그 아래에 둔다
-    var by = Math.max(S.H * 0.30, 196);
+    // 위쪽 칩(층·특기·코인·목표·방해 예고)과 겹치지 않게 띠지는 그 아래에 둔다
+    var by = Math.max(S.H * 0.30, 226);
     ctx.fillStyle = 'rgba(255,255,255,.86)';
     roundRect(ctx, bcx - bw / 2, by, bw, 32, 16);
     ctx.fill();

@@ -118,6 +118,9 @@ rim.position.set(-3, 3.4, -8);
 scene.add(rim);
 
 /* ── 바닥 · 링 ── */
+const charGroup = new THREE.Group();       // 월드 위치·방향
+scene.add(charGroup);
+
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(70, 70),
   new THREE.MeshStandardMaterial({ color: 0x151829, roughness: 0.96, metalness: 0.0 })
@@ -184,9 +187,7 @@ function makeRings() {
   scene.add(new THREE.Points(geo, mat));
 })();
 
-/* ── 캐릭터 그릇 ── */
-const charGroup = new THREE.Group();       // 월드 위치·방향
-scene.add(charGroup);
+/* ── 캐릭터 그릇은 위에서 만듦 ── */
 
 /* ── 먼지 링(착지) ── */
 const dust = new THREE.Mesh(

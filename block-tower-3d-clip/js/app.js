@@ -93,9 +93,9 @@ function makeSky() {
 }
 
 /* ── 조명 3점 + 환경광 ── */
-scene.add(new THREE.HemisphereLight(0x8ea2d8, 0x1b1522, 0.62));
+scene.add(new THREE.HemisphereLight(0xa9bce6, 0x181524, 0.66));
 
-const key = new THREE.DirectionalLight(0xffd9b4, 2.5);
+const key = new THREE.DirectionalLight(0xfff0da, 2.15);
 key.position.set(5.5, 9, 6);
 key.castShadow = true;
 key.shadow.mapSize.set(1024, 1024);
@@ -109,11 +109,11 @@ key.shadow.bias = -0.0006;
 key.shadow.normalBias = 0.02;
 scene.add(key);
 
-const fill = new THREE.DirectionalLight(0x7f9dff, 0.75);
+const fill = new THREE.DirectionalLight(0x7f9dff, 0.62);
 fill.position.set(-7, 4.5, 3);
 scene.add(fill);
 
-const rim = new THREE.DirectionalLight(0xff9acd, 1.35);
+const rim = new THREE.DirectionalLight(0x8fe6d2, 1.15);
 rim.position.set(-3, 3.4, -8);
 scene.add(rim);
 
@@ -123,7 +123,7 @@ scene.add(charGroup);
 
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(70, 70),
-  new THREE.MeshStandardMaterial({ color: 0x151829, roughness: 0.96, metalness: 0.0 })
+  new THREE.MeshStandardMaterial({ color: 0x141726, roughness: 0.95, metalness: 0.0 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
@@ -271,11 +271,9 @@ let camTargetY = 0.7;
 
 function fitCamera(radius) {
   modelRadius = radius;
-  const vfov = THREE.MathUtils.degToRad(camera.fov);
   const aspect = window.innerWidth / Math.max(1, window.innerHeight);
-  const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-  const half = Math.min(vfov, hfov) / 2;
-  cam.dist = Math.max(3.8, (radius * 0.96) / Math.sin(half));
+  // 세로 화면은 캐릭터가 길어서(nose~tail) 조금 멀리서
+  cam.dist = radius * (aspect < 1 ? 4.0 : 2.75) + 0.4;
   camTarget.set(charGroup.position.x, camTargetY, charGroup.position.z);
   placeCamera(true);
 }
@@ -335,7 +333,7 @@ async function loadPet(name) {
   });
 
   // 카메라 거리: 화면 비율에 맞춰 모델이 다 들어오게
-  camTargetY = pet.height * 0.52;
+  camTargetY = pet.height * 0.62;
   fitCamera(m.radius);
 
   // 애니메이션
@@ -566,15 +564,15 @@ function tick() {
   }
 
   // 카메라: 캐릭터를 부드럽게 따라간다
-  const want = new THREE.Vector3(charGroup.position.x, camTargetY, charGroup.position.z);
-  camTarget.lerp(want, 1 - Math.pow(0.0016, dt));
+  const want = new THREE.Vector3(charGroup.position.x, camTargetY + state.y * 0.5, charGroup.position.z);
+  camTarget.lerp(want, 1 - Math.pow(0.00035, dt));
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
   const wantPos = new THREE.Vector3(
     camTarget.x + Math.cos(cam.az) * cam.dist * ce,
     camTarget.y + se * cam.dist + 0.25,
     camTarget.z + Math.sin(cam.az) * cam.dist * ce
   );
-  camera.position.lerp(wantPos, 1 - Math.pow(0.0009, dt));
+  camera.position.lerp(wantPos, 1 - Math.pow(0.00025, dt));
   camera.lookAt(camTarget.x, camTarget.y + 0.04, camTarget.z);
 
   if (shake > 0.0005) {

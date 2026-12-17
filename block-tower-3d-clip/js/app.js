@@ -646,6 +646,18 @@ window.__proto = {
   jump,
   playClip: (n) => { state.oneShot = n; play(n, 0.14, true); },
   listClips: () => Object.keys(actions),
+  screen: () => {
+    const m = measureSkinned(model);
+    const a = m.box.min.clone().project(camera);
+    const b = m.box.max.clone().project(camera);
+    return {
+      feetNdcY: +a.y.toFixed(3), headNdcY: +b.y.toFixed(3),
+      screenH: window.innerHeight, screenW: window.innerWidth,
+      camY: +camera.position.y.toFixed(2), dist: +cam.dist.toFixed(2),
+      targetY: +camTarget.y.toFixed(2), camTargetY: +camTargetY.toFixed(2),
+      radius: +modelRadius.toFixed(2)
+    };
+  },
   info2: () => {
     const bones = [];
     model.traverse((o) => { if (o.isBone) bones.push(o); });

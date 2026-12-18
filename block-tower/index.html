@@ -3222,7 +3222,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   //  starRate : 블록을 쌓을 때마다 방어 별이 날아올 확률 — 잡으면 방어 +1
   //  (방어는 최대 2번까지 모이고, 별 하나가 방어 한 번을 막아 준다)
   var SHIELD_MAX = 2;           // 모을 수 있는 방어 최대 횟수
-  function shieldMax(){ var m = hasAb('starDouble') ? 3 : SHIELD_MAX; try { if (typeof crybabyOn === 'function' && crybabyOn(8)) m += 1; if (typeof bearOn === 'function' && bearOn(8)) m += 1; if (typeof dogOn === 'function' && dogOn(7)) m += 1; if (typeof hedgehogOn === 'function' && hedgehogOn(8)) m += 1; if (typeof babydragonOn === 'function' && babydragonOn(8)) m += 1; if (typeof ghostOn === 'function' && ghostOn(8)) m += 1; if (typeof dinoOn === 'function' && dinoOn(9)) m += 1; if (typeof firetruckOn === 'function' && firetruckOn(5)) m += 1; if (typeof blackknightOn === 'function' && blackknightOn(8)) m += 1; if (typeof dragonriderOn === 'function' && dragonriderOn(8)) m += 1; } catch(e){} return m; }   // 곰(꿀단지 별)은 한 칸 더 · 울보요정 Lv.8 방어 최대 +1
+  function shieldMax(){ var m = hasAb('starDouble') ? 3 : SHIELD_MAX; try { if (typeof crybabyOn === 'function' && crybabyOn(8)) m += 1; if (typeof bearOn === 'function' && bearOn(8)) m += 1; if (typeof dogOn === 'function' && dogOn(7)) m += 1; if (typeof hedgehogOn === 'function' && hedgehogOn(8)) m += 1; if (typeof babydragonOn === 'function' && babydragonOn(8)) m += 1; if (typeof ghostOn === 'function' && ghostOn(8)) m += 1; if (typeof dinoOn === 'function' && dinoOn(9)) m += 1; if (typeof firetruckOn === 'function' && firetruckOn(5)) m += 1; if (typeof blackknightOn === 'function' && blackknightOn(8)) m += 1; if (typeof dragonriderOn === 'function' && dragonriderOn(8)) m += 1; if (typeof genShieldMaxBonus === 'function') m += genShieldMaxBonus(); } catch(e){} return m; }   // 곰(꿀단지 별)은 한 칸 더 · 울보요정 Lv.8 방어 최대 +1
   var DIFFS = {
     easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, air:0.90, hit:0.120, grace:0.24,
               starRate:0.10 },
@@ -3250,7 +3250,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     p = Math.pow(p, 1.25);   // 레벨별 난이도 — 초반 레벨은 완만하게, 후반 레벨로 갈수록 가파르게(최고 속도는 그대로)
     var v = (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;    // 전체 한 노치 느리게
     if (n >= 1 && n <= WARM_SPD.length) v *= WARM_SPD[n - 1];  // 첫 몇 층은 완만하게
-    try { if (typeof astroSpeedK === 'function') v *= astroSpeedK(); if (typeof penguinStageNow === 'function'){ var pst = penguinStageNow(); v *= pst >= 10 ? 0.91 : (pst >= 7 ? 0.94 : (pst >= 3 ? 0.97 : 1)); var rst = robotStageNow(); v *= rst >= 10 ? 0.91 : (rst >= 7 ? 0.94 : (rst >= 4 ? 0.97 : 1)); var nst = ninjaStageNow(); v *= nst >= 10 ? 0.91 : (nst >= 6 ? 0.94 : (nst >= 3 ? 0.97 : 1)); var sst = sharkStageNow(); v *= sst >= 10 ? 0.91 : (sst >= 6 ? 0.94 : (sst >= 3 ? 0.97 : 1)); var cbst = (typeof cyberboyStageNow === 'function') ? cyberboyStageNow() : 0; v *= cbst >= 10 ? 0.91 : (cbst >= 6 ? 0.94 : (cbst >= 3 ? 0.97 : 1)); } } catch(e){}   // 우주인·펭귄·로봇 속도 완화
+    try { if (typeof astroSpeedK === 'function') v *= astroSpeedK(); if (typeof penguinStageNow === 'function'){ var pst = penguinStageNow(); v *= pst >= 10 ? 0.91 : (pst >= 7 ? 0.94 : (pst >= 3 ? 0.97 : 1)); var rst = robotStageNow(); v *= rst >= 10 ? 0.91 : (rst >= 7 ? 0.94 : (rst >= 4 ? 0.97 : 1)); var nst = ninjaStageNow(); v *= nst >= 10 ? 0.91 : (nst >= 6 ? 0.94 : (nst >= 3 ? 0.97 : 1)); var sst = sharkStageNow(); v *= sst >= 10 ? 0.91 : (sst >= 6 ? 0.94 : (sst >= 3 ? 0.97 : 1)); var cbst = (typeof cyberboyStageNow === 'function') ? cyberboyStageNow() : 0; v *= cbst >= 10 ? 0.91 : (cbst >= 6 ? 0.94 : (cbst >= 3 ? 0.97 : 1)); var cyst = (typeof cyclistStageNow === 'function') ? cyclistStageNow() : 0; v *= cyst >= 10 ? 0.88 : (cyst >= 9 ? 0.91 : (cyst >= 6 ? 0.93 : (cyst >= 4 ? 0.95 : (cyst >= 2 ? 0.97 : 1)))); } } catch(e){}   // 우주인·펭귄·로봇 속도 완화
     return v;
   }
 
@@ -4165,7 +4165,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      층수 해금 기록은 floorUnlockKey 하나를 함께 쓰고, 코인 몫은 그때 고른 캐릭터의 표로 계산한다. */
   function stageCoinTable(C){
     var cc = C || (typeof charDef === 'function' ? charDef() : null);
-    var T = { mochi:MOCHI_STAGE_COIN_UNLOCK, cat:CAT_STAGE_COIN_UNLOCK, rabbit:RABBIT_STAGE_COIN_UNLOCK, monkey:MONKEY_STAGE_COIN_UNLOCK, crybaby:CRYBABY_STAGE_COIN_UNLOCK, jelly:JELLY_STAGE_COIN_UNLOCK, astro:ASTRO_STAGE_COIN_UNLOCK, macaron:MACARON_STAGE_COIN_UNLOCK, donut:DONUT_STAGE_COIN_UNLOCK, bear:BEAR_STAGE_COIN_UNLOCK, fluffy:FLUFFY_STAGE_COIN_UNLOCK, fox:FOX_STAGE_COIN_UNLOCK, goblin:GOBLIN_STAGE_COIN_UNLOCK, dog:DOG_STAGE_COIN_UNLOCK, penguin:PENGUIN_STAGE_COIN_UNLOCK, owl:OWL_STAGE_COIN_UNLOCK, squirrel:SQUIRREL_STAGE_COIN_UNLOCK, hedgehog:HEDGEHOG_STAGE_COIN_UNLOCK, octopus:OCTOPUS_STAGE_COIN_UNLOCK, babydragon:BABYDRAGON_STAGE_COIN_UNLOCK, unicorn:UNICORN_STAGE_COIN_UNLOCK, robot:ROBOT_STAGE_COIN_UNLOCK, ghost:GHOST_STAGE_COIN_UNLOCK, dino:DINO_STAGE_COIN_UNLOCK, shark:SHARK_STAGE_COIN_UNLOCK, ninja:NINJA_STAGE_COIN_UNLOCK, pirate:PIRATE_STAGE_COIN_UNLOCK, firetruck:FIRETRUCK_STAGE_COIN_UNLOCK, ballerina:BALLERINA_STAGE_COIN_UNLOCK, mermaid:MERMAID_STAGE_COIN_UNLOCK, flowerfairy:FLOWERFAIRY_STAGE_COIN_UNLOCK, cupcake:CUPCAKE_STAGE_COIN_UNLOCK, swan:SWAN_STAGE_COIN_UNLOCK, blackknight:BLACKKNIGHT_STAGE_COIN_UNLOCK, cyberboy:CYBERBOY_STAGE_COIN_UNLOCK, soccer:SOCCER_STAGE_COIN_UNLOCK, skater:SKATER_STAGE_COIN_UNLOCK, dragonrider:DRAGONRIDER_STAGE_COIN_UNLOCK, idol:IDOL_STAGE_COIN_UNLOCK, magicalgirl:MAGICALGIRL_STAGE_COIN_UNLOCK, barista:BARISTA_STAGE_COIN_UNLOCK, photographer:PHOTOGRAPHER_STAGE_COIN_UNLOCK, sakuramiko:SAKURAMIKO_STAGE_COIN_UNLOCK };
+    var T = { mochi:MOCHI_STAGE_COIN_UNLOCK, cat:CAT_STAGE_COIN_UNLOCK, rabbit:RABBIT_STAGE_COIN_UNLOCK, monkey:MONKEY_STAGE_COIN_UNLOCK, crybaby:CRYBABY_STAGE_COIN_UNLOCK, jelly:JELLY_STAGE_COIN_UNLOCK, astro:ASTRO_STAGE_COIN_UNLOCK, macaron:MACARON_STAGE_COIN_UNLOCK, donut:DONUT_STAGE_COIN_UNLOCK, bear:BEAR_STAGE_COIN_UNLOCK, fluffy:FLUFFY_STAGE_COIN_UNLOCK, fox:FOX_STAGE_COIN_UNLOCK, goblin:GOBLIN_STAGE_COIN_UNLOCK, dog:DOG_STAGE_COIN_UNLOCK, penguin:PENGUIN_STAGE_COIN_UNLOCK, owl:OWL_STAGE_COIN_UNLOCK, squirrel:SQUIRREL_STAGE_COIN_UNLOCK, hedgehog:HEDGEHOG_STAGE_COIN_UNLOCK, octopus:OCTOPUS_STAGE_COIN_UNLOCK, babydragon:BABYDRAGON_STAGE_COIN_UNLOCK, unicorn:UNICORN_STAGE_COIN_UNLOCK, robot:ROBOT_STAGE_COIN_UNLOCK, ghost:GHOST_STAGE_COIN_UNLOCK, dino:DINO_STAGE_COIN_UNLOCK, shark:SHARK_STAGE_COIN_UNLOCK, ninja:NINJA_STAGE_COIN_UNLOCK, pirate:PIRATE_STAGE_COIN_UNLOCK, firetruck:FIRETRUCK_STAGE_COIN_UNLOCK, ballerina:BALLERINA_STAGE_COIN_UNLOCK, mermaid:MERMAID_STAGE_COIN_UNLOCK, flowerfairy:FLOWERFAIRY_STAGE_COIN_UNLOCK, cupcake:CUPCAKE_STAGE_COIN_UNLOCK, swan:SWAN_STAGE_COIN_UNLOCK, blackknight:BLACKKNIGHT_STAGE_COIN_UNLOCK, cyberboy:CYBERBOY_STAGE_COIN_UNLOCK, soccer:SOCCER_STAGE_COIN_UNLOCK, skater:SKATER_STAGE_COIN_UNLOCK, dragonrider:DRAGONRIDER_STAGE_COIN_UNLOCK, idol:IDOL_STAGE_COIN_UNLOCK, magicalgirl:MAGICALGIRL_STAGE_COIN_UNLOCK, barista:BARISTA_STAGE_COIN_UNLOCK, photographer:PHOTOGRAPHER_STAGE_COIN_UNLOCK, sakuramiko:SAKURAMIKO_STAGE_COIN_UNLOCK, streamer:STREAMER_STAGE_COIN_UNLOCK, hiphop:HIPHOP_STAGE_COIN_UNLOCK, sneakerhead:SNEAKERHEAD_STAGE_COIN_UNLOCK, webtoon:WEBTOON_STAGE_COIN_UNLOCK, esports:ESPORTS_STAGE_COIN_UNLOCK, cafeboss:CAFEBOSS_STAGE_COIN_UNLOCK, traveltuber:TRAVELTUBER_STAGE_COIN_UNLOCK, trainer:TRAINER_STAGE_COIN_UNLOCK, developer:DEVELOPER_STAGE_COIN_UNLOCK, bandvocal:BANDVOCAL_STAGE_COIN_UNLOCK, coffeemaster:COFFEEMASTER_STAGE_COIN_UNLOCK, camper:CAMPER_STAGE_COIN_UNLOCK, director:DIRECTOR_STAGE_COIN_UNLOCK, chef:CHEF_STAGE_COIN_UNLOCK, cyclist:CYCLIST_STAGE_COIN_UNLOCK, fisher:FISHER_STAGE_COIN_UNLOCK, golfer:GOLFER_STAGE_COIN_UNLOCK, hiker:HIKER_STAGE_COIN_UNLOCK, carpenter:CARPENTER_STAGE_COIN_UNLOCK, busdriver:BUSDRIVER_STAGE_COIN_UNLOCK, farmer:FARMER_STAGE_COIN_UNLOCK, calligrapher:CALLIGRAPHER_STAGE_COIN_UNLOCK, baduk:BADUK_STAGE_COIN_UNLOCK, trot:TROT_STAGE_COIN_UNLOCK, hanbokmaster:HANBOKMASTER_STAGE_COIN_UNLOCK };
     return (cc && T[cc.id]) ? T[cc.id] : STAGE_COIN_UNLOCK;
   }
   function storedFloorUnlockLevel(){
@@ -6003,6 +6003,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var BARISTA_STAGE_COIN_UNLOCK = [0, 510, 1520, 2642, 5559, 11118, 22236, 44523, 88230, 174930];
   var PHOTOGRAPHER_STAGE_COIN_UNLOCK = [0, 520, 1550, 2694, 5668, 11336, 22672, 45396, 89960, 178360];
   var SAKURAMIKO_STAGE_COIN_UNLOCK = [0, 530, 1579, 2745, 5777, 11554, 23108, 46269, 91690, 181790];
+  /* v44 — 세대별 새 캐릭터 25명 전용 누적 코인 해금 문턱 */
+  var STREAMER_STAGE_COIN_UNLOCK = [0, 540, 1609, 2797, 5886, 11772, 23544, 47142, 93420, 185220];
+  var HIPHOP_STAGE_COIN_UNLOCK = [0, 550, 1639, 2849, 5995, 11990, 23980, 48015, 95150, 188650];
+  var SNEAKERHEAD_STAGE_COIN_UNLOCK = [0, 560, 1669, 2901, 6104, 12208, 24416, 48888, 96880, 192080];
+  var WEBTOON_STAGE_COIN_UNLOCK = [0, 570, 1699, 2953, 6213, 12426, 24852, 49761, 98610, 195510];
+  var ESPORTS_STAGE_COIN_UNLOCK = [0, 580, 1728, 3004, 6322, 12644, 25288, 50634, 100340, 198940];
+  var CAFEBOSS_STAGE_COIN_UNLOCK = [0, 590, 1758, 3056, 6431, 12862, 25724, 51507, 102070, 202370];
+  var TRAVELTUBER_STAGE_COIN_UNLOCK = [0, 600, 1788, 3108, 6540, 13080, 26160, 52380, 103800, 205800];
+  var TRAINER_STAGE_COIN_UNLOCK = [0, 610, 1818, 3160, 6649, 13298, 26596, 53253, 105530, 209230];
+  var DEVELOPER_STAGE_COIN_UNLOCK = [0, 620, 1848, 3212, 6758, 13516, 27032, 54126, 107260, 212660];
+  var BANDVOCAL_STAGE_COIN_UNLOCK = [0, 630, 1877, 3263, 6867, 13734, 27468, 54999, 108990, 216090];
+  var COFFEEMASTER_STAGE_COIN_UNLOCK = [0, 640, 1907, 3315, 6976, 13952, 27904, 55872, 110720, 219520];
+  var CAMPER_STAGE_COIN_UNLOCK = [0, 650, 1937, 3367, 7085, 14170, 28340, 56745, 112450, 222950];
+  var DIRECTOR_STAGE_COIN_UNLOCK = [0, 660, 1967, 3419, 7194, 14388, 28776, 57618, 114180, 226380];
+  var CHEF_STAGE_COIN_UNLOCK = [0, 670, 1997, 3471, 7303, 14606, 29212, 58491, 115910, 229810];
+  var CYCLIST_STAGE_COIN_UNLOCK = [0, 680, 2026, 3522, 7412, 14824, 29648, 59364, 117640, 233240];
+  var FISHER_STAGE_COIN_UNLOCK = [0, 690, 2056, 3574, 7521, 15042, 30084, 60237, 119370, 236670];
+  var GOLFER_STAGE_COIN_UNLOCK = [0, 700, 2086, 3626, 7630, 15260, 30520, 61110, 121100, 240100];
+  var HIKER_STAGE_COIN_UNLOCK = [0, 710, 2116, 3678, 7739, 15478, 30956, 61983, 122830, 243530];
+  var CARPENTER_STAGE_COIN_UNLOCK = [0, 720, 2146, 3730, 7848, 15696, 31392, 62856, 124560, 246960];
+  var BUSDRIVER_STAGE_COIN_UNLOCK = [0, 730, 2175, 3781, 7957, 15914, 31828, 63729, 126290, 250390];
+  var FARMER_STAGE_COIN_UNLOCK = [0, 740, 2205, 3833, 8066, 16132, 32264, 64602, 128020, 253820];
+  var CALLIGRAPHER_STAGE_COIN_UNLOCK = [0, 750, 2235, 3885, 8175, 16350, 32700, 65475, 129750, 257250];
+  var BADUK_STAGE_COIN_UNLOCK = [0, 760, 2265, 3937, 8284, 16568, 33136, 66348, 131480, 260680];
+  var TROT_STAGE_COIN_UNLOCK = [0, 770, 2295, 3989, 8393, 16786, 33572, 67221, 133210, 264110];
+  var HANBOKMASTER_STAGE_COIN_UNLOCK = [0, 780, 2324, 4040, 8502, 17004, 34008, 68094, 134940, 267540];
   var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 5;
   var coinBarEl = document.getElementById('coin-bar');
   var coinHudEl = document.getElementById('coin-hud');   // 화면 위쪽 금빛 지갑 배지
@@ -9922,7 +9948,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (Math.abs(k.x - S.star.u) < 0.14 && Math.abs(k.y - sw) < 0.55) collectStar();
     }
     if (S.gift){
-      var tol = (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() * baristaTolMul() * photographerTolMul();
+      var tol = (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() * baristaTolMul() * photographerTolMul() * genGiftTolMul();
       var gh = S.gift.k + (S.gift.big ? 2.20 : 2.30);
       if (Math.abs(k.x - S.gift.u) < tol + 0.03 && Math.abs(k.y - gh) < 0.5) collectGift();
     }
@@ -10412,6 +10438,31 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     barista: { icon:'☕', name:'라떼 발판', line:'머리 위에 라떼 거품 발판을 만들어요', cd:18, kind:'cloud', color:'#c98a5a' },
     photographer: { icon:'📸', name:'플래시 발판', line:'머리 위에 빛 발판을 만들어요', cd:18, kind:'cloud', color:'#6a8af2' },
     sakuramiko: { icon:'🌸', name:'벚꽃 바람', line:'다음 발판 쪽으로 살며시 밀어 줘요', cd:18, kind:'aim', color:'#f28ab0' },
+    streamer: { icon:'⭐', name:'게임 스트리머 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#b07af2' },
+    hiphop: { icon:'⭐', name:'힙합 댄서 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'leap', color:'#f28a3a' },
+    sneakerhead: { icon:'⭐', name:'스니커즈 컬렉터 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#3ab8d0' },
+    webtoon: { icon:'⭐', name:'웹툰 작가 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#6ad0a8' },
+    esports: { icon:'⭐', name:'e스포츠 선수 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'leap', color:'#7a8af2' },
+    cafeboss: { icon:'⭐', name:'카페 사장 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'cloud', color:'#a87a4a' },
+    traveltuber: { icon:'⭐', name:'여행 유튜버 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'cloud', color:'#3ad0c0' },
+    trainer: { icon:'⭐', name:'헬스 트레이너 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'shield', color:'#e85a5a' },
+    developer: { icon:'⭐', name:'개발자 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'leap', color:'#5a7af2' },
+    bandvocal: { icon:'⭐', name:'밴드 보컬 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#d04a8a' },
+    coffeemaster: { icon:'⭐', name:'커피 장인 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'cloud', color:'#8a5a3a' },
+    camper: { icon:'⭐', name:'캠핑족 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'shield', color:'#4a9a5a' },
+    director: { icon:'⭐', name:'영화감독 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#5a5a7a' },
+    chef: { icon:'⭐', name:'요리 셰프 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#e8a83a' },
+    cyclist: { icon:'⭐', name:'자전거 라이더 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'leap', color:'#3ab8e8' },
+    fisher: { icon:'⭐', name:'낚시꾼 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'cloud', color:'#3a8ac0' },
+    golfer: { icon:'⭐', name:'골프 선수 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'leap', color:'#4ab86a' },
+    hiker: { icon:'⭐', name:'등산가 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'shield', color:'#e87a3a' },
+    carpenter: { icon:'⭐', name:'목수 장인 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'wide', color:'#a87a4a' },
+    busdriver: { icon:'⭐', name:'버스 기사 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'float', color:'#3a6ad0' },
+    farmer: { icon:'⭐', name:'텃밭 농부 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#7ab84a' },
+    calligrapher: { icon:'⭐', name:'서예가 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'leap', color:'#5a4a7a' },
+    baduk: { icon:'⭐', name:'바둑 기사 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#4a4a5a' },
+    trot: { icon:'⭐', name:'트로트 가수 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'star', color:'#e8c03a' },
+    hanbokmaster: { icon:'⭐', name:'한복 장인 스킬', line:'다음 발판 세 개가 넓어져요', cd:18, kind:'shield', color:'#d04a7a' },
     gold:    { icon:'✨', name:'황금 물결',       line:'5초 동안 모든 발판이 금빛이 되고 넓어져요',   cd:24, kind:'gold',    color:'#ffd76a' },
     dragon:  { icon:'✨', name:'빛의 돌진',       line:'빛을 두르고 하늘로 솟구쳐요',                cd:18, kind:'flame',   color:'#e8b64c' },
     snow:    { icon:'🧊', name:'얼음 발판',       line:'머리 위에 미끄러운 얼음 발판을 만들어요',      cd:18, kind:'ice',     color:'#9fe0ff' },
@@ -11337,7 +11388,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bunPerksResetRun();              // 찐빵 진화 Lv.1~10 — 판 시작 상태(코인 누적·방패 상한·콤보 여유)
     mochiPerksResetRun();            // 솜뭉치 정령 진화 Lv.1~10 — 판 시작 상태(성역 복귀 충전·콤보 여유)
     catPerksResetRun();
-    rabbitPerksResetRun(); monkeyPerksResetRun(); crybabyPerksResetRun(); jellyPerksResetRun(); evo7PerksResetRun(); new10PerksResetRun(); boygirlPerksResetRun(); teenPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
+    rabbitPerksResetRun(); monkeyPerksResetRun(); crybabyPerksResetRun(); jellyPerksResetRun(); evo7PerksResetRun(); new10PerksResetRun(); boygirlPerksResetRun(); teenPerksResetRun(); genPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false; S.goblinPerf = 0; S.bananaSlow = 0;
     S.tailCharges = hasAb('tail') ? ((ABILITY.tail.use || 3)) : 0;
@@ -11651,7 +11702,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       landX = landX + (mCenterX - landX) * MOCHI_CENTER_K;
       offC = Math.abs((landX + baseW / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
     }
-    var bunPerfMul = (bunOn(4) ? BUN_PERF_MUL : 1) * (catOn(3) ? CAT_PERF_MUL : 1) * (astroOn(10) ? 1.10 : (astroOn(7) ? 1.06 : 1)) * (foxOn(6) ? 1.08 : (foxOn(3) ? 1.05 : 1)) * (owlStageNow() >= 10 ? 1.15 : (owlOn(7) ? 1.12 : (owlOn(4) ? 1.08 : (owlOn(2) ? 1.05 : 1)))) * (robotStageNow() >= 10 ? 1.15 : (robotOn(8) ? 1.12 : (robotOn(5) ? 1.08 : (robotOn(2) ? 1.04 : 1)))) * (unicornStageNow() >= 10 ? 1.12 : (unicornOn(9) ? 1.10 : (unicornOn(5) ? 1.06 : 1))) * (ninjaStageNow() >= 10 ? 1.20 : (ninjaOn(9) ? 1.16 : (ninjaOn(7) ? 1.13 : (ninjaOn(4) ? 1.09 : (ninjaOn(2) ? 1.05 : 1))))) * (ballerinaStageNow() >= 10 ? 1.15 : (ballerinaOn(9) ? 1.13 : (ballerinaOn(6) ? 1.09 : (ballerinaOn(3) ? 1.05 : 1)))) * (cyberboyStageNow() >= 10 ? 1.20 : (cyberboyOn(9) ? 1.16 : (cyberboyOn(7) ? 1.13 : (cyberboyOn(4) ? 1.09 : (cyberboyOn(2) ? 1.05 : 1))))) * (skaterStageNow() >= 10 ? 1.15 : (skaterOn(9) ? 1.13 : (skaterOn(6) ? 1.09 : (skaterOn(3) ? 1.05 : 1)))) * (magicalgirlStageNow() >= 10 ? 1.18 : (magicalgirlOn(9) ? 1.15 : (magicalgirlOn(6) ? 1.12 : (magicalgirlOn(4) ? 1.09 : (magicalgirlOn(2) ? 1.05 : 1)))));    // 찐빵 Lv.4 PERFECT +10% · 고양이 Lv.3 반짝 발끝 +8%
+    var bunPerfMul = (bunOn(4) ? BUN_PERF_MUL : 1) * (catOn(3) ? CAT_PERF_MUL : 1) * (astroOn(10) ? 1.10 : (astroOn(7) ? 1.06 : 1)) * (foxOn(6) ? 1.08 : (foxOn(3) ? 1.05 : 1)) * (owlStageNow() >= 10 ? 1.15 : (owlOn(7) ? 1.12 : (owlOn(4) ? 1.08 : (owlOn(2) ? 1.05 : 1)))) * (robotStageNow() >= 10 ? 1.15 : (robotOn(8) ? 1.12 : (robotOn(5) ? 1.08 : (robotOn(2) ? 1.04 : 1)))) * (unicornStageNow() >= 10 ? 1.12 : (unicornOn(9) ? 1.10 : (unicornOn(5) ? 1.06 : 1))) * (ninjaStageNow() >= 10 ? 1.20 : (ninjaOn(9) ? 1.16 : (ninjaOn(7) ? 1.13 : (ninjaOn(4) ? 1.09 : (ninjaOn(2) ? 1.05 : 1))))) * (ballerinaStageNow() >= 10 ? 1.15 : (ballerinaOn(9) ? 1.13 : (ballerinaOn(6) ? 1.09 : (ballerinaOn(3) ? 1.05 : 1)))) * (cyberboyStageNow() >= 10 ? 1.20 : (cyberboyOn(9) ? 1.16 : (cyberboyOn(7) ? 1.13 : (cyberboyOn(4) ? 1.09 : (cyberboyOn(2) ? 1.05 : 1))))) * (skaterStageNow() >= 10 ? 1.15 : (skaterOn(9) ? 1.13 : (skaterOn(6) ? 1.09 : (skaterOn(3) ? 1.05 : 1)))) * (magicalgirlStageNow() >= 10 ? 1.18 : (magicalgirlOn(9) ? 1.15 : (magicalgirlOn(6) ? 1.12 : (magicalgirlOn(4) ? 1.09 : (magicalgirlOn(2) ? 1.05 : 1))))) * (hiphopStageNow() >= 10 ? 1.18 : (hiphopOn(9) ? 1.15 : (hiphopOn(6) ? 1.12 : (hiphopOn(4) ? 1.09 : (hiphopOn(2) ? 1.05 : 1))))) * (esportsStageNow() >= 10 ? 1.18 : (esportsOn(9) ? 1.15 : (esportsOn(6) ? 1.12 : (esportsOn(4) ? 1.09 : (esportsOn(2) ? 1.05 : 1))))) * (developerStageNow() >= 10 ? 1.18 : (developerOn(9) ? 1.15 : (developerOn(6) ? 1.12 : (developerOn(4) ? 1.09 : (developerOn(2) ? 1.05 : 1))))) * (cyclistStageNow() >= 10 ? 1.18 : (cyclistOn(9) ? 1.15 : (cyclistOn(6) ? 1.12 : (cyclistOn(4) ? 1.09 : (cyclistOn(2) ? 1.05 : 1))))) * (golferStageNow() >= 10 ? 1.18 : (golferOn(9) ? 1.15 : (golferOn(6) ? 1.12 : (golferOn(4) ? 1.09 : (golferOn(2) ? 1.05 : 1))))) * (busdriverStageNow() >= 10 ? 1.18 : (busdriverOn(9) ? 1.15 : (busdriverOn(6) ? 1.12 : (busdriverOn(4) ? 1.09 : (busdriverOn(2) ? 1.05 : 1))))) * (calligrapherStageNow() >= 10 ? 1.18 : (calligrapherOn(9) ? 1.15 : (calligrapherOn(6) ? 1.12 : (calligrapherOn(4) ? 1.09 : (calligrapherOn(2) ? 1.05 : 1)))));    // 찐빵 Lv.4 PERFECT +10% · 고양이 Lv.3 반짝 발끝 +8%
     var perfect = !rescued && offC <= (firstHaul ? 0.62 : 0.15 * uxPerfectMul() * (hasAb('mochiStick') ? 1.35 : 1) * bunPerfMul);
     var nextStreak = perfect ? S.streak + 1 : 0;
     var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 * (catOn(5) ? CAT_BONUS3_K : 1) : 0;   // 완벽 3연속 — 폭 보너스(고양이 Lv.5 공방 손길 +50%)
@@ -11671,8 +11722,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (bearHoneyEvery() && S.level > 0 && S.level % bearHoneyEvery() === 0){
       addShield(1); abilPing('🍯 꿀 방어 +1', '#c98f2e', true);
     }
-    if (perfect && (dogOn(3) || babydragonOn(2) || dinoOn(3) || blackknightOn(3) || soccerOn(3) || dragonriderOn(3))){
-      coinAdd((dogStageNow() >= 10 ? 3 : (dogOn(6) ? 2 : (dogOn(3) ? 1 : 0))) + (babydragonStageNow() >= 10 ? 5 : (babydragonOn(7) ? 3 : (babydragonOn(4) ? 2 : (babydragonOn(2) ? 1 : 0)))) + (dinoStageNow() >= 10 ? 4 : (dinoOn(6) ? 2 : (dinoOn(3) ? 1 : 0))) + (blackknightStageNow() >= 10 ? 4 : (blackknightOn(6) ? 2 : (blackknightOn(3) ? 1 : 0))) + (soccerStageNow() >= 10 ? 4 : (soccerOn(6) ? 2 : (soccerOn(3) ? 1 : 0))) + (dragonriderStageNow() >= 10 ? 5 : (dragonriderOn(7) ? 3 : (dragonriderOn(3) ? 1 : 0))));
+    if (perfect && (dogOn(3) || babydragonOn(2) || dinoOn(3) || blackknightOn(3) || soccerOn(3) || dragonriderOn(3) || hiphopOn(3) || esportsOn(3) || developerOn(3) || golferOn(3) || carpenterOn(3) || calligrapherOn(3))){
+      coinAdd((dogStageNow() >= 10 ? 3 : (dogOn(6) ? 2 : (dogOn(3) ? 1 : 0))) + (babydragonStageNow() >= 10 ? 5 : (babydragonOn(7) ? 3 : (babydragonOn(4) ? 2 : (babydragonOn(2) ? 1 : 0)))) + (dinoStageNow() >= 10 ? 4 : (dinoOn(6) ? 2 : (dinoOn(3) ? 1 : 0))) + (blackknightStageNow() >= 10 ? 4 : (blackknightOn(6) ? 2 : (blackknightOn(3) ? 1 : 0))) + (soccerStageNow() >= 10 ? 4 : (soccerOn(6) ? 2 : (soccerOn(3) ? 1 : 0))) + (dragonriderStageNow() >= 10 ? 5 : (dragonriderOn(7) ? 3 : (dragonriderOn(3) ? 1 : 0))) + (hiphopStageNow() >= 10 ? 4 : (hiphopOn(7) ? 3 : (hiphopOn(3) ? 1 : 0))) + (esportsStageNow() >= 10 ? 4 : (esportsOn(7) ? 3 : (esportsOn(3) ? 1 : 0))) + (developerStageNow() >= 10 ? 4 : (developerOn(7) ? 3 : (developerOn(3) ? 1 : 0))) + (golferStageNow() >= 10 ? 4 : (golferOn(7) ? 3 : (golferOn(3) ? 1 : 0))) + (carpenterStageNow() >= 10 ? 4 : (carpenterOn(7) ? 3 : (carpenterOn(3) ? 1 : 0))) + (calligrapherStageNow() >= 10 ? 4 : (calligrapherOn(7) ? 3 : (calligrapherOn(3) ? 1 : 0))));
     }
     if (squirrelOn(3) && S.level > 0 && S.level % 10 === 0){
       coinAdd(squirrelStageNow() >= 9 ? 7 : (squirrelOn(5) ? 4 : 2));
@@ -11692,6 +11743,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (mgEvery && S.level > 0 && S.level % mgEvery === 0) addShield(1);
     var smEvery = sakuramikoStageNow() >= 10 ? 8 : (sakuramikoOn(9) ? 10 : (sakuramikoOn(6) ? 12 : (sakuramikoOn(4) ? 15 : (sakuramikoOn(2) ? 20 : 0))));
     if (smEvery && S.level > 0 && S.level % smEvery === 0) addShield(1);
+    genShieldTick(); genCoinTick();
       addShield(1); abilPing('👻 유령 방어 +1', '#8a8ac4', true);
     }
     if (hasAb('tearDrop') && S.level > 0 && S.level % crybabyTearEvery() === 0){   // 울보요정 눈물 충전 간격은 진화 단계마다 짧아진다(Lv.2·5·9·10)
@@ -11752,7 +11804,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (catOn(9)) slipK *= CAT_SLIP_K;
       slipK *= jellySlipK();   // 젤리 Lv.2 미끄럼 -30% · Lv.5 -60% · Lv.9 무효
       if (goblinOn(7)) slipK *= 0.6;   // 숲도깨비 Lv.7 번개 도깨비 미끄럼 -40%
-      slipK *= penguinSlipK() * hedgehogSlipK() * ghostSlipK() * firetruckSlipK() * swanSlipK() * skaterSlipK() * sakuramikoSlipK();   // 펭귄·고슴도치·유령 미끄럼 방지
+      slipK *= penguinSlipK() * hedgehogSlipK() * ghostSlipK() * firetruckSlipK() * swanSlipK() * skaterSlipK() * sakuramikoSlipK() * genSlipK();   // 펭귄·고슴도치·유령 미끄럼 방지
       pet.u = Math.max(nb.x + nb.w * 0.06, Math.min(nb.x + nb.w * 0.94, pet.u + m.dir * 0.05 * slipK));
       pet.uTarget = pet.u;
       S.camXTarget = pet.u - 0.5;
@@ -11767,7 +11819,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 폭탄 블록 — 폭탄 자리를 밟으면 보호막 하나를 잃거나 계단이 조금 깨진다(즉사 없음)
     if (hazOn() && m.bomb && hazBombHit(m)){
       var oldW = nb.w;
-      nb.w = Math.max(0.06, nb.w * Math.max(jellyBombK(), goblinBombK(), hedgehogBombK(), dinoBombK(), blackknightBombK()));   // 젤리·숲도깨비 폭탄 완충
+      nb.w = Math.max(0.06, nb.w * Math.max(jellyBombK(), goblinBombK(), hedgehogBombK(), dinoBombK(), blackknightBombK(), genBombK()));   // 젤리·숲도깨비 폭탄 완충
       nb.x += (oldW - nb.w) / 2;
       hazBomb(cx, y);
     }
@@ -12554,7 +12606,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     missionTotal++;
     saveSecretProgress(); checkSecrets(); checkCharConds();     // 미션 5번 — 미션 조건 비밀 친구 해금
     var mGain = addShield(MISSION_SHIELD_GAIN + (crybabyOn(3) ? 1 : 0));   // 울보요정 Lv.3 — 미션 성공 방어 +1 추가
-    var mkCoin = ((typeof monkeyMissionCoin === 'function') ? monkeyMissionCoin() : 0) + ((typeof owlStageNow === 'function') ? (owlStageNow() >= 10 ? 20 : (owlOn(9) ? 10 : (owlOn(6) ? 6 : (owlOn(3) ? 3 : 0)))) : 0) + (pirateStageNow() >= 10 ? 12 : (pirateOn(6) ? 6 : (pirateOn(3) ? 3 : 0))) + (idolStageNow() >= 10 ? 12 : (idolOn(6) ? 6 : (idolOn(3) ? 3 : 0))) + (photographerOn(9) ? 8 : (photographerOn(5) ? 4 : 0));   // 원숭이 Lv.3·6·9·10 — 미션 성공 코인
+    var mkCoin = ((typeof monkeyMissionCoin === 'function') ? monkeyMissionCoin() : 0) + ((typeof owlStageNow === 'function') ? (owlStageNow() >= 10 ? 20 : (owlOn(9) ? 10 : (owlOn(6) ? 6 : (owlOn(3) ? 3 : 0)))) : 0) + (pirateStageNow() >= 10 ? 12 : (pirateOn(6) ? 6 : (pirateOn(3) ? 3 : 0))) + (idolStageNow() >= 10 ? 12 : (idolOn(6) ? 6 : (idolOn(3) ? 3 : 0))) + (photographerOn(9) ? 8 : (photographerOn(5) ? 4 : 0)) + genMissionCoin();   // 원숭이 Lv.3·6·9·10 — 미션 성공 코인
     if (mkCoin > 0) coinAdd(mkCoin);
     updateMissionHud(true);
     var cx = sx(pet.u), y = blockTopY(S.level) - S.BH * 2.4;
@@ -12605,7 +12657,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     starTotal++;
     var doubled = hasAb('starDouble');
     var gained = addShield(doubled ? 2 : 1);        // 별 하나 = 방어 한 번(꿀단지 별은 두 번)
-    var starCoinBonus = macaronStarCoin() + bearStarCoin() + (mermaidStageNow() >= 10 ? 12 : (mermaidOn(8) ? 9 : (mermaidOn(6) ? 6 : (mermaidOn(4) ? 4 : (mermaidOn(2) ? 2 : 0))))) + (flowerfairyStageNow() >= 10 ? 10 : (flowerfairyOn(7) ? 7 : (flowerfairyOn(4) ? 4 : (flowerfairyOn(2) ? 2 : 0)))) + (swanOn(8) ? 6 : (swanOn(5) ? 3 : 0)) + (owlStageNow() >= 8 ? 4 : (owlOn(5) ? 2 : 0)) + (unicornStageNow() >= 10 ? 12 : (unicornOn(8) ? 9 : (unicornOn(6) ? 6 : (unicornOn(4) ? 4 : (unicornOn(2) ? 2 : 0))))) + (idolStageNow() >= 9 ? 10 : (idolOn(7) ? 7 : (idolOn(4) ? 4 : (idolOn(2) ? 2 : 0)))) + (magicalgirlOn(7) ? 6 : (magicalgirlOn(3) ? 2 : 0)) + (photographerStageNow() >= 10 ? 12 : (photographerOn(8) ? 9 : (photographerOn(6) ? 6 : (photographerOn(4) ? 4 : (photographerOn(2) ? 2 : 0))))) + (sakuramikoStageNow() >= 10 ? 10 : (sakuramikoOn(8) ? 6 : (sakuramikoOn(5) ? 3 : 0))); if (starCoinBonus) coinAdd(starCoinBonus);   // 마카롱·곰 별 코인
+    var starCoinBonus = macaronStarCoin() + bearStarCoin() + (mermaidStageNow() >= 10 ? 12 : (mermaidOn(8) ? 9 : (mermaidOn(6) ? 6 : (mermaidOn(4) ? 4 : (mermaidOn(2) ? 2 : 0))))) + (flowerfairyStageNow() >= 10 ? 10 : (flowerfairyOn(7) ? 7 : (flowerfairyOn(4) ? 4 : (flowerfairyOn(2) ? 2 : 0)))) + (swanOn(8) ? 6 : (swanOn(5) ? 3 : 0)) + (owlStageNow() >= 8 ? 4 : (owlOn(5) ? 2 : 0)) + (unicornStageNow() >= 10 ? 12 : (unicornOn(8) ? 9 : (unicornOn(6) ? 6 : (unicornOn(4) ? 4 : (unicornOn(2) ? 2 : 0))))) + (idolStageNow() >= 9 ? 10 : (idolOn(7) ? 7 : (idolOn(4) ? 4 : (idolOn(2) ? 2 : 0)))) + (magicalgirlOn(7) ? 6 : (magicalgirlOn(3) ? 2 : 0)) + (photographerStageNow() >= 10 ? 12 : (photographerOn(8) ? 9 : (photographerOn(6) ? 6 : (photographerOn(4) ? 4 : (photographerOn(2) ? 2 : 0))))) + (sakuramikoStageNow() >= 10 ? 10 : (sakuramikoOn(8) ? 6 : (sakuramikoOn(5) ? 3 : 0))) + genStarCoin(); if (starCoinBonus) coinAdd(starCoinBonus);   // 마카롱·곰 별 코인
     var msg = byClone ? '💗 대신 잡았어요!'
             : (doubled ? '🍯 꿀단지 별! 방어 +' + gained
             : (gained ? '방어 +1!' : '방어 가득!'));
@@ -12913,7 +12965,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var skipLand = p._skipLand > 0;        // 공중 점프로 포물선을 새로 그린 직후
         if (skipLand) p._skipLand = 0;
         // 기념일 선물 받기 — 뛰어오른 순간 가까이에 있으면 받는다(종류별 크기에 맞춘 판정)
-        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() * baristaTolMul() * photographerTolMul() && p.arc > bh * 0.95) collectGift();   // 머리가 사탕 높이에 닿을 때 획득
+        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() * baristaTolMul() * photographerTolMul() * genGiftTolMul() && p.arc > bh * 0.95) collectGift();   // 머리가 사탕 높이에 닿을 때 획득
         // 방어 별 줍기 — 뛰어올라 별에 닿으면 잡힌다
         if (S.star){
           if (Math.abs(p.u - S.star.u) < 0.12 && p.arc > bh * 1.0) collectStar();
@@ -14041,6 +14093,81 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       stages:[ [], [], [], [], [], [], [], [], [], [] ] },
     sakuramiko: { maxTier: 10, pal:{ main:'#f28ab0', ace:'#ffffff', deep:'#a83a62' },
       names:['무녀 수련생', '벚꽃 비녀 무녀', '신사 무녀', '벚꽃 무녀', '벚꽃 축제 무녀', '벚꽃 기모노 무녀', '황금 장신구 무녀', '신사 공주', '벚꽃 여왕', '벚꽃 여신'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    streamer: { maxTier: 10, pal:{ main:'#b07af2', ace:'#ffffff', deep:'#5c2a8a' },
+      names:['초보 스트리머', '헤드셋 스트리머', '링라이트 스트리머', '인기 스트리머', '게임 크리에이터', '구독자 스타', '라이브 퀸', '메가 스트리머', '스트리머 여왕', '스트리머 퀸'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    hiphop: { maxTier: 10, pal:{ main:'#f28a3a', ace:'#ffffff', deep:'#8a3a12' },
+      names:['길거리 댄서', '붐박스 댄서', '그래피티 댄서', '배틀 댄서', '프리스타일 댄서', '크루 댄서', '배틀 우승자', '황금 운동화 댄서', '댄스 챔피언', '댄스 크루 리더'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    sneakerhead: { maxTier: 10, pal:{ main:'#3ab8d0', ace:'#ffffff', deep:'#145a6a' },
+      names:['운동화 입문생', '스니커즈 수집가', '한정판 수집가', '진열장 수집가', '스니커즈 마니아', '컬렉션 오너', '홀로그램 수집가', '다이아 수집가', '스니커즈 챔피언', '스니커즈 킹'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    webtoon: { maxTier: 10, pal:{ main:'#6ad0a8', ace:'#ffffff', deep:'#1e6a4a' },
+      names:['습작 작가', '웹툰 지망생', '연재 작가', '인기 작가', '베스트셀러 작가', '팬레터 작가', '트로피 작가', '웹툰 스타', '웹툰 거장', '전설의 웹툰 작가'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    esports: { maxTier: 10, pal:{ main:'#7a8af2', ace:'#ffffff', deep:'#2a3a8a' },
+      names:['아마추어 선수', '랭커 선수', '팀 테스트 선수', '프로 선수', '스타 선수', '국가대표 선수', 'MVP 선수', '리그 챔피언', '레전드 선수', '월드 챔피언'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    cafeboss: { maxTier: 10, pal:{ main:'#a87a4a', ace:'#ffffff', deep:'#5c3a1e' },
+      names:['작은 카페 사장', '라떼아트 사장', '인기 카페 사장', '2호점 사장', '트렌디 카페 CEO', '프랜차이즈 대표', '프리미엄 브랜드 대표', '프랜차이즈 제왕', '커피 거물', '카페 프랜차이즈 왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    traveltuber: { maxTier: 10, pal:{ main:'#3ad0c0', ace:'#ffffff', deep:'#146a62' },
+      names:['배낭여행자', '저예산 여행자', '브이로그 여행자', '인기 여행 유튜버', '세계일주 여행자', '어드벤처 크리에이터', '골드 크리에이터', '글로벌 스타', '여행 여왕', '여행 크리에이터 왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    trainer: { maxTier: 10, pal:{ main:'#e85a5a', ace:'#ffffff', deep:'#8a1e1e' },
+      names:['운동 입문생', '헬스장 회원', '운동 마니아', '자격 트레이너', '인기 트레이너', '보디빌더', '챔피언 후보', '챔피언 벨트 트레이너', '피트니스 레전드', '피트니스 챔피언'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    developer: { maxTier: 10, pal:{ main:'#5a7af2', ace:'#ffffff', deep:'#1e2a6a' },
+      names:['코딩 입문생', '학생 개발자', '주니어 개발자', '숙련 프로그래머', '해커톤 참가자', '해커톤 우승자', '시니어 개발자', '테크 리드', '최고기술책임자', '전설의 테크 리더'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    bandvocal: { maxTier: 10, pal:{ main:'#d04a8a', ace:'#ffffff', deep:'#6a1e42' },
+      names:['길거리 버스커', '버스킹 가수', '인디 밴드 보컬', '클럽 보컬', '인디 스타', '페스티벌 보컬', '차트 가수', '아레나 록 보컬', '슈퍼스타', '전설의 록스타'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    coffeemaster: { maxTier: 10, pal:{ main:'#8a5a3a', ace:'#ffffff', deep:'#4a2a12' },
+      names:['커피 견습생', '로스팅 장인', '바리스타 장인', '라떼아트 장인', '헤드 바리스타', '로스터리 주인', '커핑 전문가', '챔피언 바리스타', '사이펀 마스터', '커피 명장'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    camper: { maxTier: 10, pal:{ main:'#4a9a5a', ace:'#ffffff', deep:'#1e4a2a' },
+      names:['텐트 입문생', '첫 캠퍼', '주말 캠퍼', '숙련 캠퍼', '캠프파이어 요리사', '글램핑 캠퍼', '산악 캠퍼', '서바이벌 전문가', '원정대장', '캠핑 마스터'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    director: { maxTier: 10, pal:{ main:'#5a5a7a', ace:'#ffffff', deep:'#23233a' },
+      names:['영화학도', '독립 감독', '단편 감독', '뮤직비디오 감독', '드라마 감독', '장편 감독', '영화제 수상 감독', '거장 감독', '백금 감독', '전설의 감독'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    chef: { maxTier: 10, pal:{ main:'#e8a83a', ace:'#ffffff', deep:'#8a5a12' },
+      names:['주방 보조', '견습 요리사', '라인 쿡', '수셰프', '헤드 셰프', '파인다이닝 셰프', '별 셰프', '유명 셰프', '백금 셰프', '요리 거장'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    cyclist: { maxTier: 10, pal:{ main:'#3ab8e8', ace:'#ffffff', deep:'#145a7a' },
+      names:['동네 라이더', '주말 라이더', '아마추어 레이서', '클럽 레이서', '프로 선수', '산악 스페셜리스트', '스프린트 챔피언', '투어 챔피언', '백금 라이더', '사이클 챔피언'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    fisher: { maxTier: 10, pal:{ main:'#3a8ac0', ace:'#ffffff', deep:'#14425c' },
+      names:['방파제 낚시꾼', '취미 낚시꾼', '루어 낚시꾼', '선상 낚시꾼', '실력파 낚시꾼', '대물 낚시꾼', '대회 챔피언', '낚시 명인', '백금 낚시꾼', '낚시 거장'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    golfer: { maxTier: 10, pal:{ main:'#4ab86a', ace:'#ffffff', deep:'#1e5c32' },
+      names:['연습장 초보', '아마추어 골퍼', '클럽 골퍼', '투어 골퍼', '토너먼트 골퍼', '프로 골퍼', '챔피언 골퍼', '메이저 챔피언', '그린 재킷 골퍼', '골프 챔피언'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    hiker: { maxTier: 10, pal:{ main:'#e87a3a', ace:'#ffffff', deep:'#8a3a12' },
+      names:['동네 등산가', '주말 등산가', '숙련 등산가', '암벽 등산가', '고산 등반가', '설산 등반가', '원정 등반가', '정상 등반가', '산악 원정대장', '산악왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    carpenter: { maxTier: 10, pal:{ main:'#a87a4a', ace:'#ffffff', deep:'#5c3a1e' },
+      names:['목공 입문생', '목수 견습생', '가구 목수', '숙련 목수', '스툴 장인', '조각 목수', '가구 장인', '조각 장식장 장인', '용 조각 장인', '목공 명장'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    busdriver: { maxTier: 10, pal:{ main:'#3a6ad0', ace:'#ffffff', deep:'#142a5c' },
+      names:['신입 기사', '버스 기사', '숙련 기사', '베테랑 기사', '안전운전 기사', '모범 기사', '훈장 기사', '의전 기사', '황금 핸들 기사', '안전운전 명인'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    farmer: { maxTier: 10, pal:{ main:'#7ab84a', ace:'#ffffff', deep:'#3a5c1e' },
+      names:['씨앗 농부', '새싹 농부', '텃밭 농부', '수확 농부', '풍년 농부', '호박 농부', '한복 농부 명인', '수확 챔피언', '황금 작물 농부', '텃밭 명인'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    calligrapher: { maxTier: 10, pal:{ main:'#5a4a7a', ace:'#ffffff', deep:'#2a1e42' },
+      names:['붓글씨 입문생', '연습 서예가', '먹물 서예가', '족자 서예가', '먹 리본 서예가', '금붓 서예가', '먹룡 서예가', '연꽃 서예가', '은빛 서예가', '서예 거장'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    baduk: { maxTier: 10, pal:{ main:'#4a4a5a', ace:'#ffffff', deep:'#1e1e2a' },
+      names:['바둑 입문생', '아마추어 기사', '연구생 기사', '프로 기사', '정장 프로 기사', '트로피 기사', '한복 명인 기사', '옥 바둑통 기사', '성좌 기사', '바둑 국수'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    trot: { maxTier: 10, pal:{ main:'#e8c03a', ace:'#ffffff', deep:'#8a6a12' },
+      names:['동네 가수', '꽃다발 가수', '스팽글 가수', '트로트 가수', '황금 정장 가수', '트로트 스타', '청금 무대 가수', '골드 레코드 가수', '황실 트로트 가수', '트로트 황제'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ] },
+    hanbokmaster: { maxTier: 10, pal:{ main:'#d04a7a', ace:'#ffffff', deep:'#6a1e3a' },
+      names:['바느질 입문생', '천 고르기 장인', '색동 수련생', '자수 수련생', '한복 재봉사', '궁중 장인', '한복 명장', '한복 대장인', '한복 거장', '전설의 한복 거장'],
       stages:[ [], [], [], [], [], [], [], [], [], [] ] },
     gold: {
       pal:{ main:'#ffcf4d', ace:'#fff3c4', deep:'#b07a1e' },
@@ -16454,6 +16581,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var dr = dragonriderStageNow(); if (dr >= 5) m += 0.10;
     var idl = idolStageNow(); if (idl >= 8) m += 0.18; else if (idl >= 5) m += 0.10;
     var br = baristaStageNow(); if (br >= 10) m += 0.25; else if (br >= 8) m += 0.18; else if (br >= 5) m += 0.10;
+    m += genLandingCoin();
     return m;
   }
   // 흔들림·방해 강도 배율(1 = 그대로) — 찐빵 Lv.5 35% 완화 · 솜뭉치 정령 Lv.5 30% 완화
@@ -16951,6 +17079,98 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function baristaTolMul(){ var st = baristaStageNow(); return st >= 10 ? 1.80 : (st >= 9 ? 1.65 : (st >= 7 ? 1.50 : (st >= 4 ? 1.30 : (st >= 2 ? 1.15 : 1)))); }
   function photographerTolMul(){ var st = photographerStageNow(); return st >= 10 ? 1.50 : (st >= 7 ? 1.35 : (st >= 3 ? 1.15 : 1)); }
   function teenPerksResetRun(){}
+
+  /* 세대별 새 캐릭터 25명 진화 Lv.1~10 — 각자 고유 축, 완전 창작 일반 명칭(2026-12-18 v44) */
+  var STREAMER_PERKS = [{lv:1,name:'초보 스트리머',eff:'별 코인 보너스'},{lv:2,name:'헤드셋 스트리머',eff:'별 획득 코인 +2'},{lv:3,name:'링라이트 스트리머',eff:'미션 성공 코인 +3'},{lv:4,name:'인기 스트리머',eff:'별 획득 코인 +4'},{lv:5,name:'게임 크리에이터',eff:'착지 코인 +10%'},{lv:6,name:'구독자 스타',eff:'미션 성공 코인 +6'},{lv:7,name:'라이브 퀸',eff:'별 획득 코인 +7'},{lv:8,name:'메가 스트리머',eff:'착지 코인 +18%'},{lv:9,name:'스트리머 여왕',eff:'별 획득 코인 +10'},{lv:10,name:'스트리머 퀸',eff:'별 코인 +12 · 미션 코인 2배'}];
+  var HIPHOP_PERKS = [{lv:1,name:'길거리 댄서',eff:'PERFECT 판정 넓어짐'},{lv:2,name:'붐박스 댄서',eff:'PERFECT 판정 +5%'},{lv:3,name:'그래피티 댄서',eff:'PERFECT 코인 +1'},{lv:4,name:'배틀 댄서',eff:'PERFECT 판정 +9%'},{lv:5,name:'프리스타일 댄서',eff:'착지 코인 +10%'},{lv:6,name:'크루 댄서',eff:'PERFECT 판정 +12%'},{lv:7,name:'배틀 우승자',eff:'PERFECT 코인 +3'},{lv:8,name:'황금 운동화 댄서',eff:'착지 코인 +18%'},{lv:9,name:'댄스 챔피언',eff:'PERFECT 판정 +15%'},{lv:10,name:'댄스 크루 리더',eff:'PERFECT +18% · PERFECT 코인 +4'}];
+  var SNEAKERHEAD_PERKS = [{lv:1,name:'운동화 입문생',eff:'착지 코인 보너스'},{lv:2,name:'스니커즈 수집가',eff:'착지 코인 +8%'},{lv:3,name:'한정판 수집가',eff:'10층마다 코인 +3'},{lv:4,name:'진열장 수집가',eff:'착지 코인 +15%'},{lv:5,name:'스니커즈 마니아',eff:'PERFECT 코인 +2'},{lv:6,name:'컬렉션 오너',eff:'10층마다 코인 +6'},{lv:7,name:'홀로그램 수집가',eff:'착지 코인 +22%'},{lv:8,name:'다이아 수집가',eff:'PERFECT 코인 +3'},{lv:9,name:'스니커즈 챔피언',eff:'착지 코인 +30%'},{lv:10,name:'스니커즈 킹',eff:'착지 코인 +40%'}];
+  var WEBTOON_PERKS = [{lv:1,name:'습작 작가',eff:'미션 코인 보너스'},{lv:2,name:'웹툰 지망생',eff:'미션 성공 코인 +3'},{lv:3,name:'연재 작가',eff:'별 획득 코인 +2'},{lv:4,name:'인기 작가',eff:'미션 성공 코인 +6'},{lv:5,name:'베스트셀러 작가',eff:'착지 코인 +10%'},{lv:6,name:'팬레터 작가',eff:'별 획득 코인 +5'},{lv:7,name:'트로피 작가',eff:'미션 성공 코인 +10'},{lv:8,name:'웹툰 스타',eff:'착지 코인 +18%'},{lv:9,name:'웹툰 거장',eff:'별 획득 코인 +8'},{lv:10,name:'전설의 웹툰 작가',eff:'미션 코인 2배 · 별 코인 +10'}];
+  var ESPORTS_PERKS = [{lv:1,name:'아마추어 선수',eff:'PERFECT 판정 넓어짐'},{lv:2,name:'랭커 선수',eff:'PERFECT 판정 +5%'},{lv:3,name:'팀 테스트 선수',eff:'PERFECT 코인 +1'},{lv:4,name:'프로 선수',eff:'PERFECT 판정 +9%'},{lv:5,name:'스타 선수',eff:'착지 코인 +10%'},{lv:6,name:'국가대표 선수',eff:'PERFECT 판정 +12%'},{lv:7,name:'MVP 선수',eff:'PERFECT 코인 +3'},{lv:8,name:'리그 챔피언',eff:'착지 코인 +18%'},{lv:9,name:'레전드 선수',eff:'PERFECT 판정 +15%'},{lv:10,name:'월드 챔피언',eff:'PERFECT +18% · PERFECT 코인 +4'}];
+  var CAFEBOSS_PERKS = [{lv:1,name:'작은 카페 사장',eff:'선물 잡기 범위 넓어짐'},{lv:2,name:'라떼아트 사장',eff:'선물 잡기 범위 +15%'},{lv:3,name:'인기 카페 사장',eff:'선물 머무는 시간 +3초'},{lv:4,name:'2호점 사장',eff:'선물 잡기 범위 +30%'},{lv:5,name:'트렌디 카페 CEO',eff:'착지 코인 +10%'},{lv:6,name:'프랜차이즈 대표',eff:'선물 머무는 시간 +6초'},{lv:7,name:'프리미엄 브랜드 대표',eff:'선물 잡기 범위 +50%'},{lv:8,name:'프랜차이즈 제왕',eff:'착지 코인 +18%'},{lv:9,name:'커피 거물',eff:'선물 잡기 범위 +65%'},{lv:10,name:'카페 프랜차이즈 왕',eff:'선물 범위 +80% · 착지 코인 +25%'}];
+  var TRAVELTUBER_PERKS = [{lv:1,name:'배낭여행자',eff:'선물 잡기 범위 넓어짐'},{lv:2,name:'저예산 여행자',eff:'선물 잡기 범위 +15%'},{lv:3,name:'브이로그 여행자',eff:'선물 머무는 시간 +3초'},{lv:4,name:'인기 여행 유튜버',eff:'선물 잡기 범위 +30%'},{lv:5,name:'세계일주 여행자',eff:'착지 코인 +10%'},{lv:6,name:'어드벤처 크리에이터',eff:'선물 머무는 시간 +6초'},{lv:7,name:'골드 크리에이터',eff:'선물 잡기 범위 +50%'},{lv:8,name:'글로벌 스타',eff:'착지 코인 +18%'},{lv:9,name:'여행 여왕',eff:'선물 잡기 범위 +65%'},{lv:10,name:'여행 크리에이터 왕',eff:'선물 범위 +80% · 착지 코인 +25%'}];
+  var TRAINER_PERKS = [{lv:1,name:'운동 입문생',eff:'방어 충전이 빨라요'},{lv:2,name:'헬스장 회원',eff:'20층마다 방어 +1'},{lv:3,name:'운동 마니아',eff:'판 시작 방어 +1'},{lv:4,name:'자격 트레이너',eff:'15층마다 방어 +1'},{lv:5,name:'인기 트레이너',eff:'착지 코인 +10%'},{lv:6,name:'보디빌더',eff:'12층마다 방어 +1'},{lv:7,name:'챔피언 후보',eff:'미끄럼 -50%'},{lv:8,name:'챔피언 벨트 트레이너',eff:'방어 최대 +1'},{lv:9,name:'피트니스 레전드',eff:'10층마다 방어 +1'},{lv:10,name:'피트니스 챔피언',eff:'8층마다 방어 +1 · 미끄럼 무효'}];
+  var DEVELOPER_PERKS = [{lv:1,name:'코딩 입문생',eff:'PERFECT 판정 넓어짐'},{lv:2,name:'학생 개발자',eff:'PERFECT 판정 +5%'},{lv:3,name:'주니어 개발자',eff:'PERFECT 코인 +1'},{lv:4,name:'숙련 프로그래머',eff:'PERFECT 판정 +9%'},{lv:5,name:'해커톤 참가자',eff:'착지 코인 +10%'},{lv:6,name:'해커톤 우승자',eff:'PERFECT 판정 +12%'},{lv:7,name:'시니어 개발자',eff:'PERFECT 코인 +3'},{lv:8,name:'테크 리드',eff:'착지 코인 +18%'},{lv:9,name:'최고기술책임자',eff:'PERFECT 판정 +15%'},{lv:10,name:'전설의 테크 리더',eff:'PERFECT +18% · PERFECT 코인 +4'}];
+  var BANDVOCAL_PERKS = [{lv:1,name:'길거리 버스커',eff:'별 코인 보너스'},{lv:2,name:'버스킹 가수',eff:'별 획득 코인 +2'},{lv:3,name:'인디 밴드 보컬',eff:'미션 성공 코인 +3'},{lv:4,name:'클럽 보컬',eff:'별 획득 코인 +4'},{lv:5,name:'인디 스타',eff:'착지 코인 +10%'},{lv:6,name:'페스티벌 보컬',eff:'미션 성공 코인 +6'},{lv:7,name:'차트 가수',eff:'별 획득 코인 +7'},{lv:8,name:'아레나 록 보컬',eff:'착지 코인 +18%'},{lv:9,name:'슈퍼스타',eff:'별 획득 코인 +10'},{lv:10,name:'전설의 록스타',eff:'별 코인 +12 · 미션 코인 2배'}];
+  var COFFEEMASTER_PERKS = [{lv:1,name:'커피 견습생',eff:'선물 잡기 범위 넓어짐'},{lv:2,name:'로스팅 장인',eff:'선물 잡기 범위 +15%'},{lv:3,name:'바리스타 장인',eff:'선물 머무는 시간 +3초'},{lv:4,name:'라떼아트 장인',eff:'선물 잡기 범위 +30%'},{lv:5,name:'헤드 바리스타',eff:'착지 코인 +10%'},{lv:6,name:'로스터리 주인',eff:'선물 머무는 시간 +6초'},{lv:7,name:'커핑 전문가',eff:'선물 잡기 범위 +50%'},{lv:8,name:'챔피언 바리스타',eff:'착지 코인 +18%'},{lv:9,name:'사이펀 마스터',eff:'선물 잡기 범위 +65%'},{lv:10,name:'커피 명장',eff:'선물 범위 +80% · 착지 코인 +25%'}];
+  var CAMPER_PERKS = [{lv:1,name:'텐트 입문생',eff:'방어 충전이 빨라요'},{lv:2,name:'첫 캠퍼',eff:'20층마다 방어 +1'},{lv:3,name:'주말 캠퍼',eff:'판 시작 방어 +1'},{lv:4,name:'숙련 캠퍼',eff:'15층마다 방어 +1'},{lv:5,name:'캠프파이어 요리사',eff:'착지 코인 +10%'},{lv:6,name:'글램핑 캠퍼',eff:'12층마다 방어 +1'},{lv:7,name:'산악 캠퍼',eff:'미끄럼 -50%'},{lv:8,name:'서바이벌 전문가',eff:'방어 최대 +1'},{lv:9,name:'원정대장',eff:'10층마다 방어 +1'},{lv:10,name:'캠핑 마스터',eff:'8층마다 방어 +1 · 미끄럼 무효'}];
+  var DIRECTOR_PERKS = [{lv:1,name:'영화학도',eff:'미션 코인 보너스'},{lv:2,name:'독립 감독',eff:'미션 성공 코인 +3'},{lv:3,name:'단편 감독',eff:'별 획득 코인 +2'},{lv:4,name:'뮤직비디오 감독',eff:'미션 성공 코인 +6'},{lv:5,name:'드라마 감독',eff:'착지 코인 +10%'},{lv:6,name:'장편 감독',eff:'별 획득 코인 +5'},{lv:7,name:'영화제 수상 감독',eff:'미션 성공 코인 +10'},{lv:8,name:'거장 감독',eff:'착지 코인 +18%'},{lv:9,name:'백금 감독',eff:'별 획득 코인 +8'},{lv:10,name:'전설의 감독',eff:'미션 코인 2배 · 별 코인 +10'}];
+  var CHEF_PERKS = [{lv:1,name:'주방 보조',eff:'착지 코인 보너스'},{lv:2,name:'견습 요리사',eff:'착지 코인 +8%'},{lv:3,name:'라인 쿡',eff:'10층마다 코인 +3'},{lv:4,name:'수셰프',eff:'착지 코인 +15%'},{lv:5,name:'헤드 셰프',eff:'PERFECT 코인 +2'},{lv:6,name:'파인다이닝 셰프',eff:'10층마다 코인 +6'},{lv:7,name:'별 셰프',eff:'착지 코인 +22%'},{lv:8,name:'유명 셰프',eff:'PERFECT 코인 +3'},{lv:9,name:'백금 셰프',eff:'착지 코인 +30%'},{lv:10,name:'요리 거장',eff:'착지 코인 +40%'}];
+  var CYCLIST_PERKS = [{lv:1,name:'동네 라이더',eff:'계단 속도 완화'},{lv:2,name:'주말 라이더',eff:'계단 속도 -3%'},{lv:3,name:'아마추어 레이서',eff:'PERFECT 판정 +5%'},{lv:4,name:'클럽 레이서',eff:'계단 속도 -5%'},{lv:5,name:'프로 선수',eff:'착지 코인 +10%'},{lv:6,name:'산악 스페셜리스트',eff:'계단 속도 -7%'},{lv:7,name:'스프린트 챔피언',eff:'PERFECT 판정 +10%'},{lv:8,name:'투어 챔피언',eff:'착지 코인 +18%'},{lv:9,name:'백금 라이더',eff:'계단 속도 -9%'},{lv:10,name:'사이클 챔피언',eff:'속도 -12% · PERFECT +12%'}];
+  var FISHER_PERKS = [{lv:1,name:'방파제 낚시꾼',eff:'선물 잡기 범위 넓어짐'},{lv:2,name:'취미 낚시꾼',eff:'선물 잡기 범위 +15%'},{lv:3,name:'루어 낚시꾼',eff:'선물 머무는 시간 +3초'},{lv:4,name:'선상 낚시꾼',eff:'선물 잡기 범위 +30%'},{lv:5,name:'실력파 낚시꾼',eff:'착지 코인 +10%'},{lv:6,name:'대물 낚시꾼',eff:'선물 머무는 시간 +6초'},{lv:7,name:'대회 챔피언',eff:'선물 잡기 범위 +50%'},{lv:8,name:'낚시 명인',eff:'착지 코인 +18%'},{lv:9,name:'백금 낚시꾼',eff:'선물 잡기 범위 +65%'},{lv:10,name:'낚시 거장',eff:'선물 범위 +80% · 착지 코인 +25%'}];
+  var GOLFER_PERKS = [{lv:1,name:'연습장 초보',eff:'PERFECT 판정 넓어짐'},{lv:2,name:'아마추어 골퍼',eff:'PERFECT 판정 +5%'},{lv:3,name:'클럽 골퍼',eff:'PERFECT 코인 +1'},{lv:4,name:'투어 골퍼',eff:'PERFECT 판정 +9%'},{lv:5,name:'토너먼트 골퍼',eff:'착지 코인 +10%'},{lv:6,name:'프로 골퍼',eff:'PERFECT 판정 +12%'},{lv:7,name:'챔피언 골퍼',eff:'PERFECT 코인 +3'},{lv:8,name:'메이저 챔피언',eff:'착지 코인 +18%'},{lv:9,name:'그린 재킷 골퍼',eff:'PERFECT 판정 +15%'},{lv:10,name:'골프 챔피언',eff:'PERFECT +18% · PERFECT 코인 +4'}];
+  var HIKER_PERKS = [{lv:1,name:'동네 등산가',eff:'방어 충전이 빨라요'},{lv:2,name:'주말 등산가',eff:'20층마다 방어 +1'},{lv:3,name:'숙련 등산가',eff:'판 시작 방어 +1'},{lv:4,name:'암벽 등산가',eff:'15층마다 방어 +1'},{lv:5,name:'고산 등반가',eff:'착지 코인 +10%'},{lv:6,name:'설산 등반가',eff:'12층마다 방어 +1'},{lv:7,name:'원정 등반가',eff:'미끄럼 -50%'},{lv:8,name:'정상 등반가',eff:'방어 최대 +1'},{lv:9,name:'산악 원정대장',eff:'10층마다 방어 +1'},{lv:10,name:'산악왕',eff:'8층마다 방어 +1 · 미끄럼 무효'}];
+  var CARPENTER_PERKS = [{lv:1,name:'목공 입문생',eff:'폭탄 충격 완화'},{lv:2,name:'목수 견습생',eff:'폭탄 완충 — 계단 축소 완화'},{lv:3,name:'가구 목수',eff:'PERFECT 코인 +1'},{lv:4,name:'숙련 목수',eff:'폭탄 완충 강화'},{lv:5,name:'스툴 장인',eff:'착지 코인 +10%'},{lv:6,name:'조각 목수',eff:'PERFECT 코인 +2'},{lv:7,name:'가구 장인',eff:'폭탄 거의 무효'},{lv:8,name:'조각 장식장 장인',eff:'방어 최대 +1'},{lv:9,name:'용 조각 장인',eff:'착지 코인 +18%'},{lv:10,name:'목공 명장',eff:'폭탄 무효 · PERFECT 코인 +4'}];
+  var BUSDRIVER_PERKS = [{lv:1,name:'신입 기사',eff:'미끄럼에 강해요'},{lv:2,name:'버스 기사',eff:'미끄럼 -30%'},{lv:3,name:'숙련 기사',eff:'PERFECT 판정 +5%'},{lv:4,name:'베테랑 기사',eff:'미끄럼 -55%'},{lv:5,name:'안전운전 기사',eff:'착지 코인 +10%'},{lv:6,name:'모범 기사',eff:'PERFECT 판정 +9%'},{lv:7,name:'훈장 기사',eff:'미끄럼 무효'},{lv:8,name:'의전 기사',eff:'착지 코인 +18%'},{lv:9,name:'황금 핸들 기사',eff:'PERFECT 판정 +13%'},{lv:10,name:'안전운전 명인',eff:'미끄럼 무효 · PERFECT +15%'}];
+  var FARMER_PERKS = [{lv:1,name:'씨앗 농부',eff:'착지 코인 보너스'},{lv:2,name:'새싹 농부',eff:'착지 코인 +8%'},{lv:3,name:'텃밭 농부',eff:'10층마다 코인 +3'},{lv:4,name:'수확 농부',eff:'착지 코인 +15%'},{lv:5,name:'풍년 농부',eff:'PERFECT 코인 +2'},{lv:6,name:'호박 농부',eff:'10층마다 코인 +6'},{lv:7,name:'한복 농부 명인',eff:'착지 코인 +22%'},{lv:8,name:'수확 챔피언',eff:'PERFECT 코인 +3'},{lv:9,name:'황금 작물 농부',eff:'착지 코인 +30%'},{lv:10,name:'텃밭 명인',eff:'착지 코인 +40%'}];
+  var CALLIGRAPHER_PERKS = [{lv:1,name:'붓글씨 입문생',eff:'PERFECT 판정 넓어짐'},{lv:2,name:'연습 서예가',eff:'PERFECT 판정 +5%'},{lv:3,name:'먹물 서예가',eff:'PERFECT 코인 +1'},{lv:4,name:'족자 서예가',eff:'PERFECT 판정 +9%'},{lv:5,name:'먹 리본 서예가',eff:'착지 코인 +10%'},{lv:6,name:'금붓 서예가',eff:'PERFECT 판정 +12%'},{lv:7,name:'먹룡 서예가',eff:'PERFECT 코인 +3'},{lv:8,name:'연꽃 서예가',eff:'착지 코인 +18%'},{lv:9,name:'은빛 서예가',eff:'PERFECT 판정 +15%'},{lv:10,name:'서예 거장',eff:'PERFECT +18% · PERFECT 코인 +4'}];
+  var BADUK_PERKS = [{lv:1,name:'바둑 입문생',eff:'미션 코인 보너스'},{lv:2,name:'아마추어 기사',eff:'미션 성공 코인 +3'},{lv:3,name:'연구생 기사',eff:'별 획득 코인 +2'},{lv:4,name:'프로 기사',eff:'미션 성공 코인 +6'},{lv:5,name:'정장 프로 기사',eff:'착지 코인 +10%'},{lv:6,name:'트로피 기사',eff:'별 획득 코인 +5'},{lv:7,name:'한복 명인 기사',eff:'미션 성공 코인 +10'},{lv:8,name:'옥 바둑통 기사',eff:'착지 코인 +18%'},{lv:9,name:'성좌 기사',eff:'별 획득 코인 +8'},{lv:10,name:'바둑 국수',eff:'미션 코인 2배 · 별 코인 +10'}];
+  var TROT_PERKS = [{lv:1,name:'동네 가수',eff:'별 코인 보너스'},{lv:2,name:'꽃다발 가수',eff:'별 획득 코인 +2'},{lv:3,name:'스팽글 가수',eff:'미션 성공 코인 +3'},{lv:4,name:'트로트 가수',eff:'별 획득 코인 +4'},{lv:5,name:'황금 정장 가수',eff:'착지 코인 +10%'},{lv:6,name:'트로트 스타',eff:'미션 성공 코인 +6'},{lv:7,name:'청금 무대 가수',eff:'별 획득 코인 +7'},{lv:8,name:'골드 레코드 가수',eff:'착지 코인 +18%'},{lv:9,name:'황실 트로트 가수',eff:'별 획득 코인 +10'},{lv:10,name:'트로트 황제',eff:'별 코인 +12 · 미션 코인 2배'}];
+  var HANBOKMASTER_PERKS = [{lv:1,name:'바느질 입문생',eff:'방어 충전이 빨라요'},{lv:2,name:'천 고르기 장인',eff:'20층마다 방어 +1'},{lv:3,name:'색동 수련생',eff:'판 시작 방어 +1'},{lv:4,name:'자수 수련생',eff:'15층마다 방어 +1'},{lv:5,name:'한복 재봉사',eff:'착지 코인 +10%'},{lv:6,name:'궁중 장인',eff:'12층마다 방어 +1'},{lv:7,name:'한복 명장',eff:'미끄럼 -50%'},{lv:8,name:'한복 대장인',eff:'방어 최대 +1'},{lv:9,name:'한복 거장',eff:'10층마다 방어 +1'},{lv:10,name:'전설의 한복 거장',eff:'8층마다 방어 +1 · 미끄럼 무효'}];
+  EVO7_PERKS.streamer = STREAMER_PERKS; EVO7_PERKS.hiphop = HIPHOP_PERKS; EVO7_PERKS.sneakerhead = SNEAKERHEAD_PERKS; EVO7_PERKS.webtoon = WEBTOON_PERKS; EVO7_PERKS.esports = ESPORTS_PERKS; EVO7_PERKS.cafeboss = CAFEBOSS_PERKS; EVO7_PERKS.traveltuber = TRAVELTUBER_PERKS; EVO7_PERKS.trainer = TRAINER_PERKS; EVO7_PERKS.developer = DEVELOPER_PERKS; EVO7_PERKS.bandvocal = BANDVOCAL_PERKS; EVO7_PERKS.coffeemaster = COFFEEMASTER_PERKS; EVO7_PERKS.camper = CAMPER_PERKS; EVO7_PERKS.director = DIRECTOR_PERKS; EVO7_PERKS.chef = CHEF_PERKS; EVO7_PERKS.cyclist = CYCLIST_PERKS; EVO7_PERKS.fisher = FISHER_PERKS; EVO7_PERKS.golfer = GOLFER_PERKS; EVO7_PERKS.hiker = HIKER_PERKS; EVO7_PERKS.carpenter = CARPENTER_PERKS; EVO7_PERKS.busdriver = BUSDRIVER_PERKS; EVO7_PERKS.farmer = FARMER_PERKS; EVO7_PERKS.calligrapher = CALLIGRAPHER_PERKS; EVO7_PERKS.baduk = BADUK_PERKS; EVO7_PERKS.trot = TROT_PERKS; EVO7_PERKS.hanbokmaster = HANBOKMASTER_PERKS;
+  function streamerStageNow(){ return evo7Stage('streamer'); }
+  function streamerOn(lv){ return streamerStageNow() >= (lv || 1); }
+  function hiphopStageNow(){ return evo7Stage('hiphop'); }
+  function hiphopOn(lv){ return hiphopStageNow() >= (lv || 1); }
+  function sneakerheadStageNow(){ return evo7Stage('sneakerhead'); }
+  function sneakerheadOn(lv){ return sneakerheadStageNow() >= (lv || 1); }
+  function webtoonStageNow(){ return evo7Stage('webtoon'); }
+  function webtoonOn(lv){ return webtoonStageNow() >= (lv || 1); }
+  function esportsStageNow(){ return evo7Stage('esports'); }
+  function esportsOn(lv){ return esportsStageNow() >= (lv || 1); }
+  function cafebossStageNow(){ return evo7Stage('cafeboss'); }
+  function cafebossOn(lv){ return cafebossStageNow() >= (lv || 1); }
+  function traveltuberStageNow(){ return evo7Stage('traveltuber'); }
+  function traveltuberOn(lv){ return traveltuberStageNow() >= (lv || 1); }
+  function trainerStageNow(){ return evo7Stage('trainer'); }
+  function trainerOn(lv){ return trainerStageNow() >= (lv || 1); }
+  function developerStageNow(){ return evo7Stage('developer'); }
+  function developerOn(lv){ return developerStageNow() >= (lv || 1); }
+  function bandvocalStageNow(){ return evo7Stage('bandvocal'); }
+  function bandvocalOn(lv){ return bandvocalStageNow() >= (lv || 1); }
+  function coffeemasterStageNow(){ return evo7Stage('coffeemaster'); }
+  function coffeemasterOn(lv){ return coffeemasterStageNow() >= (lv || 1); }
+  function camperStageNow(){ return evo7Stage('camper'); }
+  function camperOn(lv){ return camperStageNow() >= (lv || 1); }
+  function directorStageNow(){ return evo7Stage('director'); }
+  function directorOn(lv){ return directorStageNow() >= (lv || 1); }
+  function chefStageNow(){ return evo7Stage('chef'); }
+  function chefOn(lv){ return chefStageNow() >= (lv || 1); }
+  function cyclistStageNow(){ return evo7Stage('cyclist'); }
+  function cyclistOn(lv){ return cyclistStageNow() >= (lv || 1); }
+  function fisherStageNow(){ return evo7Stage('fisher'); }
+  function fisherOn(lv){ return fisherStageNow() >= (lv || 1); }
+  function golferStageNow(){ return evo7Stage('golfer'); }
+  function golferOn(lv){ return golferStageNow() >= (lv || 1); }
+  function hikerStageNow(){ return evo7Stage('hiker'); }
+  function hikerOn(lv){ return hikerStageNow() >= (lv || 1); }
+  function carpenterStageNow(){ return evo7Stage('carpenter'); }
+  function carpenterOn(lv){ return carpenterStageNow() >= (lv || 1); }
+  function busdriverStageNow(){ return evo7Stage('busdriver'); }
+  function busdriverOn(lv){ return busdriverStageNow() >= (lv || 1); }
+  function farmerStageNow(){ return evo7Stage('farmer'); }
+  function farmerOn(lv){ return farmerStageNow() >= (lv || 1); }
+  function calligrapherStageNow(){ return evo7Stage('calligrapher'); }
+  function calligrapherOn(lv){ return calligrapherStageNow() >= (lv || 1); }
+  function badukStageNow(){ return evo7Stage('baduk'); }
+  function badukOn(lv){ return badukStageNow() >= (lv || 1); }
+  function trotStageNow(){ return evo7Stage('trot'); }
+  function trotOn(lv){ return trotStageNow() >= (lv || 1); }
+  function hanbokmasterStageNow(){ return evo7Stage('hanbokmaster'); }
+  function hanbokmasterOn(lv){ return hanbokmasterStageNow() >= (lv || 1); }
+
+  var GEN_SHIELD = ['trainer','camper','hiker','hanbokmaster'], GEN_GIFT = ['cafeboss','traveltuber','coffeemaster','fisher'], GEN_SLIP = ['busdriver'], GEN_BOMB = ['carpenter'], GEN_STAR = ['streamer','bandvocal','trot'], GEN_MISSION = ['webtoon','director','baduk'], GEN_COIN = ['sneakerhead','chef','farmer'];
+  function genStage(id){ return evo7Stage(id); }
+  function genShieldMaxBonus(){ var n=0; GEN_SHIELD.concat(GEN_BOMB).forEach(function(id){ if (genStage(id)>=8) n++; }); return n; }
+  function genShieldTick(){ GEN_SHIELD.forEach(function(id){ var st=genStage(id); var ev=st>=10?8:(st>=9?10:(st>=6?12:(st>=4?15:(st>=2?20:0)))); if (ev && S.level>0 && S.level%ev===0) addShield(1); }); }
+  function genCoinTick(){ GEN_COIN.forEach(function(id){ var st=genStage(id); if (st>=3 && S.level>0 && S.level%10===0) coinAdd(st>=6?6:3); }); }
+  function genGiftTolMul(){ var m=1; GEN_GIFT.forEach(function(id){ var st=genStage(id); m*=st>=10?1.80:(st>=9?1.65:(st>=7?1.50:(st>=4?1.30:(st>=2?1.15:1)))); }); return m; }
+  function genGiftTime(){ var n=0; GEN_GIFT.forEach(function(id){ var st=genStage(id); n+=st>=6?6:(st>=3?3:0); }); return n; }
+  function genSlipK(){ var k=1; GEN_SLIP.concat(GEN_SHIELD).forEach(function(id){ var st=genStage(id); k*=st>=10?0:(st>=7?0:(st>=4?0.45:(st>=2?0.7:1))); }); return k; }
+  function genBombK(){ var k=0.72; GEN_BOMB.forEach(function(id){ var st=genStage(id); k=Math.max(k, st>=10?1:(st>=7?0.95:(st>=4?0.88:(st>=2?0.80:0.72)))); }); return k; }
+  function genStarCoin(){ var n=0; GEN_STAR.concat(GEN_MISSION).forEach(function(id){ var st=genStage(id); n+=st>=10?12:(st>=9?10:(st>=7?7:(st>=4?4:(st>=2?2:0)))); }); return n; }
+  function genMissionCoin(){ var n=0; GEN_MISSION.concat(GEN_STAR).forEach(function(id){ var st=genStage(id); n+=st>=10?12:(st>=7?10:(st>=4?6:(st>=2?3:0))); }); return n; }
+  function genLandingCoin(){ var m=0; GEN_COIN.forEach(function(id){ var st=genStage(id); m+=st>=10?0.40:(st>=9?0.30:(st>=7?0.22:(st>=4?0.15:(st>=2?0.08:0)))); }); ['streamer','hiphop','esports','trainer','developer','bandvocal','director','golfer','hiker','calligrapher','trot'].forEach(function(id){ var st=genStage(id); if (st>=8) m+=0.18; else if (st>=5) m+=0.10; }); return m; }
+  function genPerksResetRun(){ GEN_SHIELD.forEach(function(id){ var st=genStage(id); if (st>=9){ S.shield=shieldMax(); updateShieldHud(true); } else if (st>=3) addShield(1); }); }
   function upgRgba(hex, a){
     var c = hexRgb(hex) || [255, 255, 255];
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
@@ -17074,7 +17294,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function spawnGift(nb, force){
     if (!HOLIDAY && !force) return;
     var big = Math.random() >= ((rabbitOn(6) ? RABBIT_BIG_RATE : GIFT_JELLY_RATE) - fluffyBigBonus() - (octopusOn(8) ? 0.10 : (octopusOn(5) ? 0.05 : 0)) - (sharkOn(8) ? 0.10 : (sharkOn(5) ? 0.05 : 0)) - (cupcakeOn(8) ? 0.10 : (cupcakeOn(5) ? 0.05 : 0)));   // 토끼 Lv.6 — 큰 선물 확률 13%→20%      // 대부분은 작은 사탕, 가끔 큰 박스
-    S.gift = { u: nb.x + nb.w / 2, k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)) + (baristaOn(6) ? 6 : (baristaOn(3) ? 3 : 0)), ph: Math.random() * 6.28, big: big };
+    S.gift = { u: nb.x + nb.w / 2, k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)) + (baristaOn(6) ? 6 : (baristaOn(3) ? 3 : 0)) + genGiftTime(), ph: Math.random() * 6.28, big: big };
   }
   function giftY(){
     var g = S.gift;
@@ -19009,6 +19229,106 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       line:'rgba(160,160,190,.5)', body:['#ffd8e8','#f28ab0','#a83a62'], head:'#ffd8e8',
       belly:'#fff8fa', cheek:'#f2a7b8', paw:'#f28ab0',
       nose:'#a83a62', ink:'#a83a62', earIn:'rgba(255,230,240,.85)', tail:'#a83a62' },
+    { id:'streamer', name:'게임 스트리머', kind:'round', spr:1, sprScale:1.06, ab:'streamLive',
+      line:'rgba(160,160,190,.5)', body:['#ecd8ff','#b07af2','#5c2a8a'], head:'#ecd8ff',
+      belly:'#faf5ff', cheek:'#f2a7b8', paw:'#b07af2',
+      nose:'#5c2a8a', ink:'#5c2a8a', earIn:'rgba(255,230,240,.85)', tail:'#5c2a8a' },
+    { id:'hiphop', name:'힙합 댄서', kind:'round', spr:1, sprScale:1.06, ab:'hiphopBeat',
+      line:'rgba(160,160,190,.5)', body:['#ffd8b8','#f28a3a','#8a3a12'], head:'#ffd8b8',
+      belly:'#fff3e0', cheek:'#f2a7b8', paw:'#f28a3a',
+      nose:'#8a3a12', ink:'#8a3a12', earIn:'rgba(255,230,240,.85)', tail:'#8a3a12' },
+    { id:'sneakerhead', name:'스니커즈 컬렉터', kind:'round', spr:1, sprScale:1.06, ab:'sneakerFlex',
+      line:'rgba(160,160,190,.5)', body:['#c0f0f8','#3ab8d0','#145a6a'], head:'#c0f0f8',
+      belly:'#f0fbff', cheek:'#f2a7b8', paw:'#3ab8d0',
+      nose:'#145a6a', ink:'#145a6a', earIn:'rgba(255,230,240,.85)', tail:'#145a6a' },
+    { id:'webtoon', name:'웹툰 작가', kind:'round', spr:1, sprScale:1.06, ab:'webtoonPen',
+      line:'rgba(160,160,190,.5)', body:['#c8f2e0','#6ad0a8','#1e6a4a'], head:'#c8f2e0',
+      belly:'#f0fff8', cheek:'#f2a7b8', paw:'#6ad0a8',
+      nose:'#1e6a4a', ink:'#1e6a4a', earIn:'rgba(255,230,240,.85)', tail:'#1e6a4a' },
+    { id:'esports', name:'e스포츠 선수', kind:'round', spr:1, sprScale:1.06, ab:'esportsPro',
+      line:'rgba(160,160,190,.5)', body:['#d8e0ff','#7a8af2','#2a3a8a'], head:'#d8e0ff',
+      belly:'#f5f8ff', cheek:'#f2a7b8', paw:'#7a8af2',
+      nose:'#2a3a8a', ink:'#2a3a8a', earIn:'rgba(255,230,240,.85)', tail:'#2a3a8a' },
+    { id:'cafeboss', name:'카페 사장', kind:'round', spr:1, sprScale:1.06, ab:'cafeBoss',
+      line:'rgba(160,160,190,.5)', body:['#ecd8b8','#a87a4a','#5c3a1e'], head:'#ecd8b8',
+      belly:'#fff8f0', cheek:'#f2a7b8', paw:'#a87a4a',
+      nose:'#5c3a1e', ink:'#5c3a1e', earIn:'rgba(255,230,240,.85)', tail:'#5c3a1e' },
+    { id:'traveltuber', name:'여행 유튜버', kind:'round', spr:1, sprScale:1.06, ab:'travelCam',
+      line:'rgba(160,160,190,.5)', body:['#c0f8f0','#3ad0c0','#146a62'], head:'#c0f8f0',
+      belly:'#f0fffc', cheek:'#f2a7b8', paw:'#3ad0c0',
+      nose:'#146a62', ink:'#146a62', earIn:'rgba(255,230,240,.85)', tail:'#146a62' },
+    { id:'trainer', name:'헬스 트레이너', kind:'round', spr:1, sprScale:1.06, ab:'trainerPower',
+      line:'rgba(160,160,190,.5)', body:['#ffd0d0','#e85a5a','#8a1e1e'], head:'#ffd0d0',
+      belly:'#fff5f5', cheek:'#f2a7b8', paw:'#e85a5a',
+      nose:'#8a1e1e', ink:'#8a1e1e', earIn:'rgba(255,230,240,.85)', tail:'#8a1e1e' },
+    { id:'developer', name:'개발자', kind:'round', spr:1, sprScale:1.06, ab:'devCode',
+      line:'rgba(160,160,190,.5)', body:['#c8d8ff','#5a7af2','#1e2a6a'], head:'#c8d8ff',
+      belly:'#f5f8ff', cheek:'#f2a7b8', paw:'#5a7af2',
+      nose:'#1e2a6a', ink:'#1e2a6a', earIn:'rgba(255,230,240,.85)', tail:'#1e2a6a' },
+    { id:'bandvocal', name:'밴드 보컬', kind:'round', spr:1, sprScale:1.06, ab:'bandSong',
+      line:'rgba(160,160,190,.5)', body:['#f8c8e0','#d04a8a','#6a1e42'], head:'#f8c8e0',
+      belly:'#fff5fa', cheek:'#f2a7b8', paw:'#d04a8a',
+      nose:'#6a1e42', ink:'#6a1e42', earIn:'rgba(255,230,240,.85)', tail:'#6a1e42' },
+    { id:'coffeemaster', name:'커피 장인', kind:'round', spr:1, sprScale:1.06, ab:'coffeeMaster',
+      line:'rgba(160,160,190,.5)', body:['#e8d0b8','#8a5a3a','#4a2a12'], head:'#e8d0b8',
+      belly:'#fff8f0', cheek:'#f2a7b8', paw:'#8a5a3a',
+      nose:'#4a2a12', ink:'#4a2a12', earIn:'rgba(255,230,240,.85)', tail:'#4a2a12' },
+    { id:'camper', name:'캠핑족', kind:'round', spr:1, sprScale:1.06, ab:'campFire',
+      line:'rgba(160,160,190,.5)', body:['#c8ecd0','#4a9a5a','#1e4a2a'], head:'#c8ecd0',
+      belly:'#f0fff5', cheek:'#f2a7b8', paw:'#4a9a5a',
+      nose:'#1e4a2a', ink:'#1e4a2a', earIn:'rgba(255,230,240,.85)', tail:'#1e4a2a' },
+    { id:'director', name:'영화감독', kind:'round', spr:1, sprScale:1.06, ab:'directorCut',
+      line:'rgba(160,160,190,.5)', body:['#d0d0e8','#5a5a7a','#23233a'], head:'#d0d0e8',
+      belly:'#f5f5fa', cheek:'#f2a7b8', paw:'#5a5a7a',
+      nose:'#23233a', ink:'#23233a', earIn:'rgba(255,230,240,.85)', tail:'#23233a' },
+    { id:'chef', name:'요리 셰프', kind:'round', spr:1, sprScale:1.06, ab:'chefKnife',
+      line:'rgba(160,160,190,.5)', body:['#ffe8c0','#e8a83a','#8a5a12'], head:'#ffe8c0',
+      belly:'#fffaf0', cheek:'#f2a7b8', paw:'#e8a83a',
+      nose:'#8a5a12', ink:'#8a5a12', earIn:'rgba(255,230,240,.85)', tail:'#8a5a12' },
+    { id:'cyclist', name:'자전거 라이더', kind:'round', spr:1, sprScale:1.06, ab:'cycleSpeed',
+      line:'rgba(160,160,190,.5)', body:['#c0ecff','#3ab8e8','#145a7a'], head:'#c0ecff',
+      belly:'#f0fbff', cheek:'#f2a7b8', paw:'#3ab8e8',
+      nose:'#145a7a', ink:'#145a7a', earIn:'rgba(255,230,240,.85)', tail:'#145a7a' },
+    { id:'fisher', name:'낚시꾼', kind:'round', spr:1, sprScale:1.06, ab:'fisherRod',
+      line:'rgba(160,160,190,.5)', body:['#c0e0f8','#3a8ac0','#14425c'], head:'#c0e0f8',
+      belly:'#f0f8ff', cheek:'#f2a7b8', paw:'#3a8ac0',
+      nose:'#14425c', ink:'#14425c', earIn:'rgba(255,230,240,.85)', tail:'#14425c' },
+    { id:'golfer', name:'골프 선수', kind:'round', spr:1, sprScale:1.06, ab:'golfSwing',
+      line:'rgba(160,160,190,.5)', body:['#c8f0d8','#4ab86a','#1e5c32'], head:'#c8f0d8',
+      belly:'#f0fff5', cheek:'#f2a7b8', paw:'#4ab86a',
+      nose:'#1e5c32', ink:'#1e5c32', earIn:'rgba(255,230,240,.85)', tail:'#1e5c32' },
+    { id:'hiker', name:'등산가', kind:'round', spr:1, sprScale:1.06, ab:'hikerPeak',
+      line:'rgba(160,160,190,.5)', body:['#ffd8c0','#e87a3a','#8a3a12'], head:'#ffd8c0',
+      belly:'#fff5f0', cheek:'#f2a7b8', paw:'#e87a3a',
+      nose:'#8a3a12', ink:'#8a3a12', earIn:'rgba(255,230,240,.85)', tail:'#8a3a12' },
+    { id:'carpenter', name:'목수 장인', kind:'round', spr:1, sprScale:1.06, ab:'carpenterWood',
+      line:'rgba(160,160,190,.5)', body:['#ecd8b8','#a87a4a','#5c3a1e'], head:'#ecd8b8',
+      belly:'#fff8f0', cheek:'#f2a7b8', paw:'#a87a4a',
+      nose:'#5c3a1e', ink:'#5c3a1e', earIn:'rgba(255,230,240,.85)', tail:'#5c3a1e' },
+    { id:'busdriver', name:'버스 기사', kind:'round', spr:1, sprScale:1.06, ab:'busSafe',
+      line:'rgba(160,160,190,.5)', body:['#c0d4ff','#3a6ad0','#142a5c'], head:'#c0d4ff',
+      belly:'#f0f5ff', cheek:'#f2a7b8', paw:'#3a6ad0',
+      nose:'#142a5c', ink:'#142a5c', earIn:'rgba(255,230,240,.85)', tail:'#142a5c' },
+    { id:'farmer', name:'텃밭 농부', kind:'round', spr:1, sprScale:1.06, ab:'farmerHarvest',
+      line:'rgba(160,160,190,.5)', body:['#e0f0c8','#7ab84a','#3a5c1e'], head:'#e0f0c8',
+      belly:'#fafff0', cheek:'#f2a7b8', paw:'#7ab84a',
+      nose:'#3a5c1e', ink:'#3a5c1e', earIn:'rgba(255,230,240,.85)', tail:'#3a5c1e' },
+    { id:'calligrapher', name:'서예가', kind:'round', spr:1, sprScale:1.06, ab:'calliBrush',
+      line:'rgba(160,160,190,.5)', body:['#d8d0f0','#5a4a7a','#2a1e42'], head:'#d8d0f0',
+      belly:'#f8f5ff', cheek:'#f2a7b8', paw:'#5a4a7a',
+      nose:'#2a1e42', ink:'#2a1e42', earIn:'rgba(255,230,240,.85)', tail:'#2a1e42' },
+    { id:'baduk', name:'바둑 기사', kind:'round', spr:1, sprScale:1.06, ab:'badukStone',
+      line:'rgba(160,160,190,.5)', body:['#d8d8e8','#4a4a5a','#1e1e2a'], head:'#d8d8e8',
+      belly:'#f8f8fa', cheek:'#f2a7b8', paw:'#4a4a5a',
+      nose:'#1e1e2a', ink:'#1e1e2a', earIn:'rgba(255,230,240,.85)', tail:'#1e1e2a' },
+    { id:'trot', name:'트로트 가수', kind:'round', spr:1, sprScale:1.06, ab:'trotSong',
+      line:'rgba(160,160,190,.5)', body:['#fff0c0','#e8c03a','#8a6a12'], head:'#fff0c0',
+      belly:'#fffaf0', cheek:'#f2a7b8', paw:'#e8c03a',
+      nose:'#8a6a12', ink:'#8a6a12', earIn:'rgba(255,230,240,.85)', tail:'#8a6a12' },
+    { id:'hanbokmaster', name:'한복 장인', kind:'round', spr:1, sprScale:1.06, ab:'hanbokCraft',
+      line:'rgba(160,160,190,.5)', body:['#f8c8d8','#d04a7a','#6a1e3a'], head:'#f8c8d8',
+      belly:'#fff5f8', cheek:'#f2a7b8', paw:'#d04a7a',
+      nose:'#6a1e3a', ink:'#6a1e3a', earIn:'rgba(255,230,240,.85)', tail:'#6a1e3a' },
     { id:'gold', name:'천사 여신', kind:'round', spr:1, sprScale:1.02, ab:'heavenWing', fairy:true,
       secret:{ cond:'boxes', n:BOX_UNLOCK_COUNT, hint:'큰 선물 상자 5개를 모으면 열려요' },
       line:'rgba(210,170,70,.5)', body:['#fff3c4','#ffd76a','#e0a52e'], head:'#fff3c4',
@@ -19044,7 +19364,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        (출시 때 비밀 친구는 유료 구매로 여는 종류 — 지금은 결제 없이 사유만 나눠 둔다.)
      · 예주 이름 예외는 isAllCharsOpen 한 곳에서만 판정한다.
      ============================================================================== */
-  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko'];
+  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster'];
   var BETA_OPEN_NAME = '예주';          // v25 — 이 이름(앞뒤 공백 무시)으로 놀 때는 모든 친구를 연다
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
   function isAllCharsOpen(){
@@ -19095,7 +19415,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     magicalgirl: { cond:'missions', n:6, hint:'미션 6회 성공', unit:'회' },
     barista: { cond:'coins', n:1500, hint:'누적 코인 1,500개 모으기', unit:'개' },
     photographer: { cond:'stars', n:45, hint:'별 45개 모으기', unit:'개' },
-    sakuramiko: { cond:'duel', n:6, hint:'결투 6회 승리', unit:'승' }
+    sakuramiko: { cond:'duel', n:6, hint:'결투 6회 승리', unit:'승' },
+    streamer: { cond:'stars', n:30, hint:'별 30개 모으기', unit:'개' },
+    hiphop: { cond:'streak', n:7, hint:'PERFECT 7연속 달성', unit:'연속' },
+    sneakerhead: { cond:'coins', n:4000, hint:'누적 코인 4,000개 모으기', unit:'개' },
+    webtoon: { cond:'missions', n:7, hint:'미션 7회 성공', unit:'회' },
+    esports: { cond:'best', n:100, hint:'최고 100층 달성', unit:'층' },
+    cafeboss: { cond:'coins', n:6000, hint:'누적 코인 6,000개 모으기', unit:'개' },
+    traveltuber: { cond:'candies', n:35, hint:'작은 사탕 35개 모으기', unit:'개' },
+    trainer: { cond:'shield', n:6, hint:'보호막으로 6회 버티기', unit:'회' },
+    developer: { cond:'coins', n:8000, hint:'누적 코인 8,000개 모으기', unit:'개' },
+    bandvocal: { cond:'stars', n:40, hint:'별 40개 모으기', unit:'개' },
+    coffeemaster: { cond:'boxes', n:6, hint:'큰 선물 상자 6개 모으기', unit:'개' },
+    camper: { cond:'best', n:110, hint:'최고 110층 달성', unit:'층' },
+    director: { cond:'missions', n:8, hint:'미션 8회 성공', unit:'회' },
+    chef: { cond:'coins', n:10000, hint:'누적 코인 10,000개 모으기', unit:'개' },
+    cyclist: { cond:'best', n:130, hint:'최고 130층 달성', unit:'층' },
+    fisher: { cond:'candies', n:40, hint:'작은 사탕 40개 모으기', unit:'개' },
+    golfer: { cond:'streak', n:8, hint:'PERFECT 8연속 달성', unit:'연속' },
+    hiker: { cond:'best', n:160, hint:'최고 160층 달성', unit:'층' },
+    carpenter: { cond:'coins', n:12000, hint:'누적 코인 12,000개 모으기', unit:'개' },
+    busdriver: { cond:'shield', n:7, hint:'보호막으로 7회 버티기', unit:'회' },
+    farmer: { cond:'candies', n:45, hint:'작은 사탕 45개 모으기', unit:'개' },
+    calligrapher: { cond:'missions', n:9, hint:'미션 9회 성공', unit:'회' },
+    baduk: { cond:'duel', n:7, hint:'결투 7회 승리', unit:'승' },
+    trot: { cond:'stars', n:55, hint:'별 55개 모으기', unit:'개' },
+    hanbokmaster: { cond:'boxes', n:7, hint:'큰 선물 상자 7개 모으기', unit:'개' }
   };
   var charStats = { bestStreak:0, shieldSaves:0, duelWins:0 };
   function charCondGot(C){
@@ -19213,6 +19558,31 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     latteArt: { icon:'🤎', name:'라떼 향기', line:'선물을 멀리서도 잡아 줘요', fun:1 },
     photoFlash: { icon:'🌟', name:'플래시 빛', line:'별을 잡으면 코인도 함께 나와요', fun:1 },
     sakuraPetal: { icon:'🌸', name:'벚꽃 가호', line:'방어 충전이 빨라요', fun:1 },
+    streamLive: { icon:'⭐', name:'게임 스트리머 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    hiphopBeat: { icon:'⭐', name:'힙합 댄서 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    sneakerFlex: { icon:'⭐', name:'스니커즈 컬렉터 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    webtoonPen: { icon:'⭐', name:'웹툰 작가 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    esportsPro: { icon:'⭐', name:'e스포츠 선수 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    cafeBoss: { icon:'⭐', name:'카페 사장 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    travelCam: { icon:'⭐', name:'여행 유튜버 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    trainerPower: { icon:'⭐', name:'헬스 트레이너 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    devCode: { icon:'⭐', name:'개발자 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    bandSong: { icon:'⭐', name:'밴드 보컬 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    coffeeMaster: { icon:'⭐', name:'커피 장인 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    campFire: { icon:'⭐', name:'캠핑족 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    directorCut: { icon:'⭐', name:'영화감독 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    chefKnife: { icon:'⭐', name:'요리 셰프 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    cycleSpeed: { icon:'⭐', name:'자전거 라이더 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    fisherRod: { icon:'⭐', name:'낚시꾼 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    golfSwing: { icon:'⭐', name:'골프 선수 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    hikerPeak: { icon:'⭐', name:'등산가 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    carpenterWood: { icon:'⭐', name:'목수 장인 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    busSafe: { icon:'⭐', name:'버스 기사 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    farmerHarvest: { icon:'⭐', name:'텃밭 농부 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    calliBrush: { icon:'⭐', name:'서예가 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    badukStone: { icon:'⭐', name:'바둑 기사 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    trotSong: { icon:'⭐', name:'트로트 가수 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    hanbokCraft: { icon:'⭐', name:'한복 장인 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
     /* ---- 비밀 친구 5명 — 판의 규칙 자체를 바꾸는 특기 ---- */
     heavenWing: { icon:'🕊️', name:'천상의 비상',   line:'화면을 위로 쓸어올리면 날개로 비상해 계단을 넘어가요 · 한 번은 떨어져도 날개가 받아 줘요', use:2, fun:1, secret:1 },
     holySlash:  { icon:'⚔️', name:'성검 참격',     line:'6초마다 성검이 저절로 나가 다가오는 방해를 베어 없애요', fun:1, secret:1 },
@@ -19609,8 +19979,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (C.ab === 'starDouble') shield = 3;
     var sk = SKILL[C.id] || SKILL.bun;
     var power = Math.round(58 + (26 - sk.cd) * 1.6 + (sk.kind === 'wide' || sk.kind === 'cloud' || sk.kind === 'ice' || sk.kind === 'burger' ? 10 : 0));
-    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey'), isCrybaby = (C.id === 'crybaby'), isJelly = (C.id === 'jelly'), isAstro = (C.id === 'astro'), isMacaron = (C.id === 'macaron'), isDonut = (C.id === 'donut'), isBear = (C.id === 'bear'), isFluffy = (C.id === 'fluffy'), isFox = (C.id === 'fox'), isGoblin = (C.id === 'goblin'), isDog = (C.id === 'dog'), isPenguin = (C.id === 'penguin'), isOwl = (C.id === 'owl'), isSquirrel = (C.id === 'squirrel'), isHedgehog = (C.id === 'hedgehog'), isOctopus = (C.id === 'octopus'), isBabydragon = (C.id === 'babydragon'), isUnicorn = (C.id === 'unicorn'), isRobot = (C.id === 'robot'), isGhost = (C.id === 'ghost'), isDino = (C.id === 'dino'), isShark = (C.id === 'shark'), isNinja = (C.id === 'ninja'), isPirate = (C.id === 'pirate'), isFiretruck = (C.id === 'firetruck'), isBallerina = (C.id === 'ballerina'), isMermaid = (C.id === 'mermaid'), isFlowerfairy = (C.id === 'flowerfairy'), isCupcake = (C.id === 'cupcake'), isSwan = (C.id === 'swan'), isBlackknight = (C.id === 'blackknight'), isCyberboy = (C.id === 'cyberboy'), isSoccer = (C.id === 'soccer'), isSkater = (C.id === 'skater'), isDragonrider = (C.id === 'dragonrider'), isIdol = (C.id === 'idol'), isMagicalgirl = (C.id === 'magicalgirl'), isBarista = (C.id === 'barista'), isPhotographer = (C.id === 'photographer'), isSakuramiko = (C.id === 'sakuramiko');
-    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) ? bunStatStage(stage) : 0;
+    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey'), isCrybaby = (C.id === 'crybaby'), isJelly = (C.id === 'jelly'), isAstro = (C.id === 'astro'), isMacaron = (C.id === 'macaron'), isDonut = (C.id === 'donut'), isBear = (C.id === 'bear'), isFluffy = (C.id === 'fluffy'), isFox = (C.id === 'fox'), isGoblin = (C.id === 'goblin'), isDog = (C.id === 'dog'), isPenguin = (C.id === 'penguin'), isOwl = (C.id === 'owl'), isSquirrel = (C.id === 'squirrel'), isHedgehog = (C.id === 'hedgehog'), isOctopus = (C.id === 'octopus'), isBabydragon = (C.id === 'babydragon'), isUnicorn = (C.id === 'unicorn'), isRobot = (C.id === 'robot'), isGhost = (C.id === 'ghost'), isDino = (C.id === 'dino'), isShark = (C.id === 'shark'), isNinja = (C.id === 'ninja'), isPirate = (C.id === 'pirate'), isFiretruck = (C.id === 'firetruck'), isBallerina = (C.id === 'ballerina'), isMermaid = (C.id === 'mermaid'), isFlowerfairy = (C.id === 'flowerfairy'), isCupcake = (C.id === 'cupcake'), isSwan = (C.id === 'swan'), isBlackknight = (C.id === 'blackknight'), isCyberboy = (C.id === 'cyberboy'), isSoccer = (C.id === 'soccer'), isSkater = (C.id === 'skater'), isDragonrider = (C.id === 'dragonrider'), isIdol = (C.id === 'idol'), isMagicalgirl = (C.id === 'magicalgirl'), isBarista = (C.id === 'barista'), isPhotographer = (C.id === 'photographer'), isSakuramiko = (C.id === 'sakuramiko'), isStreamer = (C.id === 'streamer'), isHiphop = (C.id === 'hiphop'), isSneakerhead = (C.id === 'sneakerhead'), isWebtoon = (C.id === 'webtoon'), isEsports = (C.id === 'esports'), isCafeboss = (C.id === 'cafeboss'), isTraveltuber = (C.id === 'traveltuber'), isTrainer = (C.id === 'trainer'), isDeveloper = (C.id === 'developer'), isBandvocal = (C.id === 'bandvocal'), isCoffeemaster = (C.id === 'coffeemaster'), isCamper = (C.id === 'camper'), isDirector = (C.id === 'director'), isChef = (C.id === 'chef'), isCyclist = (C.id === 'cyclist'), isFisher = (C.id === 'fisher'), isGolfer = (C.id === 'golfer'), isHiker = (C.id === 'hiker'), isCarpenter = (C.id === 'carpenter'), isBusdriver = (C.id === 'busdriver'), isFarmer = (C.id === 'farmer'), isCalligrapher = (C.id === 'calligrapher'), isBaduk = (C.id === 'baduk'), isTrot = (C.id === 'trot'), isHanbokmaster = (C.id === 'hanbokmaster');
+    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) ? bunStatStage(stage) : 0;
     var bAir = 0, bShield = 0, bPower = 0, bWidth = 0;
     if (isBun){
       if (bs >= 9){ air += BUN_AIR_BONUS; bAir = BUN_AIR_BONUS; }
@@ -19665,13 +20035,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       shield = 2; bShield = bs >= 9 ? 1 : 0;
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
-    } else if (isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko){
+    } else if (isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster){
       // 나머지 7명 Lv.1~10 — 같은 막대를 각자 수치로 연동(2026-12-18 v40)
-      var wTable = { astro:[0,3,3,5,5,7,7,9,9,12], macaron:[0,25,25,45,45,60,60,75,75,100], donut:[0,10,15,20,25,30,35,40,45,50], bear:[0,10,10,15,15,20,20,25,25,30], fluffy:[0,30,30,45,60,60,75,90,90,100], fox:[0,10,15,20,25,30,35,40,45,50], goblin:[0,20,40,40,55,70,70,85,100,100], dog:[0,5,10,10,15,15,20,20,25,25], penguin:[0,30,30,50,50,70,70,100,100,100], owl:[0,5,10,10,15,15,20,20,25,25], squirrel:[0,8,15,15,22,22,30,30,40,40], hedgehog:[0,20,30,40,40,60,70,70,90,100], octopus:[0,15,15,30,30,40,50,50,60,75], babydragon:[0,10,15,20,25,30,35,40,45,50], unicorn:[0,10,15,20,25,30,35,40,45,50], robot:[0,4,8,10,15,18,22,26,30,35], ghost:[0,40,40,70,70,80,100,100,100,100], dino:[0,20,30,40,50,60,70,80,90,100], shark:[0,15,20,30,40,50,60,70,80,90], ninja:[0,5,10,15,20,25,30,35,40,45], pirate:[0,8,15,20,25,30,35,40,45,50], firetruck:[0,15,25,35,45,55,65,75,85,100], ballerina:[0,5,10,15,20,25,30,35,40,45], mermaid:[0,10,15,20,25,30,35,40,45,50], flowerfairy:[0,10,15,20,25,30,35,40,45,50], cupcake:[0,8,15,20,25,30,35,40,45,50], swan:[0,30,35,55,60,70,100,100,100,100], blackknight:[0,10,15,20,25,30,35,40,45,50], cyberboy:[0,10,15,20,25,30,35,40,45,50], soccer:[0,10,15,20,25,30,35,40,45,50], skater:[0,10,15,20,25,30,35,40,45,50], dragonrider:[0,10,15,20,25,30,35,40,45,50], idol:[0,10,15,20,25,30,35,40,45,50], magicalgirl:[0,10,15,20,25,30,35,40,45,50], barista:[0,10,15,20,25,30,35,40,45,50], photographer:[0,10,15,20,25,30,35,40,45,50], sakuramiko:[0,10,15,20,25,30,35,40,45,50] };
+      var wTable = { astro:[0,3,3,5,5,7,7,9,9,12], macaron:[0,25,25,45,45,60,60,75,75,100], donut:[0,10,15,20,25,30,35,40,45,50], bear:[0,10,10,15,15,20,20,25,25,30], fluffy:[0,30,30,45,60,60,75,90,90,100], fox:[0,10,15,20,25,30,35,40,45,50], goblin:[0,20,40,40,55,70,70,85,100,100], dog:[0,5,10,10,15,15,20,20,25,25], penguin:[0,30,30,50,50,70,70,100,100,100], owl:[0,5,10,10,15,15,20,20,25,25], squirrel:[0,8,15,15,22,22,30,30,40,40], hedgehog:[0,20,30,40,40,60,70,70,90,100], octopus:[0,15,15,30,30,40,50,50,60,75], babydragon:[0,10,15,20,25,30,35,40,45,50], unicorn:[0,10,15,20,25,30,35,40,45,50], robot:[0,4,8,10,15,18,22,26,30,35], ghost:[0,40,40,70,70,80,100,100,100,100], dino:[0,20,30,40,50,60,70,80,90,100], shark:[0,15,20,30,40,50,60,70,80,90], ninja:[0,5,10,15,20,25,30,35,40,45], pirate:[0,8,15,20,25,30,35,40,45,50], firetruck:[0,15,25,35,45,55,65,75,85,100], ballerina:[0,5,10,15,20,25,30,35,40,45], mermaid:[0,10,15,20,25,30,35,40,45,50], flowerfairy:[0,10,15,20,25,30,35,40,45,50], cupcake:[0,8,15,20,25,30,35,40,45,50], swan:[0,30,35,55,60,70,100,100,100,100], blackknight:[0,10,15,20,25,30,35,40,45,50], cyberboy:[0,10,15,20,25,30,35,40,45,50], soccer:[0,10,15,20,25,30,35,40,45,50], skater:[0,10,15,20,25,30,35,40,45,50], dragonrider:[0,10,15,20,25,30,35,40,45,50], idol:[0,10,15,20,25,30,35,40,45,50], magicalgirl:[0,10,15,20,25,30,35,40,45,50], barista:[0,10,15,20,25,30,35,40,45,50], photographer:[0,10,15,20,25,30,35,40,45,50], sakuramiko:[0,10,15,20,25,30,35,40,45,50], streamer:[0,10,15,20,25,30,35,40,45,50], hiphop:[0,10,15,20,25,30,35,40,45,50], sneakerhead:[0,10,15,20,25,30,35,40,45,50], webtoon:[0,10,15,20,25,30,35,40,45,50], esports:[0,10,15,20,25,30,35,40,45,50], cafeboss:[0,10,15,20,25,30,35,40,45,50], traveltuber:[0,10,15,20,25,30,35,40,45,50], trainer:[0,10,15,20,25,30,35,40,45,50], developer:[0,10,15,20,25,30,35,40,45,50], bandvocal:[0,10,15,20,25,30,35,40,45,50], coffeemaster:[0,10,15,20,25,30,35,40,45,50], camper:[0,10,15,20,25,30,35,40,45,50], director:[0,10,15,20,25,30,35,40,45,50], chef:[0,10,15,20,25,30,35,40,45,50], cyclist:[0,10,15,20,25,30,35,40,45,50], fisher:[0,10,15,20,25,30,35,40,45,50], golfer:[0,10,15,20,25,30,35,40,45,50], hiker:[0,10,15,20,25,30,35,40,45,50], carpenter:[0,10,15,20,25,30,35,40,45,50], busdriver:[0,10,15,20,25,30,35,40,45,50], farmer:[0,10,15,20,25,30,35,40,45,50], calligrapher:[0,10,15,20,25,30,35,40,45,50], baduk:[0,10,15,20,25,30,35,40,45,50], trot:[0,10,15,20,25,30,35,40,45,50], hanbokmaster:[0,10,15,20,25,30,35,40,45,50] };
       width = wTable[C.id][bs - 1] || 0; bWidth = width;
       if (isAstro && bs >= 3){ air += (bs >= 9 ? 0.10 : (bs >= 5 ? 0.06 : 0.03)); bAir = (bs >= 9 ? 0.10 : (bs >= 5 ? 0.06 : 0.03)); }
-      if ((isPenguin || isBabydragon || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) && bs >= 5){ air += (bs >= 9 ? 0.08 : 0.04); bAir = (bs >= 9 ? 0.08 : 0.04); }
-      if ((isBallerina || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) && bs >= 2){ var bgAir = bs >= 10 ? 0.12 : (bs >= 7 ? 0.09 : (bs >= 4 ? 0.06 : 0.03)); air += bgAir; bAir = bgAir; }
+      if ((isPenguin || isBabydragon || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) && bs >= 5){ air += (bs >= 9 ? 0.08 : 0.04); bAir = (bs >= 9 ? 0.08 : 0.04); }
+      if ((isBallerina || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) && bs >= 2){ var bgAir = bs >= 10 ? 0.12 : (bs >= 7 ? 0.09 : (bs >= 4 ? 0.06 : 0.03)); air += bgAir; bAir = bgAir; }
       shield = isBear ? (bs >= 8 ? 4 : 3) : ((isDog && bs >= 7) || (isHedgehog && bs >= 8) || (isBabydragon && bs >= 8) || (isGhost && bs >= 8) || (isDino && bs >= 9) || (isFiretruck && bs >= 5) || (isBlackknight && bs >= 8) || (isDragonrider && bs >= 8) ? 3 : 2);
       bShield = isBear ? (bs >= 8 ? 2 : 1) : (((isDog && bs >= 7) || (isHedgehog && bs >= 8) || (isBabydragon && bs >= 8) || (isGhost && bs >= 8) || (isDino && bs >= 9) || (isFiretruck && bs >= 5) || (isBlackknight && bs >= 8) || (isDragonrider && bs >= 8)) ? 1 : 0);
       bPower = BUN_STAT_POWER_UP[bs - 1];
@@ -19686,19 +20056,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
     }
-    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) ? ((width > 0 ? '+' + width : '0') + '%')
+    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) ? ((width > 0 ? '+' + width : '0') + '%')
                     : ((width > 0 ? '+' + width.toFixed(1) : '0') + '%');
     var statPowerBase = isMochi ? 74 : 81;
     return [
       { k: '점프 높이', v: jumpH.toFixed(2) + '층', n: jumpH / 2.8, hint: '한 번에 뛰어오르는 높이(기본 1.58층)' },
       { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, up: bAir ? '+' + bAir.toFixed(2) + '초' : '',
         hint: isRabbit ? '허공에 떠 있는 시간 — Lv.5 +0.04초 · Lv.9 +0.08초' : (isCat ? '허공에 떠 있는 시간 — Lv.9 날개 발바닥 +0.06초' : (isMochi ? '허공에 떠 있는 시간 — Lv.9 날개 체공 +0.10초' : (isBun ? '허공에 떠 있는 시간 — Lv.9 운해 활공 +0.08초' : '허공에 떠 있는 시간 — 길수록 착지가 여유'))) },
-      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) && bWidth > 0,
+      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) && bWidth > 0,
         hint: isJelly ? '착지 폭 보정 — Lv.3 +0.008 · Lv.6 +0.016 · Lv.10 +0.024 · Lv.7 PERFECT +0.010' : (isCrybaby ? '눈물 충전 단축 — Lv.2 13층 · Lv.5 11층 · Lv.9 9층 · Lv.10 7층마다 방어 +1' : (isMonkey ? 'Lv.2 코인 획득 +10% · Lv.5 +20% · Lv.8 +30%' : (isRabbit ? 'Lv.2 선물 획득 반경 +10% · Lv.7 +20% · Lv.10 황금 시간 +3초' : (isCat ? 'Lv.3 PERFECT 판정 +8% · Lv.6 5연속 폭 +25% · Lv.10 최대 배율 +20%' : (isMochi ? 'Lv.3 모서리 여유 +8% · Lv.5 중심 착지 +10% · Lv.10 연속 콤보 계단 폭 +20%' : (isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도')))))) },
-      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) && bShield > 0,
+      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) && bShield > 0,
         hint: isJelly ? '미끄럼 방지 — Lv.2 -30% · Lv.5 -60% · Lv.9 무효 · 폭탄 완충 Lv.4·8' : (isCrybaby ? '기본 방어 2개 · Lv.6 시작 방어 +1 · Lv.8 최대 3개 · Lv.10 시작 가득' : (isMonkey ? '기본 방어 2개 + 미션 코인(Lv.3·6·9·10)' : (isRabbit ? '기본 방어 2개 + 선물 코인(Lv.4·Lv.8)' : (isCat ? '기본 방어 2개 + 콤보 여유(Lv.4·Lv.10)' : (isMochi ? '기본 방어 2개 + 성역 복귀(Lv.6) · 성운 구제(Lv.10)' : (isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수')))))) },
-      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) && bPower > 0,
-        hint: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
+      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) && bPower > 0,
+        hint: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan || isBlackknight || isCyberboy || isSoccer || isSkater || isDragonrider || isIdol || isMagicalgirl || isBarista || isPhotographer || isSakuramiko || isStreamer || isHiphop || isSneakerhead || isWebtoon || isEsports || isCafeboss || isTraveltuber || isTrainer || isDeveloper || isBandvocal || isCoffeemaster || isCamper || isDirector || isChef || isCyclist || isFisher || isGolfer || isHiker || isCarpenter || isBusdriver || isFarmer || isCalligrapher || isBaduk || isTrot || isHanbokmaster) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
     ];
   }
   /* v24 — Lv.X 진화 배지: 로비(캐릭터 줄)·게임오버·완주 결과창에서 지금 캐릭터의 진화 단계를 보여 주고,
@@ -19957,9 +20327,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 이 그림이 있으면 그 친구는 EVO.stages / WEAR 옷을 겹쳐 그리지 않는다(그림에 이미 다 들어 있다)
      · 파일 이름: secret/bun_lv1..10.png · secret/mochi_lv1..10.png */
   var EVO_PX = 320, EVO_PAD = 4;
-  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {}, dino: {}, shark: {}, ninja: {}, pirate: {}, firetruck: {}, ballerina: {}, mermaid: {}, flowerfairy: {}, cupcake: {}, swan: {}, blackknight: {}, cyberboy: {}, soccer: {}, skater: {}, dragonrider: {}, idol: {}, magicalgirl: {}, barista: {}, photographer: {}, sakuramiko: {} };     // 캐릭터 id → { 단계(1~10): Image }
+  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {}, dino: {}, shark: {}, ninja: {}, pirate: {}, firetruck: {}, ballerina: {}, mermaid: {}, flowerfairy: {}, cupcake: {}, swan: {}, blackknight: {}, cyberboy: {}, soccer: {}, skater: {}, dragonrider: {}, idol: {}, magicalgirl: {}, barista: {}, photographer: {}, sakuramiko: {}, streamer: {}, hiphop: {}, sneakerhead: {}, webtoon: {}, esports: {}, cafeboss: {}, traveltuber: {}, trainer: {}, developer: {}, bandvocal: {}, coffeemaster: {}, camper: {}, director: {}, chef: {}, cyclist: {}, fisher: {}, golfer: {}, hiker: {}, carpenter: {}, busdriver: {}, farmer: {}, calligrapher: {}, baduk: {}, trot: {}, hanbokmaster: {} };     // 캐릭터 id → { 단계(1~10): Image }
   function loadEvoSprites(){
-    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko'];
+    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster'];
     for (var ci = 0; ci < ids.length; ci++){
       (function(cid){
         for (var bi = 1; bi <= 10; bi++){
@@ -19972,7 +20342,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               repaintCharThumb(cid);
             };
             im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=18';
+            im.src = 'secret/' + cid + '_lv' + k + '.png?v=19';
           })(bi);
         }
       })(ids[ci]);
@@ -22035,7 +22405,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         charBox.appendChild(charSection('🔒 비밀 친구', '조건을 채우면 열려요 · 기본과는 다른 특기가 있어요', true));
       } else if (!C.secret && !baseHeadDone){
         baseHeadDone = true;
-        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 44명', false));
+        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 69명', false));
       }
       var b = document.createElement('button');
       b.className = 'char' + (C.secret ? ' is-secret' : '');

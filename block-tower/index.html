@@ -19986,7 +19986,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.evoShow = {
       t: 0, max: duel ? 1.15 : (opts.note ? 2.9 : 2.2),
       from: from, to: to, level: level, name: U.name, color: U.color,
-      wear: wearName(charDef(), to), wearFrom: wearName(charDef(), from),
+      wear: isEvoChar(charDef()) ? evoName(charDef(), to) : wearName(charDef(), to),
+      wearFrom: isEvoChar(charDef()) ? evoName(charDef(), from) : wearName(charDef(), from),
+      evoArt: isEvoChar(charDef()),
       note: opts.note || '', duel: duel, ch: charDef().id
     };
     S.upFx = null;
@@ -20163,9 +20165,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.fillStyle = '#fff6d8';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
       // 10레벨(별빛)은 옷 단계가 9로 같아도 레벨 숫자는 10으로 적는다(v92)
-      ctx.fillText('✨ Lv.' + (e.level || e.to) + ' 변신 완료!', cx, by);
+      ctx.fillText('✨ Lv.' + (e.level || e.to) + (e.evoArt ? ' 진화 완료!' : ' 변신 완료!'), cx, by);
       ctx.shadowBlur = 0;
-      var wtag = '👕 ' + (e.wear || e.name);
+      var wtag = (e.evoArt ? '✨ ' : '👕 ') + (e.wear || e.name);
       ctx.font = '700 ' + (duel ? 11 : 13) + 'px Pretendard, sans-serif';
       var tw3 = ctx.measureText(wtag).width;
       roundRect(ctx, cx - tw3 / 2 - 11, by + (duel ? 15 : 19), tw3 + 22, duel ? 20 : 25, 12);
@@ -20382,10 +20384,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (csWear){
       csWear.hidden = false;
-      csWear.innerHTML = '<i>👕</i>' + (pv ? ('Lv.' + pv + ' 옷 · ') : '지금 옷 · ')
-        + '<b>' + (wearName(C, showTier) || '민무늬') + '</b>'
+      var evoC = isEvoChar(C);
+      csWear.innerHTML = (evoC
+        ? '<i>✨</i>' + (pv ? ('Lv.' + pv + ' 모습 · ') : '지금 모습 · ')
+          + '<b>' + evoName(C, showTier) + '</b>'
+        : '<i>👕</i>' + (pv ? ('Lv.' + pv + ' 옷 · ') : '지금 옷 · ')
+          + '<b>' + (wearName(C, showTier) || '민무늬') + '</b>')
         + (pv ? '<button class="reset" id="cs-wear-reset" type="button">지금 단계</button>' : '')
-        + '<button class="reset tf" id="cs-wear-transform" type="button">✨ 변신 보기</button>';
+        + '<button class="reset tf" id="cs-wear-transform" type="button">✨ ' + (evoC ? '진화 모습 보기' : '변신 보기') + '</button>';
       var rs = document.getElementById('cs-wear-reset');
       if (rs) rs.onclick = function(){ sheetTier = 0; renderCharSheet(); };
       var tf = document.getElementById('cs-wear-transform');
@@ -20399,7 +20405,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       for (i = 1; i <= 10; i++){
         var cls = 'cs-chip' + (i <= tier ? ' have' : '') + (i === (pv || tier) ? ' pick' : '') + (i === tier ? ' now' : '');
         h += '<button class="' + cls + '" type="button" data-t="' + i + '">Lv.' + i
-          + '<em>' + ((i === 10 && starAt10) ? '별빛' : (i <= tier ? '입음' : '잠김')) + '</em></button>';
+          + '<em>' + ((i === 10 && starAt10) ? '별빛' : (i <= tier ? (isEvoChar(C) ? '열림' : '입음') : '잠김')) + '</em></button>';
       }
       csChips.innerHTML = h;
       csChips.className = 'cs-chips' + (locked ? ' lock' : '');

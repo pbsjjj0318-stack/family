@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v39';   // 2026-12-18 v38 — 젤리 개편: Lv.1~10 새 진화 그림(서 있는 모습·받침대 없음)·탄성/착지 완충·미끄럼 방지·계단 폭 보정 축 단계별 특기·능력치 막대 연동·jelly 전용 코인 문턱·READY_CHARS에 jelly 추가, 그림 로더 ?v=13
+var CACHE = 'block-tower-v40';   // 2026-12-18 v40 — 나머지 기본 캐릭터 7명(우주인·마카롱·도넛·곰·몽실이·여우·숲도깨비) 개편 + 특수 조건 활성화 시스템(찐빵 기본, 나머지 조건 달성 시 활성화), 그림 로더 ?v=15
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

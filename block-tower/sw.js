@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v51';   // 2026-12-19 v51 — 메인 화면 글씨 한 단계 키움, 처음이라면 놀이 방법 카드 제거(일시정지 놀이 방법은 유지)
+var CACHE = 'block-tower-v52';   // 2026-12-19 v52 — 메인(시작) 화면을 풀 화면 3단으로 재구성: 작은 이름·아이콘 / 큰 친구 / 기록·게임 시작·보조 줄(스크롤 없음)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

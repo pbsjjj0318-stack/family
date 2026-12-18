@@ -2337,6 +2337,153 @@
   @media (max-height:620px){
     #panel-start .title{font-size:35px}
   }
+
+  /* ===== v52 메인(시작) 화면 — 풀 화면 3단: 위 이름 / 가운데 친구 / 아래 시작 =====
+     · 한 화면(100dvh) 안에서 스크롤 없이 위→아래로 시선이 흐른다. 접힘을 열 때만 스크롤된다.
+     · 새 색·폰트를 만들지 않고 지금 쓰는 값(--ink, --pill, Jua, .btn-primary)만 이어 쓴다. */
+  #start-bar{display:none !important}
+  #panel-start{padding:0;align-items:stretch;
+    background:linear-gradient(160deg,#dcefff 0%,#f3ecff 55%,#ffeef5 100%);   /* 풀 화면 — 뒤 게임 화면이 비치지 않는 같은 계열 바탕 */}
+  @media (prefers-color-scheme: dark){
+    #panel-start{background:linear-gradient(160deg,#1b2038 0%,#2a2344 55%,#3a2b4d 100%)}
+  }
+  #panel-start .panel-inner{
+    width:100%;max-width:430px;min-height:100%;height:auto;margin:0 auto;
+    display:flex;flex-direction:column;text-align:center;
+    background:transparent;border:0;border-radius:0;box-shadow:none;
+    padding:0 18px calc(8px + var(--safe-b));
+    animation:none;
+    --hero:clamp(128px, min(23vh, 46vw), 196px);
+  }
+  /* 1) 위 — 작은 이름 한 줄 + 오프닝 아이콘 (오른쪽 고정 소리 단추 둘과 같은 줄) */
+  #panel-start .st-head{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    height:36px;margin-top:calc(12px + env(safe-area-inset-top));
+    padding-right:84px;                /* 고정 소리 단추 둘(36+6+36) + 6px 간격 */
+    text-align:left;
+  }
+  #panel-start .st-head .title{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.4px;color:var(--ink)}
+  #panel-start .st-head .opening-btn{
+    flex:0 0 auto;width:36px;height:36px;min-height:36px;margin:0;padding:0;border-radius:999px;
+    display:grid;place-items:center;font-size:17px;line-height:1;
+    font-family:inherit;color:var(--ink);background:var(--pill);
+    box-shadow:0 4px 12px rgba(120,90,140,.12);
+  }
+  #panel-start .st-head .opening-btn:active{transform:scale(.94)}
+
+  /* 2) 가운데 — 지금 함께 뛰는 친구가 화면의 주인공 */
+  #panel-start .st-hero{
+    flex:1 0 auto;min-height:0;width:100%;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:4px 0 2px;
+  }
+  #panel-start .char-bar{
+    display:grid;grid-template-columns:auto auto;justify-content:center;justify-items:center;align-items:center;
+    gap:6px 8px;width:100%;margin:0;padding:0;background:none;box-shadow:none;
+  }
+  #panel-start .char-bar .cb-cv{
+    grid-column:1 / -1;justify-self:center;
+    width:var(--hero) !important;height:var(--hero) !important;max-width:76vw;
+    margin:0;border-radius:50%;
+    background:radial-gradient(circle at 50% 58%, rgba(255,255,255,.95) 0%, rgba(255,236,246,.72) 46%, rgba(255,236,246,0) 70%);
+  }
+  #panel-start .char-bar .cb-tx{
+    grid-column:1;justify-self:end;
+    display:flex;flex-direction:row;align-items:center;gap:7px;
+    min-width:0;max-width:100%;text-align:left;
+  }
+  #panel-start .char-bar .cb-nmline{display:flex;align-items:center;gap:5px;min-width:0}
+  #panel-start .char-bar .cb-tx b{font-size:20px;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-start .char-bar .cb-tx i{font-size:12.5px;font-weight:700;line-height:1.2;color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-start .char-bar .cb-btn{
+    grid-column:2;justify-self:start;
+    min-height:32px;padding:0 11px;border-radius:999px;gap:2px;
+    font-size:13px;color:#6d5a9e;
+    background:rgba(255,255,255,.78);
+    box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.22), 0 2px 6px rgba(120,90,140,.10);
+  }
+  #panel-start .char-bar .cb-btn em{font-size:15px}
+  #panel-start .char-bar .cb-btn:active{transform:none;box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.32);filter:brightness(.97)}
+  #panel-start .evo-badge--mini{padding:3px 8px;font-size:11px}
+  #panel-start .evo-badge--mini .eb-n{font-size:14.5px}
+
+  /* 작은 시연 — 친구 그림 아래 곁들임 */
+  #panel-start .demo{width:clamp(128px, 38vw, 166px);max-width:none;margin:8px auto 0}
+  #panel-start .demo .demo-stage{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(150,120,180,.10), 0 4px 12px rgba(120,90,140,.10)}
+  #panel-start .demo-cap{margin:5px 0 0;font-size:11px;font-weight:600;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.3}
+
+  /* 3) 아래 — 기록 한 줄 · 가장 큰 시작 단추 · 조용한 보조 줄 */
+  #panel-start .st-foot{flex:0 0 auto;width:100%;display:flex;flex-direction:column;align-items:center}
+  #panel-start .best-line{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;line-height:1.3}
+  #panel-start .best-line b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;color:var(--ink);margin:0 1px}
+  #panel-start .best-line.over-chance{margin:-4px 0 6px;font-size:11.5px;font-weight:700;color:#b8622f}
+  #panel-start .btn-start-top{width:min(340px,100%);margin:0 auto 10px;padding:17px 0;font-size:24px;line-height:1}
+  #panel-start .btn-first-top{width:min(340px,100%);margin:-4px auto 10px;padding:9px 8px;font-size:13.5px;border-radius:999px}
+  #panel-start .start-unlock{margin:0 auto 2px;max-width:318px;font-size:11.5px;font-weight:600;line-height:1.4;color:var(--ink-soft)}
+  #panel-start .pc-tip{display:none;margin:2px 0 0;font-size:11.5px}
+  @media (hover:hover) and (pointer:fine){ #panel-start .pc-tip{display:block} }
+
+  /* 조용한 보조 줄 — 작은 글씨 단추 다섯 (레벨 안내·스킨·스킬·기기 이전·실시간 대결) */
+  #panel-start .st-quick{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin:9px 0 0;max-width:100%}
+  #panel-start .st-quick > *,
+  #panel-start .st-quick .goal-link,
+  #panel-start .st-quick .ux-btn{
+    flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;gap:3px;width:auto;min-height:0;
+    margin:0;padding:9px 4px;border:0;border-radius:999px;
+    background:none;box-shadow:none;cursor:pointer;text-decoration:none;
+    font-family:Pretendard,system-ui,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:-.2px;
+    color:var(--ink-soft);line-height:1.15;white-space:nowrap;
+  }
+  #panel-start .st-quick > *:active{background:rgba(140,120,165,.12);transform:none}
+  #panel-start .st-quick .goal-link{color:var(--ink-soft)}
+  #panel-start .st-quick i{font-style:normal;font-size:12.5px;line-height:1}
+  #panel-start .st-quick b{font-size:11.5px;font-weight:700}
+  #panel-start .st-quick s{display:none}
+  #panel-start .st-quick .btn-live{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;width:auto;
+    margin:0;padding:9px 4px;border-radius:999px;letter-spacing:-.2px;
+    font-family:Pretendard,system-ui,sans-serif;font-weight:700;font-size:11.5px;line-height:1.15;
+    color:var(--ink-soft);background:none;box-shadow:none;transform:none;
+  }
+  #panel-start .st-quick .btn-live:active{background:rgba(140,120,165,.12);box-shadow:none;transform:none}
+
+  /* 별명 — 조용한 한 줄 (이름을 정하거나 바꿀 때만 입력 칸이 펼쳐진다) */
+  #panel-start .who{width:100%;max-width:340px;margin:4px auto 0;padding:0;background:none;box-shadow:none}
+  #panel-start .who-set{justify-content:center;gap:6px;padding:0}
+  #panel-start .who-line{font-size:12.5px;font-weight:600;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-start .who-line b{font-size:14.5px;margin:0 2px}
+  #panel-start .who-chg{padding:5px 10px;font-size:12px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.2)}
+  #panel-start .who-form{gap:6px}
+  #panel-start .who-input{padding:10px 12px;font-size:15px;border-radius:12px}
+  #panel-start .who-input::placeholder{font-size:13.5px}
+  #panel-start .who-go{padding:10px 14px;font-size:15px;border-radius:12px}
+  #panel-start .who-tip{margin:5px 0 0;font-size:11.5px;text-align:center}
+  #panel-start .who-guest{margin:6px 0 0;padding:8px 10px;font-size:12px;border-radius:12px}
+  #panel-start .who-msg{margin:5px 0 0;font-size:12px;text-align:center}
+
+  /* 접힘 두 개 — 평소엔 한 줄짜리 작은 글씨, 열면 그 내용이 그대로 펼쳐진다 */
+  #panel-start .st-folds{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 2px;width:100%;margin:4px 0 0}
+  #panel-start .st-folds .more-fold{flex:1 1 auto;min-width:0;max-width:none;margin:0;text-align:center}
+  #panel-start .st-folds .more-fold[open]{flex:1 1 100%;text-align:left}
+  #panel-start .st-folds .more-fold>summary{
+    display:block;cursor:pointer;list-style:none;text-align:center;white-space:nowrap;
+    font-family:Pretendard,system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:-.2px;line-height:1.15;
+    color:var(--ink-soft);background:none;border:0;border-radius:999px;padding:8px 10px;
+  }
+  #panel-start .st-folds .more-fold>summary::-webkit-details-marker{display:none}
+  #panel-start .st-folds .more-fold>summary::before{content:'▾ ';font-size:9px;opacity:.75}
+  #panel-start .st-folds .more-fold[open]>summary{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(150,120,180,.22);color:var(--ink)}
+  #panel-start .st-folds .more-fold[open]>summary::before{content:'▴ '}
+  #panel-start .st-folds .more-fold[open]>summary{margin-bottom:8px}
+
+  @media (prefers-color-scheme: dark){
+    #panel-start .st-head .opening-btn{background:rgba(255,255,255,.10);color:#f4effc}
+    #panel-start .char-bar .cb-cv{background:radial-gradient(circle at 50% 58%, rgba(255,255,255,.10) 0%, rgba(190,150,240,.12) 46%, rgba(190,150,240,0) 70%)}
+    #panel-start .char-bar .cb-btn{color:#e8dfff;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.16)}
+    #panel-start .best-line.over-chance{color:#f3bd90}
+    #panel-start .who-chg{background:rgba(255,255,255,.10)}
+    #panel-start .st-folds .more-fold[open]>summary{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+  }
 </style>
 </head>
 <body>
@@ -2423,56 +2570,69 @@
     <span class="jd-sub" id="judge-sub" hidden></span>
   </div>
 
+  <!-- v52 — 메인(시작) 화면: 풀 화면 3단. 위(작은 이름·아이콘) → 가운데(함께 뛰는 친구) → 아래(기록·게임 시작·보조 줄) -->
   <section id="panel-start" class="panel">
     <div class="panel-inner">
-      <!-- 시연 — 제목 위 상단. 실제 게임과 같은 캐릭터 그림·블록 재질로 움직인다 -->
-      <div class="demo" id="demo">
-        <canvas class="demo-stage" id="demo-stage" width="600" height="292" aria-hidden="true"></canvas>
-      </div>
-      <p class="demo-cap">블록이 옆에서 와요 → 가운데서 톡! → 폴짝 착지</p>
-      <h1 class="title">블록타워 게임</h1>
-      <p class="sub sub--big">블록 오면 톡!</p>
-      <button id="btn-opening" class="opening-btn" type="button" aria-label="오프닝 영상 다시 보기">🎬 오프닝</button>
-      <!-- v95 — 첫 화면에서 지금 함께 뛰는 친구를 보여 주고, 스크롤 없이 바꾼다 -->
-      <div class="char-bar" id="char-bar" role="group" aria-label="함께 뛸 친구">
-        <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" aria-hidden="true"></canvas>
-        <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
-        <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
-      </div>
-      <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 게임 시작</button>
-      <button id="btn-first-top" class="btn-first-top" type="button" hidden>↩ 처음 레벨(1단계·0층)부터 시작</button>
-      <p class="start-unlock" id="start-unlock" hidden></p>
-      <p class="pc-tip">PC는 <b>스페이스바</b>로 점프해요</p>
-      <details class="more-fold"><summary>🎁 더 있는 재미 보기 — 결투·방해모드·스킨</summary>
-      <div class="goal-card" id="goal-card">
-        <div class="gc-row"><span class="gc-ico">⚔️</span><span class="gc-tx"><b>100층마다 수호자와 1:1 결투!</b><i>레벨 10까지 · 마지막은 별을 삼킨 마왕</i></span></div>
-        <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>🌪️ 돌풍 · 🧊 미끄럼 · 🪞 거울 모드… 3층 전에 미리 알려 줘요</i></span></div>
-      </div>
-      <button id="btn-levels" class="goal-link" type="button">📊 레벨 안내 — 레벨마다 속도·계단 폭·수호자 한눈에</button>
-      <div class="ux-row" id="ux-row">
-        <button id="btn-skins" class="ux-btn" type="button"><i>🎨</i><b>블록 스킨</b><s id="ux-row-skin">기본</s></button>
-        <button id="btn-skills" class="ux-btn" type="button"><i>⚡</i><b>스킬</b><s id="ux-row-skill">0 / 5</s></button>
-        <button id="btn-backup" class="ux-btn" type="button"><i>📤</i><b>기기 이전</b><s>내보내기</s></button>
-      </div>
-      <p class="fold-note">🪙 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
-      </details>
-      <div class="who" id="who">
-        <form class="who-form" id="who-form" autocomplete="off">
-          <input id="who-input" class="who-input" type="text" maxlength="12" placeholder="내 별명" aria-label="내 별명" enterkeyhint="done" autocapitalize="off" spellcheck="false">
-          <button class="who-go" id="who-go" type="submit">정하기</button>
-        </form>
-        <div class="who-set" id="who-set" hidden>
-          <span class="who-line">🙂 <b id="who-name"></b> 님으로 놀아요</span>
-          <button class="who-chg" id="who-change" type="button">바꾸기</button>
+      <!-- 1) 위 — 작은 이름 한 줄 + 오프닝 아이콘(소리 단추 둘은 오른쪽 고정 줄에 나란히 선다) -->
+      <header class="st-head">
+        <h1 class="title">블록타워 게임</h1>
+        <button id="btn-opening" class="opening-btn" type="button" aria-label="오프닝 영상 다시 보기">🎬</button>
+      </header>
+
+      <!-- 2) 가운데 — 지금 함께 뛰는 친구가 화면의 주인공 -->
+      <div class="st-hero">
+        <div class="char-bar" id="char-bar" role="group" aria-label="함께 뛸 친구">
+          <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" aria-hidden="true"></canvas>
+          <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
+          <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">바꾸기 <em>›</em></button>
         </div>
-        <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
-        <button class="who-guest" id="who-guest" type="button">🙂 손님으로 바로 시작 (순위표에 저장 안 함)</button>
-        <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
+        <div class="demo" id="demo">
+          <canvas class="demo-stage" id="demo-stage" width="600" height="292" aria-hidden="true"></canvas>
+        </div>
+        <p class="demo-cap">블록이 옆에서 와요 → 가운데서 톡! → 폴짝 착지</p>
       </div>
-      <p class="best-line" id="start-best">내 최고 기록 0층</p>
-      <p class="best-line over-chance" id="start-chance" hidden></p>
-      <details class="more-fold"><summary>🏆 순위·시즌 보상 보기</summary>
-      <div class="season" id="season-start">
+
+      <!-- 3) 아래 — 최고 기록 한 줄 · 화면에서 가장 큰 시작 단추 · 조용한 보조 줄 -->
+      <div class="st-foot">
+        <p class="best-line" id="start-best">내 최고 기록 0층</p>
+        <p class="best-line over-chance" id="start-chance" hidden></p>
+        <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 게임 시작</button>
+        <button id="btn-first-top" class="btn-first-top" type="button" hidden>↩ 처음 레벨(1단계·0층)부터 시작</button>
+        <p class="start-unlock" id="start-unlock" hidden></p>
+        <p class="pc-tip">PC는 <b>스페이스바</b>로 점프해요</p>
+
+        <div class="st-quick" role="group" aria-label="더 보기">
+          <button id="btn-levels" class="goal-link" type="button">📊 레벨 안내</button>
+          <button id="btn-skins" class="ux-btn" type="button"><i>🎨</i><b>스킨</b><s id="ux-row-skin">기본</s></button>
+          <button id="btn-skills" class="ux-btn" type="button"><i>⚡</i><b>스킬</b><s id="ux-row-skill">0 / 5</s></button>
+          <button id="btn-backup" class="ux-btn" type="button"><i>📤</i><b>기기 이전</b><s>내보내기</s></button>
+          <button id="btn-live" class="btn btn-live" type="button">🤝 실시간 대결</button>
+        </div>
+
+        <div class="who" id="who">
+          <form class="who-form" id="who-form" autocomplete="off">
+            <input id="who-input" class="who-input" type="text" maxlength="12" placeholder="내 별명" aria-label="내 별명" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+            <button class="who-go" id="who-go" type="submit">정하기</button>
+          </form>
+          <div class="who-set" id="who-set" hidden>
+            <span class="who-line">🙂 <b id="who-name"></b> 님으로 놀아요</span>
+            <button class="who-chg" id="who-change" type="button">바꾸기</button>
+          </div>
+          <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
+          <button class="who-guest" id="who-guest" type="button">🙂 손님으로 바로 시작 (순위표에 저장 안 함)</button>
+          <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
+        </div>
+
+        <div class="st-folds">
+          <details class="more-fold more-fold--goal"><summary>🎁 더 있는 재미</summary>
+          <div class="goal-card" id="goal-card">
+            <div class="gc-row"><span class="gc-ico">⚔️</span><span class="gc-tx"><b>100층마다 수호자와 1:1 결투!</b><i>레벨 10까지 · 마지막은 별을 삼킨 마왕</i></span></div>
+            <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>🌪️ 돌풍 · 🧊 미끄럼 · 🪞 거울 모드… 3층 전에 미리 알려 줘요</i></span></div>
+          </div>
+          <p class="fold-note">🪙 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
+          </details>
+          <details class="more-fold more-fold--rank"><summary>🏆 순위·시즌 보상</summary>
+<div class="season" id="season-start">
         <div class="ss-head"><span class="ss-t">🏁 주간 시즌 <b id="ss-week">이번 주</b></span><span class="ss-left" id="ss-left"></span></div>
         <p class="ss-rank" id="ss-rank">이번 주 내 기록이 아직 없어요</p>
         <p class="ss-reward">주간 TOP 10 보상 🪙 코인 15 · 🧩 스킨 조각 2<br>TOP 3는 🪙 코인 40 · 🧩 스킨 조각 5 (블록 스킨 사는 데 써요)</p>
@@ -2489,7 +2649,9 @@
         <canvas id="bun-cv" aria-label="레벨별 블록 모양 미리보기"></canvas>
         <p class="bp-cap">100층마다 레벨이 오르고, 레벨 끝 계단에서 결투가 기다려요</p>
       </div>
-      </details>
+          </details>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -2784,8 +2946,8 @@
       </div>
     </div>
   </div>
-  <div class="start-bar" id="start-bar">
-    <button id="btn-live" class="btn btn-live" type="button">🤝 친구와 실시간 대결</button>
+  <!-- v52 — 실시간 대결 단추는 메인 화면 보조 줄로 옮겼다. 여기에는 숨은 옛 시작 단추만 남긴다(스크립트가 찾는 ID) -->
+  <div class="start-bar" id="start-bar" hidden>
     <button id="btn-start" class="btn btn-primary" type="button">▶ 바로 시작</button>
   </div>
 
@@ -4159,7 +4321,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return mine > 0 ? ('내 최고 기록 ' + mine + '층') : '아직 내 기록이 없어요';
   }
   function updateBestLines(){
-    if (startBest) startBest.textContent = bestLineText();
+    if (startBest){
+      // v52 — 최고 기록 줄: 숫자만 또렷하게 (이름 등 다른 글자는 태그를 막아 글자 그대로)
+      var bt = bestLineText();
+      startBest.innerHTML = bt.replace(/[&<>"]/g, function(ch){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[ch]; })
+                              .replace(/(\d+)/g, '<b>$1</b>');
+    }
     if (overBest){
       var all = allRecords(), top = all.length ? all[0] : null, mine = myBestFloors();
       var t = (top && top.s > 0) ? ('전체 1위 ' + top.n + ' ' + top.s + '층')
@@ -22570,7 +22737,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function repaintCharThumb(id){
     var cvs = charCanvases[id], C = charById(id);
     if (cvs && C) paintCharThumb(cvs, C);
-    if (cbCv && C && id === charDef().id) paintCharThumb(cbCv, C, 44);   // 첫 화면 캐릭터 줄 그림도 같이
+    if (cbCv && C && id === charDef().id) paintCharThumb(cbCv, C, 200);  // v52 — 첫 화면 큰 친구 그림도 같이(표시 크기는 CSS --hero)
     var demoCv = document.getElementById('demo-char');
     if (demoCv && C && id === charDef().id) paintCharThumb(demoCv, C, 54);   // 시범 그림에도 실제 캐릭터
   }
@@ -22806,7 +22973,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function renderCharBar(pop){
     if (!cbBar) return;
     var C = charDef(), A = ABILITY[C.ab];
-    if (cbCv) paintCharThumb(cbCv, C, 44);
+    if (cbCv) paintCharThumb(cbCv, C, 200);       // v52 — 첫 화면 큰 친구 그림
     var demoCv2 = document.getElementById('demo-char');
     if (demoCv2) paintCharThumb(demoCv2, C, 54);
     if (cbNm) cbNm.textContent = C.name;

@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v53';   // 2026-12-19 v53 — 캐릭터 90명 고유 특기 부여: 41명 새 특기(이름·설명·실제 효과) + 반복 문구 정리 + 📊 자세히 charStats 충돌 수정
+var CACHE = 'block-tower-v54';   // 2026-12-19 v54 — 메인 화면 글씨 한 단계 확대(제목 27 · 이름 23 · 시연 캡션 13 · 최고기록 17/20 · 시작 27 · 보조줄 14 · 별명/접힘 14) + 보조 줄 3+2 배치, 360×640 스크롤 0 유지
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

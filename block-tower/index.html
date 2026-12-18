@@ -2358,14 +2358,14 @@
   /* 1) 위 — 작은 이름 한 줄 + 오프닝 아이콘 (오른쪽 고정 소리 단추 둘과 같은 줄) */
   #panel-start .st-head{
     flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    height:36px;margin-top:calc(12px + env(safe-area-inset-top));
+    height:38px;margin-top:calc(12px + env(safe-area-inset-top));
     padding-right:84px;                /* 고정 소리 단추 둘(36+6+36) + 6px 간격 */
     text-align:left;
   }
-  #panel-start .st-head .title{margin:0;font-size:22px;line-height:1.1;letter-spacing:-.4px;color:var(--ink)}
+  #panel-start .st-head .title{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.5px;color:var(--ink);white-space:nowrap}
   #panel-start .st-head .opening-btn{
     flex:0 0 auto;width:36px;height:36px;min-height:36px;margin:0;padding:0;border-radius:999px;
-    display:grid;place-items:center;font-size:17px;line-height:1;
+    display:grid;place-items:center;font-size:19px;line-height:1;
     font-family:inherit;color:var(--ink);background:var(--pill);
     box-shadow:0 4px 12px rgba(120,90,140,.12);
   }
@@ -2389,77 +2389,82 @@
   }
   #panel-start .char-bar .cb-tx{
     grid-column:1;justify-self:end;
-    display:flex;flex-direction:row;align-items:center;gap:7px;
+    display:flex;flex-direction:row;align-items:center;gap:8px;
     min-width:0;max-width:100%;text-align:left;
   }
-  #panel-start .char-bar .cb-nmline{display:flex;align-items:center;gap:5px;min-width:0}
-  #panel-start .char-bar .cb-tx b{font-size:20px;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #panel-start .char-bar .cb-tx i{font-size:12.5px;font-weight:700;line-height:1.2;color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-start .char-bar .cb-nmline{display:flex;align-items:center;gap:6px;min-width:0}
+  #panel-start .char-bar .cb-tx b{font-size:23px;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-start .char-bar .cb-tx i{font-size:14.5px;font-weight:700;line-height:1.2;color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #panel-start .char-bar .cb-btn{
     grid-column:2;justify-self:start;
-    min-height:32px;padding:0 11px;border-radius:999px;gap:2px;
-    font-size:13px;color:#6d5a9e;
+    min-height:34px;padding:0 12px;border-radius:999px;gap:2px;
+    font-size:15px;color:#6d5a9e;
     background:rgba(255,255,255,.78);
     box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.22), 0 2px 6px rgba(120,90,140,.10);
   }
-  #panel-start .char-bar .cb-btn em{font-size:15px}
+  #panel-start .char-bar .cb-btn em{font-size:17px}
   #panel-start .char-bar .cb-btn:active{transform:none;box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.32);filter:brightness(.97)}
-  #panel-start .evo-badge--mini{padding:3px 8px;font-size:11px}
-  #panel-start .evo-badge--mini .eb-n{font-size:14.5px}
+  #panel-start .evo-badge--mini{padding:4px 9px;font-size:12.5px}
+  #panel-start .evo-badge--mini .eb-n{font-size:16.5px}
 
   /* 작은 시연 — 친구 그림 아래 곁들임 */
   #panel-start .demo{width:clamp(128px, 38vw, 166px);max-width:none;margin:8px auto 0}
   #panel-start .demo .demo-stage{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(150,120,180,.10), 0 4px 12px rgba(120,90,140,.10)}
-  #panel-start .demo-cap{margin:5px 0 0;font-size:11px;font-weight:600;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.3}
+  #panel-start .demo-cap{margin:5px 0 0;font-size:13px;font-weight:600;color:var(--ink-soft);letter-spacing:-.1px;line-height:1.3}
 
   /* 3) 아래 — 기록 한 줄 · 가장 큰 시작 단추 · 조용한 보조 줄 */
   #panel-start .st-foot{flex:0 0 auto;width:100%;display:flex;flex-direction:column;align-items:center}
-  #panel-start .best-line{margin:0 0 8px;font-size:14px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;line-height:1.3}
-  #panel-start .best-line b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;color:var(--ink);margin:0 1px}
-  #panel-start .best-line.over-chance{margin:-4px 0 6px;font-size:11.5px;font-weight:700;color:#b8622f}
-  #panel-start .btn-start-top{width:min(340px,100%);margin:0 auto 10px;padding:17px 0;font-size:24px;line-height:1}
-  #panel-start .btn-first-top{width:min(340px,100%);margin:-4px auto 10px;padding:9px 8px;font-size:13.5px;border-radius:999px}
-  #panel-start .start-unlock{margin:0 auto 2px;max-width:318px;font-size:11.5px;font-weight:600;line-height:1.4;color:var(--ink-soft)}
-  #panel-start .pc-tip{display:none;margin:2px 0 0;font-size:11.5px}
+  #panel-start .best-line{margin:0 0 8px;font-size:17px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px;line-height:1.3}
+  #panel-start .best-line b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:20px;color:var(--ink);margin:0 1px}
+  #panel-start .best-line.over-chance{margin:-4px 0 6px;font-size:13.5px;font-weight:700;color:#b8622f}
+  #panel-start .btn-start-top{width:min(340px,100%);margin:0 auto 10px;padding:17px 0;font-size:27px;line-height:1}
+  #panel-start .btn-first-top{width:min(340px,100%);margin:-4px auto 10px;padding:10px 8px;font-size:15.5px;border-radius:999px}
+  #panel-start .start-unlock{margin:0 auto 2px;max-width:336px;font-size:14px;font-weight:600;line-height:1.4;color:var(--ink-soft)}
+  #panel-start .pc-tip{display:none;margin:2px 0 0;font-size:14px}
   @media (hover:hover) and (pointer:fine){ #panel-start .pc-tip{display:block} }
 
   /* 조용한 보조 줄 — 작은 글씨 단추 다섯 (레벨 안내·스킨·스킬·기기 이전·실시간 대결) */
-  #panel-start .st-quick{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin:9px 0 0;max-width:100%}
+  #panel-start .st-quick{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0;margin:8px 0 0;max-width:100%}
   #panel-start .st-quick > *,
   #panel-start .st-quick .goal-link,
   #panel-start .st-quick .ux-btn{
-    flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;gap:3px;width:auto;min-height:0;
-    margin:0;padding:9px 4px;border:0;border-radius:999px;
+    flex:0 0 auto;display:inline-flex;flex-direction:row;align-items:center;gap:4px;width:auto;min-height:0;
+    margin:0;padding:7px 6px;border:0;border-radius:999px;
     background:none;box-shadow:none;cursor:pointer;text-decoration:none;
-    font-family:Pretendard,system-ui,sans-serif;font-size:11.5px;font-weight:700;letter-spacing:-.2px;
+    font-family:Pretendard,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:-.2px;
     color:var(--ink-soft);line-height:1.15;white-space:nowrap;
   }
   #panel-start .st-quick > *:active{background:rgba(140,120,165,.12);transform:none}
   #panel-start .st-quick .goal-link{color:var(--ink-soft)}
-  #panel-start .st-quick i{font-style:normal;font-size:12.5px;line-height:1}
-  #panel-start .st-quick b{font-size:11.5px;font-weight:700}
+  #panel-start .st-quick i{font-style:normal;font-size:15px;line-height:1}
+  #panel-start .st-quick b{font-size:14px;font-weight:700}
   #panel-start .st-quick s{display:none}
   #panel-start .st-quick .btn-live{
-    flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;width:auto;
-    margin:0;padding:9px 4px;border-radius:999px;letter-spacing:-.2px;
-    font-family:Pretendard,system-ui,sans-serif;font-weight:700;font-size:11.5px;line-height:1.15;
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;width:auto;
+    margin:0;padding:7px 6px;border-radius:999px;letter-spacing:-.2px;
+    font-family:Pretendard,system-ui,sans-serif;font-weight:700;font-size:14px;line-height:1.15;
     color:var(--ink-soft);background:none;box-shadow:none;transform:none;
   }
   #panel-start .st-quick .btn-live:active{background:rgba(140,120,165,.12);box-shadow:none;transform:none}
+  /* 좁은 화면(폰) — 보조 줄 다섯 개를 3+2로 고르게 두 줄 배치 (가운데 빈 칸은 줄바꿈용) */
+  #panel-start .st-quick .st-quick-br{display:none}
+  @media (max-width:479px){
+    #panel-start .st-quick .st-quick-br{display:block;flex:0 0 100%;height:0;margin:0;padding:0;pointer-events:none}
+  }
 
   /* 별명 — 조용한 한 줄 (이름을 정하거나 바꿀 때만 입력 칸이 펼쳐진다) */
   #panel-start .who{width:100%;max-width:340px;margin:4px auto 0;padding:0;background:none;box-shadow:none}
-  #panel-start .who-set{justify-content:center;gap:6px;padding:0}
-  #panel-start .who-line{font-size:12.5px;font-weight:600;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #panel-start .who-line b{font-size:14.5px;margin:0 2px}
-  #panel-start .who-chg{padding:5px 10px;font-size:12px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.2)}
+  #panel-start .who-set{justify-content:center;gap:7px;padding:0}
+  #panel-start .who-line{font-size:14.5px;font-weight:600;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #panel-start .who-line b{font-size:17px;margin:0 2px}
+  #panel-start .who-chg{padding:6px 12px;font-size:14px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.2)}
   #panel-start .who-form{gap:6px}
-  #panel-start .who-input{padding:10px 12px;font-size:16px;border-radius:12px}
-  #panel-start .who-input::placeholder{font-size:14px}
-  #panel-start .who-go{padding:10px 14px;font-size:15px;border-radius:12px}
-  #panel-start .who-tip{margin:5px 0 0;font-size:11.5px;text-align:center}
-  #panel-start .who-guest{margin:6px 0 0;padding:8px 10px;font-size:12px;border-radius:12px}
-  #panel-start .who-msg{margin:5px 0 0;font-size:12px;text-align:center}
+  #panel-start .who-input{padding:10px 12px;font-size:18px;border-radius:12px}
+  #panel-start .who-input::placeholder{font-size:16px}
+  #panel-start .who-go{padding:10px 14px;font-size:17px;border-radius:12px}
+  #panel-start .who-tip{margin:5px 0 0;font-size:13.5px;text-align:center}
+  #panel-start .who-guest{margin:6px 0 0;padding:9px 10px;font-size:14px;border-radius:12px}
+  #panel-start .who-msg{margin:5px 0 0;font-size:14px;text-align:center}
 
   /* 접힘 두 개 — 평소엔 한 줄짜리 작은 글씨, 열면 그 내용이 그대로 펼쳐진다 */
   #panel-start .st-folds{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 2px;width:100%;margin:4px 0 0}
@@ -2467,27 +2472,37 @@
   #panel-start .st-folds .more-fold[open]{flex:1 1 100%;text-align:left}
   #panel-start .st-folds .more-fold>summary{
     display:block;cursor:pointer;list-style:none;text-align:center;white-space:nowrap;
-    font-family:Pretendard,system-ui,sans-serif;font-size:12px;font-weight:700;letter-spacing:-.2px;line-height:1.15;
-    color:var(--ink-soft);background:none;border:0;border-radius:999px;padding:8px 10px;
+    font-family:Pretendard,system-ui,sans-serif;font-size:14px;font-weight:700;letter-spacing:-.2px;line-height:1.15;
+    color:var(--ink-soft);background:none;border:0;border-radius:999px;padding:9px 12px;
   }
   #panel-start .st-folds .more-fold>summary::-webkit-details-marker{display:none}
-  #panel-start .st-folds .more-fold>summary::before{content:'▾ ';font-size:9px;opacity:.75}
+  #panel-start .st-folds .more-fold>summary::before{content:'▾ ';font-size:11px;opacity:.75}
   #panel-start .st-folds .more-fold[open]>summary{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(150,120,180,.22);color:var(--ink)}
   #panel-start .st-folds .more-fold[open]>summary::before{content:'▴ '}
   #panel-start .st-folds .more-fold[open]>summary{margin-bottom:8px}
 
   /* 짧은 화면(360×640 등) — 한 화면에 여유 있게 들어오도록 한 단계 더 조인다 */
   @media (max-height:680px){
-    #panel-start .panel-inner{--hero:clamp(112px, min(20vh, 42vw), 168px)}
-    #panel-start .demo{width:clamp(116px, 33vw, 146px);margin-top:6px}
-    #panel-start .demo-cap{font-size:10.5px;margin-top:4px}
-    #panel-start .best-line{margin-bottom:6px}
-    #panel-start .btn-start-top{padding:15px 0;margin-bottom:8px}
-    #panel-start .start-unlock{font-size:11px;line-height:1.35}
-    #panel-start .st-quick{margin-top:5px}
+    #panel-start .panel-inner{--hero:clamp(104px, min(17vh, 40vw), 168px);padding-bottom:calc(6px + var(--safe-b))}
+    #panel-start .st-head{height:36px}
+    #panel-start .st-head .title{font-size:26px}
+    #panel-start .demo{width:clamp(98px, 28vw, 146px);margin-top:4px}
+    #panel-start .demo-cap{font-size:13px;margin-top:3px}
+    #panel-start .best-line{margin-bottom:5px}
+    #panel-start .btn-start-top{padding:13px 0;margin-bottom:7px}
+    #panel-start .start-unlock{font-size:13px;line-height:1.35}
+    #panel-start .st-quick{margin-top:4px}
+    #panel-start .st-quick > *,
+    #panel-start .st-quick .goal-link,
+    #panel-start .st-quick .ux-btn,
+    #panel-start .st-quick .btn-live{padding:6px 5px}
     #panel-start .who{margin-top:2px}
+    #panel-start .who-input{padding:8px 12px}
+    #panel-start .who-go{padding:8px 14px}
+    #panel-start .who-tip{margin-top:4px}
+    #panel-start .who-guest{padding:7px 10px}
     #panel-start .st-folds{margin-top:2px}
-    #panel-start .st-folds .more-fold>summary{padding:7px 10px}
+    #panel-start .st-folds .more-fold>summary{padding:6px 12px}
     #panel-start .st-folds .more-fold[open]>summary{margin-bottom:6px}
   }
 
@@ -2620,6 +2635,7 @@
           <button id="btn-levels" class="goal-link" type="button">📊 레벨 안내</button>
           <button id="btn-skins" class="ux-btn" type="button"><i>🎨</i><b>스킨</b><s id="ux-row-skin">기본</s></button>
           <button id="btn-skills" class="ux-btn" type="button"><i>⚡</i><b>스킬</b><s id="ux-row-skill">0 / 5</s></button>
+          <span class="st-quick-br" aria-hidden="true"></span>
           <button id="btn-backup" class="ux-btn" type="button"><i>📤</i><b>기기 이전</b><s>내보내기</s></button>
           <button id="btn-live" class="btn btn-live" type="button">🤝 실시간 대결</button>
         </div>

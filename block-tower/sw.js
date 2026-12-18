@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v25';   // 2026-12-18 v25 — 캐릭터 선택 잠금: READY_CHARS(지금은 찐빵 bun만)에 없는 캐릭터는 '🔒 준비 중'으로 잠금 · 잠긴 카드 탭 시 짧은 안내 토스트만(선택 불가) · 저장값이 잠긴 캐릭터면 찐빵으로 자동 대체 · 예주 이름 예외(모든 캐릭터 선택·📊 자세히 전 단계) · 잠금 사유 ready/locked 구분(출시 때 비밀 친구 유료 해금 대비)
+var CACHE = 'block-tower-v26';   // 2026-12-18 v26 — 솜뭉치 정령(mochi) 개편: 이름·Lv.1~10 새 진화 그림 10장(고정 몸통 비율)·산타모자 제외·단계별 능력치/막대 연동·mochi 전용 누적 코인 해금 문턱·READY_CHARS=['bun','mochi'] 잠금 해제
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

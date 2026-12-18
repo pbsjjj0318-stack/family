@@ -594,7 +594,7 @@
     box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.13);
     transition:background .15s ease, transform .12s ease, box-shadow .15s ease;
   }
-  .char .char-cv{display:block;pointer-events:none;width:100% !important;height:auto !important;max-width:66px;aspect-ratio:1/1;margin:0 auto}
+  .char .char-cv{display:block;pointer-events:none;width:100% !important;height:auto !important;max-width:78px;aspect-ratio:1/1;margin:0 auto}
   .char .nm{line-height:1.15;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   /* 고르기 단추 아래 한 줄 — 그 친구의 특기(아이콘+이름) 또는 잠금 진행도 */
   .char .ab-badge{
@@ -639,7 +639,7 @@
     .char.is-on .ab-badge{color:#ffa8c3}
     .char.is-locked .ab-badge{color:rgba(215,205,235,.5)}
   }
-  @media (max-width:344px){ .char{font-size:11.5px} .char .char-cv{max-width:60px} .char .ab-badge{font-size:8.8px;letter-spacing:-.4px} }
+  @media (max-width:344px){ .char{font-size:11.5px} .char .char-cv{max-width:68px} .char .ab-badge{font-size:8.8px;letter-spacing:-.4px} }
   /* 아직 못 여는 친구 — 잠금 표시 */
   .char.is-locked{background:rgba(255,255,255,.24);cursor:default;opacity:.9}
   .char.is-locked .char-cv{filter:grayscale(.9);opacity:.42}
@@ -1262,7 +1262,7 @@
     flex:none;width:auto;min-width:0;min-height:100px;padding:8px 2px 7px;border-radius:16px;
     position:relative;gap:1px;
   }
-  #char-pick .char .char-cv{max-width:60px}
+  #char-pick .char .char-cv{max-width:76px}
   #char-pick .char .nm{font-size:12px}
   #char-pick .char .ab-badge{font-size:9px}
   #char-pick .char.is-on{box-shadow:inset 0 0 0 2px rgba(255,150,185,.8), 0 6px 14px rgba(220,120,160,.22)}
@@ -1284,7 +1284,7 @@
   @media (max-width:359px){ #char-pick .chars{grid-template-columns:repeat(3,1fr)} .cp-btns .btn{font-size:15px} }
   @media (max-height:680px){
     #char-pick .char{min-height:88px;padding:6px 2px 5px}
-    #char-pick .char .char-cv{max-width:50px}
+    #char-pick .char .char-cv{max-width:64px}
     .cp-title{font-size:18px}
   }
 
@@ -13756,8 +13756,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { y: f.y + (a.dy || 0) + hy, w: f.w * (a.wm || 1), r: f.r || 0 };
   }
   // 모자를 쓴 키(로컬 단위) — 고르기 단추가 모자 끝까지 들어오게 위 여유를 잡는 데 쓴다
+  // v45 — 개편 캐릭터(READY_CHARS)는 새 진화 그림만 쓴다: 산타모자·옛 code 파츠·결투 사지 금지.
+  // 예전엔 id를 일일이 나열해 새 캐릭터가 빠지면 모자가 씌워졌다 — 목록 하나로 판정한다.
+  function isEvoChar(C){ return !!C && typeof READY_CHARS !== 'undefined' && READY_CHARS.indexOf(C.id) >= 0; }
   function hatTopUnit(C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
+    if (isEvoChar(C)) return 142;   // 개편 캐릭터는 계절·산타 모자를 씌우지 않는다
     var hid = hatNow();
     if (!hid) return 142;
     var fit = hatFit(C, hid), im = hatImgs[hid];
@@ -13765,7 +13768,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return Math.max(142, -(fit.y - fit.w * ratio) + 6);
   }
   function drawHat(g, wig, C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
+    if (isEvoChar(C)) return;   // 개편 캐릭터 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다
     var hid = hatNow(), im = hid ? hatImgs[hid] : null;
     if (!im) return;                      // 아직 안 읽었거나 못 읽으면 모자 없이 그린다
     var fit = hatFit(C, hid);
@@ -15357,7 +15360,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 그 단계의 파츠를 뒤(back) 또는 앞(front) 층에 그린다
   function drawEvoArts(g, C, tier, layer){
     if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
-    if (evoArtAt(C, tier)) return;                      // 찐빵·솜뭉치 정령 — 새 진화 그림 위에 옛 code 파츠를 겹쳐 그리지 않는다
+    if (isEvoChar(C)) return;                      // 개편 캐릭터 — 새 진화 그림 위에 옛 code 파츠를 겹쳐 그리지 않는다(그림 로딩 전에도)
     var list = evoPartsOf(C, tier), pal = evoDef(C).pal, i, p, def, q;
     // 왕관류가 나오면 그 전의 모자(셰프·마법사·탐험·대장·투구·깃털)는 벗고, 왕관은 마지막 하나만 쓴다
     var hasCrown = false, lastCrown = -1;
@@ -15918,7 +15921,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ================= 뒤에 그리는 옷 — 소매·망토 ================= */
   function evoGarmentBack(g, C, tier, col){
     if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
-    if (evoArtAt(C, tier)) return;                      // 찐빵·솜뭉치 정령 — 새 진화 그림을 그리면 코드로 그리는 옷은 끈다
+    if (isEvoChar(C)) return;                      // 개편 캐릭터 — 새 진화 그림을 그리면 코드로 그리는 옷은 끈다(그림 로딩 전에도)
     var s = wearOf(C, tier), f = wearGeo(C), t = Math.max(1, tier || 1);
     var w = f.w, i;
     // ---- 망토 ----
@@ -15997,7 +16000,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ================= 몸 위에 그리는 옷 — 몸통·깃·허리띠 ================= */
   function evoGarmentFront(g, C, tier, col){
     if (C && C.secret && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id]) return; // 전신 그림은 형체만 — 130 기준 옷·장식이 발목에 붙지 않게
-    if (evoArtAt(C, tier)) return;                      // 찐빵·솜뭉치 정령 — 새 진화 그림을 그리면 코드로 그리는 옷은 끈다
+    if (isEvoChar(C)) return;                      // 개편 캐릭터 — 새 진화 그림을 그리면 코드로 그리는 옷은 끈다(그림 로딩 전에도)
     var s = wearOf(C, tier), f = wearGeo(C);
     var cut = s.cut || 'none', t = Math.max(1, tier || 1), w = f.w, i;
     if (cut === 'none'){
@@ -20185,7 +20188,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 진화 Lv.1~10 — 고른 단계(칩)의 한 줄 효과 + 수치
     if (csPerk){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan'){
+      if (isEvoChar(C)){
         var bp = evoPerkOf(C, showTier);
         csPerk.hidden = false;
         csPerk.innerHTML = '<b>Lv.' + showTier + ' ' + bp.name + '</b>' + bp.eff
@@ -20196,7 +20199,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 — 고른 단계의 '시작 단계 해금 조건'(최고 층수 도달 또는 누적 코인 — 캐릭터마다 문턱)
     if (csUnlock){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan'){
+      if (isEvoChar(C)){
         var uLv = showTier;
         if (uLv <= 1){
           csUnlock.hidden = false;
@@ -20215,7 +20218,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 능력치 막대
     if (csStats){
       var rows = charStats(C, showTier), hh = '';
-      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan') ? ' bun' : '');
+      csStats.className = 'cs-stats' + (isEvoChar(C) ? ' bun' : '');
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
         hh += '<div class="cs-stat' + ((r.up || r.hot) ? ' up' : '') + '" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
@@ -20330,9 +20333,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {}, dino: {}, shark: {}, ninja: {}, pirate: {}, firetruck: {}, ballerina: {}, mermaid: {}, flowerfairy: {}, cupcake: {}, swan: {}, blackknight: {}, cyberboy: {}, soccer: {}, skater: {}, dragonrider: {}, idol: {}, magicalgirl: {}, barista: {}, photographer: {}, sakuramiko: {}, streamer: {}, hiphop: {}, sneakerhead: {}, webtoon: {}, esports: {}, cafeboss: {}, traveltuber: {}, trainer: {}, developer: {}, bandvocal: {}, coffeemaster: {}, camper: {}, director: {}, chef: {}, cyclist: {}, fisher: {}, golfer: {}, hiker: {}, carpenter: {}, busdriver: {}, farmer: {}, calligrapher: {}, baduk: {}, trot: {}, hanbokmaster: {} };     // 캐릭터 id → { 단계(1~10): Image }
   function loadEvoSprites(){
     var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster'];
-    for (var ci = 0; ci < ids.length; ci++){
+    // v45 — Lv.1을 먼저 다 읽어 선택 화면이 빨리 제 그림으로 차게 하고, 나머지 단계는 뒤에 읽는다
+    var order = [];
+    for (var oi = 0; oi < ids.length; oi++) order.push([ids[oi], 1]);
+    for (var oj = 2; oj <= 10; oj++) for (var ok = 0; ok < ids.length; ok++) order.push([ids[ok], oj]);
+    for (var ci = 0; ci < order.length; ci++){
       (function(cid){
-        for (var bi = 1; bi <= 10; bi++){
+        for (var bi = order[ci][1]; bi <= order[ci][1]; bi++){
           (function(k){
             var im = new Image();
             im._evoArt = true;
@@ -20345,7 +20352,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             im.src = 'secret/' + cid + '_lv' + k + '.png?v=19';
           })(bi);
         }
-      })(ids[ci]);
+      })(order[ci][0]);
     }
   }
   function loadBunEvoSprites(){ loadEvoSprites(); }   // 옛 이름 호환
@@ -20353,7 +20360,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!C || tier == null) return null;
     var set = EVO_SPR[C.id];
     if (!set) return null;
-    return set[Math.max(1, Math.min(10, Math.floor(tier)))] || null;
+    var t = Math.max(1, Math.min(10, Math.floor(tier)));
+    if (set[t]) return set[t];
+    // v45 — 그 단계 그림이 아직 안 읽혔으면 같은 친구의 다른 단계 그림을 쓴다.
+    // 예전 동물 그림으로 대체하면 선택한 친구와 그림이 어긋나 보인다.
+    for (var d = 1; d < 10; d++){
+      if (set[t - d]) return set[t - d];
+      if (set[t + d]) return set[t + d];
+    }
+    return null;
   }
   function bunEvoAt(C, tier){ return evoArtAt(C, tier); }   // 옛 이름 호환
   /* ---------------- 비밀 캐릭터 — 살아 있는 그림 ----------------
@@ -21011,13 +21026,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawUpgBack(ctx, U, C);
     evoGarmentBack(ctx, C, U.tier, cq);         // 단계마다 새로 입는 옷 — 몸 뒤
     drawEvoArts(ctx, C, U.tier, 'back');        // 그 친구만의 진화 파츠 — 몸 뒤
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby' && C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost' && C.id !== 'dino' && C.id !== 'shark' && C.id !== 'ninja' && C.id !== 'pirate' && C.id !== 'firetruck' && C.id !== 'ballerina' && C.id !== 'mermaid' && C.id !== 'flowerfairy' && C.id !== 'cupcake' && C.id !== 'swan') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
+    if (heroR && !isEvoChar(C)) drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
     if (!S.rigOnly){
       // 비밀 캐릭터 — 뛸 때·특기 터질 때 자세가 달라진다
       liveMode = (S.abGlow && S.abGlow.t > 0) ? 'ab' : ((pet.arc || 0) > S.BH * 0.35 ? 'jump' : 'idle');
       try { paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1, U.tier); } finally { liveMode = 'idle'; }
     }
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby' && C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost' && C.id !== 'dino' && C.id !== 'shark' && C.id !== 'ninja' && C.id !== 'pirate' && C.id !== 'firetruck' && C.id !== 'ballerina' && C.id !== 'mermaid' && C.id !== 'flowerfairy' && C.id !== 'cupcake' && C.id !== 'swan') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
+    if (heroR && !isEvoChar(C)) drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
     if (!C.secret) drawHat(ctx, wig, C);   // 비밀 캐릭터·찐빵은 산타모 없이(drawHat 안에서 찐빵 제외)
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
     evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
@@ -21050,7 +21065,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   // 고른 친구를 지금 좌표계(발밑 y=0, 키 130)에 그린다 — 게임 화면과 고르기 단추가 같이 쓴다
   function paintPetBase(g, C, wig, eh, tier){
-    var bevo = evoArtAt(C, tier || upgTier(upgLevelNow(), C));   // 찐빵·솜뭉치 정령 — 진화 단계 그림(secret/<id>_lvN.png)
+    var bevo = evoArtAt(C, tier || upgTier(upgLevelNow(), C));   // 개편 캐릭터 — 진화 단계 그림(secret/<id>_lvN.png)
+    if (isEvoChar(C) && !bevo){
+      // v45 — 그림이 아직 안 읽혔으면 예전 동물 그림 대신 옅은 자리 표시만 그린다(선택 친구와 그림 어긋남 방지)
+      g.save(); g.fillStyle = 'rgba(150,130,180,.18)';
+      g.beginPath(); g.ellipse(0, -55, 34, 55, 0, 0, Math.PI * 2); g.fill(); g.restore();
+      return;
+    }
     var spr = bevo || spriteOf(C);
     if (C.form === 'kong' && !spr) return drawKongPet(g, C, eh);   // 콩이 — 보스 그림 없을 때만
     if (spr){
@@ -22273,7 +22294,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintCharThumb(cvs, C, px){
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = px || 66, h = (!px && C.secret) ? Math.round(w * 1.5) : w;   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
+    var w = px || 78, h = (!px && C.secret) ? Math.round(w * 1.5) : w;   // v45 — 카드 안에서 본체가 크게 보이게   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
     cvs.width  = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
     cvs.style.width  = w + 'px';
@@ -22284,7 +22305,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     g.save();
-    var s = h / (C.secret ? 288 : Math.max(hatTopUnit(C), 155));   // v35 — 썸네일도 일정 크기, 장식이 잘리지 않게 여유   // 비밀 캐릭터 전신(238×여백보정)이 머리까지 안 잘리게
+    var s = h / (C.secret ? 288 : Math.max(hatTopUnit(C), 142));   // v35 — 썸네일도 일정 크기, 장식이 잘리지 않게 여유   // 비밀 캐릭터 전신(238×여백보정)이 머리까지 안 잘리게
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     liveMode = 'card';
@@ -22346,7 +22367,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!C) continue;
       var info = charLockInfo(C);
       var lock = info.locked;
-      var wip = !allOpen && !charReady(C);
+      var wip = !allOpen && !C.secret && !charReady(C);   // v45 — 비밀 친구는 '준비 중'이 아니다
       var hidden = charSecretHidden(C);
       var A = ABILITY[C.ab];
       if (wip) wipCount++;
@@ -22405,7 +22426,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         charBox.appendChild(charSection('🔒 비밀 친구', '조건을 채우면 열려요 · 기본과는 다른 특기가 있어요', true));
       } else if (!C.secret && !baseHeadDone){
         baseHeadDone = true;
-        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 69명', false));
+        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 ' + READY_CHARS.length + '명', false));
       }
       var b = document.createElement('button');
       b.className = 'char' + (C.secret ? ' is-secret' : '');
@@ -22503,14 +22524,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (cpLead){
       var lead = '톡 누르면 <b>바로</b> 그 친구로 바뀌어요 — 지금은 <b>' + C.name + '</b>';
       if (!isAllCharsOpen()){
-        var wipN = 0, secN = 0;
+        var wipN = 0, condN = 0, secN = 0;
         for (var li = 0; li < CHARS.length; li++){
           var info = charLockInfo(CHARS[li]);
           if (!info.locked) continue;
-          if (info.reason === 'ready') wipN++; else secN++;
+          if (info.reason === 'ready') wipN++;
+          else if (info.reason === 'cond') condN++;
+          else secN++;
         }
         if (wipN) lead += ' · 🔒 ' + wipN + '명은 준비 중이에요';
-        if (secN) lead += ' · 🔒 ' + secN + '명은 조건을 채우면 열려요';
+        if (condN) lead += ' · 🔒 ' + condN + '명은 특수 조건을 채우면 활성화돼요';
+        if (secN) lead += ' · 🔒 비밀 친구 ' + secN + '명은 조건을 채우면 열려요';
       }
       cpLead.innerHTML = lead;
     }
@@ -25837,10 +25861,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                wearName: wearName(C, t), cut: wearOf(C, t).cut, collar: wearOf(C, t).collar,
                cape: wearOf(C, t).cape, pattern: wearOf(C, t).pat,
                parts: evoPartsOf(C, t).length, stages: evoDef(C).stages.length,
-               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan') ? evoPerkLine(C, t) : '' };
+               perk: isEvoChar(C) ? evoPerkLine(C, t) : '' };
     },
     bunSprites: function(id){ var set = EVO_SPR[id || 'bun'] || {}; var o = {}; for (var k in set){ var im = set[k]; o[k] = im ? (im.naturalWidth + 'x' + im.naturalHeight) : 'none'; } return o; },
-    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan')) }; },
+    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && isEvoChar(C)) }; },
     bunCoinTest: function(base){ var got = bunCoinGain(base == null ? 1 : base); var before = coinTotal; coinAdd(got); return { got: got, before: before, after: coinTotal, carry: +(S.bunCoinCarry || 0).toFixed(3) }; },
     stageUnlock: function(){ return { char: charDef().id, coinTotal: coinTotal, coinEarned: coinEarned, coinUnlockLevel: coinUnlockLevel(),
       unlock: loadUnlockLevel(), stored: storedUnlockLevel(), floorStored: storedFloorUnlockLevel(), start: loadStartLevel(),

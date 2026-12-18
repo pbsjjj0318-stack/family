@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v50';   // 2026-12-18 v50 — 활성화 조건 난이도를 특기 강함 등급에 맞춤(강한 친구일수록 까다롭게, 이미 열린 친구는 openMap으로 유지)
+var CACHE = 'block-tower-v51';   // 2026-12-19 v51 — 메인 화면 글씨 한 단계 키움, 처음이라면 놀이 방법 카드 제거(일시정지 놀이 방법은 유지)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

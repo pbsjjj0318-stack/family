@@ -2266,6 +2266,77 @@
     .evo-badge .eb-nm{color:#f3d9b5}
     .evo-badge .eb-go{color:#e2b377}
   }
+
+  /* ===== v51 메인 화면 글씨 한 단계 키움 — 시작 패널·하단 대결 줄만, 플레이 HUD는 그대로 ===== */
+  #panel-start .demo-cap{font-size:15.5px}
+  #panel-start .title{font-size:42px}
+  #panel-start .sub--big{font-size:29px}
+  #panel-start .opening-btn{font-size:14.5px;padding:8px 15px 9px}
+  #panel-start .char-bar{gap:7px}
+  #panel-start .char-bar .cb-tx b{font-size:18px}
+  #panel-start .char-bar .cb-tx i{font-size:13px}
+  #panel-start .char-bar .cb-btn{font-size:16.5px;padding:0 11px}
+  #panel-start .char-bar .cb-btn em{font-size:19px}
+  #panel-start .evo-badge--mini{font-size:12px;padding:4px 8px}
+  #panel-start .evo-badge--mini .eb-n{font-size:16.5px}
+  #panel-start .btn-start-top{font-size:24px;padding:18px 0}
+  #panel-start .btn-first-top{font-size:17px;padding:12px 6px}
+  #panel-start .start-unlock{font-size:13.5px;max-width:320px}
+  #panel-start .pc-tip{font-size:14.5px}
+  #panel-start .more-fold>summary{font-size:16.5px;padding:12px 16px;line-height:1.35}
+  #panel-start .gc-ico{font-size:17px}
+  #panel-start .gc-tx b{font-size:14.5px}
+  #panel-start .gc-tx i{font-size:12.5px}
+  #panel-start .goal-link{font-size:13.5px}
+  #panel-start .ux-btn i{font-size:18px}
+  #panel-start .ux-btn b{font-size:13px}
+  #panel-start .ux-btn s{font-size:11px}
+  #panel-start .fold-note{font-size:15px}
+  #panel-start .who-input{font-size:18px}
+  #panel-start .who-input::placeholder{font-size:16px}
+  #panel-start .who-go{font-size:18.5px}
+  #panel-start .who-line{font-size:15.5px}
+  #panel-start .who-line b{font-size:19.5px}
+  #panel-start .who-chg{font-size:14.5px;padding:7px 13px}
+  #panel-start .who-tip{font-size:14px}
+  #panel-start .who-guest{font-size:15px}
+  #panel-start .who-msg{font-size:15px}
+  #panel-start .best-line{font-size:16.5px}
+  #panel-start .ss-t{font-size:16.5px}
+  #panel-start .ss-left{font-size:12px}
+  #panel-start .ss-rank{font-size:14px}
+  #panel-start .ss-rank b{font-size:16.5px}
+  #panel-start .ss-reward{font-size:11.5px;line-height:1.45}
+  #panel-start .ss-claim{font-size:16px;padding:11px 8px}
+  #panel-start .board-head .bh-t{font-size:18.5px}
+  #panel-start .board-head .bh-s{font-size:13.5px}
+  #panel-start .board-row{font-size:15px}
+  #panel-start .board-rank{font-size:16px}
+  #panel-start .board-tag{font-size:11px}
+  #panel-start .board-sc{font-size:17.5px}
+  #panel-start .board-dt{font-size:12.5px}
+  #panel-start .board-empty{font-size:15px}
+  #panel-start .board-me{font-size:14px}
+  #panel-start .board-me b{font-size:16px}
+  #panel-start .board-note{font-size:12px}
+  #panel-start .bun-peek .bp-cap{font-size:14.5px}
+  .start-bar .btn{font-size:clamp(15.5px, 4.6vw, 20.5px)}
+  .start-bar .btn-primary{font-size:clamp(17px, 5.2vw, 23px)}
+  @media (max-width:359px){
+    .start-bar .btn{font-size:21px}
+    .start-bar .btn-primary{font-size:24px}
+  }
+  @media (max-width:344px){
+    #panel-start .char-bar .cb-btn{padding:0 9px;font-size:15px}
+    #panel-start .char-bar .cb-tx b{font-size:16.5px}
+  }
+  @media (max-height:720px){
+    #panel-start .title{font-size:34px}
+    #panel-start .sub--big{font-size:25px}
+  }
+  @media (max-height:620px){
+    #panel-start .title{font-size:35px}
+  }
 </style>
 </head>
 <body>
@@ -2372,11 +2443,6 @@
       <button id="btn-first-top" class="btn-first-top" type="button" hidden>↩ 처음 레벨(1단계·0층)부터 시작</button>
       <p class="start-unlock" id="start-unlock" hidden></p>
       <p class="pc-tip">PC는 <b>스페이스바</b>로 점프해요</p>
-      <button id="btn-howto" class="howto" type="button">
-        <span class="howto-ico">🎬</span>
-        <span class="howto-tx"><b>처음이라면 — 놀이 방법</b><i>움직이는 그림으로 10초면 충분해요</i></span>
-        <span class="howto-go">보기</span>
-      </button>
       <details class="more-fold"><summary>🎁 더 있는 재미 보기 — 결투·방해모드·스킨</summary>
       <div class="goal-card" id="goal-card">
         <div class="gc-row"><span class="gc-ico">⚔️</span><span class="gc-tx"><b>100층마다 수호자와 1:1 결투!</b><i>레벨 10까지 · 마지막은 별을 삼킨 마왕</i></span></div>
@@ -23599,7 +23665,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* 시작·일시정지 카드의 단추 연결 */
   (function(){
     function on(el, fn){ if (el) el.addEventListener('click', function(e){ e.stopPropagation(); e.preventDefault(); fn(); }); }
-    on(document.getElementById('btn-howto'), tutOpen);
     on(document.getElementById('pause-howto'), tutOpen);
     on(document.getElementById('tut-close'), function(){ tutClose(); });
     on(document.getElementById('tut-again'), function(){ tutStart = 0; tutStep = -1; });

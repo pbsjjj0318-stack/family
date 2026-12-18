@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v19';   // 2026-12-18 v19 — 찐빵 진화 Lv.1~10 그림 10장 교체 + 단계 효과/한 줄 표기
+var CACHE = 'block-tower-v20';   // 2026-12-18 v20 — 시작 화면 안내 문구 겹침 수정(다음 시작 단계 ↔ PC 스페이스바 안내)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

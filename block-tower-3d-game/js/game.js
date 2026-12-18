@@ -649,7 +649,7 @@ function tick() {
   key.target.updateMatrixWorld();
 
   /* 카메라 */
-  _camWant.set(top.x * 0.5, topY + 0.78, 0);
+  _camWant.set(top.x, topY + 0.78, 0);
   camTarget.lerp(_camWant, 1 - Math.pow(0.0025, dt));
   camera.position.copy(camTarget).add(_camPos);
   camera.lookAt(camTarget);

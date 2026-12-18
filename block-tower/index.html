@@ -1332,10 +1332,14 @@
   .cs-wear .reset.tf{background:linear-gradient(180deg,#ffd68a,#f0b45e);color:#6b4410;box-shadow:0 1px 0 rgba(160,110,40,.35)}
   .cs-wear .reset{font:800 10.5px Pretendard,sans-serif;color:#a14f86;background:rgba(255,176,203,.26);border:0;border-radius:8px;padding:3px 7px;cursor:pointer;font-family:inherit}
   .cs-stat{display:grid;grid-template-columns:74px 1fr 60px;gap:7px;align-items:center;margin:0 0 5px}
+  .cs-stats.bun .cs-stat{grid-template-columns:74px 1fr 80px}
   .cs-stat .lb{font-size:12.5px;font-weight:800;color:var(--ink-soft);letter-spacing:-.3px}
   .cs-stat .bar{height:8px;border-radius:999px;background:rgba(140,120,170,.16);overflow:hidden}
   .cs-stat .bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#ffb0cb,#a97fe0)}
-  .cs-stat .vl{font-size:12.5px;font-weight:800;color:var(--ink);text-align:right}
+  .cs-stat .vl{font-size:12.5px;font-weight:800;color:var(--ink);text-align:right;white-space:nowrap}
+  .cs-stat .vl i.up{font-style:normal;display:inline-block;margin-left:3px;font-size:9.5px;font-weight:800;color:#b4661a;background:rgba(255,196,90,.32);border-radius:999px;padding:1px 4px;letter-spacing:-.2px;vertical-align:1px}
+  .cs-stat.up .vl{color:#a8551a}
+  .cs-stat.up .bar i{background:linear-gradient(90deg,#ffc96b,#ff9ec4)}
   .cs-block{margin:9px 0 0;padding:9px 11px;border-radius:15px;background:rgba(140,120,170,.09);text-align:left}
   .cs-block .bt{display:block;font-size:11.5px;font-weight:800;color:#8a6fb0;letter-spacing:-.2px;margin-bottom:3px}
   .cs-block .bl{display:block;font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.45;letter-spacing:-.2px;word-break:keep-all}
@@ -1354,6 +1358,7 @@
     .cs-chip{min-width:40px;padding:5px 6px;font-size:11px}
     .cs-wear{font-size:11.5px;margin-bottom:6px}
     .cs-stat{grid-template-columns:68px 1fr 54px;gap:6px;margin-bottom:4px}
+    .cs-stats.bun .cs-stat{grid-template-columns:68px 1fr 74px}
     .cs-stat .lb,.cs-stat .vl{font-size:11.5px}
     .cs-block{padding:8px 10px;margin-top:8px}
     .cs-block .bt{font-size:10.5px}
@@ -1366,6 +1371,8 @@
     .cs-chip{background:rgba(255,255,255,.06)}
     .cs-block{background:rgba(255,255,255,.06)}
     .cs-stat .bar{background:rgba(255,255,255,.12)}
+    .cs-stat .vl i.up{color:#ffd27a;background:rgba(255,200,100,.18)}
+    .cs-stat.up .vl{color:#ffd27a}
   }
   /* 10레벨(1000층) 완주 창 */
   #panel-clear .panel-inner{background:linear-gradient(180deg,#fffdf6,#fff2f7 62%,#ffeef6);
@@ -17512,7 +17519,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      캐릭터를 크게 그리고, 진화 9단계·능력치·특기·레벨10 스킬·해금 상태를 한 화면에 담는다.
      그림은 위에 고정, 아래 항목만 스크롤된다. */
   var sheetId = null;
-  function charStats(C){
+  // 찐빵 Lv.1~10 — 단계별로 실제 적용되는 보정치를 📊 자세히 능력치 막대에도 반영한다(2026-12-18 v21)
+  //   · 공중 체공 : Lv.9 운해 활공 +0.08초 (bunOn(9) 와 같은 BUN_AIR_BONUS)
+  //   · 계단 넓이(착지 보정 폭) : Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 콤보 계단 폭 +20%
+  //   · 방어 최대 : 기본 2개 + Lv.6 태양 방패 1 · Lv.10 성광 수호 1
+  //   · 스킬 위력 : 기본 위력(81점) + 단계별 특기 기여 누적
+  var BUN_STAT_POWER_UP = [0, 1, 3, 5, 8, 11, 13, 15, 16, 18];
+  function bunStatStage(stage){ return Math.max(1, Math.min(10, Math.floor(stage || 1))); }
+  function charStats(C, stage){
     var d = DIFFS.normal;
     var jumpH = 1.58, air = d.air, width = 0, shield = 2;
     if (C.ab === 'hopRandom'){ jumpH = 2.05; air *= 1.18; }
@@ -17523,12 +17537,31 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (C.ab === 'starDouble') shield = 3;
     var sk = SKILL[C.id] || SKILL.bun;
     var power = Math.round(58 + (26 - sk.cd) * 1.6 + (sk.kind === 'wide' || sk.kind === 'cloud' || sk.kind === 'ice' || sk.kind === 'burger' ? 10 : 0));
+    var isBun = (C.id === 'bun');
+    var bs = isBun ? bunStatStage(stage) : 0;
+    var bAir = 0, bShield = 0, bPower = 0, bWidth = 0;
+    if (isBun){
+      if (bs >= 9){ air += BUN_AIR_BONUS; bAir = BUN_AIR_BONUS; }
+      if (bs >= 10){ width = Math.round((BUN_MAX_MULT_K - 1) * 100); bWidth = width; }
+      else if (bs >= 5){ width = Math.round(BUN_CENTER_K * 100); bWidth = width; }
+      else if (bs >= 3){ width = Math.round(BUN_EDGE_RELIEF * 100); bWidth = width; }
+      bShield = (bs >= 6 ? 1 : 0) + (bs >= 10 ? 1 : 0);
+      shield = 2 + bShield;
+      bPower = BUN_STAT_POWER_UP[bs - 1];
+      power += bPower;
+    }
+    var wTxt = isBun ? ((width > 0 ? '+' + width : '0') + '%')
+                    : ((width > 0 ? '+' + width.toFixed(1) : '0') + '%');
     return [
       { k: '점프 높이', v: jumpH.toFixed(2) + '층', n: jumpH / 2.8, hint: '한 번에 뛰어오르는 높이(기본 1.58층)' },
-      { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, hint: '허공에 떠 있는 시간 — 길수록 착지가 여유' },
-      { k: '계단 넓이', v: (width > 0 ? '+' + width.toFixed(1) : '0') + '%', n: (width + 2) / 24, hint: '밟을 때마다 계단이 넓어지는 정도' },
-      { k: '방어 최대', v: shield + '개', n: shield / 3, hint: '별·선물로 모으는 방어 횟수' },
-      { k: '스킬 위력', v: power + '점', n: power / 100, hint: '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
+      { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, up: bAir ? '+' + bAir.toFixed(2) + '초' : '',
+        hint: isBun ? '허공에 떠 있는 시간 — Lv.9 운해 활공 +0.08초' : '허공에 떠 있는 시간 — 길수록 착지가 여유' },
+      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: isBun && bWidth > 0,
+        hint: isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도' },
+      { k: '방어 최대', v: shield + '개', n: isBun ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: isBun && bShield > 0,
+        hint: isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수' },
+      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: isBun && bPower > 0,
+        hint: isBun ? '레벨 10 스킬의 세기 + 단계별 특기 누적(기본 81점)' : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
     ];
   }
   function openCharSheet(id){
@@ -17645,12 +17678,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 능력치 막대
     if (csStats){
-      var rows = charStats(C), hh = '';
+      var rows = charStats(C, showTier), hh = '';
+      csStats.className = 'cs-stats' + (C.id === 'bun' ? ' bun' : '');
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
-        hh += '<div class="cs-stat" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
-            + '<span class="bar"><i style="width:' + Math.round(Math.max(4, Math.min(1, r.n)) * 100) + '%"></i></span>'
-            + '<span class="vl">' + r.v + '</span></div>';
+        hh += '<div class="cs-stat' + ((r.up || r.hot) ? ' up' : '') + '" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
+            + '<span class="bar"><i style="width:' + Math.max(4, Math.min(100, Math.round(r.n * 100))) + '%"></i></span>'
+            + '<span class="vl">' + r.v + (r.up ? '<i class="up">' + r.up + '</i>' : '') + '</span></div>';
       }
       csStats.innerHTML = hh;
     }
@@ -23220,6 +23254,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                pickable: !!(csPick && !csPick.disabled),
                box: (function(){ var r = charSheet.getBoundingClientRect();
                                  return { w: Math.round(r.width), h: Math.round(r.height), top: Math.round(r.top), bottom: Math.round(r.bottom) }; })() };
+    },
+    statRows: function(id, lv){
+      var C = charById(id || charDef().id) || charDef();
+      return charStats(C, lv == null ? upgLevelNow() : lv);
     },
     sheetClose: function(){ closeCharSheet(); return true; },
     sheetMove: sheetMove,

@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v24';   // 2026-12-18 v24 — 모바일·앱 스토어 UX 폴리싱: 게임오버 0.6초 재시작 잠금 · 자동 일시정지 + 3·2·1 카운트다운 재개 · 100dvh/DPR≤2/세이프 에어리어+배너 자리(--ad-banner-h) · 가로 회전 안내 · Lv.X 진화 배지→진화 도감 · 저장 스키마 버전(blockTower.saveVersion=2)과 기본값 병합
+var CACHE = 'block-tower-v25';   // 2026-12-18 v25 — 캐릭터 선택 잠금: READY_CHARS(지금은 찐빵 bun만)에 없는 캐릭터는 '🔒 준비 중'으로 잠금 · 잠긴 카드 탭 시 짧은 안내 토스트만(선택 불가) · 저장값이 잠긴 캐릭터면 찐빵으로 자동 대체 · 예주 이름 예외(모든 캐릭터 선택·📊 자세히 전 단계) · 잠금 사유 ready/locked 구분(출시 때 비밀 친구 유료 해금 대비)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

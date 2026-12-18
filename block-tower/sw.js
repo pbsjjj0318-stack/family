@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v21';   // 2026-12-18 v21 — 찐빵 레벨별 능력치 막대 연동(📊 자세히 Lv.1~10)
+var CACHE = 'block-tower-v22';   // 2026-12-18 v22 — 진행 연출(태양 방패 히트스톱·마일스톤 줌아웃·선행 시야·콤보 바) + 구간별 Web Audio BGM + BGM/SFX/진동 개별 토글
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v29';   // 2026-12-18 v27 — 고양이(cat) 개편: Lv.1~10 새 진화 그림 10장(고정 몸통 비율)·산타모자 제외·민첩/콤보 축 단계별 특기·능력치 막대 연동·cat 전용 누적 코인 해금 문턱(120~55,000)·READY_CHARS=['bun','mochi','cat'] 잠금 해제
+var CACHE = 'block-tower-v30';   // 2026-12-18 v30 — 토끼(rabbit) 개편: Lv.1~10 서 있는 진화 그림·점프/체공/아이템 수집 축 특기·능력치 막대 연동·rabbit 전용 코인 문턱·READY_CHARS에 rabbit 추가 + 찐빵·솜뭉치 정령·고양이도 받침대/쿠션/구름 없이 전부 서 있는 그림으로 교체, 그림 로더 ?v=5
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -11203,7 +11203,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* v16 — 착지 순간 발밑에서 작은 먼지 퍼프 + 반짝이 별이 톡톡 퍼진다 */
   function landPuff(cx, cy, strong, perfect){
     dustBurst(cx, cy, perfect ? (strong ? 12 : 9) : (strong ? 10 : 7), !!strong && perfect);
-    var n = perfect ? 8 : 5;
+    var n = perfect ? 9 : 6;
     var cols = perfect ? ['#fff6c8', '#ffd35c', '#ffffff', '#ffb9d6']
                        : ['#ffffff', '#fff1b8', '#d9f2ff'];
     for (var i = 0; i < n; i++){
@@ -11219,7 +11219,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         g: 420,
         life: 0,
         max: 0.34 + Math.random() * 0.30,
-        size: 1.5 + Math.random() * (perfect ? 1.4 : 1.0),
+        size: (perfect ? 2.0 : 1.8) + Math.random() * (perfect ? 1.5 : 1.1),
         rot: Math.random() * Math.PI * 2,
         vrot: (Math.random() - 0.5) * 8,
         alpha: 0.95,
@@ -18849,45 +18849,54 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (S.state !== 'playing' || S.boss || S.paused) return;
     var st = S.streak || 0;
     if (st < 3) return;
-    var t = S.time, cx = S.W / 2, cy = S.H * 0.46;
-    var r0 = Math.min(S.W, S.H) * 0.42, r1 = Math.max(S.W, S.H) * 0.80;
+    var t = S.time;
     var hot = st >= 6;                                  // 6연속 이상 — 무지개·불꽃
     var beat = Math.min(1, (st - 3) / 6);               // 3 → 9 연속 사이에 조금씩 진해진다
     var pulse = 0.70 + 0.30 * Math.sin(t * (hot ? 5.6 : 4.2));
-    ctx.save();
     if (!hot){
-      var a1 = (0.13 + 0.09 * beat) * pulse;
-      var g1 = ctx.createRadialGradient(cx, cy, r0, cx, cy, r1);
+      // 3~5연속 — 화면 가장자리에 따뜻한 주황·금빛 비네트(세로로 긴 화면에 맞춘 타원형)
+      var a1 = (0.22 + 0.10 * beat) * pulse;
+      ctx.save();
+      ctx.translate(S.W / 2, S.H * 0.46);
+      ctx.scale(1, S.H / S.W);
+      var r0 = S.W * 0.26, r1 = S.W * 0.66;
+      var g1 = ctx.createRadialGradient(0, 0, r0, 0, 0, r1);
       g1.addColorStop(0, 'rgba(255,170,60,0)');
-      g1.addColorStop(0.62, 'rgba(255,176,66,' + (a1 * 0.45).toFixed(3) + ')');
-      g1.addColorStop(1, 'rgba(255,150,36,' + a1.toFixed(3) + ')');
+      g1.addColorStop(0.55, 'rgba(255,168,56,' + (a1 * 0.42).toFixed(3) + ')');
+      g1.addColorStop(1, 'rgba(255,140,30,' + a1.toFixed(3) + ')');
       ctx.fillStyle = g1;
-      ctx.fillRect(0, 0, S.W, S.H);
+      ctx.fillRect(-S.W, -S.W * 2, S.W * 2, S.W * 4);
+      ctx.restore();
     } else {
       // 무지개 불꽃 — 네 가장자리에 서로 다른 색빛이 천천히 돌고, 안쪽에는 따뜻한 금빛이 번진다
       var h0 = (t * 95) % 360;
       var cA = hslRgb(h0, 0.95, 0.60), cB = hslRgb(h0 + 80, 0.95, 0.60),
           cC = hslRgb(h0 + 170, 0.92, 0.60), cD = hslRgb(h0 + 260, 0.95, 0.60);
-      var a2 = (0.15 + 0.08 * beat) * pulse;
-      function edge(x0, y0, x1, y1, c){
+      var a2 = (0.26 + 0.08 * beat) * pulse;
+      ctx.save();
+      var edge = function(x0, y0, x1, y1, c){
         var eg = ctx.createLinearGradient(x0, y0, x1, y1);
         eg.addColorStop(0, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a2.toFixed(3) + ')');
         eg.addColorStop(1, 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',0)');
         ctx.fillStyle = eg;
         ctx.fillRect(0, 0, S.W, S.H);
-      }
-      edge(0, 0, 0, S.H * 0.18, cA);                    // 위
-      edge(S.W, 0, S.W * 0.82, 0, cB);                  // 오른쪽
-      edge(0, S.H, 0, S.H * 0.82, cC);                  // 아래
-      edge(0, 0, S.W * 0.18, 0, cD);                    // 왼쪽
-      var fg = ctx.createRadialGradient(cx, cy, r0 * 0.94, cx, cy, r1);
+      };
+      edge(0, 0, 0, S.H * 0.20, cA);                    // 위
+      edge(S.W, 0, S.W * 0.20, 0, cB);                  // 오른쪽
+      edge(0, S.H, 0, S.H * 0.80, cC);                  // 아래
+      edge(0, 0, S.W * 0.20, 0, cD);                    // 왼쪽
+      // 따뜻한 금빛 불꽃 — 안쪽에서 번지는 한 겹
+      ctx.translate(S.W / 2, S.H * 0.46);
+      ctx.scale(1, S.H / S.W);
+      var r0b = S.W * 0.30, r1b = S.W * 0.72;
+      var fg = ctx.createRadialGradient(0, 0, r0b, 0, 0, r1b);
       fg.addColorStop(0, 'rgba(255,190,80,0)');
-      fg.addColorStop(0.66, 'rgba(255,180,70,' + (a2 * 0.42).toFixed(3) + ')');
-      fg.addColorStop(1, 'rgba(255,150,50,' + (a2 * 0.75).toFixed(3) + ')');
+      fg.addColorStop(0.6, 'rgba(255,170,60,' + (a2 * 0.36).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(255,140,40,' + (a2 * 0.70).toFixed(3) + ')');
       ctx.fillStyle = fg;
-      ctx.fillRect(0, 0, S.W, S.H);
+      ctx.fillRect(-S.W, -S.W * 2, S.W * 2, S.W * 4);
+      ctx.restore();
     }
-    ctx.restore();
   }
 
   function render(){

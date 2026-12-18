@@ -4164,7 +4164,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      층수 해금 기록은 floorUnlockKey 하나를 함께 쓰고, 코인 몫은 그때 고른 캐릭터의 표로 계산한다. */
   function stageCoinTable(C){
     var cc = C || (typeof charDef === 'function' ? charDef() : null);
-    return (cc && cc.id === 'mochi') ? MOCHI_STAGE_COIN_UNLOCK : ((cc && cc.id === 'cat') ? CAT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'rabbit') ? RABBIT_STAGE_COIN_UNLOCK : STAGE_COIN_UNLOCK));
+    return (cc && cc.id === 'mochi') ? MOCHI_STAGE_COIN_UNLOCK : ((cc && cc.id === 'cat') ? CAT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'rabbit') ? RABBIT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'monkey') ? MONKEY_STAGE_COIN_UNLOCK : STAGE_COIN_UNLOCK)));
   }
   function storedFloorUnlockLevel(){
     var raw = null;
@@ -5954,6 +5954,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var CAT_STAGE_COIN_UNLOCK = [0, 120, 350, 800, 1700, 3400, 6800, 13600, 28000, 55000];
   /* v30 — 토끼 전용 누적 코인 해금 문턱(같은 OR 조건, 수치만 다름) */
   var RABBIT_STAGE_COIN_UNLOCK = [0, 130, 380, 850, 1800, 3600, 7200, 14400, 29500, 58000];
+  /* v36 — 꼬마원숭이 전용 누적 코인 해금 문턱(같은 OR 조건, 수치만 다름) */
+  var MONKEY_STAGE_COIN_UNLOCK = [0, 140, 410, 900, 1900, 3800, 7600, 15200, 31000, 61000];
   var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 5;
   var coinBarEl = document.getElementById('coin-bar');
   var coinHudEl = document.getElementById('coin-hud');   // 화면 위쪽 금빛 지갑 배지
@@ -6546,7 +6548,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     document.body.classList.remove('tele-on');
     var d = B.def;
     var _grow = B.grow || uxDuelGrow();
-    var _rew = Math.max(1, Math.round(d.coin * _grow.coin));    // 내 성장에 맞춘 보상(코인)
+    var _rew = Math.max(1, Math.round(d.coin * _grow.coin * ((typeof monkeyDuelMul === 'function') ? monkeyDuelMul() : 1)));    // 내 성장에 맞춘 보상(코인) · 원숭이 Lv.7·10 결투 코인 보너스
     coinAdd(_rew);
     var gotShield = 0;
     if ((S.shield || 0) < shieldMax()) gotShield = addShield(1);
@@ -6555,7 +6557,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var m = duelMonSpot(), i;
     var nBurst = B.lv >= FINE_LEVELS ? 11 : 5;
     if (B.lv >= FINE_LEVELS){                     // 최종보스 — 보상도 크다
-      var _rewF = Math.max(1, Math.round(50 * _grow.coin));
+      var _rewF = Math.max(1, Math.round(50 * _grow.coin * ((typeof monkeyDuelMul === 'function') ? monkeyDuelMul() : 1)));
       coinAdd(_rewF);
       B.rewFinal = _rewF;
       saveBoxes(boxTotal + 1);               // 최종보스 — 선물 상자 모두 합쳐 2개
@@ -11257,7 +11259,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bunPerksResetRun();              // 찐빵 진화 Lv.1~10 — 판 시작 상태(코인 누적·방패 상한·콤보 여유)
     mochiPerksResetRun();            // 솜뭉치 정령 진화 Lv.1~10 — 판 시작 상태(성역 복귀 충전·콤보 여유)
     catPerksResetRun();
-    rabbitPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
+    rabbitPerksResetRun(); monkeyPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false; S.goblinPerf = 0; S.bananaSlow = 0;
     S.tailCharges = hasAb('tail') ? ((ABILITY.tail.use || 3)) : 0;
@@ -11552,7 +11554,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bunPerksSync();                 // 레벨이 올라 찐빵 진화 단계가 바뀌면 그 자리에서 새 효과를 켠다
     mochiPerksSync();               // 솜뭉치 정령도 진화 단계가 바뀌면 새 효과를 켠다
     catPerksSync();
-    rabbitPerksSync();               // 토끼도 진화 단계가 바뀌면 새 효과를 켠다                 // 고양이도 진화 단계가 바뀌면 새 효과를 켠다
+    rabbitPerksSync(); monkeyPerksSync();               // 토끼도 진화 단계가 바뀌면 새 효과를 켠다                 // 고양이도 진화 단계가 바뀌면 새 효과를 켠다
     // 딱 맞춤 — 블록 가운데에서 15% 안쪽으로 떨어뜨리면 '퍼펙트'(연속 콤보)
     var offC = Math.abs((m.x + m.w / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
     var firstHaul = (S.level === 1);                                  // ① 이 판 첫 계단 — 손맛 각인
@@ -11812,6 +11814,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         S.flash = 1;
         burst(cx, y - S.BH * 0.5, true, true);
       }
+      if (monkeyOn(4)){ coinAdd(2); addText(cx, y - S.BH * 8.7, '🐒 탐험가 재주! 코인 +2', '#c08a1e'); }   // 원숭이 Lv.4 — 10층마다 코인 +2
       if (bunOn(7) || mochiOn(7)){   // 찐빵 Lv.7 황제령 · 솜뭉치 정령 Lv.7 광휘 축복 — 10층마다 보너스 코인 2개 × 1.15
         var bunMb = bunCoinGain(2 * (bunOn(7) ? BUN_MILESTONE_K : MOCHI_MILESTONE_K));
         if (bunMb > 0){
@@ -12435,9 +12438,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     missionTotal++;
     saveSecretProgress(); checkSecrets();     // 미션 5번 — 미션 조건 비밀 친구 해금
     var mGain = addShield(MISSION_SHIELD_GAIN);
+    var mkCoin = (typeof monkeyMissionCoin === 'function') ? monkeyMissionCoin() : 0;   // 원숭이 Lv.3·6·9·10 — 미션 성공 코인
+    if (mkCoin > 0) coinAdd(mkCoin);
     updateMissionHud(true);
     var cx = sx(pet.u), y = blockTopY(S.level) - S.BH * 2.4;
-    var mText = '미션 성공! ' + (mGain ? '방어 +' + mGain : '방어 가득');
+    var mText = '미션 성공! ' + (mGain ? '방어 +' + mGain : '방어 가득') + (mkCoin > 0 ? ' · 코인 +' + mkCoin : '');
     addText(cx, y, mText, theme().stars ? '#ffe6a4' : '#c2703a');
     burst(cx, y + S.BH * 0.6, true, true);
     sfx('level');
@@ -13583,7 +13588,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 모자를 쓴 키(로컬 단위) — 고르기 단추가 모자 끝까지 들어오게 위 여유를 잡는 데 쓴다
   function hatTopUnit(C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
+    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
     var hid = hatNow();
     if (!hid) return 142;
     var fit = hatFit(C, hid), im = hatImgs[hid];
@@ -13591,7 +13596,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return Math.max(142, -(fit.y - fit.w * ratio) + 6);
   }
   function drawHat(g, wig, C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
+    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
     var hid = hatNow(), im = hid ? hatImgs[hid] : null;
     if (!im) return;                      // 아직 안 읽었거나 못 읽으면 모자 없이 그린다
     var fit = hatFit(C, hid);
@@ -13733,6 +13738,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       pal:{ main:'#ff9dba', ace:'#dcd0ff', deep:'#8a5a86' },
       names:['아기 토끼','꽃핀 토끼','당근 토끼','리본 방울 토끼','공방 토끼',
              '별지팡이 토끼','빛의 사제 토끼','왕실 망토 토끼','천공의 날개 토끼','별빛 군주 토끼'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    monkey: {                      // 꼬마원숭이 — Lv.1~10 그림 10장(secret/monkey_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v36)
+      maxTier: 10,
+      pal:{ main:'#b5825d', ace:'#ffe3c2', deep:'#7d4f32' },
+      names:['아기 원숭이','스카프 원숭이','바나나 원숭이','탐험가 원숭이','공방 원숭이',
+             '별 마법사 원숭이','빛의 사제 원숭이','왕실 망토 원숭이','천공의 날개 원숭이','별빛 군주 원숭이'],
       stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
     },
     jelly: {
@@ -16176,16 +16188,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function mochiPerkOf(tier){ return MOCHI_PERKS[Math.max(0, Math.min(MOCHI_PERKS.length - 1, (tier || 1) - 1))]; }
   function mochiPerkLine(tier){ var p = mochiPerkOf(tier); return p ? (p.name + ' · ' + p.eff) : ''; }
   // 캐릭터별 진화 특기 — 지금 캐릭터(C)의 단계(tier)에 맞는 표
-  function evoPerkOf(C, tier){ return (C && C.id === 'mochi') ? mochiPerkOf(tier) : ((C && C.id === 'cat') ? catPerkOf(tier) : ((C && C.id === 'rabbit') ? rabbitPerkOf(tier) : bunPerkOf(tier))); }
-  function evoPerkLine(C, tier){ return (C && C.id === 'mochi') ? mochiPerkLine(tier) : ((C && C.id === 'cat') ? catPerkLine(tier) : ((C && C.id === 'rabbit') ? rabbitPerkLine(tier) : bunPerkLine(tier))); }
+  function evoPerkOf(C, tier){ return (C && C.id === 'mochi') ? mochiPerkOf(tier) : ((C && C.id === 'cat') ? catPerkOf(tier) : ((C && C.id === 'rabbit') ? rabbitPerkOf(tier) : ((C && C.id === 'monkey') ? monkeyPerkOf(tier) : bunPerkOf(tier)))); }
+  function evoPerkLine(C, tier){ return (C && C.id === 'mochi') ? mochiPerkLine(tier) : ((C && C.id === 'cat') ? catPerkLine(tier) : ((C && C.id === 'rabbit') ? rabbitPerkLine(tier) : ((C && C.id === 'monkey') ? monkeyPerkLine(tier) : bunPerkLine(tier)))); }
   // 착지 코인(점수) 배율 — 찐빵 Lv.2(+5%)·Lv.8(+15%) · 솜뭉치 정령 Lv.8(+15%)
   function perkCoinMul(){
-    var m = 1, bs = bunStageNow(), ms = mochiStageNow(), cs = catStageNow();
+    var m = 1, bs = bunStageNow(), ms = mochiStageNow(), cs = catStageNow(), ks = monkeyStageNow();
     if (bs >= 2) m += 0.05;
     if (bs >= 8) m += 0.15;
     if (ms >= 8) m += 0.15;
     if (cs >= 2) m += 0.05;                                   // 고양이 Lv.2 방석 리듬 — 착지 코인 +5%
     if (cs >= 8 && (S.streak || 0) >= 3) m += 0.15;           // 고양이 Lv.8 왕실 망토 — 3연속 이상 코인 +15%
+    if (ks >= 8) m += 0.30; else if (ks >= 5) m += 0.20; else if (ks >= 2) m += 0.10;   // 원숭이 Lv.2·5·8 — 코인 획득 +10/20/30%
     return m;
   }
   // 흔들림·방해 강도 배율(1 = 그대로) — 찐빵 Lv.5 35% 완화 · 솜뭉치 정령 Lv.5 30% 완화
@@ -16315,6 +16328,33 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function rabbitAirBonus(){ return rabbitOn(9) ? 0.08 : (rabbitOn(5) ? 0.04 : 0); }
   function rabbitPerksResetRun(){ S.rabbitStage = rabbitStageNow(); }
   function rabbitPerksSync(){ S.rabbitStage = rabbitStageNow(); }
+
+  /* 꼬마원숭이 진화 Lv.1~10 — 재주·코인 획득/미션 보상 축(2026-12-18 v36) */
+  var MONKEY_PERKS = [
+    { lv:1,  name:'아기 원숭이',   eff:'기본 조작 1.0x' },
+    { lv:2,  name:'빨간 스카프',   eff:'코인 획득 +10%' },
+    { lv:3,  name:'바나나 재주',   eff:'미션 성공 코인 +3' },
+    { lv:4,  name:'탐험가 원숭이', eff:'10층마다 코인 +2' },
+    { lv:5,  name:'공방 원숭이',   eff:'코인 획득 +20%' },
+    { lv:6,  name:'별 마법사',     eff:'미션 성공 코인 +6' },
+    { lv:7,  name:'빛의 사제',     eff:'결투 승리 코인 +20%' },
+    { lv:8,  name:'왕실 망토',     eff:'코인 획득 +30%' },
+    { lv:9,  name:'날개 원숭이',   eff:'미션 성공 코인 +10' },
+    { lv:10, name:'별빛 군주',     eff:'미션·결투 코인 2배' }
+  ];
+  function monkeyStageNow(){
+    if (typeof charDef !== 'function') return 0;
+    var C = charDef();
+    if (!C || C.id !== 'monkey') return 0;
+    return Math.max(1, Math.min(10, upgTier(upgLevelNow(), C)));
+  }
+  function monkeyOn(lv){ return monkeyStageNow() >= (lv || 1); }
+  function monkeyPerkOf(tier){ return MONKEY_PERKS[Math.max(0, Math.min(MONKEY_PERKS.length - 1, (tier || 1) - 1))]; }
+  function monkeyPerkLine(tier){ var p = monkeyPerkOf(tier); return p ? (p.name + ' · ' + p.eff) : ''; }
+  function monkeyMissionCoin(){ var base = monkeyOn(9) ? 10 : (monkeyOn(6) ? 6 : (monkeyOn(3) ? 3 : 0)); return monkeyOn(10) ? base * 2 : base; }
+  function monkeyDuelMul(){ return monkeyOn(10) ? 2 : (monkeyOn(7) ? 1.2 : 1); }
+  function monkeyPerksResetRun(){ S.monkeyStage = monkeyStageNow(); }
+  function monkeyPerksSync(){ S.monkeyStage = monkeyStageNow(); }
 
   function upgRgba(hex, a){
     var c = hexRgb(hex) || [255, 255, 255];
@@ -18240,7 +18280,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       line:'rgba(110,185,155,.5)', body:['#b9ead8','#9ad7c2','#7bc2aa'], head:'#d3f3e6',
       belly:'rgba(235,250,244,.8)', cheek:'rgba(255,140,145,.38)', paw:'#c7eedf',
       nose:'#2f5b4a', ink:'#2c4b3f', earIn:'rgba(180,220,195,.85)', tail:'#a8dfcc' },
-    { id:'monkey', name:'꼬마원숭이', kind:'round', spr:1, sprScale:0.80, ab:'monkeyFlip',
+    { id:'monkey', name:'꼬마원숭이', kind:'round', spr:1, sprScale:1.06, ab:'monkeyFlip',
       line:'rgba(155,105,70,.5)', body:['#b5825d','#9c6946','#7d4f32'], head:'#b5825d',
       belly:'rgba(246,232,210,.88)', cheek:'rgba(255,140,140,.38)', paw:'#a3704d',
       nose:'#633c26', ink:'#472b1c', earIn:'rgba(242,224,198,.88)', tail:'#9c6946' },
@@ -18287,7 +18327,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        (출시 때 비밀 친구는 유료 구매로 여는 종류 — 지금은 결제 없이 사유만 나눠 둔다.)
      · 예주 이름 예외는 isAllCharsOpen 한 곳에서만 판정한다.
      ============================================================================== */
-  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit'];
+  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey'];
   var BETA_OPEN_NAME = '예주';          // v25 — 이 이름(앞뒤 공백 무시)으로 놀 때는 모든 친구를 연다
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
   function isAllCharsOpen(){
@@ -18721,8 +18761,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (C.ab === 'starDouble') shield = 3;
     var sk = SKILL[C.id] || SKILL.bun;
     var power = Math.round(58 + (26 - sk.cd) * 1.6 + (sk.kind === 'wide' || sk.kind === 'cloud' || sk.kind === 'ice' || sk.kind === 'burger' ? 10 : 0));
-    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit');
-    var bs = (isBun || isMochi || isCat || isRabbit) ? bunStatStage(stage) : 0;
+    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey');
+    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey) ? bunStatStage(stage) : 0;
     var bAir = 0, bShield = 0, bPower = 0, bWidth = 0;
     if (isBun){
       if (bs >= 9){ air += BUN_AIR_BONUS; bAir = BUN_AIR_BONUS; }
@@ -18763,20 +18803,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       shield = 2;
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
+    } else if (isMonkey){
+      // 꼬마원숭이 Lv.1~10 — 같은 막대를 원숭이 수치로 연동(2026-12-18 v36)
+      if (bs >= 8){ width = 30; bWidth = width; }
+      else if (bs >= 5){ width = 20; bWidth = width; }
+      else if (bs >= 2){ width = 10; bWidth = width; }
+      bShield = 0;
+      shield = 2;
+      bPower = BUN_STAT_POWER_UP[bs - 1];
+      power += bPower;
     }
-    var wTxt = (isBun || isMochi || isCat || isRabbit) ? ((width > 0 ? '+' + width : '0') + '%')
+    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey) ? ((width > 0 ? '+' + width : '0') + '%')
                     : ((width > 0 ? '+' + width.toFixed(1) : '0') + '%');
     var statPowerBase = isMochi ? 74 : 81;
     return [
       { k: '점프 높이', v: jumpH.toFixed(2) + '층', n: jumpH / 2.8, hint: '한 번에 뛰어오르는 높이(기본 1.58층)' },
       { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, up: bAir ? '+' + bAir.toFixed(2) + '초' : '',
         hint: isRabbit ? '허공에 떠 있는 시간 — Lv.5 +0.04초 · Lv.9 +0.08초' : (isCat ? '허공에 떠 있는 시간 — Lv.9 날개 발바닥 +0.06초' : (isMochi ? '허공에 떠 있는 시간 — Lv.9 날개 체공 +0.10초' : (isBun ? '허공에 떠 있는 시간 — Lv.9 운해 활공 +0.08초' : '허공에 떠 있는 시간 — 길수록 착지가 여유'))) },
-      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit) && bWidth > 0,
-        hint: isRabbit ? 'Lv.2 선물 획득 반경 +10% · Lv.7 +20% · Lv.10 황금 시간 +3초' : (isCat ? 'Lv.3 PERFECT 판정 +8% · Lv.6 5연속 폭 +25% · Lv.10 최대 배율 +20%' : (isMochi ? 'Lv.3 모서리 여유 +8% · Lv.5 중심 착지 +10% · Lv.10 연속 콤보 계단 폭 +20%' : (isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도'))) },
-      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit) && bShield > 0,
-        hint: isRabbit ? '기본 방어 2개 + 선물 코인(Lv.4·Lv.8)' : (isCat ? '기본 방어 2개 + 콤보 여유(Lv.4·Lv.10)' : (isMochi ? '기본 방어 2개 + 성역 복귀(Lv.6) · 성운 구제(Lv.10)' : (isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수'))) },
-      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit) && bPower > 0,
-        hint: (isBun || isMochi || isCat || isRabbit) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
+      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey) && bWidth > 0,
+        hint: isMonkey ? 'Lv.2 코인 획득 +10% · Lv.5 +20% · Lv.8 +30%' : (isRabbit ? 'Lv.2 선물 획득 반경 +10% · Lv.7 +20% · Lv.10 황금 시간 +3초' : (isCat ? 'Lv.3 PERFECT 판정 +8% · Lv.6 5연속 폭 +25% · Lv.10 최대 배율 +20%' : (isMochi ? 'Lv.3 모서리 여유 +8% · Lv.5 중심 착지 +10% · Lv.10 연속 콤보 계단 폭 +20%' : (isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도')))) },
+      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey) && bShield > 0,
+        hint: isMonkey ? '기본 방어 2개 + 미션 코인(Lv.3·6·9·10)' : (isRabbit ? '기본 방어 2개 + 선물 코인(Lv.4·Lv.8)' : (isCat ? '기본 방어 2개 + 콤보 여유(Lv.4·Lv.10)' : (isMochi ? '기본 방어 2개 + 성역 복귀(Lv.6) · 성운 구제(Lv.10)' : (isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수')))) },
+      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey) && bPower > 0,
+        hint: (isBun || isMochi || isCat || isRabbit || isMonkey) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
     ];
   }
   /* v24 — Lv.X 진화 배지: 로비(캐릭터 줄)·게임오버·완주 결과창에서 지금 캐릭터의 진화 단계를 보여 주고,
@@ -18893,7 +18942,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 진화 Lv.1~10 — 고른 단계(칩)의 한 줄 효과 + 수치
     if (csPerk){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit'){
+      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey'){
         var bp = evoPerkOf(C, showTier);
         csPerk.hidden = false;
         csPerk.innerHTML = '<b>Lv.' + showTier + ' ' + bp.name + '</b>' + bp.eff
@@ -18904,7 +18953,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 — 고른 단계의 '시작 단계 해금 조건'(최고 층수 도달 또는 누적 코인 — 캐릭터마다 문턱)
     if (csUnlock){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit'){
+      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey'){
         var uLv = showTier;
         if (uLv <= 1){
           csUnlock.hidden = false;
@@ -18923,7 +18972,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 능력치 막대
     if (csStats){
       var rows = charStats(C, showTier), hh = '';
-      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit') ? ' bun' : '');
+      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey') ? ' bun' : '');
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
         hh += '<div class="cs-stat' + ((r.up || r.hot) ? ' up' : '') + '" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
@@ -19035,9 +19084,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 이 그림이 있으면 그 친구는 EVO.stages / WEAR 옷을 겹쳐 그리지 않는다(그림에 이미 다 들어 있다)
      · 파일 이름: secret/bun_lv1..10.png · secret/mochi_lv1..10.png */
   var EVO_PX = 320, EVO_PAD = 4;
-  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {} };     // 캐릭터 id → { 단계(1~10): Image }
+  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {} };     // 캐릭터 id → { 단계(1~10): Image }
   function loadEvoSprites(){
-    var ids = ['bun', 'mochi', 'cat', 'rabbit'];
+    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey'];
     for (var ci = 0; ci < ids.length; ci++){
       (function(cid){
         for (var bi = 1; bi <= 10; bi++){
@@ -19050,7 +19099,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               repaintCharThumb(cid);
             };
             im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=10';
+            im.src = 'secret/' + cid + '_lv' + k + '.png?v=11';
           })(bi);
         }
       })(ids[ci]);
@@ -19719,13 +19768,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawUpgBack(ctx, U, C);
     evoGarmentBack(ctx, C, U.tier, cq);         // 단계마다 새로 입는 옷 — 몸 뒤
     drawEvoArts(ctx, C, U.tier, 'back');        // 그 친구만의 진화 파츠 — 몸 뒤
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
+    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
     if (!S.rigOnly){
       // 비밀 캐릭터 — 뛸 때·특기 터질 때 자세가 달라진다
       liveMode = (S.abGlow && S.abGlow.t > 0) ? 'ab' : ((pet.arc || 0) > S.BH * 0.35 ? 'jump' : 'idle');
       try { paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1, U.tier); } finally { liveMode = 'idle'; }
     }
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
+    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
     if (!C.secret) drawHat(ctx, wig, C);   // 비밀 캐릭터·찐빵은 산타모 없이(drawHat 안에서 찐빵 제외)
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
     evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
@@ -24540,14 +24589,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                wearName: wearName(C, t), cut: wearOf(C, t).cut, collar: wearOf(C, t).collar,
                cape: wearOf(C, t).cape, pattern: wearOf(C, t).pat,
                parts: evoPartsOf(C, t).length, stages: evoDef(C).stages.length,
-               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit') ? evoPerkLine(C, t) : '' };
+               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey') ? evoPerkLine(C, t) : '' };
     },
     bunSprites: function(id){ var set = EVO_SPR[id || 'bun'] || {}; var o = {}; for (var k in set){ var im = set[k]; o[k] = im ? (im.naturalWidth + 'x' + im.naturalHeight) : 'none'; } return o; },
-    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit')) }; },
+    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey')) }; },
     bunCoinTest: function(base){ var got = bunCoinGain(base == null ? 1 : base); var before = coinTotal; coinAdd(got); return { got: got, before: before, after: coinTotal, carry: +(S.bunCoinCarry || 0).toFixed(3) }; },
     stageUnlock: function(){ return { char: charDef().id, coinTotal: coinTotal, coinEarned: coinEarned, coinUnlockLevel: coinUnlockLevel(),
       unlock: loadUnlockLevel(), stored: storedUnlockLevel(), floorStored: storedFloorUnlockLevel(), start: loadStartLevel(),
-      need: stageCoinTable().slice(0, MAX_LV), bunNeed: STAGE_COIN_UNLOCK.slice(0, MAX_LV), mochiNeed: MOCHI_STAGE_COIN_UNLOCK.slice(0, MAX_LV), catNeed: CAT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), rabbitNeed: RABBIT_STAGE_COIN_UNLOCK.slice(0, MAX_LV),
+      need: stageCoinTable().slice(0, MAX_LV), bunNeed: STAGE_COIN_UNLOCK.slice(0, MAX_LV), mochiNeed: MOCHI_STAGE_COIN_UNLOCK.slice(0, MAX_LV), catNeed: CAT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), rabbitNeed: RABBIT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), monkeyNeed: MONKEY_STAGE_COIN_UNLOCK.slice(0, MAX_LV),
       note: (document.getElementById('start-unlock') || {}).textContent || '' }; },
     coinEarnSet: function(n){ coinEarned = Math.max(0, n | 0); coinEarnSave(); coinUnlockSync(); updateStartUnlockNote(); return coinEarned; },
     mochiPerks: function(tier){
@@ -24581,6 +24630,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                airBonus: (st >= 9 ? 0.08 : (st >= 5 ? 0.04 : 0)), bigRate: (st >= 6 ? 0.20 : 0.13),
                goldBonus: (st >= 10 ? RABBIT_GOLD_BONUS : 0),
                allPerks: RABBIT_PERKS.slice(), titles: evoDef(charById('rabbit')).names.slice() };
+    },
+    monkeyPerks: function(tier){
+      var st = (tier == null) ? monkeyStageNow() : Math.max(1, Math.min(10, tier | 0));
+      var p = monkeyPerkOf(st);
+      return { char: charDef().id, stage: monkeyStageNow(), tier: st, name: p.name, eff: p.eff, line: monkeyPerkLine(st),
+               coinMul: perkCoinMul(), missionCoin: (st >= 9 ? 10 : (st >= 6 ? 6 : (st >= 3 ? 3 : 0))) * (st >= 10 ? 2 : 1),
+               duelMul: (st >= 10 ? 2 : (st >= 7 ? 1.2 : 1)),
+               allPerks: MONKEY_PERKS.slice(), titles: evoDef(charById('monkey')).names.slice() };
     },
     mochiRescueSet: function(left, given){ if (!S.mochiRescue) S.mochiRescue = { given: 0, left: 0 };
       if (left != null) S.mochiRescue.left = Math.max(0, left | 0); if (given != null) S.mochiRescue.given = Math.max(0, given | 0);

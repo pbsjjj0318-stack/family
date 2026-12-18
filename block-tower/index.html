@@ -2559,7 +2559,7 @@
 
   <div id="coin-bar" class="coin-bar" hidden>
     <button id="coin-shield" class="coin-buy" type="button">🛡 코인 5개로 보호막 사기</button>
-    <span id="coin-revive" class="coin-buy coin-info">🪙 코인 5개로 이어하기</span>
+    <span id="coin-revive" class="coin-buy coin-info">🪙 코인 10개로 이어하기</span>
   </div>
 
   <!-- 지금 목표 — 다음 결투·다음 방해까지 몇 층 -->
@@ -2960,7 +2960,7 @@
       <p class="duel-card-t" id="dl-title">아쉬워요!</p>
       <p class="duel-card-s" id="dl-sub">조금만 더였어요!</p>
       <div class="dl-btns">
-        <button id="dl-revive" class="btn btn-primary" type="button">🪙 코인 5개로 다시 싸우기</button>
+        <button id="dl-revive" class="btn btn-primary" type="button">🪙 코인 10개로 다시 싸우기</button>
         <button id="dl-settle" class="btn btn-ghost" type="button">여기서 정산하기</button>
       </div>
     </div>
@@ -6310,7 +6310,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var FIREFIGHTER_STAGE_COIN_UNLOCK = [0, 920, 2742, 4766, 10028, 20056, 40112, 80316, 160160, 315560];
   var POSTMAN_STAGE_COIN_UNLOCK = [0, 930, 2772, 4818, 10137, 20274, 40548, 81189, 161890, 318990];
   var TEACHER_STAGE_COIN_UNLOCK = [0, 940, 2802, 4870, 10246, 20492, 40984, 82062, 163620, 322420];
-  var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 5;
+  var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 10;
   var coinBarEl = document.getElementById('coin-bar');
   var coinHudEl = document.getElementById('coin-hud');   // 화면 위쪽 금빛 지갑 배지
   var coinNumEl = document.getElementById('coin-num');

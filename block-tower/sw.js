@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v54';   // 2026-12-19 v54 — 메인 화면 글씨 한 단계 확대(제목 27 · 이름 23 · 시연 캡션 13 · 최고기록 17/20 · 시작 27 · 보조줄 14 · 별명/접힘 14) + 보조 줄 3+2 배치, 360×640 스크롤 0 유지
+var CACHE = 'block-tower-v55';   // 2026-12-19 v55 — 부활 코인 소모 5→10개(일반 이어하기 10개, 보스 결투 부활 1회 10·2회 20·3회 30… 자동 연동), 방패 구매 5개 유지
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

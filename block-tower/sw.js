@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v49';   // 2026-12-18 v49 — 자세히 화면 옛 옷 문구 수정(개편 캐릭터: 지금 모습·칭호, 진화 모습 보기, 칩 열림, 컷씬 진화 완료)
+var CACHE = 'block-tower-v50';   // 2026-12-18 v50 — 활성화 조건 난이도를 특기 강함 등급에 맞춤(강한 친구일수록 까다롭게, 이미 열린 친구는 openMap으로 유지)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

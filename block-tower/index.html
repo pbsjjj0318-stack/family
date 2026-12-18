@@ -18872,7 +18872,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var h0 = (t * 95) % 360;
       var cA = hslRgb(h0, 0.95, 0.60), cB = hslRgb(h0 + 80, 0.95, 0.60),
           cC = hslRgb(h0 + 170, 0.92, 0.60), cD = hslRgb(h0 + 260, 0.95, 0.60);
-      var a2 = (0.26 + 0.08 * beat) * pulse;
+      var a2 = (0.20 + 0.08 * beat) * pulse;
       ctx.save();
       var edge = function(x0, y0, x1, y1, c){
         var eg = ctx.createLinearGradient(x0, y0, x1, y1);
@@ -18881,10 +18881,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.fillStyle = eg;
         ctx.fillRect(0, 0, S.W, S.H);
       };
-      edge(0, 0, 0, S.H * 0.20, cA);                    // 위
-      edge(S.W, 0, S.W * 0.20, 0, cB);                  // 오른쪽
-      edge(0, S.H, 0, S.H * 0.80, cC);                  // 아래
-      edge(0, 0, S.W * 0.20, 0, cD);                    // 왼쪽
+      edge(0, 0, 0, S.H * 0.16, cA);                    // 위
+      edge(S.W, 0, S.W * 0.16, 0, cB);                  // 오른쪽
+      edge(0, S.H, 0, S.H * 0.84, cC);                  // 아래
+      edge(0, 0, S.W * 0.16, 0, cD);                    // 왼쪽
       // 따뜻한 금빛 불꽃 — 안쪽에서 번지는 한 겹
       ctx.translate(S.W / 2, S.H * 0.46);
       ctx.scale(1, S.H / S.W);

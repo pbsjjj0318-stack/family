@@ -5528,15 +5528,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.kd = 0.26;
     var hy = m.gy - m.h * (0.42 + Math.random() * 0.24);
     var heavy = crit || B.counter > 0;
-    // 슬래시 궤적 — 빛나는 호선 두 겹(굵은 호 + 반대 결의 얇은 호)
-    duelFx({ kind:'slash', x: m.cx + (Math.random() - 0.5) * m.h * 0.3, y: hy,
-             max: 0.26, dir: 1, color: heavy ? '#fff3a8' : '#ffffff' });
-    duelFx({ kind:'slash', x: m.cx - m.h * 0.10, y: hy + m.h * 0.10,
-             max: 0.32, dir: -1, size: 0.78, color: heavy ? '#ffd166' : '#ffe9f4' });
-    duelFx({ kind:'impact', x: m.cx, y: hy, max: 0.32, color: heavy ? '#ffd166' : '#ffe3ef' });
     // 피격 플래시 — 맞은 자리가 순간 환하게 번쩍인다
-    duelFx({ kind:'flash', x: m.cx, y: hy, max: 0.20, size: m.h * (heavy ? 0.52 : 0.40),
+    duelFx({ kind:'flash', x: m.cx, y: hy, max: 0.20, size: m.h * (heavy ? 0.56 : 0.44),
              rgb: heavy ? '255,226,120' : '255,236,246' });
+    duelFx({ kind:'impact', x: m.cx, y: hy, max: 0.32, color: heavy ? '#ffd166' : '#ffe3ef' });
+    // 슬래시 궤적 — 빛나는 호선 두 겹(보스 몸집에 맞춘 큰 호 + 반대 결의 얇은 호)
+    duelFx({ kind:'slash', x: m.cx + (Math.random() - 0.5) * m.h * 0.2, y: hy,
+             r: m.h * (heavy ? 0.64 : 0.52), max: 0.26, dir: 1, color: heavy ? '#fff3a8' : '#ffffff' });
+    duelFx({ kind:'slash', x: m.cx - m.h * 0.08, y: hy + m.h * 0.12,
+             r: m.h * 0.44, max: 0.32, dir: -1, color: heavy ? '#ffd166' : '#ffe9f4' });
     // 스파크 파편 — 맞은 자리에서 사방으로 튀는 불꽃 가루
     duelSparkBurst(m.cx, hy, heavy ? 14 : 8, heavy ? '#ffe066' : '#ffffff', heavy);
     burst(m.cx, hy, crit, crit);
@@ -5601,10 +5601,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var dmg = Math.max(1, Math.round((6.5 + B.lv * 0.85) * 1.6));
     B.hp = Math.max(0, B.hp - dmg);
     B.monHurt = 0.3; B.kd = 0.3;
-    duelFx({ kind:'slash', x: m.cx, y: m.gy - m.h * 0.5, max: 0.3, dir: 1, color: '#ffe28a' });
-    duelFx({ kind:'slash', x: m.cx - m.h * 0.08, y: m.gy - m.h * 0.42, max: 0.34, dir: -1, size: 0.76, color: '#ffffff' });
     duelFx({ kind:'flash', x: m.cx, y: m.gy - m.h * 0.5, max: 0.24, size: m.h * 0.56, rgb: '255,226,130' });
     duelFx({ kind:'shock', x: m.cx, y: m.gy - m.h * 0.06, max: 0.5, color: '#ffe9a8' });
+    duelFx({ kind:'slash', x: m.cx, y: m.gy - m.h * 0.5, r: m.h * 0.62, max: 0.3, dir: 1, color: '#ffe28a' });
+    duelFx({ kind:'slash', x: m.cx - m.h * 0.08, y: m.gy - m.h * 0.42, r: m.h * 0.46, max: 0.34, dir: -1, color: '#ffffff' });
     duelSparkBurst(m.cx, m.gy - m.h * 0.5, 16, '#ffe066', true);
     B.hitStop = 0.06;
     if (B.cam) B.cam.hit = 1.25;
@@ -5652,8 +5652,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                  y: p.gy - S.BH * (0.6 + Math.random() * 2.2), max: 0.5, color: '#ffd76e' });
       }
     }
-    duelFx({ kind:'slash', x: p.cx + S.BH * 0.20, y: p.gy - S.BH * 1.05, max: 0.3, dir: -1, color: B.def.aura });
-    duelFx({ kind:'slash', x: p.cx - S.BH * 0.10, y: p.gy - S.BH * 0.96, max: 0.34, dir: 1, size: 0.74, color: '#ffffff' });
+    duelFx({ kind:'slash', x: p.cx + S.BH * 0.20, y: p.gy - S.BH * 1.05, r: S.BH * 1.25, max: 0.3, dir: -1, color: B.def.aura });
+    duelFx({ kind:'slash', x: p.cx - S.BH * 0.10, y: p.gy - S.BH * 0.96, r: S.BH * 0.95, max: 0.34, dir: 1, color: '#ffffff' });
     if ((S.shield || 0) > 0){                      // 보호막이 대신 막아 준다(한 번)
       S.shield--; updateShieldHud();
       duelFx({ kind:'shield', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.55, color: '#9fe8ff' });
@@ -8342,10 +8342,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var f = B.fx[i];
       var q = f.t / f.max, a = Math.max(0, 1 - q);
       if (f.kind === 'slash'){
-        // v16 — 빛나는 슬래시 호선: 바깥 광채 + 흰 심, 그린 호가 쓸고 지나간다
+        // v16 — 빛나는 슬래시 호선: 바깥 광채 + 흰 심, 그린 호가 부채꼴로 쓸고 지나간다
         ctx.save();
         ctx.lineCap = 'round';
-        var rad = Math.max(22, S.BH * (f.size || 0.55) * (0.62 + q * 0.5));
+        var rad = Math.max(22, f.r ? f.r * (0.82 + q * 0.34) : S.BH * (f.size || 0.55) * (0.62 + q * 0.5));
         var a0 = (f.dir > 0) ? -1.15 : Math.PI - 1.15;
         var a1 = (f.dir > 0) ? 1.15 : Math.PI + 1.15;
         var gg = ctx.createLinearGradient(f.x - rad, f.y, f.x + rad, f.y);
@@ -8355,7 +8355,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.globalAlpha = a * 0.92;
         ctx.strokeStyle = gg;
         ctx.shadowColor = f.color; ctx.shadowBlur = 16;
-        ctx.lineWidth = Math.max(3, S.BH * 0.17) * (1 - q * 0.45);
+        ctx.lineWidth = Math.max(3, (f.r ? f.r * 0.20 : S.BH * 0.17)) * (1 - q * 0.45);
         ctx.beginPath();
         ctx.arc(f.x, f.y, rad, a0, a1);
         ctx.stroke();
@@ -8364,7 +8364,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.globalAlpha = a * 0.95;
         ctx.shadowBlur = 8;
         ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(1.5, S.BH * 0.065) * (1 - q * 0.5);
+        ctx.lineWidth = Math.max(1.5, (f.r ? f.r * 0.075 : S.BH * 0.065)) * (1 - q * 0.5);
         ctx.beginPath();
         ctx.arc(f.x, f.y, rad * 0.99, am - 0.62, am + 0.62);
         ctx.stroke();
@@ -8376,8 +8376,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
         var fgd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, fr2);
-        fgd.addColorStop(0, 'rgba(255,255,255,' + (0.78 * a * a).toFixed(3) + ')');
-        fgd.addColorStop(0.38, 'rgba(' + (f.rgb || '255,230,160') + ',' + (0.42 * a * a).toFixed(3) + ')');
+        fgd.addColorStop(0, 'rgba(255,255,255,' + (0.58 * a * a).toFixed(3) + ')');
+        fgd.addColorStop(0.38, 'rgba(' + (f.rgb || '255,230,160') + ',' + (0.34 * a * a).toFixed(3) + ')');
         fgd.addColorStop(1, 'rgba(' + (f.rgb || '255,230,160') + ',0)');
         ctx.fillStyle = fgd;
         ctx.beginPath(); ctx.arc(f.x, f.y, fr2, 0, Math.PI * 2); ctx.fill();

@@ -2955,7 +2955,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     dance: 0, danceT: 0,
     blink: 0, blinkAt: 2.4,
     size: 0, face: 1,
-    flex: 0, flexV: 0      // v16 — 스쿼시·스트레치 탄성(양수 = 세로로 늘어남, 음수 = 가로로 눌림)
+    flex: 0, flexV: 0,     // v16 — 스쿼시·스트레치 탄성(양수 = 세로로 늘어남, 음수 = 가로로 눌림)
+    spinDir: 1             // v18 — 공중회전 도는 방향(+1 시계 / -1 반시계). 다가오는 블록이 오는 쪽에 맞춘다
   };
 
   function petHome(){                    // 연출 없이 지금 탑 꼭대기로
@@ -2968,6 +2969,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.dance = 0; pet.danceT = 0;
     pet.size = 0; pet.face = 1;
     pet.flex = 0; pet.flexV = 0;
+    pet.spinDir = 1;
   }
 
   /* v16 — 점프·착지 탄성(스쿼시·스트레치)
@@ -2997,6 +2999,41 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { x: 1 - d * kx, y: 1 + d };
   }
 
+  /* v18 — 꼬마원숭이 공중회전(monkeyFlip)의 회전을 자연스럽게
+     · 속도 곡선: 선형(q) 회전 대신 cubic ease-in-out — 도약 직후 잠깐 뜸을 들이고,
+       공중 정점 부근에서 가장 빠르게 돌고, 착지 직전에 부드럽게 잦아들며 정확히 360°(2π의 배수)로 안착한다.
+     · 회전 중심: drawPet 이 발밑(y=0)을 축으로 돌리면 몸 전체가 발끝 주위로 크게 휘둘려 부자연스럽다.
+       회전 중에는 캐릭터 몸통 중심(발밑에서 키의 48% 위)을 축으로 돌리고, 끝나면 기존 발밑 축·기울기로 돌아온다.
+     · 방향: 다가오는 블록이 오는 쪽(왼쪽→오른쪽 dir=+1 / 오른쪽→왼쪽 dir=-1)에 따라
+       도는 방향과 얼굴을 뒤집어, 왼쪽에서 오는 블록과 오른쪽에서 오는 블록이 확실히 다르게 보이게 한다. */
+  function petSpinEase(q){                     // cubic ease-in-out (0→1) — 양 끝이 완만하고 가운데가 빠르다
+    q = Math.max(0, Math.min(1, q));
+    return q < 0.5 ? 4 * q * q * q : 1 - Math.pow(-2 * q + 2, 3) / 2;
+  }
+  // 지금 이 순간의 회전 각도(rad) — 2단 점프는 이 각도에서 이어 돌아 끊기지 않는다
+  function petSpinAngle(){
+    var j = pet.jump;
+    if (!j || !j.spin) return 0;
+    var a0 = (j.a0 || 0), a1 = (j.a1 == null ? 0 : j.a1);
+    return a0 + (a1 - a0) * petSpinEase(Math.min(1, j.t / j.T));
+  }
+  // 한 번의 회전 계획 — a0(지금 각도)에서 같은 방향으로 2π의 배수까지(착지 순간 정자세)
+  //   덜 돈 채로 2단 점프하면 남은 만큼 조금 더 돌아 마무리한다(최소 1바퀴는 돈다).
+  function petSpinPlan(j, a0, dir){
+    if (!j || !j.spin) return;
+    var s = (dir < 0) ? -1 : 1;
+    j.a0 = a0 || 0;
+    var turns = Math.max(1, Math.ceil((Math.abs(j.a0) + Math.PI * 1.2) / (Math.PI * 2)));
+    j.a1 = s * Math.PI * 2 * turns;
+    pet.spinDir = s;
+  }
+  // 다가오는 블록이 오는 방향 — +1 왼쪽에서 오른쪽 / -1 오른쪽에서 왼쪽 / 0 모름(발판 모드·결투 등)
+  function petBlockIncoming(){
+    var m = S.mover;
+    if (m && m.dir) return m.dir > 0 ? 1 : -1;
+    return 0;
+  }
+
   // 톡 누르면 폴짝 — 중력으로 올라갔다 내려오는 점프
   function petJumpStart(){
     if (S.state !== 'playing') return false;
@@ -3005,8 +3042,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if ((!hasAb('airJump') && !hasAb('monkeyFlip')) || S.airJumped) return false;
       S.airJumped = true;
       var mFlip = hasAb('monkeyFlip');
+      var spinWas = petSpinAngle();          // v18 — 지금 돌고 있던 각도에서 이어 돈다
       pet.jump = { t: 0, T: diff().air * (mFlip ? 1.12 : 0.95) * hazJumpT(), h: S.BH * (mFlip ? 2.45 : 1.74) * hazJumpH(), spin: mFlip ? 1 : 0 };
-      pet.arc = 0; pet.squash = 0; pet.face = 1;
+      if (mFlip) petSpinPlan(pet.jump, spinWas, pet.spinDir);   // 공중 2단 — 같은 방향으로 이어 돈다(얼굴은 그대로)
+      pet.arc = 0; pet.squash = 0;
       petFlexKick(0, 2.4);                 // 공중 도약 — v17 다시 세로로 살짝(sy 1.08 안팎) 늘어난다
       pet._skipLand = 1;                 // 이 프레임은 착지 판정을 건너뛴다(포물선을 새로 시작했으므로)
       abilPing(mFlip ? '🐒 공중회전 두 칸 점프!' : '🫧 폭신 두 번 점프!', mFlip ? '#c97b3e' : '#3f9fd8', true);
@@ -3029,7 +3068,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     T *= hazJumpT(); h *= hazJumpH();
     pet.jump = { t: 0, T: T, h: h, spin: spin };
     pet.arc = 0; pet.squash = 0;
-    pet.face = 1;
+    if (spin){
+      // v18 — 블록이 오는 방향에 따라 회전 방향·얼굴을 뒤집는다(왼쪽에서 오면 -1, 오른쪽에서 오면 +1)
+      var inc = petBlockIncoming();
+      var sd = (inc > 0) ? -1 : (inc < 0) ? 1 : (pet.spinDir || (pet.face < 0 ? -1 : 1));
+      petSpinPlan(pet.jump, 0, sd);
+      pet.face = sd;
+    } else {
+      pet.face = 1;
+    }
     petFlexKick(0, 2.6);                  // v17 — 도약 직후 세로로 살짝(sy 1.08·sx 0.93) 늘었다가 탄성으로 돌아온다
     if (hasAb('ascend')) dragonBreathe(false);        // 용 — 뛰어오를 때 입에서 불을 짧게 뿜는다
     // 불필요한 점프 안내 문구는 띄우지 않는다 — 특기 칩에 이미 표시됨
@@ -17986,10 +18033,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (groundY < -S.H * 0.6 || groundY > S.H * 1.6) return;
 
     // 콩콩 뛰기 / 착지 눌림 / 레벨업 춤
-    var hop = 0, sq = p.squash, swayX = 0, tilt = 0, danceEnv = 0;
+    var hop = 0, sq = p.squash, swayX = 0, tilt = 0, danceEnv = 0, spinPivot = 0;
     if (p.jump){
-      var q = Math.min(1, p.jump.t / p.jump.T);
-      if (p.jump.spin) tilt += q * Math.PI * 2 * (p.face || 1);
+      if (p.jump.spin){
+        tilt += petSpinAngle();            // v18 — 이징 곡선으로 도는 각도(선형 q 대신)
+        spinPivot = h * 0.48;              // v18 — 발밑이 아니라 몸통 중심을 축으로 돈다
+      }
     } else if (p.dance > 0){
       danceEnv = Math.min(1, p.dance * 2.5, p.danceT * 6);
       hop = Math.abs(Math.sin(p.danceT * 11)) * S.BH * 0.42 * danceEnv;
@@ -18043,7 +18092,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     ctx.translate(cx + swayX, fy);
-    if (tilt) ctx.rotate(tilt);
+    if (tilt){
+      if (spinPivot){                     // v18 — 몸통 중심으로 돌린 뒤 다시 제자리로(끝나면 각도가 0이라 오차 없음)
+        ctx.translate(0, -spinPivot);
+        ctx.rotate(tilt);
+        ctx.translate(0, spinPivot);
+      } else {
+        ctx.rotate(tilt);
+      }
+    }
     ctx.scale(s * scx, s * scy);
 
     // 결투 잔상 — 공중 도약 궤적을 따라 흐릿한 몸이 남는다
@@ -22499,6 +22556,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     },
     setChar: function(id){ setChar(id); return charDef().id; },
     jump: function(){ return petJumpStart(); },
+    // v18 검증용 — 지금 회전 각도·방향, 블록이 오는 방향(테스트는 이 값을 읽어 대조한다)
+    spinInfo: function(){ return { dir: pet.spinDir, face: pet.face, incoming: petBlockIncoming(),
+                                   ang: +petSpinAngle().toFixed(3),
+                                   jump: pet.jump ? { t: +pet.jump.t.toFixed(3), T: +pet.jump.T.toFixed(3),
+                                                      a0: +(pet.jump.a0 || 0).toFixed(3),
+                                                      a1: +(pet.jump.a1 == null ? 0 : pet.jump.a1).toFixed(3) } : null }; },
     start: function(){ startGame(); },
     state: function(){ return S.state; },
     abState: function(){
@@ -22510,7 +22573,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                slowT: m ? +Number(m.slowT || 0).toFixed(2) : null,
                widths: S.blocks.slice(-4).map(function(b){ return +b.w.toFixed(3); }),
                jumpT: pet.jump ? +pet.jump.T.toFixed(2) : 0,
-               jumpH: pet.jump ? +pet.jump.h.toFixed(1) : 0 };
+               jumpH: pet.jump ? +pet.jump.h.toFixed(1) : 0,
+               // v18 — 공중회전 검증용(방향·각도·얼굴)
+               spin: pet.jump ? { on: !!pet.jump.spin, dir: pet.spinDir, t: +pet.jump.t.toFixed(3),
+                                  T: +pet.jump.T.toFixed(3), a0: +(pet.jump.a0 || 0).toFixed(3),
+                                  a1: +(pet.jump.a1 == null ? 0 : pet.jump.a1).toFixed(3),
+                                  ang: +petSpinAngle().toFixed(3), face: pet.face } : null };
     },
     starU: function(){ return S.star ? +S.star.u.toFixed(3) : null; },
     starDrop: function(u){ var b = S.blocks[S.level]; if (!b) return null; spawnStar(b); if (S.star && u != null) S.star.u = u; return S.star ? S.star.u : null; },

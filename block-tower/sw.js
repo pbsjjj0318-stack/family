@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v17';   // 2026-12-18 v17 — 점프·착지 탄성 폭 절반으로·감쇠 강화(출렁거림 완화), 나머지 2D 연출 유지
+var CACHE = 'block-tower-v18';   // 2026-12-18 v18 — 꼬마원숭이 공중회전: 몸통 중심 회전·cubic 이징으로 자연스럽게, 블록 오는 방향에 따라 회전 방향 반전
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

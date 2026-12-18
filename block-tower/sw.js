@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v41';   // 2026-12-18 v40 — 나머지 기본 캐릭터 7명(우주인·마카롱·도넛·곰·몽실이·여우·숲도깨비) 개편 + 특수 조건 활성화 시스템(찐빵 기본, 나머지 조건 달성 시 활성화), 그림 로더 ?v=15
+var CACHE = 'block-tower-v42';   // 2026-12-18 v42 — 남자아이 취향 5명(공룡·상어·닌자·해적·소방차 로봇)+여자아이 취향 5명(발레리나·인어공주·꽃요정·컵케이크 요정·백조) 추가, 고유 테마 진화 Lv.1~10·전용 특기·특수 조건 활성화, 그림 로더 ?v=17
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -3222,7 +3222,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   //  starRate : 블록을 쌓을 때마다 방어 별이 날아올 확률 — 잡으면 방어 +1
   //  (방어는 최대 2번까지 모이고, 별 하나가 방어 한 번을 막아 준다)
   var SHIELD_MAX = 2;           // 모을 수 있는 방어 최대 횟수
-  function shieldMax(){ var m = hasAb('starDouble') ? 3 : SHIELD_MAX; try { if (typeof crybabyOn === 'function' && crybabyOn(8)) m += 1; if (typeof bearOn === 'function' && bearOn(8)) m += 1; if (typeof dogOn === 'function' && dogOn(7)) m += 1; if (typeof hedgehogOn === 'function' && hedgehogOn(8)) m += 1; if (typeof babydragonOn === 'function' && babydragonOn(8)) m += 1; if (typeof ghostOn === 'function' && ghostOn(8)) m += 1; } catch(e){} return m; }   // 곰(꿀단지 별)은 한 칸 더 · 울보요정 Lv.8 방어 최대 +1
+  function shieldMax(){ var m = hasAb('starDouble') ? 3 : SHIELD_MAX; try { if (typeof crybabyOn === 'function' && crybabyOn(8)) m += 1; if (typeof bearOn === 'function' && bearOn(8)) m += 1; if (typeof dogOn === 'function' && dogOn(7)) m += 1; if (typeof hedgehogOn === 'function' && hedgehogOn(8)) m += 1; if (typeof babydragonOn === 'function' && babydragonOn(8)) m += 1; if (typeof ghostOn === 'function' && ghostOn(8)) m += 1; if (typeof dinoOn === 'function' && dinoOn(9)) m += 1; if (typeof firetruckOn === 'function' && firetruckOn(5)) m += 1; } catch(e){} return m; }   // 곰(꿀단지 별)은 한 칸 더 · 울보요정 Lv.8 방어 최대 +1
   var DIFFS = {
     easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, air:0.90, hit:0.120, grace:0.24,
               starRate:0.10 },
@@ -3250,7 +3250,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     p = Math.pow(p, 1.25);   // 레벨별 난이도 — 초반 레벨은 완만하게, 후반 레벨로 갈수록 가파르게(최고 속도는 그대로)
     var v = (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;    // 전체 한 노치 느리게
     if (n >= 1 && n <= WARM_SPD.length) v *= WARM_SPD[n - 1];  // 첫 몇 층은 완만하게
-    try { if (typeof astroSpeedK === 'function') v *= astroSpeedK(); if (typeof penguinStageNow === 'function'){ var pst = penguinStageNow(); v *= pst >= 10 ? 0.91 : (pst >= 7 ? 0.94 : (pst >= 3 ? 0.97 : 1)); var rst = robotStageNow(); v *= rst >= 10 ? 0.91 : (rst >= 7 ? 0.94 : (rst >= 4 ? 0.97 : 1)); } } catch(e){}   // 우주인·펭귄·로봇 속도 완화
+    try { if (typeof astroSpeedK === 'function') v *= astroSpeedK(); if (typeof penguinStageNow === 'function'){ var pst = penguinStageNow(); v *= pst >= 10 ? 0.91 : (pst >= 7 ? 0.94 : (pst >= 3 ? 0.97 : 1)); var rst = robotStageNow(); v *= rst >= 10 ? 0.91 : (rst >= 7 ? 0.94 : (rst >= 4 ? 0.97 : 1)); var nst = ninjaStageNow(); v *= nst >= 10 ? 0.91 : (nst >= 6 ? 0.94 : (nst >= 3 ? 0.97 : 1)); var sst = sharkStageNow(); v *= sst >= 10 ? 0.91 : (sst >= 6 ? 0.94 : (sst >= 3 ? 0.97 : 1)); } } catch(e){}   // 우주인·펭귄·로봇 속도 완화
     return v;
   }
 
@@ -4165,7 +4165,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      층수 해금 기록은 floorUnlockKey 하나를 함께 쓰고, 코인 몫은 그때 고른 캐릭터의 표로 계산한다. */
   function stageCoinTable(C){
     var cc = C || (typeof charDef === 'function' ? charDef() : null);
-    var T = { mochi:MOCHI_STAGE_COIN_UNLOCK, cat:CAT_STAGE_COIN_UNLOCK, rabbit:RABBIT_STAGE_COIN_UNLOCK, monkey:MONKEY_STAGE_COIN_UNLOCK, crybaby:CRYBABY_STAGE_COIN_UNLOCK, jelly:JELLY_STAGE_COIN_UNLOCK, astro:ASTRO_STAGE_COIN_UNLOCK, macaron:MACARON_STAGE_COIN_UNLOCK, donut:DONUT_STAGE_COIN_UNLOCK, bear:BEAR_STAGE_COIN_UNLOCK, fluffy:FLUFFY_STAGE_COIN_UNLOCK, fox:FOX_STAGE_COIN_UNLOCK, goblin:GOBLIN_STAGE_COIN_UNLOCK, dog:DOG_STAGE_COIN_UNLOCK, penguin:PENGUIN_STAGE_COIN_UNLOCK, owl:OWL_STAGE_COIN_UNLOCK, squirrel:SQUIRREL_STAGE_COIN_UNLOCK, hedgehog:HEDGEHOG_STAGE_COIN_UNLOCK, octopus:OCTOPUS_STAGE_COIN_UNLOCK, babydragon:BABYDRAGON_STAGE_COIN_UNLOCK, unicorn:UNICORN_STAGE_COIN_UNLOCK, robot:ROBOT_STAGE_COIN_UNLOCK, ghost:GHOST_STAGE_COIN_UNLOCK };
+    var T = { mochi:MOCHI_STAGE_COIN_UNLOCK, cat:CAT_STAGE_COIN_UNLOCK, rabbit:RABBIT_STAGE_COIN_UNLOCK, monkey:MONKEY_STAGE_COIN_UNLOCK, crybaby:CRYBABY_STAGE_COIN_UNLOCK, jelly:JELLY_STAGE_COIN_UNLOCK, astro:ASTRO_STAGE_COIN_UNLOCK, macaron:MACARON_STAGE_COIN_UNLOCK, donut:DONUT_STAGE_COIN_UNLOCK, bear:BEAR_STAGE_COIN_UNLOCK, fluffy:FLUFFY_STAGE_COIN_UNLOCK, fox:FOX_STAGE_COIN_UNLOCK, goblin:GOBLIN_STAGE_COIN_UNLOCK, dog:DOG_STAGE_COIN_UNLOCK, penguin:PENGUIN_STAGE_COIN_UNLOCK, owl:OWL_STAGE_COIN_UNLOCK, squirrel:SQUIRREL_STAGE_COIN_UNLOCK, hedgehog:HEDGEHOG_STAGE_COIN_UNLOCK, octopus:OCTOPUS_STAGE_COIN_UNLOCK, babydragon:BABYDRAGON_STAGE_COIN_UNLOCK, unicorn:UNICORN_STAGE_COIN_UNLOCK, robot:ROBOT_STAGE_COIN_UNLOCK, ghost:GHOST_STAGE_COIN_UNLOCK, dino:DINO_STAGE_COIN_UNLOCK, shark:SHARK_STAGE_COIN_UNLOCK, ninja:NINJA_STAGE_COIN_UNLOCK, pirate:PIRATE_STAGE_COIN_UNLOCK, firetruck:FIRETRUCK_STAGE_COIN_UNLOCK, ballerina:BALLERINA_STAGE_COIN_UNLOCK, mermaid:MERMAID_STAGE_COIN_UNLOCK, flowerfairy:FLOWERFAIRY_STAGE_COIN_UNLOCK, cupcake:CUPCAKE_STAGE_COIN_UNLOCK, swan:SWAN_STAGE_COIN_UNLOCK };
     return (cc && T[cc.id]) ? T[cc.id] : STAGE_COIN_UNLOCK;
   }
   function storedFloorUnlockLevel(){
@@ -5981,6 +5981,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var UNICORN_STAGE_COIN_UNLOCK = [0, 310, 920, 1750, 3600, 7200, 14400, 28800, 56500, 112000];
   var ROBOT_STAGE_COIN_UNLOCK = [0, 320, 950, 1800, 3700, 7400, 14800, 29600, 58000, 115000];
   var GHOST_STAGE_COIN_UNLOCK = [0, 330, 980, 1850, 3800, 7600, 15200, 30400, 59500, 118000];
+  /* v42 — 남자아이·여자아이 취향 새 캐릭터 10명 전용 누적 코인 해금 문턱 */
+  var DINO_STAGE_COIN_UNLOCK = [0, 340, 1010, 1900, 3900, 7800, 15600, 31200, 61000, 121000];
+  var SHARK_STAGE_COIN_UNLOCK = [0, 350, 1040, 1950, 4000, 8000, 16000, 32000, 62500, 124000];
+  var NINJA_STAGE_COIN_UNLOCK = [0, 360, 1070, 2000, 4100, 8200, 16400, 32800, 64000, 127000];
+  var PIRATE_STAGE_COIN_UNLOCK = [0, 370, 1100, 2050, 4200, 8400, 16800, 33600, 65500, 130000];
+  var FIRETRUCK_STAGE_COIN_UNLOCK = [0, 380, 1130, 2100, 4300, 8600, 17200, 34400, 67000, 133000];
+  var BALLERINA_STAGE_COIN_UNLOCK = [0, 390, 1160, 2150, 4400, 8800, 17600, 35200, 68500, 136000];
+  var MERMAID_STAGE_COIN_UNLOCK = [0, 400, 1190, 2200, 4500, 9000, 18000, 36000, 70000, 139000];
+  var FLOWERFAIRY_STAGE_COIN_UNLOCK = [0, 410, 1220, 2250, 4600, 9200, 18400, 36800, 71500, 142000];
+  var CUPCAKE_STAGE_COIN_UNLOCK = [0, 420, 1250, 2300, 4700, 9400, 18800, 37600, 73000, 145000];
+  var SWAN_STAGE_COIN_UNLOCK = [0, 430, 1280, 2350, 4800, 9600, 19200, 38400, 74500, 148000];
   var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 5;
   var coinBarEl = document.getElementById('coin-bar');
   var coinHudEl = document.getElementById('coin-hud');   // 화면 위쪽 금빛 지갑 배지
@@ -9900,7 +9911,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (Math.abs(k.x - S.star.u) < 0.14 && Math.abs(k.y - sw) < 0.55) collectStar();
     }
     if (S.gift){
-      var tol = (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul();
+      var tol = (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul();
       var gh = S.gift.k + (S.gift.big ? 2.20 : 2.30);
       if (Math.abs(k.x - S.gift.u) < tol + 0.03 && Math.abs(k.y - gh) < 0.5) collectGift();
     }
@@ -10370,6 +10381,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     unicorn: { icon:'🦄', name:'무지개 발판',     line:'머리 위에 무지개 발판을 만들어요', cd:18, kind:'cloud', color:'#f3c6e8' },
     robot:   { icon:'🤖', name:'로켓 부스터',     line:'하늘로 크게 솟아 두 층 가까이 올라가요', cd:15, kind:'leap', color:'#8fd8d2' },
     ghost:   { icon:'👻', name:'유령 통과',       line:'5초 동안 발판을 놓쳐도 한 번 되돌아와요', cd:22, kind:'rescue', color:'#c9c9e8' },
+    dino:    { icon:'🦖', name:'공룡 발구르기', line:'다음 발판 세 개가 넓어져요', cd:20, kind:'wide', color:'#7bc47f' },
+    shark:   { icon:'🦈', name:'상어 끌어오기', line:'다음 발판을 내 쪽으로 끌어와요', cd:15, kind:'pull', color:'#6fb7d9' },
+    ninja:   { icon:'🥷', name:'그림자 도약', line:'하늘로 크게 솟아 두 층 가까이 올라가요', cd:15, kind:'leap', color:'#8a8fb0' },
+    pirate:  { icon:'🏴‍☠️', name:'보물 별비', line:'별이 쏟아져 방어를 하나 채워 줘요', cd:20, kind:'star', color:'#c98a5a' },
+    firetruck:{ icon:'🚒', name:'물대포 발판', line:'머리 위에 물 발판을 만들어요', cd:18, kind:'cloud', color:'#e86a5a' },
+    ballerina:{ icon:'🩰', name:'백조 회전', line:'5초 동안 천천히 떠서 착지가 여유로워요', cd:18, kind:'float', color:'#f6b8d0' },
+    mermaid: { icon:'🧜‍♀️', name:'진주 발판', line:'머리 위에 진주 발판을 만들어요', cd:18, kind:'cloud', color:'#7fd4c9' },
+    flowerfairy:{ icon:'🌸', name:'꽃잎 바람', line:'다음 발판 쪽으로 살며시 밀어 줘요', cd:16, kind:'aim', color:'#f2a7c3' },
+    cupcake: { icon:'🧁', name:'크림 발판', line:'머리 위에 크림 발판을 만들어요', cd:18, kind:'cloud', color:'#f6c6e0' },
+    swan:    { icon:'🦢', name:'백조 활강', line:'6초 동안 아주 느리게 떠서 멀리 뛰어요', cd:20, kind:'float2', color:'#dfe8f2' },
     gold:    { icon:'✨', name:'황금 물결',       line:'5초 동안 모든 발판이 금빛이 되고 넓어져요',   cd:24, kind:'gold',    color:'#ffd76a' },
     dragon:  { icon:'✨', name:'빛의 돌진',       line:'빛을 두르고 하늘로 솟구쳐요',                cd:18, kind:'flame',   color:'#e8b64c' },
     snow:    { icon:'🧊', name:'얼음 발판',       line:'머리 위에 미끄러운 얼음 발판을 만들어요',      cd:18, kind:'ice',     color:'#9fe0ff' },
@@ -11295,7 +11316,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bunPerksResetRun();              // 찐빵 진화 Lv.1~10 — 판 시작 상태(코인 누적·방패 상한·콤보 여유)
     mochiPerksResetRun();            // 솜뭉치 정령 진화 Lv.1~10 — 판 시작 상태(성역 복귀 충전·콤보 여유)
     catPerksResetRun();
-    rabbitPerksResetRun(); monkeyPerksResetRun(); crybabyPerksResetRun(); jellyPerksResetRun(); evo7PerksResetRun(); new10PerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
+    rabbitPerksResetRun(); monkeyPerksResetRun(); crybabyPerksResetRun(); jellyPerksResetRun(); evo7PerksResetRun(); new10PerksResetRun(); boygirlPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false; S.goblinPerf = 0; S.bananaSlow = 0;
     S.tailCharges = hasAb('tail') ? ((ABILITY.tail.use || 3)) : 0;
@@ -11609,7 +11630,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       landX = landX + (mCenterX - landX) * MOCHI_CENTER_K;
       offC = Math.abs((landX + baseW / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
     }
-    var bunPerfMul = (bunOn(4) ? BUN_PERF_MUL : 1) * (catOn(3) ? CAT_PERF_MUL : 1) * (astroOn(10) ? 1.10 : (astroOn(7) ? 1.06 : 1)) * (foxOn(6) ? 1.08 : (foxOn(3) ? 1.05 : 1)) * (owlStageNow() >= 10 ? 1.15 : (owlOn(7) ? 1.12 : (owlOn(4) ? 1.08 : (owlOn(2) ? 1.05 : 1)))) * (robotStageNow() >= 10 ? 1.15 : (robotOn(8) ? 1.12 : (robotOn(5) ? 1.08 : (robotOn(2) ? 1.04 : 1)))) * (unicornStageNow() >= 10 ? 1.12 : (unicornOn(9) ? 1.10 : (unicornOn(5) ? 1.06 : 1)));    // 찐빵 Lv.4 PERFECT +10% · 고양이 Lv.3 반짝 발끝 +8%
+    var bunPerfMul = (bunOn(4) ? BUN_PERF_MUL : 1) * (catOn(3) ? CAT_PERF_MUL : 1) * (astroOn(10) ? 1.10 : (astroOn(7) ? 1.06 : 1)) * (foxOn(6) ? 1.08 : (foxOn(3) ? 1.05 : 1)) * (owlStageNow() >= 10 ? 1.15 : (owlOn(7) ? 1.12 : (owlOn(4) ? 1.08 : (owlOn(2) ? 1.05 : 1)))) * (robotStageNow() >= 10 ? 1.15 : (robotOn(8) ? 1.12 : (robotOn(5) ? 1.08 : (robotOn(2) ? 1.04 : 1)))) * (unicornStageNow() >= 10 ? 1.12 : (unicornOn(9) ? 1.10 : (unicornOn(5) ? 1.06 : 1))) * (ninjaStageNow() >= 10 ? 1.20 : (ninjaOn(9) ? 1.16 : (ninjaOn(7) ? 1.13 : (ninjaOn(4) ? 1.09 : (ninjaOn(2) ? 1.05 : 1))))) * (ballerinaStageNow() >= 10 ? 1.15 : (ballerinaOn(9) ? 1.13 : (ballerinaOn(6) ? 1.09 : (ballerinaOn(3) ? 1.05 : 1))));    // 찐빵 Lv.4 PERFECT +10% · 고양이 Lv.3 반짝 발끝 +8%
     var perfect = !rescued && offC <= (firstHaul ? 0.62 : 0.15 * uxPerfectMul() * (hasAb('mochiStick') ? 1.35 : 1) * bunPerfMul);
     var nextStreak = perfect ? S.streak + 1 : 0;
     var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 * (catOn(5) ? CAT_BONUS3_K : 1) : 0;   // 완벽 3연속 — 폭 보너스(고양이 Lv.5 공방 손길 +50%)
@@ -11629,8 +11650,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (bearHoneyEvery() && S.level > 0 && S.level % bearHoneyEvery() === 0){
       addShield(1); abilPing('🍯 꿀 방어 +1', '#c98f2e', true);
     }
-    if (perfect && (dogOn(3) || babydragonOn(2))){
-      coinAdd((dogStageNow() >= 10 ? 3 : (dogOn(6) ? 2 : (dogOn(3) ? 1 : 0))) + (babydragonStageNow() >= 10 ? 5 : (babydragonOn(7) ? 3 : (babydragonOn(4) ? 2 : (babydragonOn(2) ? 1 : 0)))));
+    if (perfect && (dogOn(3) || babydragonOn(2) || dinoOn(3))){
+      coinAdd((dogStageNow() >= 10 ? 3 : (dogOn(6) ? 2 : (dogOn(3) ? 1 : 0))) + (babydragonStageNow() >= 10 ? 5 : (babydragonOn(7) ? 3 : (babydragonOn(4) ? 2 : (babydragonOn(2) ? 1 : 0)))) + (dinoStageNow() >= 10 ? 4 : (dinoOn(6) ? 2 : (dinoOn(3) ? 1 : 0))));
     }
     if (squirrelOn(3) && S.level > 0 && S.level % 10 === 0){
       coinAdd(squirrelStageNow() >= 9 ? 7 : (squirrelOn(5) ? 4 : 2));
@@ -11638,6 +11659,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var ghostEvery = ghostStageNow() >= 10 ? 8 : (ghostOn(9) ? 10 : (ghostOn(6) ? 15 : (ghostOn(3) ? 20 : 0)));
     if (ghostEvery && S.level > 0 && S.level % ghostEvery === 0){
+    if (pirateOn(5) && S.level > 0 && S.level % 10 === 0) coinAdd(pirateOn(8) ? 6 : 3);
+    var bgEvery = firetruckStageNow() >= 10 ? 8 : (firetruckOn(8) ? 10 : (firetruckOn(6) ? 12 : (firetruckOn(4) ? 15 : (firetruckOn(2) ? 20 : 0))));
+    if (bgEvery && S.level > 0 && S.level % bgEvery === 0) addShield(1);
+    var ffEvery = flowerfairyStageNow() >= 10 ? 8 : (flowerfairyOn(9) ? 10 : (flowerfairyOn(6) ? 15 : (flowerfairyOn(3) ? 20 : 0)));
+    if (ffEvery && S.level > 0 && S.level % ffEvery === 0) addShield(1);
       addShield(1); abilPing('👻 유령 방어 +1', '#8a8ac4', true);
     }
     if (hasAb('tearDrop') && S.level > 0 && S.level % crybabyTearEvery() === 0){   // 울보요정 눈물 충전 간격은 진화 단계마다 짧아진다(Lv.2·5·9·10)
@@ -11698,7 +11724,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (catOn(9)) slipK *= CAT_SLIP_K;
       slipK *= jellySlipK();   // 젤리 Lv.2 미끄럼 -30% · Lv.5 -60% · Lv.9 무효
       if (goblinOn(7)) slipK *= 0.6;   // 숲도깨비 Lv.7 번개 도깨비 미끄럼 -40%
-      slipK *= penguinSlipK() * hedgehogSlipK() * ghostSlipK();   // 펭귄·고슴도치·유령 미끄럼 방지
+      slipK *= penguinSlipK() * hedgehogSlipK() * ghostSlipK() * firetruckSlipK() * swanSlipK();   // 펭귄·고슴도치·유령 미끄럼 방지
       pet.u = Math.max(nb.x + nb.w * 0.06, Math.min(nb.x + nb.w * 0.94, pet.u + m.dir * 0.05 * slipK));
       pet.uTarget = pet.u;
       S.camXTarget = pet.u - 0.5;
@@ -11713,7 +11739,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 폭탄 블록 — 폭탄 자리를 밟으면 보호막 하나를 잃거나 계단이 조금 깨진다(즉사 없음)
     if (hazOn() && m.bomb && hazBombHit(m)){
       var oldW = nb.w;
-      nb.w = Math.max(0.06, nb.w * Math.max(jellyBombK(), goblinBombK(), hedgehogBombK()));   // 젤리·숲도깨비 폭탄 완충
+      nb.w = Math.max(0.06, nb.w * Math.max(jellyBombK(), goblinBombK(), hedgehogBombK(), dinoBombK()));   // 젤리·숲도깨비 폭탄 완충
       nb.x += (oldW - nb.w) / 2;
       hazBomb(cx, y);
     }
@@ -12500,7 +12526,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     missionTotal++;
     saveSecretProgress(); checkSecrets(); checkCharConds();     // 미션 5번 — 미션 조건 비밀 친구 해금
     var mGain = addShield(MISSION_SHIELD_GAIN + (crybabyOn(3) ? 1 : 0));   // 울보요정 Lv.3 — 미션 성공 방어 +1 추가
-    var mkCoin = ((typeof monkeyMissionCoin === 'function') ? monkeyMissionCoin() : 0) + ((typeof owlStageNow === 'function') ? (owlStageNow() >= 10 ? 20 : (owlOn(9) ? 10 : (owlOn(6) ? 6 : (owlOn(3) ? 3 : 0)))) : 0);   // 원숭이 Lv.3·6·9·10 — 미션 성공 코인
+    var mkCoin = ((typeof monkeyMissionCoin === 'function') ? monkeyMissionCoin() : 0) + ((typeof owlStageNow === 'function') ? (owlStageNow() >= 10 ? 20 : (owlOn(9) ? 10 : (owlOn(6) ? 6 : (owlOn(3) ? 3 : 0)))) : 0) + (pirateStageNow() >= 10 ? 12 : (pirateOn(6) ? 6 : (pirateOn(3) ? 3 : 0)));   // 원숭이 Lv.3·6·9·10 — 미션 성공 코인
     if (mkCoin > 0) coinAdd(mkCoin);
     updateMissionHud(true);
     var cx = sx(pet.u), y = blockTopY(S.level) - S.BH * 2.4;
@@ -12551,7 +12577,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     starTotal++;
     var doubled = hasAb('starDouble');
     var gained = addShield(doubled ? 2 : 1);        // 별 하나 = 방어 한 번(꿀단지 별은 두 번)
-    var starCoinBonus = macaronStarCoin() + bearStarCoin() + (owlStageNow() >= 8 ? 4 : (owlOn(5) ? 2 : 0)) + (unicornStageNow() >= 10 ? 12 : (unicornOn(8) ? 9 : (unicornOn(6) ? 6 : (unicornOn(4) ? 4 : (unicornOn(2) ? 2 : 0))))); if (starCoinBonus) coinAdd(starCoinBonus);   // 마카롱·곰 별 코인
+    var starCoinBonus = macaronStarCoin() + bearStarCoin() + (mermaidStageNow() >= 10 ? 12 : (mermaidOn(8) ? 9 : (mermaidOn(6) ? 6 : (mermaidOn(4) ? 4 : (mermaidOn(2) ? 2 : 0))))) + (flowerfairyStageNow() >= 10 ? 10 : (flowerfairyOn(7) ? 7 : (flowerfairyOn(4) ? 4 : (flowerfairyOn(2) ? 2 : 0)))) + (swanOn(8) ? 6 : (swanOn(5) ? 3 : 0)) + (owlStageNow() >= 8 ? 4 : (owlOn(5) ? 2 : 0)) + (unicornStageNow() >= 10 ? 12 : (unicornOn(8) ? 9 : (unicornOn(6) ? 6 : (unicornOn(4) ? 4 : (unicornOn(2) ? 2 : 0))))); if (starCoinBonus) coinAdd(starCoinBonus);   // 마카롱·곰 별 코인
     var msg = byClone ? '💗 대신 잡았어요!'
             : (doubled ? '🍯 꿀단지 별! 방어 +' + gained
             : (gained ? '방어 +1!' : '방어 가득!'));
@@ -12859,7 +12885,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var skipLand = p._skipLand > 0;        // 공중 점프로 포물선을 새로 그린 직후
         if (skipLand) p._skipLand = 0;
         // 기념일 선물 받기 — 뛰어오른 순간 가까이에 있으면 받는다(종류별 크기에 맞춘 판정)
-        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() && p.arc > bh * 0.95) collectGift();   // 머리가 사탕 높이에 닿을 때 획득
+        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() && p.arc > bh * 0.95) collectGift();   // 머리가 사탕 높이에 닿을 때 획득
         // 방어 별 줍기 — 뛰어올라 별에 닿으면 잡힌다
         if (S.star){
           if (Math.abs(p.u - S.star.u) < 0.12 && p.arc > bh * 1.0) collectStar();
@@ -13651,7 +13677,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 모자를 쓴 키(로컬 단위) — 고르기 단추가 모자 끝까지 들어오게 위 여유를 잡는 데 쓴다
   function hatTopUnit(C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
+    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
     var hid = hatNow();
     if (!hid) return 142;
     var fit = hatFit(C, hid), im = hatImgs[hid];
@@ -13659,7 +13685,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return Math.max(142, -(fit.y - fit.w * ratio) + 6);
   }
   function drawHat(g, wig, C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
+    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
     var hid = hatNow(), im = hid ? hatImgs[hid] : null;
     if (!im) return;                      // 아직 안 읽었거나 못 읽으면 모자 없이 그린다
     var fit = hatFit(C, hid);
@@ -13896,6 +13922,66 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       pal:{ main:'#d9d9f2', ace:'#ffffff', deep:'#7a7ab0' },
       names:['아기 유령','리본 유령','호박 유령','마녀 유령','박쥐 유령',
              '달빛 유령','유령 기사','크리스탈 유령','유령 왕자','유령 대왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    dino: {                     // 공룡·화산 — Lv.1~10 그림 10장(secret/dino_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#7bc47f', ace:'#ffffff', deep:'#3f7a45' },
+      names:['아기 공룡', '잎사귀 공룡', '화산 탐험 공룡', '갑옷 공룡', '화염 공룡', '황금 뿔 공룡', '공룡 기사', '용암 공룡', '공룡 대왕', '별빛 공룡왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    shark: {                     // 바다·서핑 — Lv.1~10 그림 10장(secret/shark_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#6fb7d9', ace:'#ffffff', deep:'#2f6a94' },
+      names:['아기 상어', '튜브 상어', '서핑 상어', '해적 상어', '심해 상어', '상어 기사', '황금 지느러미 상어', '바다 대장 상어', '상어 왕', '별빛 상어왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    ninja: {                     // 그림자·바람 — Lv.1~10 그림 10장(secret/ninja_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#8a8fb0', ace:'#ffffff', deep:'#3a3f5c' },
+      names:['아기 닌자', '수리검 닌자', '연막 닌자', '그림자 닌자', '검객 닌자', '바람 닌자', '황금 수리검 닌자', '닌자 대장', '그림자 왕', '별빛 닌자왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    pirate: {                     // 보물·바다 — Lv.1~10 그림 10장(secret/pirate_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#c98a5a', ace:'#ffffff', deep:'#7a4a26' },
+      names:['아기 해적', '앵무새 해적', '보물지도 해적', '해적 선장', '황금 갈고리 해적', '보물 왕 해적', '바다 기사 해적', '해적 대장', '해적 대왕', '별빛 해적왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    firetruck: {                     // 소방·구조 — Lv.1~10 그림 10장(secret/firetruck_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#e86a5a', ace:'#ffffff', deep:'#a83a2e' },
+      names:['아기 소방차', '물대포 소방차', '소방 로봇', '사다리 로봇', '황금 소방관', '화염 구조대장', '소방 기사', '소방 대장', '소방 대왕', '별빛 소방왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    ballerina: {                     // 발레·무대 — Lv.1~10 그림 10장(secret/ballerina_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#f6b8d0', ace:'#ffffff', deep:'#c46a94' },
+      names:['아기 발레리나', '리본 발레리나', '토슈즈 발레리나', '백조 발레리나', '꽃 발레리나', '무지개 튀튀', '별빛 무대 발레리나', '발레 공주', '발레 여왕', '별빛 발레 여왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    mermaid: {                     // 바다·진주 — Lv.1~10 그림 10장(secret/mermaid_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#7fd4c9', ace:'#ffffff', deep:'#2f8a94' },
+      names:['아기 인어', '조개 인어', '진주 인어', '산호 공주', '바다 요정', '진주 여왕', '산호 기사', '바다 공주', '바다 여왕', '별빛 인어 여왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    flowerfairy: {                     // 꽃·나비 — Lv.1~10 그림 10장(secret/flowerfairy_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#f2a7c3', ace:'#ffffff', deep:'#b05a84' },
+      names:['새싹 요정', '꽃봉오리 요정', '꽃 드레스 요정', '나비 요정', '장미 요정', '꽃 화관 요정', '꽃 기사 요정', '꽃 공주', '꽃 여왕', '별빛 꽃 여왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    cupcake: {                     // 컵케이크·디저트 — Lv.1~10 그림 10장(secret/cupcake_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#f6c6e0', ace:'#ffffff', deep:'#c47aa8' },
+      names:['아기 컵케이크', '체리 컵케이크', '크림 드레스 요정', '딸기 요정', '마카롱 모자 요정', '케이크 공주', '보석 컵케이크', '디저트 공주', '디저트 여왕', '별빛 컵케이크 여왕'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    swan: {                     // 호수·백조 — Lv.1~10 그림 10장(secret/swan_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v42)
+      maxTier: 10,
+      pal:{ main:'#dfe8f2', ace:'#ffffff', deep:'#7a94b0' },
+      names:['아기 백조', '리본 백조', '꽃 호수 백조', '백조 공주', '진주 목걸이 백조', '백조 기사', '황금 왕관 백조', '호수 공주', '백조 여왕', '별빛 백조 여왕'],
       stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
     },
     gold: {
@@ -16298,6 +16384,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (bd >= 10) m += 0.25; else if (bd >= 6) m += 0.15; else if (bd >= 3) m += 0.08;
     var rb = (typeof robotStageNow === 'function') ? robotStageNow() : 0;
     if (rb >= 9) m += 0.25; else if (rb >= 6) m += 0.15; else if (rb >= 3) m += 0.08;
+    var pr = pirateStageNow(); if (pr >= 10) m += 0.40; else if (pr >= 9) m += 0.30; else if (pr >= 7) m += 0.22; else if (pr >= 4) m += 0.15; else if (pr >= 2) m += 0.08;
+    var cc = cupcakeStageNow(); if (cc >= 10) m += 0.40; else if (cc >= 9) m += 0.30; else if (cc >= 7) m += 0.22; else if (cc >= 4) m += 0.15; else if (cc >= 2) m += 0.08;
+    var dn = dinoStageNow(); if (dn >= 8) m += 0.18; else if (dn >= 5) m += 0.10;
+    var nj = ninjaStageNow(); if (nj >= 8) m += 0.18; else if (nj >= 5) m += 0.10;
+    var bl = ballerinaStageNow(); if (bl >= 8) m += 0.18; else if (bl >= 5) m += 0.10;
     return m;
   }
   // 흔들림·방해 강도 배율(1 = 그대로) — 찐빵 Lv.5 35% 완화 · 솜뭉치 정령 Lv.5 30% 완화
@@ -16508,7 +16599,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function jellyStageNow(){
     if (typeof charDef !== 'function') return 0;
     var C = charDef();
-    if (!C || C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost') return 0;
+    if (!C || C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost' && C.id !== 'dino' && C.id !== 'shark' && C.id !== 'ninja' && C.id !== 'pirate' && C.id !== 'firetruck' && C.id !== 'ballerina' && C.id !== 'mermaid' && C.id !== 'flowerfairy' && C.id !== 'cupcake' && C.id !== 'swan') return 0;
     return Math.max(1, Math.min(10, upgTier(upgLevelNow(), C)));
   }
   function jellyOn(lv){ return jellyStageNow() >= (lv || 1); }
@@ -16715,6 +16806,47 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (hedgehogStageNow() >= 10){ S.shield = shieldMax(); updateShieldHud(true); }
     else if (hedgehogOn(5)) addShield(1);
   }
+  /* 남자아이·여자아이 취향 새 캐릭터 10명 진화 Lv.1~10 — 각자 고유 축(2026-12-18 v42) */
+  var DINO_PERKS = [{lv:1,name:'아기 공룡',eff:'단단한 비늘 — 폭탄 충격 완화'},{lv:2,name:'잎사귀 공룡',eff:'폭탄 완충 — 계단 축소 완화'},{lv:3,name:'화산 탐험 공룡',eff:'PERFECT 코인 +1'},{lv:4,name:'갑옷 공룡',eff:'폭탄 완충 강화'},{lv:5,name:'화염 공룡',eff:'착지 코인 +10%'},{lv:6,name:'황금 뿔 공룡',eff:'PERFECT 코인 +2'},{lv:7,name:'공룡 기사',eff:'폭탄 거의 무효'},{lv:8,name:'용암 공룡',eff:'착지 코인 +18%'},{lv:9,name:'공룡 대왕',eff:'방어 최대 +1'},{lv:10,name:'별빛 공룡왕',eff:'폭탄 무효 · PERFECT 코인 +4'}];
+  var SHARK_PERKS = [{lv:1,name:'아기 상어',eff:'상어 이빨 — 선물 잡기 범위 넓어짐'},{lv:2,name:'튜브 상어',eff:'선물 잡기 범위 +15%'},{lv:3,name:'서핑 상어',eff:'계단 속도 -3%'},{lv:4,name:'해적 상어',eff:'선물 잡기 범위 +30%'},{lv:5,name:'심해 상어',eff:'큰 선물 확률 +5%'},{lv:6,name:'상어 기사',eff:'계단 속도 -6%'},{lv:7,name:'황금 지느러미 상어',eff:'선물 잡기 범위 +50%'},{lv:8,name:'바다 대장 상어',eff:'큰 선물 확률 +10%'},{lv:9,name:'상어 왕',eff:'선물 잡기 범위 +65%'},{lv:10,name:'별빛 상어왕',eff:'선물 범위 +80% · 속도 -9%'}];
+  var NINJA_PERKS = [{lv:1,name:'아기 닌자',eff:'그림자 발걸음 — PERFECT 판정 넓어짐'},{lv:2,name:'수리검 닌자',eff:'PERFECT 판정 +5%'},{lv:3,name:'연막 닌자',eff:'계단 속도 -3%'},{lv:4,name:'그림자 닌자',eff:'PERFECT 판정 +9%'},{lv:5,name:'검객 닌자',eff:'착지 코인 +10%'},{lv:6,name:'바람 닌자',eff:'계단 속도 -6%'},{lv:7,name:'황금 수리검 닌자',eff:'PERFECT 판정 +13%'},{lv:8,name:'닌자 대장',eff:'착지 코인 +18%'},{lv:9,name:'그림자 왕',eff:'PERFECT 판정 +16%'},{lv:10,name:'별빛 닌자왕',eff:'PERFECT +20% · 속도 -9%'}];
+  var PIRATE_PERKS = [{lv:1,name:'아기 해적',eff:'보물 사냥 — 착지 코인 보너스'},{lv:2,name:'앵무새 해적',eff:'착지 코인 +8%'},{lv:3,name:'보물지도 해적',eff:'미션 성공 코인 +3'},{lv:4,name:'해적 선장',eff:'착지 코인 +15%'},{lv:5,name:'황금 갈고리 해적',eff:'10층마다 코인 +3'},{lv:6,name:'보물 왕 해적',eff:'미션 성공 코인 +6'},{lv:7,name:'바다 기사 해적',eff:'착지 코인 +22%'},{lv:8,name:'해적 대장',eff:'10층마다 코인 +6'},{lv:9,name:'해적 대왕',eff:'착지 코인 +30%'},{lv:10,name:'별빛 해적왕',eff:'착지 코인 +40% · 미션 코인 2배'}];
+  var FIRETRUCK_PERKS = [{lv:1,name:'아기 소방차',eff:'물대포 방어 — 방어 충전이 빨라요'},{lv:2,name:'물대포 소방차',eff:'20층마다 방어 +1'},{lv:3,name:'소방 로봇',eff:'판 시작 방어 +1'},{lv:4,name:'사다리 로봇',eff:'15층마다 방어 +1'},{lv:5,name:'황금 소방관',eff:'방어 최대 +1'},{lv:6,name:'화염 구조대장',eff:'12층마다 방어 +1'},{lv:7,name:'소방 기사',eff:'미끄럼 -50%'},{lv:8,name:'소방 대장',eff:'10층마다 방어 +1'},{lv:9,name:'소방 대왕',eff:'시작 방어 가득'},{lv:10,name:'별빛 소방왕',eff:'8층마다 방어 +1 · 미끄럼 무효'}];
+  var BALLERINA_PERKS = [{lv:1,name:'아기 발레리나',eff:'가벼운 회전 — 체공이 길어져요'},{lv:2,name:'리본 발레리나',eff:'체공 +0.03초'},{lv:3,name:'토슈즈 발레리나',eff:'PERFECT 판정 +5%'},{lv:4,name:'백조 발레리나',eff:'체공 +0.06초'},{lv:5,name:'꽃 발레리나',eff:'착지 코인 +10%'},{lv:6,name:'무지개 튀튀',eff:'PERFECT 판정 +9%'},{lv:7,name:'별빛 무대 발레리나',eff:'체공 +0.09초'},{lv:8,name:'발레 공주',eff:'착지 코인 +18%'},{lv:9,name:'발레 여왕',eff:'PERFECT 판정 +13%'},{lv:10,name:'별빛 발레 여왕',eff:'체공 +0.12초 · PERFECT +15%'}];
+  var MERMAID_PERKS = [{lv:1,name:'아기 인어',eff:'진주 노래 — 별 코인 보너스'},{lv:2,name:'조개 인어',eff:'별 획득 코인 +2'},{lv:3,name:'진주 인어',eff:'선물 머무는 시간 +3초'},{lv:4,name:'산호 공주',eff:'별 획득 코인 +4'},{lv:5,name:'바다 요정',eff:'선물 잡기 범위 +20%'},{lv:6,name:'진주 여왕',eff:'별 획득 코인 +6'},{lv:7,name:'산호 기사',eff:'선물 머무는 시간 +6초'},{lv:8,name:'바다 공주',eff:'별 획득 코인 +9'},{lv:9,name:'바다 여왕',eff:'선물 잡기 범위 +40%'},{lv:10,name:'별빛 인어 여왕',eff:'별 코인 +12 · 선물 범위 +50%'}];
+  var FLOWERFAIRY_PERKS = [{lv:1,name:'새싹 요정',eff:'꽃가루 — 별 코인 보너스'},{lv:2,name:'꽃봉오리 요정',eff:'별 획득 코인 +2'},{lv:3,name:'꽃 드레스 요정',eff:'20층마다 방어 +1'},{lv:4,name:'나비 요정',eff:'별 획득 코인 +4'},{lv:5,name:'장미 요정',eff:'선물 머무는 시간 +3초'},{lv:6,name:'꽃 화관 요정',eff:'15층마다 방어 +1'},{lv:7,name:'꽃 기사 요정',eff:'별 획득 코인 +7'},{lv:8,name:'꽃 공주',eff:'선물 머무는 시간 +6초'},{lv:9,name:'꽃 여왕',eff:'10층마다 방어 +1'},{lv:10,name:'별빛 꽃 여왕',eff:'별 코인 +10 · 8층마다 방어 +1'}];
+  var CUPCAKE_PERKS = [{lv:1,name:'아기 컵케이크',eff:'달콤 크림 — 착지 코인 보너스'},{lv:2,name:'체리 컵케이크',eff:'착지 코인 +8%'},{lv:3,name:'크림 드레스 요정',eff:'선물 획득 코인 +2'},{lv:4,name:'딸기 요정',eff:'착지 코인 +15%'},{lv:5,name:'마카롱 모자 요정',eff:'큰 선물 확률 +5%'},{lv:6,name:'케이크 공주',eff:'선물 획득 코인 +4'},{lv:7,name:'보석 컵케이크',eff:'착지 코인 +22%'},{lv:8,name:'디저트 공주',eff:'큰 선물 확률 +10%'},{lv:9,name:'디저트 여왕',eff:'착지 코인 +30%'},{lv:10,name:'별빛 컵케이크 여왕',eff:'착지 코인 +40% · 선물 코인 +7'}];
+  var SWAN_PERKS = [{lv:1,name:'아기 백조',eff:'우아한 활강 — 미끄럼에 강해요'},{lv:2,name:'리본 백조',eff:'미끄럼 -30%'},{lv:3,name:'꽃 호수 백조',eff:'체공 +0.03초'},{lv:4,name:'백조 공주',eff:'미끄럼 -55%'},{lv:5,name:'진주 목걸이 백조',eff:'별 획득 코인 +3'},{lv:6,name:'백조 기사',eff:'체공 +0.06초'},{lv:7,name:'황금 왕관 백조',eff:'미끄럼 무효'},{lv:8,name:'호수 공주',eff:'별 획득 코인 +6'},{lv:9,name:'백조 여왕',eff:'체공 +0.09초'},{lv:10,name:'별빛 백조 여왕',eff:'미끄럼 무효 · 체공 +0.12초'}];
+  EVO7_PERKS.dino = DINO_PERKS; EVO7_PERKS.shark = SHARK_PERKS; EVO7_PERKS.ninja = NINJA_PERKS; EVO7_PERKS.pirate = PIRATE_PERKS; EVO7_PERKS.firetruck = FIRETRUCK_PERKS; EVO7_PERKS.ballerina = BALLERINA_PERKS; EVO7_PERKS.mermaid = MERMAID_PERKS; EVO7_PERKS.flowerfairy = FLOWERFAIRY_PERKS; EVO7_PERKS.cupcake = CUPCAKE_PERKS; EVO7_PERKS.swan = SWAN_PERKS;
+  function dinoStageNow(){ return evo7Stage('dino'); }
+  function dinoOn(lv){ return dinoStageNow() >= (lv || 1); }
+  function sharkStageNow(){ return evo7Stage('shark'); }
+  function sharkOn(lv){ return sharkStageNow() >= (lv || 1); }
+  function ninjaStageNow(){ return evo7Stage('ninja'); }
+  function ninjaOn(lv){ return ninjaStageNow() >= (lv || 1); }
+  function pirateStageNow(){ return evo7Stage('pirate'); }
+  function pirateOn(lv){ return pirateStageNow() >= (lv || 1); }
+  function firetruckStageNow(){ return evo7Stage('firetruck'); }
+  function firetruckOn(lv){ return firetruckStageNow() >= (lv || 1); }
+  function ballerinaStageNow(){ return evo7Stage('ballerina'); }
+  function ballerinaOn(lv){ return ballerinaStageNow() >= (lv || 1); }
+  function mermaidStageNow(){ return evo7Stage('mermaid'); }
+  function mermaidOn(lv){ return mermaidStageNow() >= (lv || 1); }
+  function flowerfairyStageNow(){ return evo7Stage('flowerfairy'); }
+  function flowerfairyOn(lv){ return flowerfairyStageNow() >= (lv || 1); }
+  function cupcakeStageNow(){ return evo7Stage('cupcake'); }
+  function cupcakeOn(lv){ return cupcakeStageNow() >= (lv || 1); }
+  function swanStageNow(){ return evo7Stage('swan'); }
+  function swanOn(lv){ return swanStageNow() >= (lv || 1); }
+  function dinoBombK(){ var st = dinoStageNow(); return st >= 10 ? 1 : (st >= 7 ? 0.95 : (st >= 4 ? 0.88 : (st >= 2 ? 0.80 : 0.72))); }
+  function sharkTolMul(){ var st = sharkStageNow(); return st >= 10 ? 1.80 : (st >= 9 ? 1.65 : (st >= 7 ? 1.50 : (st >= 4 ? 1.30 : (st >= 2 ? 1.15 : 1)))); }
+  function mermaidTolMul(){ var st = mermaidStageNow(); return st >= 10 ? 1.50 : (st >= 9 ? 1.40 : (st >= 5 ? 1.20 : 1)); }
+  function firetruckSlipK(){ var st = firetruckStageNow(); return st >= 10 ? 0 : (st >= 7 ? 0.5 : 1); }
+  function swanSlipK(){ var st = swanStageNow(); return st >= 7 ? 0 : (st >= 4 ? 0.45 : (st >= 2 ? 0.7 : 1)); }
+  function boygirlPerksResetRun(){
+    if (firetruckStageNow() >= 9){ S.shield = shieldMax(); updateShieldHud(true); }
+    else if (firetruckOn(3)) addShield(1);
+  }
   function upgRgba(hex, a){
     var c = hexRgb(hex) || [255, 255, 255];
     return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + Math.max(0, Math.min(1, a)).toFixed(3) + ')';
@@ -16837,8 +16969,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 기념일 선물 이벤트 ---------------- */
   function spawnGift(nb, force){
     if (!HOLIDAY && !force) return;
-    var big = Math.random() >= ((rabbitOn(6) ? RABBIT_BIG_RATE : GIFT_JELLY_RATE) - fluffyBigBonus() - (octopusOn(8) ? 0.10 : (octopusOn(5) ? 0.05 : 0)));   // 토끼 Lv.6 — 큰 선물 확률 13%→20%      // 대부분은 작은 사탕, 가끔 큰 박스
-    S.gift = { u: nb.x + nb.w / 2, k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)), ph: Math.random() * 6.28, big: big };
+    var big = Math.random() >= ((rabbitOn(6) ? RABBIT_BIG_RATE : GIFT_JELLY_RATE) - fluffyBigBonus() - (octopusOn(8) ? 0.10 : (octopusOn(5) ? 0.05 : 0)) - (sharkOn(8) ? 0.10 : (sharkOn(5) ? 0.05 : 0)) - (cupcakeOn(8) ? 0.10 : (cupcakeOn(5) ? 0.05 : 0)));   // 토끼 Lv.6 — 큰 선물 확률 13%→20%      // 대부분은 작은 사탕, 가끔 큰 박스
+    S.gift = { u: nb.x + nb.w / 2, k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)), ph: Math.random() * 6.28, big: big };
   }
   function giftY(){
     var g = S.gift;
@@ -18693,6 +18825,46 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       line:'rgba(200,200,225,.55)', body:['#ffffff','#f4f4fb','#e2e2f2'], head:'#ffffff',
       belly:'rgba(240,240,252,.7)', cheek:'rgba(255,165,190,.4)', paw:'#f4f4fb',
       nose:'#9a9ac4', ink:'#44446a', earIn:'rgba(225,225,245,.85)', tail:'#e2e2f2' },
+    { id:'dino', name:'공룡', kind:'round', spr:1, sprScale:1.06, ab:'dinoRoar',
+      line:'rgba(160,160,190,.5)', body:['#9fd49a','#7bc47f','#4f9a55'], head:'#9fd49a',
+      belly:'#fff6da', cheek:'#e88a8a', paw:'#7bc47f',
+      nose:'#3f7a45', ink:'#3f7a45', earIn:'rgba(255,230,240,.85)', tail:'#4f9a55' },
+    { id:'shark', name:'상어', kind:'round', spr:1, sprScale:1.06, ab:'sharkBite',
+      line:'rgba(160,160,190,.5)', body:['#bfe3f2','#6fb7d9','#3f84b0'], head:'#bfe3f2',
+      belly:'#ffffff', cheek:'#f2a7b8', paw:'#6fb7d9',
+      nose:'#2f6a94', ink:'#2f6a94', earIn:'rgba(255,230,240,.85)', tail:'#3f84b0' },
+    { id:'ninja', name:'닌자', kind:'round', spr:1, sprScale:1.06, ab:'ninjaShadow',
+      line:'rgba(160,160,190,.5)', body:['#c9cbe0','#8a8fb0','#555a7a'], head:'#c9cbe0',
+      belly:'#f2e8da', cheek:'#e8a0a0', paw:'#8a8fb0',
+      nose:'#3a3f5c', ink:'#3a3f5c', earIn:'rgba(255,230,240,.85)', tail:'#555a7a' },
+    { id:'pirate', name:'해적', kind:'round', spr:1, sprScale:1.06, ab:'pirateTreasure',
+      line:'rgba(160,160,190,.5)', body:['#f2d8b8','#e0aa72','#b57a42'], head:'#f2d8b8',
+      belly:'#fff3e0', cheek:'#e89a7a', paw:'#e0aa72',
+      nose:'#7a4a26', ink:'#7a4a26', earIn:'rgba(255,230,240,.85)', tail:'#b57a42' },
+    { id:'firetruck', name:'소방차 로봇', kind:'round', spr:1, sprScale:1.06, ab:'fireRescue',
+      line:'rgba(160,160,190,.5)', body:['#f6b8a8','#e86a5a','#c44a3a'], head:'#f6b8a8',
+      belly:'#ffe9e0', cheek:'#f28a7a', paw:'#e86a5a',
+      nose:'#a83a2e', ink:'#a83a2e', earIn:'rgba(255,230,240,.85)', tail:'#c44a3a' },
+    { id:'ballerina', name:'발레리나', kind:'round', spr:1, sprScale:1.06, ab:'balletSpin',
+      line:'rgba(160,160,190,.5)', body:['#ffe3ef','#f6b8d0','#e08ab0'], head:'#ffe3ef',
+      belly:'#fff5f9', cheek:'#f28ab0', paw:'#f6b8d0',
+      nose:'#c46a94', ink:'#c46a94', earIn:'rgba(255,230,240,.85)', tail:'#e08ab0' },
+    { id:'mermaid', name:'인어공주', kind:'round', spr:1, sprScale:1.06, ab:'mermaidSong',
+      line:'rgba(160,160,190,.5)', body:['#c9f2ec','#7fd4c9','#45a89c'], head:'#c9f2ec',
+      belly:'#eafffb', cheek:'#f2a7c3', paw:'#7fd4c9',
+      nose:'#2f8a94', ink:'#2f8a94', earIn:'rgba(255,230,240,.85)', tail:'#45a89c' },
+    { id:'flowerfairy', name:'꽃요정', kind:'round', spr:1, sprScale:1.06, ab:'flowerPollen',
+      line:'rgba(160,160,190,.5)', body:['#ffe0ec','#f2a7c3','#d97aa4'], head:'#ffe0ec',
+      belly:'#fff5f9', cheek:'#f28ab0', paw:'#f2a7c3',
+      nose:'#b05a84', ink:'#b05a84', earIn:'rgba(255,230,240,.85)', tail:'#d97aa4' },
+    { id:'cupcake', name:'컵케이크 요정', kind:'round', spr:1, sprScale:1.06, ab:'cupcakeCream',
+      line:'rgba(160,160,190,.5)', body:['#ffe6f2','#f6c6e0','#e09ac4'], head:'#ffe6f2',
+      belly:'#fff8fc', cheek:'#f28ac0', paw:'#f6c6e0',
+      nose:'#c47aa8', ink:'#c47aa8', earIn:'rgba(255,230,240,.85)', tail:'#e09ac4' },
+    { id:'swan', name:'백조', kind:'round', spr:1, sprScale:1.06, ab:'swanGlide',
+      line:'rgba(160,160,190,.5)', body:['#ffffff','#eef4fa','#c9d8e8'], head:'#ffffff',
+      belly:'#ffffff', cheek:'#f2b8c6', paw:'#eef4fa',
+      nose:'#7a94b0', ink:'#7a94b0', earIn:'rgba(255,230,240,.85)', tail:'#c9d8e8' },
     { id:'gold', name:'천사 여신', kind:'round', spr:1, sprScale:1.02, ab:'heavenWing', fairy:true,
       secret:{ cond:'boxes', n:BOX_UNLOCK_COUNT, hint:'큰 선물 상자 5개를 모으면 열려요' },
       line:'rgba(210,170,70,.5)', body:['#fff3c4','#ffd76a','#e0a52e'], head:'#fff3c4',
@@ -18728,7 +18900,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        (출시 때 비밀 친구는 유료 구매로 여는 종류 — 지금은 결제 없이 사유만 나눠 둔다.)
      · 예주 이름 예외는 isAllCharsOpen 한 곳에서만 판정한다.
      ============================================================================== */
-  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost'];
+  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan'];
   var BETA_OPEN_NAME = '예주';          // v25 — 이 이름(앞뒤 공백 무시)으로 놀 때는 모든 친구를 연다
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
   function isAllCharsOpen(){
@@ -18759,7 +18931,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     robot:      { cond:'coins',    n:2500, hint:'누적 코인 2,500개 모으기', unit:'개' },
     unicorn:    { cond:'stars',    n:35,   hint:'별 35개 모으기',          unit:'개' },
     babydragon: { cond:'best',     n:120,  hint:'최고 120층 달성',         unit:'층' },
-    ghost:      { cond:'duel',     n:5,    hint:'결투 5회 승리',           unit:'승' }
+    ghost:      { cond:'duel',     n:5,    hint:'결투 5회 승리',           unit:'승' },
+    cupcake:    { cond:'coins',    n:500,  hint:'누적 코인 500개 모으기',   unit:'개' },
+    ballerina:  { cond:'stars',    n:15,   hint:'별 15개 모으기',          unit:'개' },
+    dino:       { cond:'best',     n:40,   hint:'최고 40층 달성',          unit:'층' },
+    ninja:      { cond:'streak',   n:4,    hint:'PERFECT 4연속 달성',      unit:'연속' },
+    flowerfairy:{ cond:'missions', n:4,    hint:'미션 4회 성공',           unit:'회' },
+    firetruck:  { cond:'shield',   n:4,    hint:'보호막으로 4회 버티기',    unit:'회' },
+    mermaid:    { cond:'best',     n:70,   hint:'최고 70층 달성',          unit:'층' },
+    shark:      { cond:'candies',  n:25,   hint:'작은 사탕 25개 모으기',    unit:'개' },
+    pirate:     { cond:'boxes',    n:4,    hint:'큰 선물 상자 4개 모으기',  unit:'개' },
+    swan:       { cond:'duel',     n:4,    hint:'결투 4회 승리',           unit:'승' }
   };
   var charStats = { bestStreak:0, shieldSaves:0, duelWins:0 };
   function charCondGot(C){
@@ -18857,6 +19039,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     unicornDream:  { icon:'🦄', name:'꿈빛 별',       line:'별을 잡으면 코인도 함께 나와요', fun:1 },
     robotCalc:     { icon:'🤖', name:'정밀 계산',     line:'PERFECT 판정과 코인이 늘어요', fun:1 },
     ghostFloat:    { icon:'👻', name:'둥둥 유령',     line:'미끄럼에 강하고 방어 충전이 빨라요', fun:1 },
+    dinoRoar: { icon:'🦖', name:'공룡 포효', line:'폭탄 계단의 충격을 줄여 줘요', fun:1 },
+    sharkBite: { icon:'🦈', name:'상어 이빨', line:'선물을 멀리서도 잡아 줘요', fun:1 },
+    ninjaShadow: { icon:'🥷', name:'그림자 발걸음', line:'PERFECT 판정이 넓어져요', fun:1 },
+    pirateTreasure: { icon:'🏴‍☠️', name:'보물 사냥', line:'착지 코인을 더 모아 줘요', fun:1 },
+    fireRescue: { icon:'🚒', name:'물대포 방어', line:'방어 충전이 빨라요', fun:1 },
+    balletSpin: { icon:'🩰', name:'가벼운 회전', line:'공중에 오래 떠서 착지가 여유로워요', fun:1 },
+    mermaidSong: { icon:'🧜‍♀️', name:'진주 노래', line:'별을 잡으면 코인도 함께 나와요', fun:1 },
+    flowerPollen: { icon:'🌸', name:'꽃가루', line:'별 코인과 방어 충전을 도와줘요', fun:1 },
+    cupcakeCream: { icon:'🧁', name:'달콤 크림', line:'착지 코인을 더 모아 줘요', fun:1 },
+    swanGlide: { icon:'🦢', name:'우아한 활강', line:'미끄럼에 강하고 오래 떠요', fun:1 },
     /* ---- 비밀 친구 5명 — 판의 규칙 자체를 바꾸는 특기 ---- */
     heavenWing: { icon:'🕊️', name:'천상의 비상',   line:'화면을 위로 쓸어올리면 날개로 비상해 계단을 넘어가요 · 한 번은 떨어져도 날개가 받아 줘요', use:2, fun:1, secret:1 },
     holySlash:  { icon:'⚔️', name:'성검 참격',     line:'6초마다 성검이 저절로 나가 다가오는 방해를 베어 없애요', fun:1, secret:1 },
@@ -19253,8 +19445,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (C.ab === 'starDouble') shield = 3;
     var sk = SKILL[C.id] || SKILL.bun;
     var power = Math.round(58 + (26 - sk.cd) * 1.6 + (sk.kind === 'wide' || sk.kind === 'cloud' || sk.kind === 'ice' || sk.kind === 'burger' ? 10 : 0));
-    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey'), isCrybaby = (C.id === 'crybaby'), isJelly = (C.id === 'jelly'), isAstro = (C.id === 'astro'), isMacaron = (C.id === 'macaron'), isDonut = (C.id === 'donut'), isBear = (C.id === 'bear'), isFluffy = (C.id === 'fluffy'), isFox = (C.id === 'fox'), isGoblin = (C.id === 'goblin'), isDog = (C.id === 'dog'), isPenguin = (C.id === 'penguin'), isOwl = (C.id === 'owl'), isSquirrel = (C.id === 'squirrel'), isHedgehog = (C.id === 'hedgehog'), isOctopus = (C.id === 'octopus'), isBabydragon = (C.id === 'babydragon'), isUnicorn = (C.id === 'unicorn'), isRobot = (C.id === 'robot'), isGhost = (C.id === 'ghost');
-    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) ? bunStatStage(stage) : 0;
+    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey'), isCrybaby = (C.id === 'crybaby'), isJelly = (C.id === 'jelly'), isAstro = (C.id === 'astro'), isMacaron = (C.id === 'macaron'), isDonut = (C.id === 'donut'), isBear = (C.id === 'bear'), isFluffy = (C.id === 'fluffy'), isFox = (C.id === 'fox'), isGoblin = (C.id === 'goblin'), isDog = (C.id === 'dog'), isPenguin = (C.id === 'penguin'), isOwl = (C.id === 'owl'), isSquirrel = (C.id === 'squirrel'), isHedgehog = (C.id === 'hedgehog'), isOctopus = (C.id === 'octopus'), isBabydragon = (C.id === 'babydragon'), isUnicorn = (C.id === 'unicorn'), isRobot = (C.id === 'robot'), isGhost = (C.id === 'ghost'), isDino = (C.id === 'dino'), isShark = (C.id === 'shark'), isNinja = (C.id === 'ninja'), isPirate = (C.id === 'pirate'), isFiretruck = (C.id === 'firetruck'), isBallerina = (C.id === 'ballerina'), isMermaid = (C.id === 'mermaid'), isFlowerfairy = (C.id === 'flowerfairy'), isCupcake = (C.id === 'cupcake'), isSwan = (C.id === 'swan');
+    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) ? bunStatStage(stage) : 0;
     var bAir = 0, bShield = 0, bPower = 0, bWidth = 0;
     if (isBun){
       if (bs >= 9){ air += BUN_AIR_BONUS; bAir = BUN_AIR_BONUS; }
@@ -19309,14 +19501,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       shield = 2; bShield = bs >= 9 ? 1 : 0;
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
-    } else if (isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost){
+    } else if (isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan){
       // 나머지 7명 Lv.1~10 — 같은 막대를 각자 수치로 연동(2026-12-18 v40)
-      var wTable = { astro:[0,3,3,5,5,7,7,9,9,12], macaron:[0,25,25,45,45,60,60,75,75,100], donut:[0,10,15,20,25,30,35,40,45,50], bear:[0,10,10,15,15,20,20,25,25,30], fluffy:[0,30,30,45,60,60,75,90,90,100], fox:[0,10,15,20,25,30,35,40,45,50], goblin:[0,20,40,40,55,70,70,85,100,100], dog:[0,5,10,10,15,15,20,20,25,25], penguin:[0,30,30,50,50,70,70,100,100,100], owl:[0,5,10,10,15,15,20,20,25,25], squirrel:[0,8,15,15,22,22,30,30,40,40], hedgehog:[0,20,30,40,40,60,70,70,90,100], octopus:[0,15,15,30,30,40,50,50,60,75], babydragon:[0,10,15,20,25,30,35,40,45,50], unicorn:[0,10,15,20,25,30,35,40,45,50], robot:[0,4,8,10,15,18,22,26,30,35], ghost:[0,40,40,70,70,80,100,100,100,100] };
+      var wTable = { astro:[0,3,3,5,5,7,7,9,9,12], macaron:[0,25,25,45,45,60,60,75,75,100], donut:[0,10,15,20,25,30,35,40,45,50], bear:[0,10,10,15,15,20,20,25,25,30], fluffy:[0,30,30,45,60,60,75,90,90,100], fox:[0,10,15,20,25,30,35,40,45,50], goblin:[0,20,40,40,55,70,70,85,100,100], dog:[0,5,10,10,15,15,20,20,25,25], penguin:[0,30,30,50,50,70,70,100,100,100], owl:[0,5,10,10,15,15,20,20,25,25], squirrel:[0,8,15,15,22,22,30,30,40,40], hedgehog:[0,20,30,40,40,60,70,70,90,100], octopus:[0,15,15,30,30,40,50,50,60,75], babydragon:[0,10,15,20,25,30,35,40,45,50], unicorn:[0,10,15,20,25,30,35,40,45,50], robot:[0,4,8,10,15,18,22,26,30,35], ghost:[0,40,40,70,70,80,100,100,100,100], dino:[0,20,30,40,50,60,70,80,90,100], shark:[0,15,20,30,40,50,60,70,80,90], ninja:[0,5,10,15,20,25,30,35,40,45], pirate:[0,8,15,20,25,30,35,40,45,50], firetruck:[0,15,25,35,45,55,65,75,85,100], ballerina:[0,5,10,15,20,25,30,35,40,45], mermaid:[0,10,15,20,25,30,35,40,45,50], flowerfairy:[0,10,15,20,25,30,35,40,45,50], cupcake:[0,8,15,20,25,30,35,40,45,50], swan:[0,30,35,55,60,70,100,100,100,100] };
       width = wTable[C.id][bs - 1] || 0; bWidth = width;
       if (isAstro && bs >= 3){ air += (bs >= 9 ? 0.10 : (bs >= 5 ? 0.06 : 0.03)); bAir = (bs >= 9 ? 0.10 : (bs >= 5 ? 0.06 : 0.03)); }
-      if ((isPenguin || isBabydragon || isGhost) && bs >= 5){ air += (bs >= 9 ? 0.08 : 0.04); bAir = (bs >= 9 ? 0.08 : 0.04); }
-      shield = isBear ? (bs >= 8 ? 4 : 3) : ((isDog && bs >= 7) || (isHedgehog && bs >= 8) || (isBabydragon && bs >= 8) || (isGhost && bs >= 8) ? 3 : 2);
-      bShield = isBear ? (bs >= 8 ? 2 : 1) : (((isDog && bs >= 7) || (isHedgehog && bs >= 8) || (isBabydragon && bs >= 8) || (isGhost && bs >= 8)) ? 1 : 0);
+      if ((isPenguin || isBabydragon || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) && bs >= 5){ air += (bs >= 9 ? 0.08 : 0.04); bAir = (bs >= 9 ? 0.08 : 0.04); }
+      if ((isBallerina || isSwan) && bs >= 2){ var bgAir = bs >= 10 ? 0.12 : (bs >= 7 ? 0.09 : (bs >= 4 ? 0.06 : 0.03)); air += bgAir; bAir = bgAir; }
+      shield = isBear ? (bs >= 8 ? 4 : 3) : ((isDog && bs >= 7) || (isHedgehog && bs >= 8) || (isBabydragon && bs >= 8) || (isGhost && bs >= 8) || (isDino && bs >= 9) || (isFiretruck && bs >= 5) ? 3 : 2);
+      bShield = isBear ? (bs >= 8 ? 2 : 1) : (((isDog && bs >= 7) || (isHedgehog && bs >= 8) || (isBabydragon && bs >= 8) || (isGhost && bs >= 8) || (isDino && bs >= 9) || (isFiretruck && bs >= 5)) ? 1 : 0);
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
     } else if (isMonkey){
@@ -19329,19 +19522,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
     }
-    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) ? ((width > 0 ? '+' + width : '0') + '%')
+    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) ? ((width > 0 ? '+' + width : '0') + '%')
                     : ((width > 0 ? '+' + width.toFixed(1) : '0') + '%');
     var statPowerBase = isMochi ? 74 : 81;
     return [
       { k: '점프 높이', v: jumpH.toFixed(2) + '층', n: jumpH / 2.8, hint: '한 번에 뛰어오르는 높이(기본 1.58층)' },
       { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, up: bAir ? '+' + bAir.toFixed(2) + '초' : '',
         hint: isRabbit ? '허공에 떠 있는 시간 — Lv.5 +0.04초 · Lv.9 +0.08초' : (isCat ? '허공에 떠 있는 시간 — Lv.9 날개 발바닥 +0.06초' : (isMochi ? '허공에 떠 있는 시간 — Lv.9 날개 체공 +0.10초' : (isBun ? '허공에 떠 있는 시간 — Lv.9 운해 활공 +0.08초' : '허공에 떠 있는 시간 — 길수록 착지가 여유'))) },
-      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) && bWidth > 0,
+      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) && bWidth > 0,
         hint: isJelly ? '착지 폭 보정 — Lv.3 +0.008 · Lv.6 +0.016 · Lv.10 +0.024 · Lv.7 PERFECT +0.010' : (isCrybaby ? '눈물 충전 단축 — Lv.2 13층 · Lv.5 11층 · Lv.9 9층 · Lv.10 7층마다 방어 +1' : (isMonkey ? 'Lv.2 코인 획득 +10% · Lv.5 +20% · Lv.8 +30%' : (isRabbit ? 'Lv.2 선물 획득 반경 +10% · Lv.7 +20% · Lv.10 황금 시간 +3초' : (isCat ? 'Lv.3 PERFECT 판정 +8% · Lv.6 5연속 폭 +25% · Lv.10 최대 배율 +20%' : (isMochi ? 'Lv.3 모서리 여유 +8% · Lv.5 중심 착지 +10% · Lv.10 연속 콤보 계단 폭 +20%' : (isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도')))))) },
-      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) && bShield > 0,
+      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) && bShield > 0,
         hint: isJelly ? '미끄럼 방지 — Lv.2 -30% · Lv.5 -60% · Lv.9 무효 · 폭탄 완충 Lv.4·8' : (isCrybaby ? '기본 방어 2개 · Lv.6 시작 방어 +1 · Lv.8 최대 3개 · Lv.10 시작 가득' : (isMonkey ? '기본 방어 2개 + 미션 코인(Lv.3·6·9·10)' : (isRabbit ? '기본 방어 2개 + 선물 코인(Lv.4·Lv.8)' : (isCat ? '기본 방어 2개 + 콤보 여유(Lv.4·Lv.10)' : (isMochi ? '기본 방어 2개 + 성역 복귀(Lv.6) · 성운 구제(Lv.10)' : (isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수')))))) },
-      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) && bPower > 0,
-        hint: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
+      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) && bPower > 0,
+        hint: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby || isJelly || isAstro || isMacaron || isDonut || isBear || isFluffy || isFox || isGoblin || isDog || isPenguin || isOwl || isSquirrel || isHedgehog || isOctopus || isBabydragon || isUnicorn || isRobot || isGhost || isDino || isShark || isNinja || isPirate || isFiretruck || isBallerina || isMermaid || isFlowerfairy || isCupcake || isSwan) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
     ];
   }
   /* v24 — Lv.X 진화 배지: 로비(캐릭터 줄)·게임오버·완주 결과창에서 지금 캐릭터의 진화 단계를 보여 주고,
@@ -19458,7 +19651,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 진화 Lv.1~10 — 고른 단계(칩)의 한 줄 효과 + 수치
     if (csPerk){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost'){
+      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan'){
         var bp = evoPerkOf(C, showTier);
         csPerk.hidden = false;
         csPerk.innerHTML = '<b>Lv.' + showTier + ' ' + bp.name + '</b>' + bp.eff
@@ -19469,7 +19662,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 — 고른 단계의 '시작 단계 해금 조건'(최고 층수 도달 또는 누적 코인 — 캐릭터마다 문턱)
     if (csUnlock){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost'){
+      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan'){
         var uLv = showTier;
         if (uLv <= 1){
           csUnlock.hidden = false;
@@ -19488,7 +19681,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 능력치 막대
     if (csStats){
       var rows = charStats(C, showTier), hh = '';
-      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost') ? ' bun' : '');
+      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan') ? ' bun' : '');
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
         hh += '<div class="cs-stat' + ((r.up || r.hot) ? ' up' : '') + '" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
@@ -19600,9 +19793,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 이 그림이 있으면 그 친구는 EVO.stages / WEAR 옷을 겹쳐 그리지 않는다(그림에 이미 다 들어 있다)
      · 파일 이름: secret/bun_lv1..10.png · secret/mochi_lv1..10.png */
   var EVO_PX = 320, EVO_PAD = 4;
-  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {} };     // 캐릭터 id → { 단계(1~10): Image }
+  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {}, dino: {}, shark: {}, ninja: {}, pirate: {}, firetruck: {}, ballerina: {}, mermaid: {}, flowerfairy: {}, cupcake: {}, swan: {} };     // 캐릭터 id → { 단계(1~10): Image }
   function loadEvoSprites(){
-    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost'];
+    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan'];
     for (var ci = 0; ci < ids.length; ci++){
       (function(cid){
         for (var bi = 1; bi <= 10; bi++){
@@ -19615,7 +19808,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               repaintCharThumb(cid);
             };
             im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=16';
+            im.src = 'secret/' + cid + '_lv' + k + '.png?v=17';
           })(bi);
         }
       })(ids[ci]);
@@ -20284,13 +20477,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawUpgBack(ctx, U, C);
     evoGarmentBack(ctx, C, U.tier, cq);         // 단계마다 새로 입는 옷 — 몸 뒤
     drawEvoArts(ctx, C, U.tier, 'back');        // 그 친구만의 진화 파츠 — 몸 뒤
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby' && C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
+    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby' && C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost' && C.id !== 'dino' && C.id !== 'shark' && C.id !== 'ninja' && C.id !== 'pirate' && C.id !== 'firetruck' && C.id !== 'ballerina' && C.id !== 'mermaid' && C.id !== 'flowerfairy' && C.id !== 'cupcake' && C.id !== 'swan') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
     if (!S.rigOnly){
       // 비밀 캐릭터 — 뛸 때·특기 터질 때 자세가 달라진다
       liveMode = (S.abGlow && S.abGlow.t > 0) ? 'ab' : ((pet.arc || 0) > S.BH * 0.35 ? 'jump' : 'idle');
       try { paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1, U.tier); } finally { liveMode = 'idle'; }
     }
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby' && C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
+    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby' && C.id !== 'jelly' && C.id !== 'astro' && C.id !== 'macaron' && C.id !== 'donut' && C.id !== 'bear' && C.id !== 'fluffy' && C.id !== 'fox' && C.id !== 'goblin' && C.id !== 'dog' && C.id !== 'penguin' && C.id !== 'owl' && C.id !== 'squirrel' && C.id !== 'hedgehog' && C.id !== 'octopus' && C.id !== 'babydragon' && C.id !== 'unicorn' && C.id !== 'robot' && C.id !== 'ghost' && C.id !== 'dino' && C.id !== 'shark' && C.id !== 'ninja' && C.id !== 'pirate' && C.id !== 'firetruck' && C.id !== 'ballerina' && C.id !== 'mermaid' && C.id !== 'flowerfairy' && C.id !== 'cupcake' && C.id !== 'swan') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
     if (!C.secret) drawHat(ctx, wig, C);   // 비밀 캐릭터·찐빵은 산타모 없이(drawHat 안에서 찐빵 제외)
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
     evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
@@ -21678,7 +21871,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         charBox.appendChild(charSection('🔒 비밀 친구', '조건을 채우면 열려요 · 기본과는 다른 특기가 있어요', true));
       } else if (!C.secret && !baseHeadDone){
         baseHeadDone = true;
-        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 24명', false));
+        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 34명', false));
       }
       var b = document.createElement('button');
       b.className = 'char' + (C.secret ? ' is-secret' : '');
@@ -25110,10 +25303,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                wearName: wearName(C, t), cut: wearOf(C, t).cut, collar: wearOf(C, t).collar,
                cape: wearOf(C, t).cape, pattern: wearOf(C, t).pat,
                parts: evoPartsOf(C, t).length, stages: evoDef(C).stages.length,
-               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost') ? evoPerkLine(C, t) : '' };
+               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan') ? evoPerkLine(C, t) : '' };
     },
     bunSprites: function(id){ var set = EVO_SPR[id || 'bun'] || {}; var o = {}; for (var k in set){ var im = set[k]; o[k] = im ? (im.naturalWidth + 'x' + im.naturalHeight) : 'none'; } return o; },
-    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost')) }; },
+    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby' || C.id === 'jelly' || C.id === 'astro' || C.id === 'macaron' || C.id === 'donut' || C.id === 'bear' || C.id === 'fluffy' || C.id === 'fox' || C.id === 'goblin' || C.id === 'dog' || C.id === 'penguin' || C.id === 'owl' || C.id === 'squirrel' || C.id === 'hedgehog' || C.id === 'octopus' || C.id === 'babydragon' || C.id === 'unicorn' || C.id === 'robot' || C.id === 'ghost' || C.id === 'dino' || C.id === 'shark' || C.id === 'ninja' || C.id === 'pirate' || C.id === 'firetruck' || C.id === 'ballerina' || C.id === 'mermaid' || C.id === 'flowerfairy' || C.id === 'cupcake' || C.id === 'swan')) }; },
     bunCoinTest: function(base){ var got = bunCoinGain(base == null ? 1 : base); var before = coinTotal; coinAdd(got); return { got: got, before: before, after: coinTotal, carry: +(S.bunCoinCarry || 0).toFixed(3) }; },
     stageUnlock: function(){ return { char: charDef().id, coinTotal: coinTotal, coinEarned: coinEarned, coinUnlockLevel: coinUnlockLevel(),
       unlock: loadUnlockLevel(), stored: storedUnlockLevel(), floorStored: storedFloorUnlockLevel(), start: loadStartLevel(),

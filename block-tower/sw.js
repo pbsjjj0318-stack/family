@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v34';   // 2026-12-18 v32 — 진화 모습 단계 구분 강화: 찐빵·솜뭉치 정령·고양이·토끼 Lv.1~10 시트 새로 그림(맨몸→장식→복장 교체→왕관·망토→날개→별빛 최종), 전부 서 있는 모습·받침대 없음, 그림 로더 ?v=7
+var CACHE = 'block-tower-v35';   // 2026-12-18 v35 — 캐릭터 크기 일정하게: 단계별 성장 배율 제거(인게임·썸네일·자세히), 기본 크기 소폭 축소, 그림 로더 ?v=10
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -15041,8 +15041,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 단계가 오를수록 몸집이 커진다 — 그림만(판정 그대로). big = 확대 시트용
   function evoScale(tier, big){
-    var t = Math.max(1, Math.min(10, tier || 1));
-    return 1 + (big ? 0.08 : 0.05) * (t - 1);
+    return 1;   // v35 — 단계가 올라도 몸집은 일정하게(장식만 화려해진다). 옛 성장 배율 제거
   }
 
   /* ---- 옷 조각 그리기 도우미 ---- */
@@ -16006,11 +16005,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var grow = evoScale(tier, true);
     g.save();
     if (fill){
-      // 확대 시트 — 그려진 범위를 재서 위아래 여백 없이 크게 채운다
-      var bx = evoBodyBox(C, tier);
-      var bw = Math.max(1, bx.x1 - bx.x0), bh = Math.max(1, bx.y1 - bx.y0);
-      var fs = Math.min(w * 0.90 / bw, h * 0.90 / bh);
-      g.translate(w / 2 - ((bx.x0 + bx.x1) / 2) * fs, h - 2 - bx.y1 * fs);
+      // 확대 시트 — 단계·장식 크기와 상관없이 본체 표시 크기를 일정하게 고정한다(v35)
+      var fs = h * 0.92 / (C.secret ? 270 : 155);
+      g.translate(w / 2, h - 2);
       g.scale(fs, fs);
     } else {
       var s = h / 300;                     // 단계가 커져도 잘리지 않게 여유를 크게 둔다
@@ -19053,7 +19050,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               repaintCharThumb(cid);
             };
             im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=9';
+            im.src = 'secret/' + cid + '_lv' + k + '.png?v=10';
           })(bi);
         }
       })(ids[ci]);
@@ -19592,7 +19589,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 뻗는 다리를 몸 앞에 그릴 자세인가 — 차기만
   function legRigFront(R){ return !!(R && R.k === 'attack' && R.kind === 'kick'); }
 
-  var CHAR_H_K = 0.72;                // 캐릭터 키 — 블록 높이 대비(일반 친구도 비밀 친구와 같은 최종 크기로)
+  var CHAR_H_K = 0.68;   // v35 — 너무 크지 않게 조금 줄임                // 캐릭터 키 — 블록 높이 대비(일반 친구도 비밀 친구와 같은 최종 크기로)
   var SECRET_GROW = 238 / 130;        // 일반 친구를 비밀 캐릭터와 같은 크기로 — 238(비밀 도안 높이)/130(일반 도안 높이)
   function drawPet(){
     if (!S.blocks.length) return;
@@ -19716,7 +19713,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 레벨업 강화 — 몸 뒤(오라·잔상·후광·날개) → 몸 → 모자 → 몸 위(가슴 별·왕관·괴도 별)
     var U = upgInfo(upgLevelNow());
     var cq = evoCloth(C, U.tier);
-    var grow = evoScale(U.tier, false);         // 단계가 오르면 몸집이 커진다(그림만)
+    var grow = evoScale(U.tier, false);         // v35 — 단계가 올라도 몸집 일정
     ctx.save();
     ctx.scale(grow, grow);
     drawUpgBack(ctx, U, C);
@@ -20995,7 +20992,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, w, h);
     g.save();
-    var s = h / (C.secret ? 288 : hatTopUnit(C));   // 비밀 캐릭터 전신(238×여백보정)이 머리까지 안 잘리게
+    var s = h / (C.secret ? 288 : Math.max(hatTopUnit(C), 155));   // v35 — 썸네일도 일정 크기, 장식이 잘리지 않게 여유   // 비밀 캐릭터 전신(238×여백보정)이 머리까지 안 잘리게
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     liveMode = 'card';

@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v55';   // 2026-12-19 v55 — 부활 코인 소모 5→10개(일반 이어하기 10개, 보스 결투 부활 1회 10·2회 20·3회 30… 자동 연동), 방패 구매 5개 유지
+var CACHE = 'block-tower-v56';   // 2026-12-19 v56 — 막대사탕을 💎 반짝이는 보석으로(그림·표기), 메인 '바꾸기 ›'→'캐릭터 변경 ›', 메인 외 전체(팝업·HUD·모달) 글씨 크기 한 단계 확대
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

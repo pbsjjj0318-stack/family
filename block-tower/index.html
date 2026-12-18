@@ -2454,8 +2454,8 @@
   #panel-start .who-line b{font-size:14.5px;margin:0 2px}
   #panel-start .who-chg{padding:5px 10px;font-size:12px;font-weight:700;border-radius:999px;background:rgba(255,255,255,.75);box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.2)}
   #panel-start .who-form{gap:6px}
-  #panel-start .who-input{padding:10px 12px;font-size:15px;border-radius:12px}
-  #panel-start .who-input::placeholder{font-size:13.5px}
+  #panel-start .who-input{padding:10px 12px;font-size:16px;border-radius:12px}
+  #panel-start .who-input::placeholder{font-size:14px}
   #panel-start .who-go{padding:10px 14px;font-size:15px;border-radius:12px}
   #panel-start .who-tip{margin:5px 0 0;font-size:11.5px;text-align:center}
   #panel-start .who-guest{margin:6px 0 0;padding:8px 10px;font-size:12px;border-radius:12px}
@@ -2475,6 +2475,21 @@
   #panel-start .st-folds .more-fold[open]>summary{background:rgba(255,255,255,.62);box-shadow:inset 0 0 0 1px rgba(150,120,180,.22);color:var(--ink)}
   #panel-start .st-folds .more-fold[open]>summary::before{content:'▴ '}
   #panel-start .st-folds .more-fold[open]>summary{margin-bottom:8px}
+
+  /* 짧은 화면(360×640 등) — 한 화면에 여유 있게 들어오도록 한 단계 더 조인다 */
+  @media (max-height:680px){
+    #panel-start .panel-inner{--hero:clamp(112px, min(20vh, 42vw), 168px)}
+    #panel-start .demo{width:clamp(116px, 33vw, 146px);margin-top:6px}
+    #panel-start .demo-cap{font-size:10.5px;margin-top:4px}
+    #panel-start .best-line{margin-bottom:6px}
+    #panel-start .btn-start-top{padding:15px 0;margin-bottom:8px}
+    #panel-start .start-unlock{font-size:11px;line-height:1.35}
+    #panel-start .st-quick{margin-top:5px}
+    #panel-start .who{margin-top:2px}
+    #panel-start .st-folds{margin-top:2px}
+    #panel-start .st-folds .more-fold>summary{padding:7px 10px}
+    #panel-start .st-folds .more-fold[open]>summary{margin-bottom:6px}
+  }
 
   @media (prefers-color-scheme: dark){
     #panel-start .st-head .opening-btn{background:rgba(255,255,255,.10);color:#f4effc}

@@ -3493,6 +3493,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     p = Math.pow(p, 1.25);   // 레벨별 난이도 — 초반 레벨은 완만하게, 후반 레벨로 갈수록 가파르게(최고 속도는 그대로)
     var v = (d.spd0 + (d.spdMax - d.spd0) * p) * PACE_SPD;    // 전체 한 노치 느리게
     if (n >= 1 && n <= WARM_SPD.length) v *= WARM_SPD[n - 1];  // 첫 몇 층은 완만하게
+    if (hasChar('cyclist')) v *= 0.95;                         // v53 자전거 라이더 — 가벼운 페달: 계단 속도 -5%
     try { if (typeof astroSpeedK === 'function') v *= astroSpeedK(); if (typeof penguinStageNow === 'function'){ var pst = penguinStageNow(); v *= pst >= 10 ? 0.91 : (pst >= 7 ? 0.94 : (pst >= 3 ? 0.97 : 1)); var rst = robotStageNow(); v *= rst >= 10 ? 0.91 : (rst >= 7 ? 0.94 : (rst >= 4 ? 0.97 : 1)); var nst = ninjaStageNow(); v *= nst >= 10 ? 0.91 : (nst >= 6 ? 0.94 : (nst >= 3 ? 0.97 : 1)); var sst = sharkStageNow(); v *= sst >= 10 ? 0.91 : (sst >= 6 ? 0.94 : (sst >= 3 ? 0.97 : 1)); var cbst = (typeof cyberboyStageNow === 'function') ? cyberboyStageNow() : 0; v *= cbst >= 10 ? 0.91 : (cbst >= 6 ? 0.94 : (cbst >= 3 ? 0.97 : 1)); var cyst = (typeof cyclistStageNow === 'function') ? cyclistStageNow() : 0; v *= cyst >= 10 ? 0.88 : (cyst >= 9 ? 0.91 : (cyst >= 6 ? 0.93 : (cyst >= 4 ? 0.95 : (cyst >= 2 ? 0.97 : 1)))); } } catch(e){}   // 우주인·펭귄·로봇 속도 완화
     return v;
   }
@@ -6626,10 +6627,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var dMul = (diffId === 'easy') ? 0.85 : (diffId === 'hard' ? 1.22 : 1);   // ④ 난이도별 HP
     var grow = uxDuelGrow();                                                  // 내 성장(레벨·진화·스킬)에 맞춘 보스 힘
     var evo = uxBossEvo({ lv: lv, grow: grow });                              // 내 성장에 맞춘 보스 진화 단계(초기형·각성형·완성형)
-    var hpMax = Math.max(60, Math.round(d.hp * dMul * grow.hp));
+    var hpMax = Math.max(60, Math.round(d.hp * dMul * grow.hp * (hasChar('elephant') ? 0.85 : 1)));   // v53 아기 코끼리 — 코끼리 돌진: 보스 HP -15%
     S.boss = {
       lv: lv, def: d, hp: hpMax, hpMax: hpMax, grow: grow, evo: evo,
-      php: DUEL_PHP, phpMax: DUEL_PHP, heal: null, healUsed: 0, comboBroken: 0,
+      php: DUEL_PHP + (hasChar('firefighter') ? 100 : 0), phpMax: DUEL_PHP + (hasChar('firefighter') ? 100 : 0), heal: null, healUsed: 0, comboBroken: 0,   // v53 소방관 — 소방 헬멧: 체력 +1칸
       phase: 'intro', t: 0,
       atkCd: 0, dash: 0, dashPeak: 0, combo: 0, comboT: 0, hits: 0,
       monHurt: 0, monLunge: 0, kd: 0, hurtFlash: 0,
@@ -6679,8 +6680,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.atkKind = ATK_KINDS[(B.hits || 0) % ATK_KINDS.length];
     var crit = Math.random() < 0.18;
     var base = (6.5 + B.lv * 0.85) * (B.grow ? B.grow.dmg : 1);   // 내 성장만큼 내 공격력도 오른다
-    var comboAdd = Math.min(10, Math.max(0, B.combo)) * 0.045;
+    var comboAdd = Math.min(10, Math.max(0, B.combo)) * (hasChar('hiphop') ? 0.09 : 0.045);   // v53 힙합 댄서 — 배틀 비트: 콤보 피해 2배
     var dmg = base * (1 + comboAdd);
+    if (hasChar('carbot')) dmg *= 1.20;              // v53 변신 로봇 — 전투 변신: 주는 피해 +20%
     var tag = '', tagCol = '#ffffff';
     if (B.counter > 0){ dmg *= 1.8; tag = '빈틈 반격!'; tagCol = '#ffd166'; }
     if (crit){ dmg *= 1.9; tag = tag ? '빈틈 크리티컬!' : '크리티컬!'; tagCol = '#ffe066'; }
@@ -6765,7 +6767,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var B = S.boss;
     if (!B || B.phase !== 'fight') return;
     var m = duelMonSpot();
-    var dmg = Math.max(1, Math.round((6.5 + B.lv * 0.85) * 1.6));
+    var dmg = Math.max(1, Math.round((6.5 + B.lv * 0.85) * 1.6 * (hasChar('lion') ? 1.35 : 1)));   // v53 아기 사자 — 백수의 포효: 반격 +35%
     B.hp = Math.max(0, B.hp - dmg);
     B.monHurt = 0.3; B.kd = 0.3;
     duelFx({ kind:'flash', x: m.cx, y: m.gy - m.h * 0.5, max: 0.24, size: m.h * 0.56, rgb: '255,226,130' });
@@ -6822,7 +6824,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     duelFx({ kind:'slash', x: p.cx + S.BH * 0.20, y: p.gy - S.BH * 1.05, r: S.BH * 1.25, max: 0.3, dir: -1, color: B.def.aura });
     duelFx({ kind:'slash', x: p.cx - S.BH * 0.10, y: p.gy - S.BH * 0.96, r: S.BH * 0.95, max: 0.34, dir: 1, color: '#ffffff' });
     if ((S.shield || 0) > 0){                      // 보호막이 대신 막아 준다(한 번)
-      S.shield--; charStats.shieldSaves = (charStats.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud();
+      S.shield--; charStatObj.shieldSaves = (charStatObj.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud();
       duelFx({ kind:'shield', x: p.cx + S.BH * 0.24, y: p.gy - S.BH * 1.05, max: 0.55, color: '#9fe8ff' });
       addText(p.cx, p.gy - S.BH * 2.7, '🛡 보호막이 막았어요!', '#2f9d8a');
       B.counter = Math.max(B.counter, 1.2);
@@ -6878,7 +6880,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return true;
   }
   function duelWin(){
-    charStats.duelWins = (charStats.duelWins || 0) + 1; saveCharStats(); checkCharConds();
+    charStatObj.duelWins = (charStatObj.duelWins || 0) + 1; saveCharStats(); checkCharConds();
     var B = S.boss;
     if (!B || B.phase === 'win' || B.phase === 'lose') return;
     B.phase = 'win'; B.winT = 0;
@@ -7215,6 +7217,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         sfx('level');
       }
     } else if (B.phase === 'fight'){
+      // v53 개발자 — 자동 타격: 결투 중 2.5초마다 스스로 한 대 더 때린다
+      if (hasChar('developer')){ B.abAuto = (B.abAuto || 0) + dt; if (B.abAuto >= 2.5 && !B.tele && B.atkCd <= 0){ B.abAuto = 0; bossAttack(); } }
       // ④ 회복 하트 — 콤보가 끊기거나 HP 가 낮아지면 한 번 떠오른다
       uxHealUpdate(B, dt);
       if (!B.heal && B.hits >= 2 && (B.comboBroken || B.php <= DUEL_HEAL * 2)) uxHealSpawn(B);
@@ -10236,7 +10240,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var k = SKY;
     if (!k || k.cool > 0) return;
     if (S.shield > 0){
-      S.shield--; charStats.shieldSaves = (charStats.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud(true);
+      S.shield--; charStatObj.shieldSaves = (charStatObj.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud(true);
       goldShieldBurst(sx(pet.u), blockTopY(pet.k) + sinkAtLevel(pet.k) - S.BH * 1.1);   // v22 — 태양 방패 발동 연출
       skyRescueBack(bunOn(6) ? '☀️ 태양 방패 발동! 다시 올라가요' : '방어 발동! 다시 올라가요', '#2f9d8a');
       return;
@@ -10969,12 +10973,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (S.level >= H.endFloor) hazEnd(); else hazHud();
       return;
     }
-    if (!H.pending && S.level >= H.at - HAZ_WARN) H.pending = hazPick(H.at);
+    var abWarnLead = HAZ_WARN + (hasChar('webtoon') ? 2 : 0);     // v53 만화가 — 다음 화 예고: 5층 전부터
+    if (!H.pending && S.level >= H.at - abWarnLead) H.pending = hazPick(H.at);
     if (H.pending){
       var left = H.at - S.level;
       if (left > 0 && H.warnStep !== left){
         H.warnStep = left;
-        banner('⚠️ ' + left + '층 뒤 ' + H.pending.name + ' 예고!' + ((bunOn(8) || mochiOn(8)) ? ' ❗' : ''), '#c04a86', (bunOn(8) || mochiOn(8)) ? 2.5 : 1.9);   // 찐빵·솜뭉치 정령 Lv.8 예고 강조
+        var abWarnBig = bunOn(8) || mochiOn(8) || hasChar('police');     // v53 경찰 — 사이렌 경고: 더 크게·오래
+        var abWarnTxt = '⚠️ ' + left + '층 뒤 ' + H.pending.name + ' 예고!' + (abWarnBig ? ' ❗' : '');
+        if (hasChar('traveltuber')) abWarnTxt += ' — ' + H.pending.line;     // v53 여행 유튜버 — 현지 가이드: 무슨 방해인지 알려 준다
+        banner(abWarnTxt, '#c04a86', hasChar('police') ? 2.9 : (abWarnBig ? 2.5 : (hasChar('traveltuber') ? 2.6 : 1.9)));   // 찐빵·솜뭉치 정령 Lv.8 예고 강조
         sfx('grab');
         hazHud(true);
         if (!uxP.hazSeen) uxHazWarn(H, left);   // ③ 첫 방해만 화면 위에 크게 — 3층 전에 미리 알려 줘요
@@ -10990,6 +10998,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     H.pending = null; H.on = true; H.id = d.id; H.tier = d.tier; H.t = 0;
     H.startFloor = S.level;
     H.endFloor = S.level + HAZ_DUR_MIN + Math.floor(Math.random() * (HAZ_DUR_MAX - HAZ_DUR_MIN + 1));
+    if (hasChar('cleanbot')) H.endFloor = Math.max(S.level + 2, H.endFloor - 2);   // v53 청소 로봇 — 방해 청소: 2층 일찍 끝난다
     if (H.weakIds && H.weakIds[d.id]){            // ③ 미리 약화해 둔 패턴 — 강도·지속이 줄어든다
       H.wkAll = 1;
       H.endFloor = Math.max(S.level + 2, H.endFloor - 2);
@@ -11212,7 +11221,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function hazBomb(cx, y){
     if ((S.shield || 0) > 0){
-      S.shield--; charStats.shieldSaves = (charStats.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud(true);
+      S.shield--; charStatObj.shieldSaves = (charStatObj.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud(true);
       addText(cx, y - S.BH * 4.4, '💥 폭탄! 보호막 -1', '#c0392b');
       S.shake = Math.max(S.shake || 0, 4);
       burst(cx, y - S.BH * 0.6, false, false);
@@ -11244,7 +11253,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       elHzIco.textContent = '⚠️';
       elHzTxt.textContent = d.name + ' 예고';
       elHzLeft.textContent = Math.max(1, H.at - S.level) + '층 뒤';
-      elHzChip.className = 'hz-chip warn' + (bunOn(8) ? ' bun-alert' : '') + (mochiOn(8) ? ' mochi-alert' : '');   // 찐빵 Lv.8 · 솜뭉치 정령 Lv.8 — 위험 블록 예고 강조
+      elHzChip.className = 'hz-chip warn' + (bunOn(8) ? ' bun-alert' : '') + (mochiOn(8) ? ' mochi-alert' : '') + (hasChar('police') ? ' bun-alert' : '');   // 찐빵 Lv.8 · 솜뭉치 정령 Lv.8 · v53 경찰 — 위험 블록 예고 강조
     }
     if (pop){
       elHzChip.classList.remove('pop');
@@ -11633,6 +11642,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.hitstop = 0; S.zoomT = 0; S.goldFx = null; S.petTrail = []; S.comboBarA = 0;   // v22 연출 상태 초기화
     S.streak = 0; S.newBest = false; S.hintDone = false;
     S.recovLeft = uxRecovMax();       // ② 회복 콤보 — 판당 3번(스킬로 +1)
+    if (hasChar('streamer')) S.recovLeft += 2;   // v53 게임 스트리머 — 채팅 폭발: 회복 콤보 +2
     S.goldNext = false;
     S.introHold = false;
     S._uxTier = '';                   // ⑤ 탑 테마 다시 판정
@@ -11671,6 +11681,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     rabbitPerksResetRun(); monkeyPerksResetRun(); crybabyPerksResetRun(); jellyPerksResetRun(); evo7PerksResetRun(); new10PerksResetRun(); boygirlPerksResetRun(); teenPerksResetRun(); genPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false; S.goblinPerf = 0; S.bananaSlow = 0;
+    S.slow53 = 0; S.slow53K = 1; S.busStraight = 0; S.docSaved = 0;   // v53 새 특기 상태 초기화
     S.tailCharges = hasAb('tail') ? ((ABILITY.tail.use || 3)) : 0;
     // 비밀 친구 5명 — 규칙을 바꾸는 특기 상태
     S.flyUsed = false; S.fly = null;
@@ -11708,8 +11719,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       w = Math.min(MAX_W + 0.10, w + 0.10);
       S.wideSteps--;
     }
-    w = Math.min(w, stageWidthCap(S.level + 1));              // 1~9레벨 — 10층마다 계단이 좁아진다
+    w = Math.min(w, stageWidthCap(S.level + 1) + ab53CapExtra());   // 1~9레벨 — 10층마다 계단이 좁아진다 · v53 ⑥ 친구들은 상한 조금 더
     if (hazOn() && S.haz.id === 'mini') w *= hazWidthMul();   // 미니 블록 — 계단 폭이 살짝 좁아진다
+    if (hasChar('panda')) w = Math.min(MAX_W, w * 1.03);        // v53 아기 판다 — 대나무 넉넉함: 계단이 늘 3% 더 넓게
     var dir = (S.level % 2 === 0) ? 1 : -1;
     var speed = speedAtFloor(S.level + 1);                    // 레벨이 올라가도 층마다 조금씩만 빨라진다
     if (S.level === 0) speed *= 0.95;                         // ① 첫 계단은 일부러 천천히 — 손맛 각인
@@ -11747,7 +11759,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       goldX2: coinX2,
       shield: S.level >= 8 && Math.random() < 0.10,         // 가끔 방어 블록
       coin: coinN * (coinX2 ? 2 : 1), coinTaken: false,     // 위에 떠 있는 별빛 코인(황금 블록은 2배)
-      slowFired: false, slowT: 0                            // 젤리 특기(말랑 감속)용
+      slowFired: false, slowT: 0,                           // 젤리 특기(말랑 감속)용
+      t0: S.time                                            // v53 우주 로봇 — 궤도 진입 타이머
     };
     hazDecorateMover(S.mover);                              // 분열·가짜·폭탄·자석 표시
   }
@@ -11932,9 +11945,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var landX = m.x;
     var baseW = m.w;
     var owMin = 0.035 * (1 - (bunOn(3) ? BUN_EDGE_RELIEF : 0) - (mochiOn(3) ? MOCHI_EDGE_RELIEF : 0));   // 찐빵·솜뭉치 정령 Lv.3 — 모서리 착지 보정 +8%
+    var docRescued = false;
     if (!(ow > owMin)){
-      if (S.shield > 0){
-        S.shield--; charStats.shieldSaves = (charStats.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud();                       // 방어 한 번 — 탑을 살린다
+      if (hasChar('doctor') && !S.docSaved){                 // v53 의사 — 응급 처치: 판당 1번, 방어를 아끼고 버틴다
+        S.docSaved = 1;
+        landX = below.x + below.w / 2 - baseW / 2;
+        rescued = true; docRescued = true;
+      } else if (S.shield > 0){
+        S.shield--; charStatObj.shieldSaves = (charStatObj.shieldSaves || 0) + 1; saveCharStats(); checkCharConds(); updateShieldHud();                       // 방어 한 번 — 탑을 살린다
         landX = below.x + below.w / 2 - baseW / 2;
         rescued = true;
         shieldRescued = true;                                // v22 — 태양 방패 발동 연출
@@ -11983,10 +12001,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       offC = Math.abs((landX + baseW / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
     }
     var bunPerfMul = (bunOn(4) ? BUN_PERF_MUL : 1) * (catOn(3) ? CAT_PERF_MUL : 1) * (astroOn(10) ? 1.10 : (astroOn(7) ? 1.06 : 1)) * (foxOn(6) ? 1.08 : (foxOn(3) ? 1.05 : 1)) * (owlStageNow() >= 10 ? 1.15 : (owlOn(7) ? 1.12 : (owlOn(4) ? 1.08 : (owlOn(2) ? 1.05 : 1)))) * (robotStageNow() >= 10 ? 1.15 : (robotOn(8) ? 1.12 : (robotOn(5) ? 1.08 : (robotOn(2) ? 1.04 : 1)))) * (unicornStageNow() >= 10 ? 1.12 : (unicornOn(9) ? 1.10 : (unicornOn(5) ? 1.06 : 1))) * (ninjaStageNow() >= 10 ? 1.20 : (ninjaOn(9) ? 1.16 : (ninjaOn(7) ? 1.13 : (ninjaOn(4) ? 1.09 : (ninjaOn(2) ? 1.05 : 1))))) * (ballerinaStageNow() >= 10 ? 1.15 : (ballerinaOn(9) ? 1.13 : (ballerinaOn(6) ? 1.09 : (ballerinaOn(3) ? 1.05 : 1)))) * (cyberboyStageNow() >= 10 ? 1.20 : (cyberboyOn(9) ? 1.16 : (cyberboyOn(7) ? 1.13 : (cyberboyOn(4) ? 1.09 : (cyberboyOn(2) ? 1.05 : 1))))) * (skaterStageNow() >= 10 ? 1.15 : (skaterOn(9) ? 1.13 : (skaterOn(6) ? 1.09 : (skaterOn(3) ? 1.05 : 1)))) * (magicalgirlStageNow() >= 10 ? 1.18 : (magicalgirlOn(9) ? 1.15 : (magicalgirlOn(6) ? 1.12 : (magicalgirlOn(4) ? 1.09 : (magicalgirlOn(2) ? 1.05 : 1))))) * (hiphopStageNow() >= 10 ? 1.18 : (hiphopOn(9) ? 1.15 : (hiphopOn(6) ? 1.12 : (hiphopOn(4) ? 1.09 : (hiphopOn(2) ? 1.05 : 1))))) * (esportsStageNow() >= 10 ? 1.18 : (esportsOn(9) ? 1.15 : (esportsOn(6) ? 1.12 : (esportsOn(4) ? 1.09 : (esportsOn(2) ? 1.05 : 1))))) * (developerStageNow() >= 10 ? 1.18 : (developerOn(9) ? 1.15 : (developerOn(6) ? 1.12 : (developerOn(4) ? 1.09 : (developerOn(2) ? 1.05 : 1))))) * (cyclistStageNow() >= 10 ? 1.18 : (cyclistOn(9) ? 1.15 : (cyclistOn(6) ? 1.12 : (cyclistOn(4) ? 1.09 : (cyclistOn(2) ? 1.05 : 1))))) * (golferStageNow() >= 10 ? 1.18 : (golferOn(9) ? 1.15 : (golferOn(6) ? 1.12 : (golferOn(4) ? 1.09 : (golferOn(2) ? 1.05 : 1))))) * (busdriverStageNow() >= 10 ? 1.18 : (busdriverOn(9) ? 1.15 : (busdriverOn(6) ? 1.12 : (busdriverOn(4) ? 1.09 : (busdriverOn(2) ? 1.05 : 1))))) * (calligrapherStageNow() >= 10 ? 1.18 : (calligrapherOn(9) ? 1.15 : (calligrapherOn(6) ? 1.12 : (calligrapherOn(4) ? 1.09 : (calligrapherOn(2) ? 1.05 : 1))))) * (policeStageNow() >= 10 ? 1.18 : (policeOn(9) ? 1.15 : (policeOn(6) ? 1.12 : (policeOn(4) ? 1.09 : (policeOn(2) ? 1.05 : 1)))));    // 찐빵 Lv.4 PERFECT +10% · 고양이 Lv.3 반짝 발끝 +8%
-    var perfect = !rescued && offC <= (firstHaul ? 0.62 : 0.15 * uxPerfectMul() * (hasAb('mochiStick') ? 1.35 : 1) * bunPerfMul);
+    var perfect = !rescued && offC <= (firstHaul ? 0.62 : 0.15 * uxPerfectMul() * (hasAb('mochiStick') ? 1.35 : 1) * ab53PerfMul() * bunPerfMul);
     var nextStreak = perfect ? S.streak + 1 : 0;
     if (perfect && policeOn(3)) coinAdd(policeStageNow() >= 10 ? 4 : (policeOn(7) ? 3 : 1));   // 경찰 Lv.3 PERFECT 코인 +1 · Lv.7 +3 · Lv.10 +4
-    var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 * (catOn(5) ? CAT_BONUS3_K : 1) : 0;   // 완벽 3연속 — 폭 보너스(고양이 Lv.5 공방 손길 +50%)
+    var bonus = (perfect && nextStreak % 3 === 0) ? 0.022 * (catOn(5) ? CAT_BONUS3_K : 1) * (hasChar('farmer') ? 1.35 : 1) : 0;   // 완벽 3연속 — 폭 보너스(고양이 Lv.5 공방 손길 +50% · v53 텃밭 농부 +35%)
     var goldBonus = m.gold ? 0.03 : 0;                     // 황금 블록 — 폭이 조금 늘어난다
     if (perfect && hasAb('goblinNibble')){
       S.goblinPerf = (S.goblinPerf || 0) + 1;
@@ -12031,15 +12049,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addShield(1); abilPing('💧 눈물 방울! 방어 +1', '#5ea6e8', true);
     }
     if ((S.bananaSlow || 0) > 0) S.bananaSlow--;
+    if ((S.slow53 || 0) > 0) S.slow53--;                 // v53 템포 특기 — 다음 계단 감속 카운트
     if (hasAb('goldWave') && goldenOn()) goldBonus += 0.03; // 황금빛 물결 — 금빛인 동안 쌓는 계단은 더 넓게
-    var capW = Math.min(MAX_W + (hasAb('stairGrow') ? 0.04 + donutCapBonus() : 0), stageWidthCap(S.level));   // 1~9레벨은 단계 상한 아래로
+    var capW = Math.min(MAX_W + (hasAb('stairGrow') ? 0.04 + donutCapBonus() : 0), stageWidthCap(S.level) + ab53CapExtra());   // 1~9레벨은 단계 상한 아래로 · v53 ⑥ 친구들은 상한 조금 더
     var w = Math.min(capW, baseW + bonus + goldBonus + jellyWidthBonus() + ((perfect && jellyOn(7)) ? 0.010 : 0));   // 젤리 Lv.3·6·10 착지 폭 보정 · Lv.7 PERFECT 폭 추가
     // ② 5연속마다 계단 폭이 20% 넓어진다 — 콤보가 길수록 손맛이 커진다
     var combo5 = (perfect && (S.streak + 1) % 5 === 0);
     var bunComboK = (bunOn(10) ? BUN_MAX_MULT_K : 1) * (mochiOn(10) ? MOCHI_MAX_MULT_K : 1) * (catOn(10) ? CAT_MAX_MULT_K : 1);  // 찐빵·솜뭉치 정령·고양이 Lv.10 — 연속 콤보 배율 상한 +20% (절대 상한 capW·MAX_W 는 그대로)
-    if (combo5) w = Math.min(capW * 1.28 * bunComboK, w * (catOn(6) ? CAT_COMBO5_K : 1.20) * bunComboK);   // 고양이 Lv.6 황금 제단 — 5연속 폭 +25%
+    if (combo5) w = Math.min(capW * 1.28 * bunComboK, w * (catOn(6) ? CAT_COMBO5_K : 1.20) * bunComboK * (hasChar('golfer') ? 1.12 : 1));   // 고양이 Lv.6 황금 제단 — 5연속 폭 +25% · v53 골프 선수 +12%
     // 데굴데굴 계단 — 도넛의 특기: 밟을 때마다 계단이 조금씩 넓어진다
     if (hasAb('stairGrow')) w = Math.min(capW, w + donutGrowAdd() + ((perfect && donutOn(7)) ? 0.008 : 0));
+    if (perfect && hasChar('carpenter')) w = Math.min(capW, w + 0.006);   // v53 목수 — 대패질: 완벽 착지마다 다음 계단이 조금 넓어진다
     var x = landX + baseW / 2 - w / 2;
 
     var nb = newBlock(x, w, m.kind, m.shape);
@@ -12048,6 +12068,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var stair = Math.min(0.062, Math.max(0.024, w * 0.15));
     var smult = stageStairMult(S.level);
     if (smult > 1) stair = Math.min(w * 0.30, stair * smult);
+    if (hasChar('hanbokmaster')) stair *= 0.45;              // v53 한복 장인 — 나란한 재단: 계단이 덜 비껴 쌓인다
+    if (S.busStraight) { stair = 0; S.busStraight = 0; }   // v53 버스 기사 — 정류장 정차: 10층마다 반듯하게
     nb.x += (S.level % 2 === 0 ? 1 : -1) * stair;
     nb.perf = perfect;
     nb.sq = perfect ? 0.36 : 0.26;
@@ -12118,14 +12140,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(cx, y - S.BH * 4.7, '방어 +1', '#2f9d8a');
     }
     if (rescued){
-      addText(cx, y - S.BH * 3.7, coinRescued ? '🪙 코인 이어하기!' : (sanctuaryRescued ? '🌟 성역 복귀! 직전 발판으로' : (shieldRescued && bunOn(6) ? '☀️ 태양 방패 발동!' : '방어 발동!')), coinRescued ? '#c08a1e' : (sanctuaryRescued ? '#b8860b' : '#2f9d8a'));
+      addText(cx, y - S.BH * 3.7, docRescued ? '🩺 응급 처치!' : (coinRescued ? '🪙 코인 이어하기!' : (sanctuaryRescued ? '🌟 성역 복귀! 직전 발판으로' : (shieldRescued && bunOn(6) ? '☀️ 태양 방패 발동!' : '방어 발동!'))), docRescued ? '#2f9d8a' : (coinRescued ? '#c08a1e' : (sanctuaryRescued ? '#b8860b' : '#2f9d8a')));
       S.flash = 1;
       if (shieldRescued || sanctuaryRescued) goldShieldBurst(cx, y - S.BH * 1.15);   // v22 — 0.4초 히트스톱 + 골드 링 파동 + 골드 차임 + 진동
     }
 
     if (perfect){
       S.streak = nextStreak;
-    if (S.streak > (charStats.bestStreak || 0)){ charStats.bestStreak = S.streak; saveCharStats(); checkCharConds(); }
+    if (S.streak > (charStatObj.bestStreak || 0)){ charStatObj.bestStreak = S.streak; saveCharStats(); checkCharConds(); }
+      if (hasChar('bandvocal')){ S.slow53 = Math.max(S.slow53 || 0, 1); S.slow53K = 0.82; addText(cx, y - S.BH * 5.0, '🎸 긴 여음!', '#7a5fd0'); }   // v53 밴드 보컬
       S.flash = Math.max(S.flash || 0, bonus ? 1 : 0.55);
       sfx('perfect');
       burst(cx, y - S.BH * 0.5, true, S.streak > 1);
@@ -12144,6 +12167,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         haptic([16, 20, 22]);
       }
       if (S.streak % 10 === 0){
+        if (hasChar('camper')) S.recovLeft = (S.recovLeft || 0) + 1;   // v53 캠핑족 — 꺼지지 않는 불씨
         S.goldNext = true;                          // ② 10연속 — 다음 계단 황금 블록
         judgePop('perfect', '⭐ ' + S.streak + '연속! 황금 블록', true);
         banner('⭐ ' + S.streak + '연속! 다음 계단은 황금 블록 — 코인 2배!', '#b0711f', 2.4);
@@ -12154,7 +12178,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (hazOn()) hazPerfectReward(cx, y);        // 방해 중 완벽 착지 — 사탕 +2~3, 두 번마다 별
       S.shake = Math.max(S.shake || 0, (S.streak > 4 ? 3.6 : 2.6) + (dblLand ? 0.4 : 0));   // ② 착지 손맛 — 미세 흔들림 (v22: 2칸 점프 착지 +0.4)
     } else {
-      if (S.streak >= 2 && (S.recovLeft || 0) > 0 && !rescued){
+      if (S.streak >= (hasChar('trainer') ? 1 : 2) && (S.recovLeft || 0) > 0 && !rescued){   // v53 헬스 트레이너 — 1연속부터 회복
         // ② 회복 콤보 — 판당 2~3번은 실수해도 콤보를 살려 준다
         S.recovLeft--;
         addText(cx, y - S.BH * 4.4, '💗 회복 콤보! (남은 ' + S.recovLeft + ')', '#d6336c');
@@ -12163,6 +12187,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         sfx('grab');
         haptic([8, 16, 10]);
         setCombo(S.streak);
+        if (hasChar('trot')){ S.streak += 1; setCombo(S.streak); addText(cx, y - S.BH * 5.4, '🎤 긴 호흡! 콤보 +1', '#c2703a'); }   // v53 트로트 가수 — 긴 호흡
       } else {
         S.streak = 0;
         burst(cx, y - 3, false, false);
@@ -12243,6 +12268,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 기념일날은 10층마다 특별 선물이 내려온다
     var totalNow = S.blocks.length - 1;
+    ab53FloorTick(nb, cx, y);                 // v53 — 새 캐릭터 41명의 층 마일스톤 특기
     if (HOLIDAY && totalNow > 0 && totalNow % 10 === 0){
       spawnGift(nb);
       sfx('grab');
@@ -12920,7 +12946,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var st = S.star;
     if (!st) return 0;
     // 캐릭터(모자까지 약 3블록) 머리 위로 떠서 가리지 않게
-    return blockTopY(st.k) - S.BH * (3.55 + 0.08 * Math.sin(S.time * 2.1 + st.ph));
+    return blockTopY(st.k) - S.BH * ((hasChar('giraffe') ? 5.68 : 3.55) + 0.08 * Math.sin(S.time * 2.1 + st.ph));   // v53 기린 — 높은 목: 별이 1.6배 높이
   }
   function spawnStar(nb){
     if (S.star) return;
@@ -13213,6 +13239,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (Math.abs(dm) < macaronMagnetR()){
         S.star.u += dm * Math.min(1, dt * (macaronOn(6) ? 7.0 : 5.0));
         if (!S.star.pulled){ S.star.pulled = true; abilPing('🧲 달콤 별 자석!', '#d98d16'); }
+      }
+    }
+    // v53 낚시꾼 — 낚싯대 캐스팅: 떨어진 별이 낚싯줄처럼 끌려온다
+    if (S.star && S.state === 'playing' && hasChar('fisher')){
+      var df = p.u - S.star.u;
+      if (Math.abs(df) < 0.22){
+        S.star.u += df * Math.min(1, dt * 4.5);
+        if (!S.star.pulled){ S.star.pulled = true; abilPing('🎣 낚싯대 캐스팅!', '#2f8fb5'); }
       }
     }
 
@@ -13643,7 +13677,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.duelLift = (S.duelLift || 0) + (liftTo - (S.duelLift || 0)) * (1 - Math.exp(-dt * 6));
     if (Math.abs(liftTo - S.duelLift) < 0.4) S.duelLift = liftTo;
     // v22 선행 시야 — 플레이 중 캐릭터 기준선을 화면 중앙보다 살짝 아래(약 66%)로 내려 위쪽 1~2칸을 미리 보게 한다 (결투·하늘 발판에서는 0)
-    var leadTo = (S.state === 'playing' && !S.boss && !skyOn()) ? S.H * 0.045 : 0;
+    var leadTo = (S.state === 'playing' && !S.boss && !skyOn()) ? S.H * (hasChar('director') ? 0.085 : 0.045) : 0;   // v53 영화감독 — 감독의 컷: 위쪽 시야 확대
     S.leadY = (S.leadY || 0) + (leadTo - (S.leadY || 0)) * (1 - Math.exp(-dt * 6));
     if (Math.abs(leadTo - (S.leadY || 0)) < 0.3) S.leadY = leadTo;
     // v22 — 50층 마일스톤 카메라 줌아웃 타이머(약 1.2초)
@@ -13695,6 +13729,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var sp = m.speed;
       if ((S.bananaSlow || 0) > 0) sp *= 0.78;
       if (m.slowT > 0){ m.slowT = Math.max(0, m.slowT - dt); sp *= 0.32; }
+      if ((S.slow53 || 0) > 0) sp *= (S.slow53K || 0.85);   // v53 템포 특기 — 다음 계단 감속
+      if (hasChar('spacebot') && m.t0 != null && (S.time - m.t0) < 0.9) sp *= 0.70;   // v53 우주 로봇 — 궤도 진입
       sp *= hazSpeedMul() * uxEnvSpeedMul();   // 방해 — ±15~20% · 환경(역전 버프)
       var hzWnd = hazWind() + uxEnvWind();     // 돌풍 — 오른쪽이 + · 환경(흔들림)
       if (hazOn()){
@@ -16914,6 +16950,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var idl = idolStageNow(); if (idl >= 8) m += 0.18; else if (idl >= 5) m += 0.10;
     var br = baristaStageNow(); if (br >= 10) m += 0.25; else if (br >= 8) m += 0.18; else if (br >= 5) m += 0.10;
     m += genLandingCoin();
+    if (hasChar('sneakerhead')) m += 0.20;   // v53 스니커즈 컬렉터 — 한정판 차익: 착지 코인 +20%
     return m;
   }
   // 흔들림·방해 강도 배율(1 = 그대로) — 찐빵 Lv.5 35% 완화 · 솜뭉치 정령 Lv.5 30% 완화
@@ -19263,6 +19300,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var y = blockTopY(S.level + 1) + sinkAtLevel(S.level + 1) - hover;
     var px = sx(m.x), pw = m.w * S.W;
     var cx = px + pw / 2;
+    if (hasChar('baduk')){                                   // v53 바둑 기사 — 수읽기: 계단 중심에 기준선
+      ctx.save();
+      ctx.globalAlpha = 0.55 + 0.15 * Math.sin(S.time * 5);
+      ctx.strokeStyle = dark ? 'rgba(255,255,255,.85)' : 'rgba(90,70,140,.75)';
+      ctx.lineWidth = Math.max(1.5, ph * 0.05);
+      ctx.beginPath(); ctx.moveTo(cx, y + bh * 0.18); ctx.lineTo(cx, y + bh * 0.82); ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.save();
     var mcol = m.gold ? (dark ? '#e6bf58' : '#ffd76a') : (m.shield ? (dark ? '#6fc7b6' : '#9fe8d8') : th.palette[(S.level + 1) % th.palette.length]);
@@ -19907,7 +19952,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     postman: { cond:'candies', n:15, hint:'작은 사탕 15개 모으기', unit:'개' },
     teacher: { cond:'missions', n:3, hint:'미션 3회 성공', unit:'회' }
   };
-  var charStats = { bestStreak:0, shieldSaves:0, duelWins:0 };
+  var charStatObj = { bestStreak:0, shieldSaves:0, duelWins:0 };   // v53 이름 충돌 수정 — 아래 charStats(C, stage) 함수와 겹쳐 📊 자세히가 멈추던 것
   function charCondGot(C){
     var d = C && CHAR_COND[C.id]; if (!d) return 0;
     if (d.cond === 'best') return (typeof myBest === 'function') ? myBest() : 0;
@@ -19916,9 +19961,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (d.cond === 'stars') return (typeof starTotal === 'number') ? starTotal : 0;
     if (d.cond === 'missions') return (typeof missionTotal === 'number') ? missionTotal : 0;
     if (d.cond === 'coins') return (typeof coinEarned === 'number') ? coinEarned : 0;
-    if (d.cond === 'streak') return charStats.bestStreak || 0;
-    if (d.cond === 'shield') return charStats.shieldSaves || 0;
-    if (d.cond === 'duel') return charStats.duelWins || 0;
+    if (d.cond === 'streak') return charStatObj.bestStreak || 0;
+    if (d.cond === 'shield') return charStatObj.shieldSaves || 0;
+    if (d.cond === 'duel') return charStatObj.duelWins || 0;
     return 0;
   }
   function charCondOpen(C){
@@ -19934,7 +19979,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { localStorage.setItem(pkey(KEY_PREFIX + 'charstats.'), JSON.stringify(charStats)); } catch(e){}
   }
   function loadCharStats(){
-    try { var raw = localStorage.getItem(pkey(KEY_PREFIX + 'charstats.')); if (raw){ var o = JSON.parse(raw) || {}; charStats.bestStreak = o.bestStreak | 0; charStats.shieldSaves = o.shieldSaves | 0; charStats.duelWins = o.duelWins | 0; } } catch(e){}
+    try { var raw = localStorage.getItem(pkey(KEY_PREFIX + 'charstats.')); if (raw){ var o = JSON.parse(raw) || {}; charStatObj.bestStreak = o.bestStreak | 0; charStatObj.shieldSaves = o.shieldSaves | 0; charStatObj.duelWins = o.duelWins | 0; } } catch(e){}
   }
   // 조건을 처음 채운 순간 활성화 알림 — 이미 달성한 사용자는 조용히 열린다(openMap에 기록)
   var charCondChecking = false;
@@ -19995,75 +20040,75 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     mochiStick:   { icon:'🍡', name:'모찌 착붙',    line:'살짝 빗나가도 찰싹 달라붙어 완벽 판정이 35% 넓어져요', fun:1 },
     dogGuard:      { icon:'🐶', name:'충성 지킴이',   line:'콤보가 끊길 뻔하면 한 번 더 지켜 줘요', fun:1 },
     penguinSlide:  { icon:'🐧', name:'얼음 미끄럼',   line:'미끄러운 계단에서도 잘 버텨요', fun:1 },
-    owlWisdom:     { icon:'🦉', name:'밤의 지혜',     line:'PERFECT 판정이 넓어져요', fun:1 },
-    squirrelSave:  { icon:'🐿️', name:'도토리 저축',   line:'착지 코인을 더 모아 줘요', fun:1 },
+    owlWisdom:     { icon:'🦉', name:'밤의 지혜',     line:'고요한 밤눈으로 완벽 판정이 넓어져요', fun:1 },
+    squirrelSave:  { icon:'🐿️', name:'도토리 저축',   line:'도토리처럼 착지 코인을 차곡 모아요', fun:1 },
     hedgehogSpike: { icon:'🦔', name:'가시 방어',     line:'폭탄 계단의 충격을 줄여 줘요', fun:1 },
     octopusArm:    { icon:'🐙', name:'문어 팔',       line:'선물을 멀리서도 잡아 줘요', fun:1 },
     dragonFlame:   { icon:'🐲', name:'아기 불꽃',     line:'PERFECT마다 불꽃 코인이 나와요', fun:1 },
-    unicornDream:  { icon:'🦄', name:'꿈빛 별',       line:'별을 잡으면 코인도 함께 나와요', fun:1 },
+    unicornDream:  { icon:'🦄', name:'꿈빛 별',       line:'꿈빛 별을 잡으면 코인도 함께 나와요', fun:1 },
     robotCalc:     { icon:'🤖', name:'정밀 계산',     line:'PERFECT 판정과 코인이 늘어요', fun:1 },
     ghostFloat:    { icon:'👻', name:'둥둥 유령',     line:'미끄럼에 강하고 방어 충전이 빨라요', fun:1 },
     dinoRoar: { icon:'🦖', name:'공룡 포효', line:'폭탄 계단의 충격을 줄여 줘요', fun:1 },
     sharkBite: { icon:'🦈', name:'상어 이빨', line:'선물을 멀리서도 잡아 줘요', fun:1 },
-    ninjaShadow: { icon:'🥷', name:'그림자 발걸음', line:'PERFECT 판정이 넓어져요', fun:1 },
-    pirateTreasure: { icon:'🏴‍☠️', name:'보물 사냥', line:'착지 코인을 더 모아 줘요', fun:1 },
+    ninjaShadow: { icon:'🥷', name:'그림자 발걸음', line:'소리 없이 착지해 완벽 판정이 넓어요', fun:1 },
+    pirateTreasure: { icon:'🏴‍☠️', name:'보물 사냥', line:'보물지도처럼 착지 코인을 더 챙겨요', fun:1 },
     fireRescue: { icon:'🚒', name:'물대포 방어', line:'방어 충전이 빨라요', fun:1 },
     balletSpin: { icon:'🩰', name:'가벼운 회전', line:'공중에 오래 떠서 착지가 여유로워요', fun:1 },
-    mermaidSong: { icon:'🧜‍♀️', name:'진주 노래', line:'별을 잡으면 코인도 함께 나와요', fun:1 },
+    mermaidSong: { icon:'🧜‍♀️', name:'진주 노래', line:'진주처럼 빛나는 별이 코인을 불러와요', fun:1 },
     flowerPollen: { icon:'🌸', name:'꽃가루', line:'별 코인과 방어 충전을 도와줘요', fun:1 },
-    cupcakeCream: { icon:'🧁', name:'달콤 크림', line:'착지 코인을 더 모아 줘요', fun:1 },
+    cupcakeCream: { icon:'🧁', name:'달콤 크림', line:'달콤 크림처럼 착지 코인이 더 모여요', fun:1 },
     swanGlide: { icon:'🦢', name:'우아한 활강', line:'미끄럼에 강하고 오래 떠요', fun:1 },
     blackKnight: { icon:'🖤', name:'흑철 갑옷', line:'폭탄 계단의 충격을 줄여 줘요', fun:1 },
-    cyberHack: { icon:'🌐', name:'네온 해킹', line:'PERFECT 판정이 넓어져요', fun:1 },
-    soccerKick: { icon:'🏆', name:'골든 킥', line:'착지 코인을 더 모아 줘요', fun:1 },
+    cyberHack: { icon:'🌐', name:'네온 해킹', line:'네온 회로가 완벽 판정을 넓혀 줘요', fun:1 },
+    soccerKick: { icon:'🏆', name:'골든 킥', line:'골대에 꽂히듯 착지 코인이 더 쌓여요', fun:1 },
     skateTrick: { icon:'🔥', name:'밸런스 트릭', line:'미끄럼에 강하고 PERFECT 판정이 넓어져요', fun:1 },
     dragonBond: { icon:'🛡️', name:'용의 가호', line:'방어 충전이 빨라요', fun:1 },
-    idolStage: { icon:'💗', name:'응원봉 빛', line:'별을 잡으면 코인도 함께 나와요', fun:1 },
-    magicWand: { icon:'✨', name:'마법봉', line:'PERFECT 판정이 넓어져요', fun:1 },
+    idolStage: { icon:'💗', name:'응원봉 빛', line:'응원봉 별을 잡으면 코인이 터져요', fun:1 },
+    magicWand: { icon:'✨', name:'마법봉', line:'마법봉을 휘둘러 완벽 판정이 넓어져요', fun:1 },
     latteArt: { icon:'🤎', name:'라떼 향기', line:'선물을 멀리서도 잡아 줘요', fun:1 },
-    photoFlash: { icon:'🌟', name:'플래시 빛', line:'별을 잡으면 코인도 함께 나와요', fun:1 },
+    photoFlash: { icon:'🌟', name:'플래시 빛', line:'플래시 별을 잡으면 코인도 찍혀요', fun:1 },
     sakuraPetal: { icon:'🌸', name:'벚꽃 가호', line:'방어 충전이 빨라요', fun:1 },
-    streamLive: { icon:'⭐', name:'게임 스트리머 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    hiphopBeat: { icon:'⭐', name:'힙합 댄서 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    sneakerFlex: { icon:'⭐', name:'스니커즈 컬렉터 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    webtoonPen: { icon:'⭐', name:'웹툰 작가 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    esportsPro: { icon:'⭐', name:'e스포츠 선수 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    cafeBoss: { icon:'⭐', name:'카페 사장 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    travelCam: { icon:'⭐', name:'여행 유튜버 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    trainerPower: { icon:'⭐', name:'헬스 트레이너 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    devCode: { icon:'⭐', name:'개발자 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    bandSong: { icon:'⭐', name:'밴드 보컬 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    coffeeMaster: { icon:'⭐', name:'커피 장인 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    campFire: { icon:'⭐', name:'캠핑족 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    directorCut: { icon:'⭐', name:'영화감독 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    chefKnife: { icon:'⭐', name:'요리 셰프 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    cycleSpeed: { icon:'⭐', name:'자전거 라이더 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    fisherRod: { icon:'⭐', name:'낚시꾼 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    golfSwing: { icon:'⭐', name:'골프 선수 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    hikerPeak: { icon:'⭐', name:'등산가 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    carpenterWood: { icon:'⭐', name:'목수 장인 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    busSafe: { icon:'⭐', name:'버스 기사 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    farmerHarvest: { icon:'⭐', name:'텃밭 농부 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    calliBrush: { icon:'⭐', name:'서예가 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    badukStone: { icon:'⭐', name:'바둑 기사 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    trotSong: { icon:'⭐', name:'트로트 가수 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    hanbokCraft: { icon:'⭐', name:'한복 장인 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    cleanVac: { icon:'⭐', name:'청소 로봇 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    cookPan: { icon:'⭐', name:'요리 로봇 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    spaceStar: { icon:'⭐', name:'우주 로봇 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    carArmor: { icon:'⭐', name:'변신 로봇 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    mediHeal: { icon:'⭐', name:'의료 로봇 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    eleWater: { icon:'⭐', name:'아기 코끼리 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    lionRoar: { icon:'⭐', name:'아기 사자 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    pandaBamboo: { icon:'⭐', name:'아기 판다 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    giraffeLeaf: { icon:'⭐', name:'아기 기린 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    hippoBubble: { icon:'⭐', name:'아기 하마 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    capyOnsen: { icon:'⭐', name:'카피바라 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    doctorHeal: { icon:'⭐', name:'의사 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    policeOrder: { icon:'⭐', name:'경찰 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    fireWater: { icon:'⭐', name:'소방관 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    postDeliver: { icon:'⭐', name:'우체부 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
-    teacherStar: { icon:'⭐', name:'선생님 특기', line:'단계가 오를수록 특기가 강해져요', fun:1 },
+    streamLive: { icon:'💬', name:'채팅 폭발', line:'판마다 회복 콤보가 2번 더 생겨요', fun:1 },
+    hiphopBeat: { icon:'🕺', name:'배틀 비트', line:'결투 연속 공격 피해가 2배로 커져요', fun:1 },
+    sneakerFlex: { icon:'👟', name:'한정판 차익', line:'착지 코인이 20% 더 모여요', fun:1 },
+    webtoonPen: { icon:'📖', name:'다음 화 예고', line:'방해를 5층 전에 미리 알려 줘요', fun:1 },
+    esportsPro: { icon:'🎮', name:'연승 가도', line:'5연속부터 완벽 판정이 8% 넓어져요', fun:1 },
+    cafeBoss: { icon:'🏪', name:'단골 손님', line:'10층마다 단골이 코인 5개를 놔요', fun:1 },
+    travelCam: { icon:'🧭', name:'현지 가이드', line:'방해 예고 때 무슨 방해인지 알려요', fun:1 },
+    trainerPower: { icon:'💪', name:'멘탈 코어', line:'1연속만 되어도 콤보가 지켜져요', fun:1 },
+    devCode: { icon:'💻', name:'자동 타격', line:'결투에서 2.5초마다 스스로 때려요', fun:1 },
+    bandSong: { icon:'🎸', name:'긴 여음', line:'완벽 착지 뒤 계단이 18% 느려져요', fun:1 },
+    coffeeMaster: { icon:'☕', name:'카페인 한 모금', line:'10층마다 두 계단이 15% 느려져요', fun:1 },
+    campFire: { icon:'🏕️', name:'꺼지지 않는 불씨', line:'10연속마다 회복 콤보가 충전돼요', fun:1 },
+    directorCut: { icon:'🎬', name:'감독의 컷', line:'위쪽 시야가 넓어져 미리 봐요', fun:1 },
+    chefKnife: { icon:'🍳', name:'코스 요리', line:'10층 코인 4개, 20층 방어 +1', fun:1 },
+    cycleSpeed: { icon:'🚲', name:'가벼운 페달', line:'계단이 늘 5% 느리게 들어와요', fun:1 },
+    fisherRod: { icon:'🎣', name:'낚싯대 캐스팅', line:'떨어진 별을 낚싯줄로 끌어와요', fun:1 },
+    golfSwing: { icon:'⛳', name:'홀인 원', line:'5연속 계단 넓어짐이 12% 커져요', fun:1 },
+    hikerPeak: { icon:'🥾', name:'등산로 개척', line:'10층마다 계단이 넓게 들어와요', fun:1 },
+    carpenterWood: { icon:'🪚', name:'대패질', line:'완벽 착지마다 다음 계단이 넓어져요', fun:1 },
+    busSafe: { icon:'🚌', name:'정류장 정차', line:'10층마다 계단이 반듯하게 쌓여요', fun:1 },
+    farmerHarvest: { icon:'🌱', name:'밭이랑 고르기', line:'3연속 계단 넓어짐이 35% 커져요', fun:1 },
+    calliBrush: { icon:'🖌️', name:'정밀 필법', line:'붓끝처럼 완벽 판정이 18% 넓어져요', fun:1 },
+    badukStone: { icon:'⚫', name:'수읽기', line:'다가오는 계단 중심에 기준선을 그어요', fun:1 },
+    trotSong: { icon:'🎤', name:'긴 호흡', line:'회복 콤보가 터지면 콤보가 1 늘어요', fun:1 },
+    hanbokCraft: { icon:'🧵', name:'나란한 재단', line:'계단이 덜 비껴 쌓여 반듯해요', fun:1 },
+    cleanVac: { icon:'🧹', name:'방해 청소', line:'방해가 시작되면 2층 일찍 끝나요', fun:1 },
+    cookPan: { icon:'🍲', name:'완성 한 접시', line:'10층마다 방어가 1개 충전돼요', fun:1 },
+    spaceStar: { icon:'🛰️', name:'궤도 진입', line:'계단이 0.9초 동안 30% 느려요', fun:1 },
+    carArmor: { icon:'🦾', name:'전투 변신', line:'결투에서 주는 피해가 20% 커져요', fun:1 },
+    mediHeal: { icon:'💉', name:'수액 주사', line:'12층마다 방어가 1개 충전돼요', fun:1 },
+    eleWater: { icon:'🐘', name:'코끼리 돌진', line:'결투 때 보스 HP를 15% 덜어요', fun:1 },
+    lionRoar: { icon:'🦁', name:'백수의 포효', line:'완벽 방어 반격 피해가 35% 커져요', fun:1 },
+    pandaBamboo: { icon:'🐼', name:'대나무 넉넉함', line:'계단이 늘 3% 더 넓게 와요', fun:1 },
+    giraffeLeaf: { icon:'🦒', name:'높은 목', line:'방어 별이 1.6배 높이 떠요', fun:1 },
+    hippoBubble: { icon:'🦛', name:'하마 하품', line:'8층마다 다음 계단이 35% 느려져요', fun:1 },
+    capyOnsen: { icon:'♨️', name:'온천의 여유', line:'15층마다 회복 콤보가 충전돼요', fun:1 },
+    doctorHeal: { icon:'🩺', name:'응급 처치', line:'판마다 한 번, 방어를 아끼고 버텨요', fun:1 },
+    policeOrder: { icon:'🚨', name:'사이렌 경고', line:'방해 예고를 크게, 오래 알려 줘요', fun:1 },
+    fireWater: { icon:'⛑️', name:'소방 헬멧', line:'결투에서 체력이 한 칸 더 늘어나요', fun:1 },
+    postDeliver: { icon:'📦', name:'특급 배달', line:'15층마다 선물 하나가 배달돼요', fun:1 },
+    teacherStar: { icon:'📚', name:'숙제 검사', line:'10층마다 연속 3완벽이면 코인 6개', fun:1 },
     /* ---- 비밀 친구 5명 — 판의 규칙 자체를 바꾸는 특기 ---- */
     heavenWing: { icon:'🕊️', name:'천상의 비상',   line:'화면을 위로 쓸어올리면 날개로 비상해 계단을 넘어가요 · 한 번은 떨어져도 날개가 받아 줘요', use:2, fun:1, secret:1 },
     holySlash:  { icon:'⚔️', name:'성검 참격',     line:'6초마다 성검이 저절로 나가 다가오는 방해를 베어 없애요', fun:1, secret:1 },
@@ -20073,6 +20118,50 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   };
   function abNow(){ return ABILITY[charDef().ab] || null; }
   function hasAb(k){ return charDef().ab === k; }
+
+  /* ================= v53 — 캐릭터 90명 고유 특기 보정 =================
+     · 기존 캐릭터의 효과는 하나도 바꾸지 않고, 새로 채운 41명(세대별 인물·로봇·아기 동물·직업)만
+       hasAb(키) 로 잠가 둔다 — 다른 캐릭터로 놀 때는 늘 1(그대로).
+     · 코어 물리(점프·판정·속도)는 기존 보정 훅에 곱연산으로만 얹는다. */
+  function hasChar(id){ return charDef().id === id; }   // v53 — 캐릭터 id 로 거는 게이트(hasAb 는 특기 키 전용)
+  function ab53CapExtra(){                     // ⑥ 계단 폭 — 이 친구들은 단계 폭 상한을 조금 더 너그럽게
+    if (hasChar('hiker')) return 0.02;
+    if (hasChar('panda')) return 0.02;
+    if (hasChar('carpenter')) return 0.012;
+    if (hasChar('farmer')) return 0.012;
+    if (hasChar('golfer')) return 0.012;
+    return 0;
+  }
+  function ab53PerfMul(){                      // ② 판정 · ⑨ 연승
+    var m = 1;
+    if (hasChar('calligrapher')) m *= 1.18;                                      // 서예가 — 정밀 필법
+    if (hasChar('esports') && (S.streak || 0) >= 5) m *= 1.08;                   // e스포츠 — 연승 가도
+    return m;
+  }
+  // ⑪ 조건부 보상 + ⑥⑦⑨ 의 층 마일스톤 — 한 층 오를 때마다(nb: 방금 쌓은 계단)
+  function ab53FloorTick(nb, cx, y){
+    var f = S.blocks.length - 1;
+    if (!(f > 0)) return;
+    var msg = '';
+    if (hasChar('hiker') && f % 10 === 0){ S.wideSteps = Math.max(S.wideSteps || 0, 1); msg = '🥾 등산로 개척!'; }
+    if (hasChar('busdriver') && f % 10 === 0){ S.busStraight = 1; msg = '🚌 정류장 정차!'; }
+    if (hasChar('coffeemaster') && f % 10 === 0){ S.slow53 = 2; S.slow53K = 0.85; msg = '☕ 카페인 한 모금!'; }
+    if (hasChar('hippo') && f % 8 === 0){ S.slow53 = 1; S.slow53K = 0.65; msg = '🦛 하마 하품!'; }
+    if (hasChar('capybara') && f % 15 === 0){ S.recovLeft = (S.recovLeft || 0) + 1; msg = '♨️ 온천의 여유 충전!'; }
+    if (hasChar('chef')){
+      if (f % 10 === 0){ coinAdd(4); msg = '🍳 코스 요리! 코인 +4'; }
+      if (f % 20 === 0) addShield(1);
+    }
+    if (hasChar('cafeboss') && f % 10 === 0){ coinAdd(5); msg = '🏪 단골 손님! 코인 +5'; }
+    if (hasChar('cookbot') && f % 10 === 0){ addShield(1); msg = '🍲 완성 한 접시! 방어 +1'; }
+    if (hasChar('medibot') && f % 12 === 0){ addShield(1); msg = '💉 수액 주사! 방어 +1'; }
+    if (hasChar('postman') && f % 15 === 0){ spawnGift(nb, true); msg = '📦 특급 배달!'; }
+    if (hasChar('teacher') && f % 10 === 0){
+      var tc = (S.streak || 0) >= 3 ? 6 : 2;
+      coinAdd(tc); msg = '📚 숙제 검사! 코인 +' + tc;
+    }
+    if (msg){ addText(cx, y - S.BH * 9.4, msg, '#7a4fb0'); burst(cx, y - S.BH * 1.0, true, true); }
+  }
 
   /* ---------------- 비밀 친구 — 해금 진행도(별명별 저장) ----------------
      gold(천사 여신)   : 큰 선물 상자 5개
@@ -26237,6 +26326,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                                   T: +pet.jump.T.toFixed(3), a0: +(pet.jump.a0 || 0).toFixed(3),
                                   a1: +(pet.jump.a1 == null ? 0 : pet.jump.a1).toFixed(3),
                                   ang: +petSpinAngle().toFixed(3), face: pet.face } : null };
+    },
+    // v53 특기 검사용 — 지금 캐릭터의 새 특기 상태를 한 번에 읽는다
+    ab53: function(){
+      var C = charDef(), A = abNow() || {};
+      return { id: C.id, name: C.name, ab: C.ab, abName: A.name || '', line: A.line || '', hasCharSelf: hasChar(C.id),
+               perfMul: +ab53PerfMul().toFixed(3), recovLeft: S.recovLeft || 0, recovMax: uxRecovMax(),
+               slow53: S.slow53 || 0, slow53K: S.slow53K || 1, busStraight: S.busStraight || 0,
+               docSaved: S.docSaved || 0, wideSteps: S.wideSteps || 0, leadY: +(S.leadY || 0).toFixed(1),
+               streak: S.streak || 0, coinMul: +perkCoinMul().toFixed(3), shield: S.shield || 0,
+               shieldMax: shieldMax(), coin: coinTotal, level: S.level,
+               widths: S.blocks.slice(-5).map(function(b){ return +b.w.toFixed(4); }),
+               moverSpeed: S.mover ? +S.mover.speed.toFixed(3) : 0, moverSlowT: S.mover ? +(S.mover.slowT || 0).toFixed(2) : 0 };
     },
     starU: function(){ return S.star ? +S.star.u.toFixed(3) : null; },
     starDrop: function(u){ var b = S.blocks[S.level]; if (!b) return null; spawnStar(b); if (S.star && u != null) S.star.u = u; return S.star ? S.star.u : null; },

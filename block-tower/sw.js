@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v52';   // 2026-12-19 v52 — 메인(시작) 화면을 풀 화면 3단으로 재구성: 작은 이름·아이콘 / 큰 친구 / 기록·게임 시작·보조 줄(스크롤 없음)
+var CACHE = 'block-tower-v53';   // 2026-12-19 v53 — 캐릭터 90명 고유 특기 부여: 41명 새 특기(이름·설명·실제 효과) + 반복 문구 정리 + 📊 자세히 charStats 충돌 수정
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

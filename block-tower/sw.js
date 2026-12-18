@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v31';   // 2026-12-18 v31 — 캐릭터 사이즈 비율 맞춤: 찐빵·솜뭉치 정령·고양이·토끼 Lv.1~10 본체 높이 기준(약 255px)으로 그림 스케일 조정, 표시 배율(sprScale) 정렬, 그림 로더 ?v=6
+var CACHE = 'block-tower-v32';   // 2026-12-18 v32 — 진화 모습 단계 구분 강화: 찐빵·솜뭉치 정령·고양이·토끼 Lv.1~10 시트 새로 그림(맨몸→장식→복장 교체→왕관·망토→날개→별빛 최종), 전부 서 있는 모습·받침대 없음, 그림 로더 ?v=7
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

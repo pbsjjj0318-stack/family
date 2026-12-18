@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v22';   // 2026-12-18 v22 — 진행 연출(태양 방패 히트스톱·마일스톤 줌아웃·선행 시야·콤보 바) + 구간별 Web Audio BGM + BGM/SFX/진동 개별 토글
+var CACHE = 'block-tower-v23';   // 2026-12-18 v23 — 레벨 보스 크기 확대(+30%)·난이도 강화(HP 600~2,500, 공격 템포·강공격) + 찐빵 결투 사지 파츠 제거 + 플레이어 HP 500 단위 통일
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

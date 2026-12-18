@@ -2573,12 +2573,12 @@
   <div id="duel-hud" class="duel-hud" hidden aria-live="polite">
     <div class="dh-row">
       <div class="dh-side">
-        <div class="dh-top"><span class="dh-name" id="dh-me-name">찐빵</span><span class="dh-hp" id="dh-me-hp">HP 5/5</span></div>
+        <div class="dh-top"><span class="dh-name" id="dh-me-name">찐빵</span><span class="dh-hp" id="dh-me-hp">HP 500/500</span></div>
         <div class="dh-bar"><i id="dh-me-fill" style="width:100%"></i></div>
       </div>
       <div class="dh-mid"><b>VS</b><span id="dh-lv">레벨 1</span></div>
       <div class="dh-side dh-r">
-        <div class="dh-top"><span class="dh-hp" id="dh-foe-hp">HP 120/120</span><span class="dh-name" id="dh-foe-name">말랑 슬라임</span></div>
+        <div class="dh-top"><span class="dh-hp" id="dh-foe-hp">HP 600/600</span><span class="dh-name" id="dh-foe-name">말랑 슬라임</span></div>
         <div class="dh-bar"><i id="dh-foe-fill" style="width:100%"></i></div>
       </div>
     </div>
@@ -5889,7 +5889,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 지면 코인 5개로 그 자리에서 다시 싸우거나, 기록을 정산하고 마칠 수 있다.
      ========================================================================= */
 
-  var DUEL_PHP   = 5;        // 본 캐릭터 체력
+  var DUEL_PHP   = 500;      // v23 — 본 캐릭터 체력(1칸=100). 보스 HP와 같은 단위로 표기한다
+  var DUEL_HIT   = 100;      // 일반 공격에 잃는 체력(1칸)
+  var DUEL_HEAVY = 200;      // 강공격에 잃는 체력(2칸)
+  var DUEL_HEAL  = 100;      // 회복 하트로 채우는 체력(1칸)
   var ARENA_W    = 1.06;     // 결투 무대(마지막 계단) 너비 — 화면 폭 대비
   var DUEL_TAP   = 0.28;     // 공격 사이 간격
   var DUEL_DASH  = 0.30;     // 돌진 한 번의 길이
@@ -5899,26 +5902,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // (이름·대사·색만 새로. 체력·코인·선물 등 판정과 밸런스는 그대로 둔다)
   var DUEL_FOES = [
     { id:'slime',  name:'심연의 점액수',   line:'깊은 곳에서… 너를 기다렸다',      atk:'심연 촉수',
-      hp:450, coin:20, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
+      hp:600, coin:20, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
     { id:'bat',    name:'핏빛 야수 박쥐',  line:'피비린내가 나는구나',              atk:'핏빛 날개',
-      hp:520, coin:22, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
+      hp:700, coin:22, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
     { id:'mush',   name:'독포자 흑마도사', line:'내 버섯밭에 발을 들였구나',       atk:'독포자 폭발',
-      hp:600, coin:25, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
+      hp:800, coin:25, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
     { id:'scorp',  name:'저주받은 모래망령', line:'모래가… 너를 삼키리라',          atk:'저주 꼬리',
-      hp:680, coin:28, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
+      hp:900, coin:28, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
     { id:'knight', name:'멸망의 유령기사', line:'이 계단은… 무덤이다',              atk:'멸망의 검',
-      hp:760, coin:30, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
+      hp:1000, coin:30, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
     { id:'golem',  name:'흑요석 거인',    line:'쿠우웅… 부서질 때까지',            atk:'흑요석 주먹',
-      hp:850, coin:34, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
+      hp:1120, coin:34, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
     { id:'mage',   name:'사악한 호박 대공', line:'네 영혼을 등불로 삼으마',         atk:'저주불',
-      hp:950, coin:38, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
+      hp:1250, coin:38, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
     { id:'ice',    name:'혹한의 서리여왕', line:'얼어붙은 채로 영원히 누워라',      atk:'혹한의 창',
-      hp:1050, coin:42, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
+      hp:1400, coin:42, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
     { id:'dragon', name:'심연의 흑룡',    line:'여기가… 네 무덤이다',             atk:'심연의 숨결',
-      hp:1200, coin:50, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
+      hp:1600, coin:50, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
     // 10레벨(1000층) 끝판 최종보스 — 별을 삼킨 마왕. 다른 보스와 차원이 다른 위용
     { id:'final',  name:'별을 삼킨 마왕',  line:'별조차 나를 삼켰다. 마지막 시험이라', atk:'종말의 별빛',
-      hp:1800, coin:200, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
+      hp:2500, coin:200, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
   ];
   function duelForLevel(lv){
     return DUEL_FOES[Math.max(0, Math.min(DUEL_FOES.length - 1, (lv | 0) - 1))];
@@ -5949,56 +5952,86 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      화면에 들어올 만큼만 계산해 390·320 좁은 화면에서도 오른쪽·위(HP 바·지금 목표 띠·등장 띠지 아래)로
      잘리지 않게 보스 자리를 안쪽으로 당기고, 모자라면 그만큼만 키운다.
      판정·HP·데미지·코인·방해·의상 진화는 그대로 두고 '그림' 값만 키운다. */
-  var BOSS_SIZE = { slime:1.46, bat:1.46, mush:1.40, scorp:1.40, knight:1.40,
-                    golem:1.40, mage:1.40, ice:1.40, dragon:1.46, final:2.18 };
+  var BOSS_SIZE = { slime:1.90, bat:1.90, mush:1.82, scorp:1.82, knight:1.82,
+                    golem:1.82, mage:1.82, ice:1.82, dragon:1.90, final:2.80 };
+  // v23 — 보스를 한 단계 더 크게(약 +30%): 1.40→1.82, 1.46→1.90, 최종 2.18→2.80
   // 머리가 내려와야 하는 선 — HP 바 아래 + 늘 떠 있는 '지금 목표' 띠(.goal-line) 아래
   function bossTopLine(){
-    var gl = document.getElementById('goal-line'), st = document.getElementById('stage'), glBottom = 178;
-    if (gl && st && !gl.hidden){
-      try { glBottom = gl.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 4; } catch (e){}
+    var gl = document.getElementById('goal-line'), st = document.getElementById('stage'), glBottom = 0;   // v23 — 목표 띠가 숨었을 때는 결투 HUD 바로 아래(S.duelTop)부터 머리를 허용
+    if (gl && st && !gl.hidden && gl.offsetParent !== null){
+      try { glBottom = Math.max(0, gl.getBoundingClientRect().bottom - st.getBoundingClientRect().top + 4); } catch (e){}
     }
     return Math.max(S.duelTop || 90, glBottom) + 2;
   }
-  function duelBossFit(sp, h, cx, gy, heroX, topLine){
+  function duelBossFit(sp, h, cx, gy, heroX, topLine, heroR){
     if (!sp) return { h: h, cx: cx };
     var box = sp.box, sc = sp.hr / (box[3] - box[1]);       // 그림 1px → 결투 키(h)
     var halfW = (box[2] - box[0]) * 0.5 * sc;               // 발 중심에서 그림 잉크 끝까지
     var head = gy - topLine;
     if (head > 0 && h * sp.hr > head) h = head / sp.hr;     // 위로 잘리지 않게
     var mr = Math.max(6, S.W * 0.020) + h * 0.07;           // 오른쪽 여백 + 맞을 때 밀리는 거리(kb = 0.07h)
-    var heroR = heroX + (pet.size || 0) * 0.40 + Math.max(8, S.W * 0.024);
+    if (heroR == null) heroR = heroX + (pet.size || 0) * 0.22 + Math.max(6, S.W * 0.016);
     var maxW = S.W - mr - heroR;                            // 보스 그림이 쓸 수 있는 가로
     if (maxW > 0 && h * halfW * 2 > maxW) h = maxW / (halfW * 2);
     var cxMax = S.W - mr - h * halfW, cxMin = heroR + h * halfW;
     cx = Math.min(cxMax, Math.max(cxMin, cx));              // 화면 안쪽으로 당긴다
     return { h: h, cx: cx };
   }
+  /* v23 — '보스전투 캐릭터 크기 2 : 4' (내 캐릭터 2 : 보스 4 = 1 : 2).
+     drawPet이 지금 캐릭터·진화 단계에서 실제로 그리는 잉크 높이를 재서 돌려준다(px).
+     evoBodyBox는 실제 그림을 작은 캔버스에 그려 알파 경계를 잰 값이라(캐시됨)
+     찐빵의 진화 그림(bun_lvN.png)·다른 친구의 스프라이트 모두 그대로 맞는다. */
+  function duelHeroInk(C){
+    var tier = upgTier(upgLevelNow(), C);
+    var box = evoBodyBox(C, tier);
+    var grow = evoScale(tier, false), grow0 = evoScale(tier, true);
+    var h0 = (pet.size || S.BH) * CHAR_H_K * ((C && !C.secret) ? SECRET_GROW : 1);
+    var k = (h0 / 130) * (grow / grow0);
+    return { w: Math.max(8, (box.x1 - box.x0) * k), h: Math.max(8, (box.y1 - box.y0) * k), tier: tier };
+  }
   function duelMonSpot(){
     var A = duelArena(), b = duelBlock();
     var x = b ? b.x : (A ? A.x : 0);
     var w = b ? b.w : (A ? A.w : 1);
-    var h = Math.max(84, Math.min(150, S.W * 0.35));
-    var cx = sx(x + w * 0.80);
+    var cxAnchor = sx(x + w * 0.83);
     var B = S.boss;
     var gy = blockTopY(S.level) + sinkAtLevel(S.level);
-    var heroX = sx(x + w * 0.20);
+    var heroX = sx(x + w * 0.175);
     var id = (B && B.def) ? B.def.id : '';
-    var sz = BOSS_SIZE[id] || 1.40;
-    h *= sz;
-    // 2026-12-16 v97 보스 진화 단계 — 초기형은 아담하게, 단계가 오를수록 커지고 완성형이 가장 웅장하다.
-    // 크기는 '그림 잉크 높이'로 맞춘다: 그림마다 잉크 높이가 조금씩 달라도 단계별 비율(0.60·0.82·1.0)은 같게.
-    // 진화형 그림을 못 받았으면(404 등) 실제로 그릴 완성형 기준 크기로 그린다 — 그림과 크기가 어깨나게.
     var ev = B ? bossEvoNow(B) : null;
+    // 2026-12-16 v97 보스 진화 단계 — 그림마다 잉크 높이가 달라도 비율은 '내 캐릭터의 2배' 하나로 맞춘다.
     var pk = (ev && ev.k !== 's3' && boss3dFail[boss3dKeyOf(id, ev.k)]) ? boss3dPick(id, ev.k) : null;
     var useK = pk ? pk.k : (ev ? ev.k : 's3');
     var sp = pk ? pk.sp : (boss3dSpriteOf(id, useK) || BOSS3D[id]);
-    if (ev && sp && sp.hr && BOSS3D[id] && BOSS3D[id].hr){
-      h *= (BOSS_EVO_SCALE[useK] || 1) * (BOSS3D[id].hr / sp.hr);
-    }
-    // 최종보스만 머리(왕관 끝)를 12px 더 올려 준다 — 가장 작은 320 화면에서도 예전 크기 아래로 줄지 않게
+    // 최종보스만 머리(왕관 끝)를 12px 더 올려 준다 — 가장 작은 320 화면에서도 크기가 줄지 않게
     var topLine = (S.bossTopLine || (S.bossTopLine = bossTopLine())) - (id === 'final' ? 12 : 0);
-    var fit = duelBossFit(sp, h, cx, gy, heroX, topLine);
-    return { cx: fit.cx, gy: gy, h: fit.h, heroX: heroX, evo: ev };
+    /* v23 — 결투 크기 2 : 4 (내 캐릭터 1 : 보스 2).
+       내 캐릭터가 지금 단계에서 그려지는 잉크 높이(P)의 정확히 2배가 보스 잉크 높이가 되게 한다.
+       화면이 좁아 2배가 다 못 들어가면 보스를 들어가는 만큼만 키우고, 내 캐릭터를 같은 비율로 줄여
+       비율을 지킨다. 둘이 조금 겹쳐도 캐릭터가 앞에 그려져 '보스가 뒤에 우뚝 선' 그림이 된다. */
+    var C = (typeof charDef === 'function') ? charDef() : null;
+    var hero = duelHeroInk(C);
+    var P = Math.max(8, hero.h), halfHW = hero.w * 0.5;
+    var heroGap = Math.max(4, S.W * 0.012);
+    var baseH = Math.max(84, Math.min(150, S.W * 0.35)) * (BOSS_SIZE[id] || 1.82);   // 그림이 없을 때(2D 도형) 기준
+    var k = 1, fit = null;
+    for (var it = 0; it < 6; it++){
+      var heroR = heroX + halfHW * k * 0.30 + heroGap;
+      var hTry = sp ? (2 * P * k / sp.hr) : baseH;
+      fit = duelBossFit(sp, hTry, cxAnchor, gy, heroX, topLine, heroR);
+      var gotInk = sp ? fit.h * sp.hr : hTry;
+      var nk = Math.max(0.25, Math.min(1, gotInk / Math.max(1, 2 * P)));
+      if (Math.abs(nk - k) < 0.003){ k = nk; break; }
+      k = nk;
+    }
+    // 확정된 k로 한 번 더 맞춘 뒤, 보스 실제 잉크 높이에서 k를 다시 잡아 비율을 정확히 2 : 1 로
+    var heroR2 = heroX + halfHW * k * 0.30 + heroGap;
+    fit = duelBossFit(sp, sp ? (2 * P * k / sp.hr) : baseH, cxAnchor, gy, heroX, topLine, heroR2);
+    if (sp){
+      k = Math.max(0.25, Math.min(1, (fit.h * sp.hr) / Math.max(1, 2 * P)));
+    }
+    if (B) B.heroK = k;
+    return { cx: fit.cx, gy: gy, h: fit.h, heroX: heroX, evo: ev, heroK: k };
   }
 
   /* ---------- 결투 시작 · 무대 펼치기 ---------- */
@@ -6033,7 +6066,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.dashPx = 0;
     if (b){
       pet.k = S.level;
-      pet.uTarget = A.x + ARENA_W * 0.20;
+      pet.uTarget = A.x + ARENA_W * 0.175;
       pet.jump = null; pet.arc = 0; pet.grace = 0;
       pet.face = 1; pet.dance = 0; pet.danceT = 0;
     }
@@ -6135,7 +6168,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(p.cx, p.gy - S.BH * 2.7, perfect ? '완벽 방어!' : '막았다!', perfect ? '#d99a00' : '#2f9d8a');
       sfx('perfect');
       document.body.classList.remove('tele-on');
-      B.monAtkT = Math.max(1.15, 2.05 - B.lv * 0.045);
+      B.monAtkT = Math.max(0.95, 1.95 - B.lv * 0.06);   // v23 — 막은 뒤 다음 공격이 조금 더 빨리 온다
       CINE.guard(perfect);
       if (perfect) duelCounterStrike();                // 완벽 방어 — 곧바로 한 대
       duelHudTick();
@@ -6177,7 +6210,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function duelMonTelegraph(){
     var B = S.boss;
     if (!B || B.phase !== 'fight') return;
-    var dur = Math.max(0.70, 1.00 - B.lv * 0.03);
+    var dur = Math.max(0.62, 0.98 - B.lv * 0.036);   // v23 — 고레벨일수록 예고가 짧아진다
     B.tele = { t: 0, dur: dur, done: false, atk: B.def.atk };
     B.monLunge = 0;
     document.body.classList.add('tele-on');
@@ -6217,18 +6250,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       CINE.foeHit(false);
       goldShieldBurst(p.cx + S.BH * 0.24, p.gy - S.BH * 1.05);   // v22 — 태양 방패 발동 연출
     } else {
-      var monDmg = (B.lv >= 2 && B.hp <= B.hpMax * 0.5) ? 2 : 1;
+      // v23 — 강공격: 2레벨 이상은 절반(55%) 아래부터, 6레벨 이상은 70% 아래부터 HP -200
+      var rageAt = (B.lv >= 6) ? 0.70 : (B.lv >= 2 ? 0.55 : 0);
+      var monDmg = (rageAt > 0 && B.hp <= B.hpMax * rageAt) ? DUEL_HEAVY : DUEL_HIT;
       B.php = Math.max(0, B.php - monDmg);
       B.hurtFlash = 0.55;
       duelFx({ kind:'impact', x: p.cx, y: p.gy - S.BH * 1.05, max: 0.4, color: '#ff8fa3' });
-      addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, monDmg > 1 ? '강공격! HP -2' : '앗! HP -1', '#e8446a');
+      addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, monDmg > DUEL_HIT ? '강공격! HP -' + DUEL_HEAVY : '앗! HP -' + DUEL_HIT, '#e8446a');
       burst(p.cx, p.gy - S.BH * 1.05, false, false);
       sfx('fail');
       haptic([30, 46, 40]);
       CINE.foeHit(true);
       if (B.php <= 0){ duelLose(); return; }
     }
-    B.monAtkT = Math.max(0.95, 1.75 - B.lv * 0.06) + Math.random() * 0.35;
+    B.monAtkT = Math.max(0.80, 1.66 - B.lv * 0.075) + Math.random() * 0.30;   // v23 — 고레벨 보스일수록 공격 템포가 빠르다
     duelHudTick();
   }
 
@@ -6385,10 +6420,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     duelActOn(false);
     duelHudTick();
   }
+  // v23 — 보스 결투 부활 비용: 같은 결투에서 1회 5 · 2회 10 · 3회 15 … 늘 5의 배수(바닥 이어하기와 별개, 무료 부활 3회는 건드리지 않는다)
+  function duelReviveCost(B){
+    var n = (B && B.revived) ? B.revived : 0;
+    return COIN_REVIVE_PRICE * (n + 1);
+  }
   function duelLosePanel(){
     if (!duelLoseEl || !S.boss) return;
     var B = S.boss;
-    var can = coinTotal >= COIN_REVIVE_PRICE;
+    var rCost = duelReviveCost(B);
+    var can = coinTotal >= rCost;
     if (dlTitle) dlTitle.textContent = '아쉬워요! ' + B.def.name + '에게 졌어요';
     if (dlSub){
       dlSub.innerHTML = B.def.name + (B.grow ? ' <b class="dl-stars">' + B.grow.stars + '</b>' : '') +
@@ -6397,16 +6438,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (dlRevive){
       dlRevive.disabled = !can;
-      dlRevive.textContent = can ? '🪙 코인 ' + COIN_REVIVE_PRICE + '개로 다시 싸우기'
-                                 : '🪙 코인이 모자라요 (' + coinTotal + '/' + COIN_REVIVE_PRICE + ')';
+      dlRevive.textContent = can ? '🪙 코인 ' + rCost + '개로 다시 싸우기'
+                                 : '🪙 코인이 모자라요 (' + coinTotal + '/' + rCost + ')';
     }
     duelLoseEl.hidden = false;
   }
   function duelRevive(){
     var B = S.boss;
     if (!B || B.phase !== 'lose') return false;
-    if (coinTotal < COIN_REVIVE_PRICE) return false;
-    coinTotal -= COIN_REVIVE_PRICE; coinSave(); coinHud();
+    var rCost = duelReviveCost(B);
+    if (coinTotal < rCost) return false;
+    coinTotal -= rCost; coinSave(); coinHud();
     B.php = B.phpMax; B.phase = 'fight'; B.loseT = -1; B.loseShown = false;
     B.monAtkT = 1.9; B.tele = null; B.counter = 0; B.blockT = 0; B.hurtFlash = 0.4;
     B.revived++;
@@ -6594,7 +6636,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     } else if (B.phase === 'fight'){
       // ④ 회복 하트 — 콤보가 끊기거나 HP 가 낮아지면 한 번 떠오른다
       uxHealUpdate(B, dt);
-      if (!B.heal && B.hits >= 2 && (B.comboBroken || B.php <= 2)) uxHealSpawn(B);
+      if (!B.heal && B.hits >= 2 && (B.comboBroken || B.php <= DUEL_HEAL * 2)) uxHealSpawn(B);
       if (B.tele){
         B.tele.t += dt;
         if (B.tele.t >= B.tele.dur) duelMonStrike();
@@ -8841,7 +8883,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.font = '800 12.5px Pretendard, system-ui, sans-serif';
     var tw = Math.min(S.W - 16, ctx.measureText(text).width + 26);
     var tx = Math.max(6, Math.min(S.W - 6 - tw, cx - tw / 2));
-    var ty = Math.max(52, by - 34);
+    var ty = Math.max(Math.max(52, (S.duelTop || 90) + 4), by - 34);   // v23 — 보스가 커져도 예고 말풍선이 위쪽 HUD 아래에 보이게
     ctx.fillStyle = 'rgba(255,255,255,.96)';
     roundRect(ctx, tx, ty, tw, 30, 15); ctx.fill();
     ctx.fillStyle = color;
@@ -18952,6 +18994,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var p = pet;
     var C0 = (typeof charDef === 'function') ? charDef() : null;
     var h = (p.size || S.BH) * CHAR_H_K * ((C0 && !C0.secret) ? SECRET_GROW : 1);
+    if (S.boss && S.boss.heroK) h *= S.boss.heroK;   // v23 — 결투 2:4 비율: 보스가 내 캐릭터의 정확히 2배(화면에 맞춰 내 쪽을 줄인다)
     var s = h / 130;                    // 도안 높이 130 기준
     var cx = sx(p.u) + (S.dashPx || 0);          // 결투 — 몬스터 앞까지 돌진하는 거리
     var groundY = blockTopY(p.k) + sinkAtLevel(p.k);
@@ -19074,13 +19117,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawUpgBack(ctx, U, C);
     evoGarmentBack(ctx, C, U.tier, cq);         // 단계마다 새로 입는 옷 — 몸 뒤
     drawEvoArts(ctx, C, U.tier, 'back');        // 그 친구만의 진화 파츠 — 몸 뒤
-    if (heroR) drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리
+    if (heroR && C.id !== 'bun') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵은 진화 그림 그대로)
     if (!S.rigOnly){
       // 비밀 캐릭터 — 뛸 때·특기 터질 때 자세가 달라진다
       liveMode = (S.abGlow && S.abGlow.t > 0) ? 'ab' : ((pet.arc || 0) > S.BH * 0.35 ? 'jump' : 'idle');
       try { paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1, U.tier); } finally { liveMode = 'idle'; }
     }
-    if (heroR) drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹)
+    if (heroR && C.id !== 'bun') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵은 생략)
     if (!C.secret) drawHat(ctx, wig, C);   // 비밀 캐릭터·찐빵은 산타모 없이(drawHat 안에서 찐빵 제외)
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
     evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
@@ -22247,11 +22290,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var dx = px - p.x, dy = py - p.y;
     if (dx * dx + dy * dy > 46 * 46) return false;
     B.heal = null;
-    B.php = Math.min(B.phpMax, B.php + 1);
+    B.php = Math.min(B.phpMax, B.php + DUEL_HEAL);
     if (B.cam){ B.cam.hit = 0.6; }
     duelFx({ kind:'shield', x: p.x, y: p.y, max: 0.5, color: '#ffc6da' });
     burst(p.x, p.y, true, true);
-    addText(p.x, p.y - 22, '💗 HP +1', '#d6336c');
+    addText(p.x, p.y - 22, '💗 HP +' + DUEL_HEAL, '#d6336c');
     S.flash = Math.max(S.flash || 0, 0.35);
     sfx('perfect');
     haptic([12, 20, 10]);
@@ -23371,7 +23414,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                phase: B.phase, t: +B.t.toFixed(2), winT: B.winT >= 0 ? +B.winT.toFixed(2) : -1,
                atkCd: +B.atkCd.toFixed(2), hits: B.hits, combo: B.combo,
                tele: B.tele ? { t: +B.tele.t.toFixed(2), dur: +B.tele.dur.toFixed(2) } : null,
-               counter: +B.counter.toFixed(2), revives: B.revived, floor: S.level,
+               counter: +B.counter.toFixed(2), revives: B.revived, reviveCost: duelReviveCost(B), floor: S.level,
                arena: B.arena ? { x: +B.arena.x.toFixed(3), w: +B.arena.w.toFixed(3), done: !!B.arena.done } : null,
                blockW: S.blocks[S.level] ? +S.blocks[S.level].w.toFixed(3) : 0,
                coins: coinTotal, shield: S.shield || 0, boxes: boxTotal, grow: B.grow || null };
@@ -23442,6 +23485,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                now: S.boss && S.boss.evo ? S.boss.evo.stage : null,
                h: m ? +m.h.toFixed(1) : 0, cx: m ? +m.cx.toFixed(1) : 0 };
     },
+    // v23 — 결투 2:4 크기 비율 검사용: 내 캐릭터·보스의 실제 잉크 높이(px)와 비율
+    duelSizes: function(){
+      var B = S.boss; if (!B) return null;
+      var m = duelMonSpot();
+      var ev = bossEvoNow(B);
+      var pk = boss3dPick(B.def.id, ev.k);
+      var sp = pk ? pk.sp : (boss3dSpriteOf(B.def.id, ev.k) || BOSS3D[B.def.id]);
+      var hero = duelHeroInk(charDef());
+      var hr = (B.heroK == null) ? 1 : B.heroK;
+      var bossInk = sp ? m.h * sp.hr : 0;
+      var heroInk = hero.h * hr;
+      var bw = sp ? bossInk * (sp.box[2] - sp.box[0]) / (sp.box[3] - sp.box[1]) : 0;
+      var hb = 0, st = document.getElementById('stage'), dh = document.getElementById('duel-hud');
+      if (st && dh && !dh.hidden) hb = dh.getBoundingClientRect().bottom - st.getBoundingClientRect().top;
+      return { bossInk: +bossInk.toFixed(1), heroInk: +heroInk.toFixed(1), ratio: +(bossInk / Math.max(1, heroInk)).toFixed(3),
+               heroNaturalH: +hero.h.toFixed(1), heroNaturalW: +hero.w.toFixed(1), heroK: +hr.toFixed(3), tier: hero.tier,
+               bossTop: +(m.gy - bossInk).toFixed(1), hudBottom: +hb.toFixed(1), bossLeft: +(m.cx - bw / 2).toFixed(1),
+               bossRight: +(m.cx + bw / 2).toFixed(1), bossCx: +m.cx.toFixed(1), heroX: +m.heroX.toFixed(1),
+               heroLeft: +(m.heroX - hero.w * hr / 2 * 0.30).toFixed(1), bossH: +m.h.toFixed(1), gy: +m.gy.toFixed(1) };
+    },
     bossSpot: function(){ if (!S.boss) return null; var m = duelMonSpot();
       return { cx: +m.cx.toFixed(1), gy: +m.gy.toFixed(1), h: +m.h.toFixed(1), heroX: +m.heroX.toFixed(1),
                id: S.boss.def.id, phase: S.boss.phase, wind: S.boss.tele ? +S.boss.tele.t.toFixed(2) : 0,
@@ -23506,7 +23569,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     },
     uxDuelForce: function(kind){
       var B = S.boss; if (!B) return false;
-      if (kind === 'heal'){ B.php = 2; B.hits = 5; uxHealSpawn(B); return !!B.heal; }
+      if (kind === 'heal'){ B.php = DUEL_HEAL * 2; B.hits = 5; uxHealSpawn(B); return !!B.heal; }
       if (kind === 'combo'){ B.combo = 3; B.comboT = 0.05; B.hits = 5; return true; }
       return false;
     },

@@ -95,7 +95,16 @@ scene.fog = new THREE.Fog(0xf4ebfa, 17, 46);
 /* ── 카메라 ── */
 const camera = new THREE.PerspectiveCamera(CFG.fov, window.innerWidth / window.innerHeight, 0.1, 120);
 const camTarget = new THREE.Vector3(0, CFG.baseH + 0.8, 0);
-camera.position.copy(camTarget).add(CFG.camOff);
+
+/* 화면비가 가로로 넓으면 카메라를 조금 당겨 탑이 화면에 차게 한다 */
+let camScale = 1;
+function updateCamScale() {
+  const a = window.innerWidth / Math.max(1, window.innerHeight);
+  camScale = a <= 0.62 ? 1 : Math.max(0.7, 1 - (a - 0.62) * 0.22);
+}
+updateCamScale();
+const _camPos = new THREE.Vector3().copy(CFG.camOff).multiplyScalar(camScale);
+camera.position.copy(camTarget).add(_camPos);
 camera.lookAt(camTarget);
 
 /* ── 조명 ── */
@@ -433,7 +442,7 @@ function reset() {
   updateHUD();
 
   camTarget.set(0, topY + 0.8, 0);
-  camera.position.copy(camTarget).add(CFG.camOff);
+  camera.position.copy(camTarget).add(_camPos);
   camera.lookAt(camTarget);
 
   spawnMover(1);
@@ -576,6 +585,8 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  updateCamScale();
+  _camPos.copy(CFG.camOff).multiplyScalar(camScale);
 });
 
 /* ── 매 프레임 ── */
@@ -640,7 +651,7 @@ function tick() {
   /* 카메라 */
   _camWant.set(top.x * 0.5, topY + 0.78, 0);
   camTarget.lerp(_camWant, 1 - Math.pow(0.0025, dt));
-  camera.position.copy(camTarget).add(CFG.camOff);
+  camera.position.copy(camTarget).add(_camPos);
   camera.lookAt(camTarget);
 
   /* 콤보 타이머 */

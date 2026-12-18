@@ -79,6 +79,8 @@
     color:#4b3a8f;box-shadow:0 2px 10px rgba(107,84,180,.18);
   }
   nav button[disabled]{opacity:.45}
+  nav button[data-loading]{opacity:.6;animation:np 1s ease-in-out infinite}
+  @keyframes np{0%,100%{opacity:.45}50%{opacity:.85}}
 
   /* ── 콤보 ── */
   #combo{

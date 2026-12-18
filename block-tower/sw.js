@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v16';   // 2026-12-18 2D 연출 보강 — 점프·착지 탄성·먼지별, 완벽 착지 충격파, 콤보 테두리 글로우, 결투 슬래시·스파크·카메라 흔들림
+var CACHE = 'block-tower-v17';   // 2026-12-18 v17 — 점프·착지 탄성 폭 절반으로·감쇠 강화(출렁거림 완화), 나머지 2D 연출 유지
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

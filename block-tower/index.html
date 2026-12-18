@@ -2971,10 +2971,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   /* v16 — 점프·착지 탄성(스쿼시·스트레치)
-     도약 직후에는 세로로 쭉 늘어나고(sy 1.16 · sx 0.86), 착지 순간에는 가로로 납작해졌다가(sy 0.80 · sx 1.22)
+     도약 직후에는 세로로 살짝 늘어나고(sy 1.08 · sx 0.93), 착지 순간에는 가로로 살짝 눌렸다가(sy 0.90 · sx 1.11)
      용수철처럼 제자리(1.0)로 튕겨 돌아온다. drawPet 의 가로·세로 스케일(sx, sy)에 곱해지며,
-     중심축(x=0)·발밑(y=0) 기준이라 기존 기울기(tilt)·꼬마원숭이 360도 공중회전·크기와 겹치지 않는다. */
-  var FLEX_K = 380, FLEX_C = 8.6;        // 감쇠 진동 — 반주기(~0.17초) 뒤 살짝 반대로 튕겨 한 번 출렁이고 잦아든다
+     중심축(x=0)·발밑(y=0) 기준이라 기존 기울기(tilt)·꼬마원숭이 360도 공중회전·크기와 겹치지 않는다.
+     v17 — 변형 폭을 절반 수준(±8~10%)으로 줄이고 감쇠를 키워 여러 번 출렁이지 않고
+     한 번 살짝 눌렸다 바로 부드럽게 제자리로 돌아오게 한다. */
+  var FLEX_K = 380, FLEX_C = 15.0;       // v17 — 감쇠비 0.39(8.6 → 15.0): 반동 1회만 작게(≈27%) 남기고 ~0.6초 안에 잦아든다
   function petFlexKick(d, v){ pet.flex = d; pet.flexV = v || 0; }
   function petFlexStep(dt){
     var d = pet.flex, v = pet.flexV || 0;
@@ -2991,7 +2993,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function petFlexScale(){
     var d = pet.flex || 0;
     if (!d) return null;
-    var kx = d > 0 ? 0.875 : 1.08;       // d=+0.16 → sx 0.86·sy 1.16 / d=-0.20 → sx 1.216·sy 0.80
+    var kx = d > 0 ? 0.875 : 1.08;       // d=+0.08 → sx 0.93·sy 1.08 / d=-0.10 → sx 1.108·sy 0.90
     return { x: 1 - d * kx, y: 1 + d };
   }
 
@@ -3005,7 +3007,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var mFlip = hasAb('monkeyFlip');
       pet.jump = { t: 0, T: diff().air * (mFlip ? 1.12 : 0.95) * hazJumpT(), h: S.BH * (mFlip ? 2.45 : 1.74) * hazJumpH(), spin: mFlip ? 1 : 0 };
       pet.arc = 0; pet.squash = 0; pet.face = 1;
-      petFlexKick(0, 4.2);                 // 공중 도약 — 다시 세로로 쭉 늘어난다
+      petFlexKick(0, 2.4);                 // 공중 도약 — v17 다시 세로로 살짝(sy 1.08 안팎) 늘어난다
       pet._skipLand = 1;                 // 이 프레임은 착지 판정을 건너뛴다(포물선을 새로 시작했으므로)
       abilPing(mFlip ? '🐒 공중회전 두 칸 점프!' : '🫧 폭신 두 번 점프!', mFlip ? '#c97b3e' : '#3f9fd8', true);
       dismissHint();
@@ -3028,7 +3030,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.jump = { t: 0, T: T, h: h, spin: spin };
     pet.arc = 0; pet.squash = 0;
     pet.face = 1;
-    petFlexKick(0, 4.6);                  // v16 — 도약 직후 세로로 쭉(sy 1.16·sx 0.86) 늘었다가 탄성으로 돌아온다
+    petFlexKick(0, 2.6);                  // v17 — 도약 직후 세로로 살짝(sy 1.08·sx 0.93) 늘었다가 탄성으로 돌아온다
     if (hasAb('ascend')) dragonBreathe(false);        // 용 — 뛰어오를 때 입에서 불을 짧게 뿜는다
     // 불필요한 점프 안내 문구는 띄우지 않는다 — 특기 칩에 이미 표시됨
     sfx('jump');
@@ -10737,7 +10739,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.face = (pet.uTarget >= pet.u) ? 1 : -1;
     pet.jump = null; pet.arc = 0; pet.grace = 0;
     pet.squash = 0; pet.ring = 1; pet.hopT = 0;
-    petFlexKick(perfect ? -0.21 : -0.185, 0);   // v16 — 착지 순간 납작해졌다가 탄성으로 되튀어 오른다
+    petFlexKick(perfect ? -0.10 : -0.09, 0);   // v17 — 착지 순간 살짝 눌렸다가(sy 0.90·sx 1.11) 부드럽게 제자리로 돌아온다
     S.camXTarget = pet.uTarget - 0.5;
     // 미끄럼 — 착지 관성으로 계단 위에서 살짝 밀린다(계단 밖으로는 나가지 않는다)
     if (hazOn() && S.haz.id === 'slip'){
@@ -11654,7 +11656,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         // 헛점프 — 발밑에 블록이 없어 원래 블록 위로 안전하게 내려온다
         p.arc = 0; p.jump = null;
         p.squash = 0; p.ring = 1;
-        petFlexKick(-0.17, 0);              // v16 — 가로로 살짝 눌렸다가 튕겨 돌아온다
+        petFlexKick(-0.085, 0);             // v17 — 가로로 살짝 눌렸다가(약 절반) 부드럽게 돌아온다
         landPuff(sx(p.u) + (S.dashPx || 0), blockTopY(p.k) + sinkAtLevel(p.k) - 2, false, false);
         p.grace = diff().grace;             // 헛점프로 내려온 직후엔 잠깐 부딪히지 않음
       } else {

@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v23';   // 2026-12-18 v23 — 레벨 보스 크기 확대(+30%)·난이도 강화(HP 600~2,500, 공격 템포·강공격) + 찐빵 결투 사지 파츠 제거 + 플레이어 HP 500 단위 통일
+var CACHE = 'block-tower-v24';   // 2026-12-18 v24 — 모바일·앱 스토어 UX 폴리싱: 게임오버 0.6초 재시작 잠금 · 자동 일시정지 + 3·2·1 카운트다운 재개 · 100dvh/DPR≤2/세이프 에어리어+배너 자리(--ad-banner-h) · 가로 회전 안내 · Lv.X 진화 배지→진화 도감 · 저장 스키마 버전(blockTower.saveVersion=2)과 기본값 병합
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

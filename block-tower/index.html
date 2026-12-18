@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="블록타워">
 <style>
   *,*::before,*::after{box-sizing:border-box}
-  html,body{height:100%}
+  html,body{height:100%;height:100dvh}          /* v24 — 모바일 주소창이 접히고 펴져도 100dvh 기준 */
   html{-webkit-text-size-adjust:100%}
   body{
     margin:0;overflow:hidden;overscroll-behavior:none;
@@ -31,6 +31,9 @@
     --card-shadow:0 18px 40px rgba(120,90,140,.18), 0 2px 0 rgba(255,255,255,.9) inset;
     --pill:rgba(255,255,255,.72);
     --num-shadow:0 2px 0 rgba(255,255,255,.75);
+    --ad-banner-h:0px;                           /* v24 — 추후 하단 AdMob 배너 자리 예약(지금은 0px, 배너를 넣을 때 높이만 바꾼다) */
+    --safe-t:env(safe-area-inset-top, 0px);      /* 상단 노치 */
+    --safe-b:calc(env(safe-area-inset-bottom, 0px) + var(--ad-banner-h));   /* 하단 제스처 바 + 배너 자리 */
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -152,7 +155,7 @@
 
   /* ---------- hint ---------- */
   .hint{
-    position:absolute;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));
+    position:absolute;left:50%;bottom:calc(26px + var(--safe-b));
     transform:translateX(-50%);z-index:4;
     background:var(--pill);color:var(--ink-soft);
     font-size:13.5px;font-weight:600;white-space:nowrap;
@@ -343,7 +346,7 @@
   /* 확인 창 · 결과 글 보내기 창 */
   .duel-modal{
     position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;
-    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    padding:24px 20px calc(24px + var(--safe-b));
     background:rgba(72,54,90,.34);
     -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
     animation:panelIn .2s ease both;
@@ -379,7 +382,7 @@
 
   /* 잠깐 뜨는 안내 */
   .duel-toast{
-    position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    position:absolute;left:50%;bottom:calc(22px + var(--safe-b));transform:translateX(-50%);
     z-index:40;max-width:calc(100% - 40px);padding:10px 16px;border-radius:999px;
     background:rgba(58,47,74,.92);color:#fff;font-size:13px;font-weight:700;line-height:1.4;text-align:center;
     word-break:keep-all;
@@ -390,7 +393,7 @@
   /* ---------- 일시정지 ---------- */
   .pause-modal{
     position:absolute;inset:0;z-index:26;display:flex;align-items:center;justify-content:center;
-    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    padding:24px 20px calc(24px + var(--safe-b));
     background:rgba(56,42,74,.42);
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
     animation:panelIn .18s ease both;
@@ -413,7 +416,7 @@
   .start-bar{
     position:absolute;left:0;right:0;bottom:0;z-index:12;
     display:flex;flex-direction:row;align-items:stretch;gap:8px;
-    padding:12px 16px calc(14px + env(safe-area-inset-bottom));
+    padding:12px 16px calc(14px + var(--safe-b));
     background:linear-gradient(180deg, rgba(246,242,255,0) 0%, rgba(246,242,255,.9) 42%, rgba(244,240,255,.97) 100%);
     -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
   }
@@ -484,16 +487,16 @@
 
   /* ---------- panels ---------- */
   /* 스크롤 영역의 아래 여백은 단추 줄 높이에 맞춘다 — 위에는 소리·일시정지 단추 자리(52px)를 비워 둔다 */
-  #panel-start{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(132px + env(safe-area-inset-bottom))}
+  #panel-start{padding-top:calc(64px + env(safe-area-inset-top));padding-bottom:calc(132px + var(--safe-b))}
   #panel-over{padding-top:calc(64px + env(safe-area-inset-top))}
   @media (max-width:359px){
-    #panel-start{padding-bottom:calc(178px + env(safe-area-inset-bottom))}
+    #panel-start{padding-bottom:calc(178px + var(--safe-b))}
   }
   .panel{
     position:absolute;inset:0;z-index:10;
     display:flex;align-items:flex-start;justify-content:center;
     overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-left)) calc(24px + env(safe-area-inset-bottom));
+    padding:calc(18px + env(safe-area-inset-top)) calc(20px + env(safe-area-inset-left)) calc(24px + var(--safe-b));
     background:radial-gradient(120% 80% at 50% 40%, rgba(255,255,255,.25), rgba(255,255,255,.55));
     -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
     animation:panelIn .32s ease both;
@@ -1075,7 +1078,7 @@
 
   /* ---------- 레벨 10 스킬 단추 ---------- */
   .skill-btn{
-    position:absolute;right:14px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:14;
+    position:absolute;right:14px;bottom:calc(84px + var(--safe-b));z-index:14;
     width:74px;height:74px;border:0;border-radius:24px;cursor:pointer;
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
     background:linear-gradient(160deg, rgba(255,255,255,.95), rgba(246,238,255,.92));
@@ -1211,7 +1214,7 @@
   /* ===== v95 캐릭터 고르기 창 — 톡 하면 바로 그 친구로 ===== */
   .cp-modal{
     position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;
-    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + var(--safe-b));
     background:rgba(38,28,58,.52);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
     animation:panelIn .2s ease both;
   }
@@ -1219,7 +1222,7 @@
   .cp-card{
     width:100%;max-width:382px;max-height:100%;display:flex;flex-direction:column;
     background:var(--card);border:1px solid var(--card-line);border-radius:26px;
-    padding:12px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:var(--card-shadow);
+    padding:12px 12px calc(10px + var(--safe-b));box-shadow:var(--card-shadow);
     animation:cardIn .28s cubic-bezier(.2,1.2,.4,1) both;
   }
   .cp-head{display:flex;align-items:center;gap:8px;margin:0 2px 2px}
@@ -1266,7 +1269,7 @@
   /* ---------- 캐릭터 확대 시트 ---------- */
   .cs-modal{
     position:absolute;inset:0;z-index:64;display:flex;align-items:center;justify-content:center;
-    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+    padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + var(--safe-b));
     background:rgba(38,28,58,.5);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   }
   .cs-modal[hidden]{display:none}
@@ -1421,7 +1424,7 @@
   .dh-combo[hidden]{display:none}
 
   .duel-actions{
-    position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:12;
+    position:absolute;left:12px;right:12px;bottom:calc(12px + var(--safe-b));z-index:12;
     display:flex;gap:10px;align-items:stretch;
   }
   .duel-actions[hidden]{display:none}
@@ -1694,7 +1697,7 @@
   /* ---------- 안내 창(놀이 방법·레벨 안내) ---------- */
   .tut-modal{
     position:absolute;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
-    padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));
+    padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + var(--safe-b));
     background:rgba(38,28,58,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
     animation:panelIn .22s ease both;
   }
@@ -1702,7 +1705,7 @@
   .tut-card{
     width:100%;max-width:352px;max-height:100%;display:flex;flex-direction:column;
     background:var(--card);border:1px solid var(--card-line);border-radius:26px;
-    padding:16px 16px calc(16px + env(safe-area-inset-bottom) * 0);
+    padding:16px 16px calc(16px + var(--safe-b) * 0);
     box-shadow:0 26px 60px rgba(60,40,90,.35);
     animation:cardIn .3s cubic-bezier(.2,1.2,.4,1) both;
   }
@@ -1919,7 +1922,7 @@
   /* ⑦ 10초 요약 — 시작 단추를 누르면 한눈에 뜨는 움직이는 그림 */
   .ux-intro{
     position:absolute;inset:0;z-index:62;display:flex;align-items:center;justify-content:center;
-    padding:18px 16px calc(18px + env(safe-area-inset-bottom));
+    padding:18px 16px calc(18px + var(--safe-b));
     background:rgba(48,36,68,.46);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);
     animation:panelIn .22s ease both;
   }
@@ -2134,7 +2137,7 @@
   /* 소리 설정 — BGM · 효과음 · 진동 각각 켜고 끄기 (상단 🎚 버튼 또는 일시정지의 '소리 설정') */
   .audio-modal{
     position:absolute;inset:0;z-index:28;display:flex;align-items:center;justify-content:center;
-    padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+    padding:24px 20px calc(24px + var(--safe-b));
     background:rgba(56,42,74,.42);
     -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
     animation:panelIn .18s ease both;
@@ -2175,6 +2178,72 @@
   .audio-tog[aria-checked="true"] .sw::after{transform:translateX(20px)}
   .audio-tog.is-off .al b{color:var(--ink-soft)}
   .audio-note{margin:9px 4px 0;font-size:11.5px;font-weight:600;color:var(--ink-soft);text-align:center;line-height:1.45}
+
+  /* ===== v24 — 모바일·앱 스토어 UX 폴리싱 ===== */
+  /* ① 게임오버·완주 직후 0.6초 — 다시 하기 단추 잠금(살짝 희미하게) */
+  .btn.is-cool{opacity:.42;filter:saturate(.55);box-shadow:none !important;transform:none !important;cursor:default}
+  .btn.is-cool:active{transform:none !important}
+
+  /* ② 일시정지 → 계속하기: 3 → 2 → 1 카운트다운 뒤 재개 */
+  .resume-count{
+    position:absolute;inset:0;z-index:27;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2px;pointer-events:none;text-align:center;
+    background:radial-gradient(circle at 50% 45%, rgba(34,24,58,.34), rgba(34,24,58,.10) 58%, rgba(34,24,58,0) 78%);
+  }
+  .resume-count[hidden]{display:none}
+  .resume-count .rc-num{
+    display:block;font-family:Jua,Pretendard,sans-serif;font-weight:400;
+    font-size:clamp(88px,27vw,136px);line-height:1;color:#fff;
+    text-shadow:0 6px 0 rgba(116,66,158,.6), 0 16px 36px rgba(24,8,52,.5);
+    animation:rcPop .55s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  .resume-count .rc-tx{font-size:15px;font-weight:800;letter-spacing:-.2px;color:#fff;text-shadow:0 2px 8px rgba(24,8,52,.65)}
+  @keyframes rcPop{0%{transform:scale(.42);opacity:0}36%{transform:scale(1.14);opacity:1}100%{transform:scale(1);opacity:.94}}
+
+  /* ③ 휴대폰을 가로로 돌리면 세로 안내 — 세로 전용 게임(데스크톱 넓은 창에서는 안 뜬다) */
+  .rotate-hint{
+    position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
+    padding:calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b));text-align:center;
+    background:linear-gradient(160deg,#1c2340 0%,#2c2248 55%,#3a2a4f 100%);color:#fff;
+  }
+  .rotate-hint[hidden]{display:none}
+  .rotate-hint .rh-card{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:380px}
+  .rotate-hint .rh-ico{font-size:58px;line-height:1;animation:rhTurn 1.8s ease-in-out infinite}
+  .rotate-hint .rh-t{margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:23px;letter-spacing:-.3px;word-break:keep-all}
+  .rotate-hint .rh-s{margin:0;font-size:13px;font-weight:600;color:#cbbde6;word-break:keep-all}
+  @keyframes rhTurn{0%,18%{transform:rotate(0deg)}52%,82%{transform:rotate(-90deg)}100%{transform:rotate(-90deg)}}
+  @media (prefers-reduced-motion: reduce){
+    .rotate-hint .rh-ico{animation:none}
+    .resume-count .rc-num{animation:none}
+  }
+
+  /* ④ Lv.X 진화 배지 — 누르면 그 캐릭터의 📊 자세히(Lv.1~10 도감) 시트를 바로 연다 */
+  .evo-badge{
+    position:relative;display:inline-flex;align-items:center;gap:5px;
+    min-height:34px;padding:5px 12px;border:0;border-radius:999px;cursor:pointer;
+    font-family:inherit;font-size:12px;font-weight:800;letter-spacing:-.1px;line-height:1;
+    color:#8a5a3a;background:linear-gradient(180deg,#fff8ea,#ffe4bd);
+    box-shadow:0 3px 8px rgba(190,140,90,.24), inset 0 0 0 1.2px rgba(255,255,255,.72);
+    white-space:nowrap;
+  }
+  .evo-badge::after{content:'';position:absolute;left:-2px;right:-2px;top:-5px;bottom:-5px}   /* 손가락 44px 터치 영역 */
+  .evo-badge .eb-lv{font-weight:800}
+  .evo-badge .eb-n{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;line-height:1;color:#c2703a}
+  .evo-badge .eb-nm{font-weight:800;color:#7a4d2c}
+  .evo-badge .eb-go{font-size:10.5px;font-weight:800;color:#b0763a}
+  .evo-badge:active{transform:scale(.95)}
+  .evo-badge--mini{min-height:26px;padding:3px 9px;gap:3px;font-size:11px}
+  .evo-badge--mini .eb-n{font-size:15px}
+  .char-bar .cb-nmline{display:flex;align-items:center;gap:5px;min-width:0}
+  .char-bar .cb-nmline > b{min-width:0}
+  @media (max-width:344px){ .char-bar .cb-nmline{gap:3px} .evo-badge--mini{padding:3px 6px} }   /* 좁은 폰에서도 이름이 잘리지 않게 */
+  .over-evo{display:flex;justify-content:center;margin:4px 0 2px}
+  @media (prefers-color-scheme: dark){
+    .evo-badge{color:#f3d9b5;background:linear-gradient(180deg,#5a4630,#44331f);box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 0 0 1.2px rgba(255,255,255,.12)}
+    .evo-badge .eb-n{color:#ffd08a}
+    .evo-badge .eb-nm{color:#f3d9b5}
+    .evo-badge .eb-go{color:#e2b377}
+  }
 </style>
 </head>
 <body>
@@ -2274,7 +2343,7 @@
       <!-- v95 — 첫 화면에서 지금 함께 뛰는 친구를 보여 주고, 스크롤 없이 바꾼다 -->
       <div class="char-bar" id="char-bar" role="group" aria-label="함께 뛸 친구">
         <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" aria-hidden="true"></canvas>
-        <span class="cb-tx"><b id="char-bar-nm">함께 뛸 친구</b><i id="char-bar-ab">특기</i></span>
+        <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
         <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 바꾸기 <em>›</em></button>
       </div>
       <button id="btn-start-top" class="btn btn-primary btn-start-top" type="button">▶ 게임 시작</button>
@@ -2342,6 +2411,7 @@
       <div class="over-emoji" id="over-emoji">🌤️</div>
       <h2 class="title title--sm" id="over-title">앗, 탑이 흔들렸어요</h2>
       <p class="over-score"><b id="over-score">0</b>층 쌓았어요</p>
+      <div class="over-evo"><button class="evo-badge" id="over-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="over-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="over-lv-num">1</span></span> <span class="eb-go">도감 ›</span></button></div>
       <p class="record-banner" id="record-banner" hidden>🎉 신기록! <b id="record-num">0</b>층</p>
       <p class="best-line" id="over-cheer"></p>
       <p class="best-line" id="over-best">내 최고 기록 0층</p>
@@ -2377,6 +2447,7 @@
       <div class="over-emoji">🏆</div>
       <h2 class="title title--sm">완주!</h2>
       <p class="over-score"><b id="clear-score">1000</b>층 · 10레벨 끝판 마왕까지 물리쳤어요</p>
+      <div class="over-evo"><button class="evo-badge" id="clear-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="clear-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="clear-lv-num">10</span></span> <span class="eb-go">도감 ›</span></button></div>
       <p class="best-line" id="clear-best">전체 최고 기록 0층</p>
       <p class="best-line" id="clear-loot">보상 · 🪙 코인 0 · 🎁 선물 상자 0</p>
       <div class="over-actions">
@@ -2522,6 +2593,12 @@
         <button id="lv-home" class="btn btn-ghost" type="button">나가기</button>
       </div>
     </div>
+  </div>
+
+  <!-- v24 — 일시정지에서 '계속하기'를 누르면 3 → 2 → 1(각 0.55초) 카운트다운 뒤에 재개한다 -->
+  <div class="resume-count" id="resume-count" hidden aria-live="assertive">
+    <span class="rc-num" id="resume-count-num">3</span>
+    <span class="rc-tx" id="resume-count-tx">준비하세요!</span>
   </div>
 
   <div class="pause-modal" id="pause-modal" hidden>
@@ -2767,6 +2844,15 @@
   </div>
 </main>
 
+<!-- v24 — 세로 전용 게임: 휴대폰을 가로로 돌리면 세로로 돌려 달라는 안내를 덮는다 -->
+<div class="rotate-hint" id="rotate-hint" hidden role="alert" aria-live="assertive">
+  <div class="rh-card">
+    <div class="rh-ico" aria-hidden="true">📱</div>
+    <p class="rh-t">세로로 돌려서 플레이해 주세요</p>
+    <p class="rh-s">블록타워는 세로 화면에 맞춰져 있어요</p>
+  </div>
+</div>
+
 <script id="sprite-pack">
 /* 블록타워 3D 실사 친구들 — 흰 배경을 지운 256px 투명 PNG(data URI).
    이미지가 없거나 못 읽으면 예전 캔버스 그림이 그대로 나온다. */
@@ -2906,6 +2992,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var elSkNm     = document.getElementById('skill-nm');
   var elSkCd     = document.getElementById('skill-cd');
   var charSheet  = document.getElementById('char-sheet');
+  /* v24 — 로비·결과창의 Lv.X 진화 배지 — 누르면 그 캐릭터의 📊 자세히(Lv.1~10 도감) 시트를 연다 */
+  var lobbyLvBadge = document.getElementById('lobby-lv-badge');
+  var lobbyLvNum   = document.getElementById('lobby-lv-num');
+  var overLvBadge  = document.getElementById('over-lv-badge');
+  var overLvNum    = document.getElementById('over-lv-num');
+  var overLvChar   = document.getElementById('over-lv-char');
+  var clearLvBadge = document.getElementById('clear-lv-badge');
+  var clearLvNum   = document.getElementById('clear-lv-num');
+  var clearLvChar  = document.getElementById('clear-lv-char');
   var csCanvas   = document.getElementById('cs-canvas');
   var csName     = document.getElementById('cs-name');
   var csEvo      = document.getElementById('cs-evo');
@@ -3011,6 +3106,84 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (v != null && localStorage.getItem(nk) == null) localStorage.setItem(nk, v);
       }
     } catch(e){}
+  }
+  /* ============================================================================
+     v24 — 저장 스키마 버전 & 기본값 병합 (기존 유저 기록 보호)
+     · blockTower.saveVersion = 2 — 저장 데이터의 '지금 판본'을 적어 둔다
+     · mergeSaveDefaults(saved) — 기본값 위에 저장값을 얹는다(없거나 깨진 값은 기본값)
+     · migrateSaveSchema() — 첫 실행/업데이트 때 한 번: 기존 값은 절대 덮지 않고
+       없는 키만 기본값으로 채운다. 최고 층수·누적 코인·지갑 코인·해금 내역은 그대로 보존.
+     ========================================================================= */
+  var SAVE_VERSION = 2;
+  var SAVE_VERSION_KEY = KEY_PREFIX + 'saveVersion';
+  var SAVE_BACKUP_KEY = KEY_PREFIX + 'backup.v1';
+  var SAVE_DEFAULTS = { best:0, coins:0, coinEarned:0, unlock:1, start:1, jelly:0, boxes:0, char:'bun' };
+  // 기본값 + 저장값 병합 — saved에 있는 값은 하나도 잃지 않는다
+  function mergeSaveDefaults(saved, defaults){
+    defaults = defaults || SAVE_DEFAULTS;
+    var out = {}, k;
+    for (k in defaults) if (Object.prototype.hasOwnProperty.call(defaults, k)) out[k] = defaults[k];
+    if (saved && typeof saved === 'object'){
+      for (k in saved) if (Object.prototype.hasOwnProperty.call(saved, k) && saved[k] !== null && saved[k] !== undefined) out[k] = saved[k];
+    }
+    return out;
+  }
+  function saveVersionNow(){
+    var v = 0;
+    try { v = parseInt(localStorage.getItem(SAVE_VERSION_KEY) || '0', 10) || 0; } catch(e){ v = 0; }
+    return v;
+  }
+  // 지금 저장된 값을 기본값 위에 얹어 읽는다(읽기 전용 스냅숏 — 글자 하나도 바꾸지 않는다)
+  function readSaveSnapshot(){
+    var raw = {};
+    function num(key){
+      try { var v = localStorage.getItem(key); if (v == null) return undefined; var n = parseInt(v, 10); return isNaN(n) ? undefined : n; } catch(e){ return undefined; }
+    }
+    try {
+      var b = num(BEST_KEY); if (b !== undefined) raw.best = Math.max(0, b);
+      var c = num(COIN_KEY2); if (c !== undefined) raw.coins = Math.max(0, c);
+      var e = num(COIN_EARN_KEY); if (e !== undefined) raw.coinEarned = Math.max(0, e);
+      var u = num(unlockKey(playerName)); if (u !== undefined) raw.unlock = Math.max(1, Math.min(MAX_LV, u));
+      var s = num(lvKey(playerName)); if (s !== undefined) raw.start = Math.max(1, Math.min(MAX_LV, s));
+      var j = num(giftKey(playerName)); if (j !== undefined) raw.jelly = Math.max(0, j);
+      var x = num(boxKey(playerName)); if (x !== undefined) raw.boxes = Math.max(0, x);
+      var ch = localStorage.getItem(CHAR_KEY); if (ch) raw.char = ch;
+    } catch(err){}
+    return mergeSaveDefaults(raw);
+  }
+  function migrateSaveSchema(){
+    var ver = saveVersionNow();
+    if (ver >= SAVE_VERSION) return { from: ver, to: SAVE_VERSION, changed: false };
+    try {
+      // 0) 업데이트 전 모습을 한 번만 적어 둔다(되돌리기용 — 기록이 있을 때만)
+      if (localStorage.getItem(SAVE_BACKUP_KEY) == null){
+        var sn = { v: ver, at: todayStr(), name: localStorage.getItem(NAME_KEY),
+                   best: localStorage.getItem(BEST_KEY), coins: localStorage.getItem(COIN_KEY2),
+                   coinEarned: localStorage.getItem(COIN_EARN_KEY),
+                   unlock: localStorage.getItem(unlockKey(playerName)), start: localStorage.getItem(lvKey(playerName)) };
+        if (sn.best != null || sn.coins != null || sn.coinEarned != null || sn.unlock != null)
+          localStorage.setItem(SAVE_BACKUP_KEY, JSON.stringify(sn));
+      }
+      // 1) 없는 키만 기본값으로 채운다 — 이미 있는 값은 절대 덮지 않는다
+      if (localStorage.getItem(BEST_KEY) == null) localStorage.setItem(BEST_KEY, String(SAVE_DEFAULTS.best));
+      if (localStorage.getItem(COIN_KEY2) == null) localStorage.setItem(COIN_KEY2, String(SAVE_DEFAULTS.coins));
+      // 2) v1 → v2: 누적 코인(coinEarned)이 없으면 지갑 잔액만큼은 누적으로 인정한다(기존 coinLoad 규칙과 같음)
+      var cs = Math.max(0, parseInt(localStorage.getItem(COIN_KEY2) || '0', 10) || 0);
+      var ceRaw = localStorage.getItem(COIN_EARN_KEY);
+      if (ceRaw == null) localStorage.setItem(COIN_EARN_KEY, String(cs));
+      else if ((parseInt(ceRaw, 10) || 0) < cs) localStorage.setItem(COIN_EARN_KEY, String(cs));
+      // 3) 해금 내역 보호 — 해금 키가 없고 예전 lv 키에 도달 기록이 있으면 그대로 물려받는다(줄이지 않는다)
+      var uRaw = localStorage.getItem(unlockKey(playerName));
+      if (uRaw == null){
+        var oldLv = Math.max(1, Math.min(MAX_LV, parseInt(localStorage.getItem(lvKey(playerName)) || '1', 10) || 1));
+        if (oldLv > 1) localStorage.setItem(unlockKey(playerName), String(oldLv));
+      } else if ((parseInt(uRaw, 10) || 1) < 1){
+        localStorage.setItem(unlockKey(playerName), '1');
+      }
+      // 4) 버전 키를 적는다
+      localStorage.setItem(SAVE_VERSION_KEY, String(SAVE_VERSION));
+    } catch(e){}
+    return { from: ver, to: SAVE_VERSION, changed: true };
   }
   var BASE_W   = 0.46;          // 시작 블록 너비(화면 폭 대비)
   var MAX_W    = 0.52;          // 완벽·황금·특기로 늘어날 수 있는 최대 (특기가 뜻을 갖도록 시작보다 조금 넓게)
@@ -3783,11 +3956,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function bgmHush(){ bgmArmed = false; if (bgmFallbackOn()) bgmMp3Pause(); else wbSync(); }  // 첫 화면으로 돌아옴
 
   /* ---------------- 레이아웃 ---------------- */
+  /* v24 — 세로 전용 게임: 휴대폰을 가로로 돌리면 '세로로 돌려서 플레이해 주세요' 안내를 덮는다.
+     터치가 되는 기기이면서 짧은 변이 600px 이하(휴대폰 크기)일 때만 — 데스크톱의 넓은 창에서는 뜨지 않는다. */
+  var rotateHintEl = document.getElementById('rotate-hint');
+  function isTouchDevice(){
+    return (navigator.maxTouchPoints || 0) > 0 || ('ontouchstart' in window) ||
+           !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  }
+  function updateRotateHint(){
+    if (!rotateHintEl) return false;
+    var w = window.innerWidth || 0, h = window.innerHeight || 0;
+    var landscape = w > h && !!(window.matchMedia && window.matchMedia('(orientation: landscape)').matches);
+    var shows = landscape && isTouchDevice() && Math.min(w, h) <= 600;
+    rotateHintEl.hidden = !shows;
+    rotateHintEl.classList.toggle('on', shows);
+    S.rotateHint = shows;
+    return shows;
+  }
   function resize(){
     var r = stage.getBoundingClientRect();
     S.W = Math.max(240, Math.round(r.width));
     S.H = Math.max(320, Math.round(r.height));
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     cv.width  = Math.round(S.W * dpr);
     cv.height = Math.round(S.H * dpr);
     cv.style.width  = S.W + 'px';
@@ -3799,6 +3989,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawBunPeek();
     if (S.boss) duelPlace();                        // 화면이 바뀌면 결투 체력 줄 자리도 다시
     if (charSheet && !charSheet.hidden) renderCharSheet();   // 창을 돌리거나 크기가 바뀌면 확대 시트도 다시 맞춘다
+    updateRotateHint();                                      // v24 — 가로 회전 안내
   }
 
   function buildSky(){
@@ -6400,7 +6591,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var cloot = document.getElementById('clear-loot');
       if (cloot) cloot.textContent = '보상 · 🪙 코인 ' + coinTotal + ' · 🎁 선물 상자 ' + boxTotal;
       var box = document.getElementById('panel-clear');
-      if (box){ box.hidden = false; document.body.classList.add('panel-open'); }
+      if (box){ box.hidden = false; document.body.classList.add('panel-open'); lockAgainButtons(); }   // v24 — 완주 결과창도 0.6초 잠금
     }, 1000);
   }
 
@@ -10952,6 +11143,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   function reset(scene, fromFloor){
+    unlockAgainButtons();                  // v24 — 새 판 시작: 다시 하기 단추 잠금을 풀고 시작
+    cancelResumeCountdown(false);
     var startLv = loadStartLevel();
     // 레벨 N의 첫 층은 (N-1)*50 + 1 — 이어하기는 그 레벨의 첫 층에서 시작한다
     var startFloor = (startLv > 1) ? ((startLv - 1) * LEVEL_STEP + 1) : 0;
@@ -11117,6 +11310,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function updateHud(){
     uxTierTick();
+    updateEvoBadges();               // v24 — Lv.X 진화 배지 숫자(로비·결과창)
     // 쌓은 블록 개수 = 바닥 베이스 블록을 뺀 실제 쌓인 블록 수 (1층 = 블록 1개)
     elBlockNum.textContent = String(Math.max(0, S.blocks.length - 1));
     elBestHud.textContent = String(S.best);
@@ -11749,6 +11943,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.restore();
   }
 
+  /* v24 — 결과창이 뜬 직후 0.6초 동안 '다시 쌓기 / 한 번 더' 단추를 잠근다
+     (연타하다 바로 실수 낙사하는 것을 막는다. 잠긴 동안은 살짝 희미하고 누르면 무시된다) */
+  var AGAIN_LOCK_MS = 600;
+  var againLockTimer = 0;
+  function againLockEls(){ return [document.getElementById('btn-again'), document.getElementById('btn-clear-again')]; }
+  function lockAgainButtons(ms){
+    var els = againLockEls(), i;
+    for (i = 0; i < els.length; i++){
+      if (!els[i]) continue;
+      els[i].disabled = true;
+      els[i].classList.add('is-cool');
+      els[i].setAttribute('aria-disabled', 'true');
+    }
+    S.againLockAt = (window.performance && performance.now) ? performance.now() : Date.now();
+    S.againLockMs = (ms == null ? AGAIN_LOCK_MS : ms);
+    clearTimeout(againLockTimer);
+    againLockTimer = setTimeout(function(){ unlockAgainButtons(); }, S.againLockMs);
+  }
+  function unlockAgainButtons(){
+    var els = againLockEls(), i;
+    for (i = 0; i < els.length; i++){
+      if (!els[i]) continue;
+      els[i].disabled = false;
+      els[i].classList.remove('is-cool');
+      els[i].removeAttribute('aria-disabled');
+    }
+    if (typeof S !== 'undefined' && S) S.againLockAt = 0;
+  }
+
   function fail(){
     S.state = 'over';
     if (S.mover){
@@ -11867,6 +12090,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       panelOver.hidden = false;
       document.body.classList.add('panel-open');
       S.overShown = true;
+      lockAgainButtons();                    // v24 — 결과창이 뜬 직후 0.6초 재시작 잠금
 
       renderBoards();
       uxSeasonRefresh();
@@ -15672,7 +15896,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintEvoCell(cvs, C, level, size, fill){
     if (!cvs || !C) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = size || 26, h = w;
     cvs.width = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
@@ -17471,7 +17695,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var peekCv = document.getElementById('bun-cv');
   function drawBunPeek(){
     if (!peekCv) return;
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var cssW = Math.max(180, Math.round(peekCv.getBoundingClientRect().width || 280));
     var cssH = 88;
     peekCv.width  = Math.round(cssW * dpr);
@@ -18232,6 +18456,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         hint: isBun ? '레벨 10 스킬의 세기 + 단계별 특기 누적(기본 81점)' : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
     ];
   }
+  /* v24 — Lv.X 진화 배지: 로비(캐릭터 줄)·게임오버·완주 결과창에서 지금 캐릭터의 진화 단계를 보여 주고,
+     누르면 바로 그 캐릭터의 📊 자세히(Lv.1~10 도감) 시트를 연다. */
+  function evoLvShown(){
+    return Math.max(1, Math.min(MAX_LV, upgLevelNow() || 1));
+  }
+  function updateEvoBadges(){
+    var C = charDef(), lv = evoLvShown(), lab = C.name + ' Lv.' + lv + ' 진화 도감 보기';
+    if (lobbyLvNum) lobbyLvNum.textContent = String(lv);
+    if (lobbyLvBadge) lobbyLvBadge.setAttribute('aria-label', lab);
+    if (overLvNum) overLvNum.textContent = String(lv);
+    if (overLvChar) overLvChar.textContent = C.name;
+    if (overLvBadge) overLvBadge.setAttribute('aria-label', lab);
+    if (clearLvNum) clearLvNum.textContent = String(lv);
+    if (clearLvChar) clearLvChar.textContent = C.name;
+    if (clearLvBadge) clearLvBadge.setAttribute('aria-label', lab);
+  }
+  function openEvoSheet(e){
+    if (e){ if (e.preventDefault) e.preventDefault(); if (e.stopPropagation) e.stopPropagation(); }
+    sfx('grab', true);
+    openCharSheet(charDef().id);
+    return !!(charSheet && !charSheet.hidden);
+  }
+  if (lobbyLvBadge){
+    lobbyLvBadge.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    lobbyLvBadge.addEventListener('click', openEvoSheet);
+  }
+  if (overLvBadge) overLvBadge.addEventListener('click', openEvoSheet);
+  if (clearLvBadge) clearLvBadge.addEventListener('click', openEvoSheet);
+
   function openCharSheet(id){
     if (!charSheet) return;
     sheetId = id || charDef().id;
@@ -20238,7 +20491,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     liveTick(rdt);                                         // 비밀 캐릭터 그림은 멈춤 상태에서도 조금씩 움직인다
     if (WB.unlocked) wbSync();                             // v22 — 구간별 BGM(로비 / 1~50층 / 51층+ 콤보 레이어)
     fxOverlayTick(rdt);                                    // v22 — 골드 링 파동은 히트스톱 중에도 퍼진다
-    if (S.paused || CINE.frozen()){ requestAnimationFrame(frame); return; }   // 일시정지·인트로 영상 — 화면도 시간도 그대로 멈춘다
+    if (S.paused || CINE.frozen()){
+      if (S.paused) resumeCdTick(rdt);                    // v24 — 3 → 2 → 1 카운트다운(멈춘 화면 위에서 흐른다)
+      requestAnimationFrame(frame); return;               // 일시정지·인트로 영상 — 화면도 시간도 그대로 멈춘다
+    }
     if (S.hitstop > 0){                                    // v22 — 태양 방패 발동 0.4초 히트스톱 (짧은 정지 연출)
       S.hitstop = Math.max(0, S.hitstop - rdt);
       S.flash = Math.max(0, (S.flash || 0) - rdt * 3.0);
@@ -20375,7 +20631,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.restore();
   }
   function paintCharThumb(cvs, C, px){
-    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = px || 66, h = (!px && C.secret) ? Math.round(w * 1.5) : w;   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
     cvs.width  = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
@@ -20546,6 +20802,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (cbNm) cbNm.textContent = C.name;
     if (cbAb) cbAb.textContent = A ? (A.icon + ' ' + A.name) : '함께 뛸 친구';
     if (cbBtn) cbBtn.setAttribute('aria-label', '함께 뛸 친구 바꾸기 — 지금은 ' + C.name);
+    updateEvoBadges();                           // v24 — 캐릭터를 바꾸면 Lv.X 배지 이름·단계도 바뀐다
     if (pop){
       cbBar.classList.remove('is-pop');
       void cbBar.offsetWidth;
@@ -20849,6 +21106,62 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   refreshSoundBtn(); refreshAudioPanel();
 
   /* ---- 일시정지 — 게임 루프·소리를 멈추고 [계속하기]/[처음으로] ---- */
+  /* v24 — [계속하기]·화면 톡·스페이스를 누르면 바로 움직이지 않고 화면 가운데에
+     3 → 2 → 1(각 0.55초) 카운트다운을 보여 준 뒤 재개한다. 움직이는 발판·방해 구간에서
+     시야를 되찾고 손가락을 준비할 시간을 준다. */
+  var RESUME_CD_STEP = 0.55;
+  var resumeCd = { on:false, n:0, t:0, step:RESUME_CD_STEP };
+  var resumeCountEl  = document.getElementById('resume-count');
+  var resumeCountNum = document.getElementById('resume-count-num');
+  function resumeCountShow(on){
+    if (resumeCountEl) resumeCountEl.hidden = !on;
+  }
+  function resumeCountPaint(n, pop){
+    if (!resumeCountNum) return;
+    resumeCountNum.textContent = String(n);
+    if (!pop) return;
+    resumeCountNum.style.animation = 'none';
+    void resumeCountNum.offsetWidth;
+    resumeCountNum.style.animation = '';
+  }
+  function cancelResumeCountdown(backToPause){
+    if (!resumeCd.on) return;
+    resumeCd.on = false;
+    resumeCountShow(false);
+    if (backToPause && S.paused && S.state === 'playing' && pauseModal) pauseModal.hidden = false;
+  }
+  function startResumeCountdown(){
+    if (!S.paused || S.state !== 'playing') return false;
+    if (LIVE.on && LIVE.phase === 'play') return false;
+    if (resumeCd.on) return true;
+    resumeCd.on = true; resumeCd.n = 3; resumeCd.t = 0;
+    if (pauseModal) pauseModal.hidden = true;
+    resumeCountPaint(3, true);
+    resumeCountShow(true);
+    if (sfxOn()) sfx('grab', true);
+    return true;
+  }
+  function resumeCdTick(rdt){
+    if (!resumeCd.on) return;
+    resumeCd.t += rdt;
+    while (resumeCd.on && resumeCd.t >= resumeCd.step){
+      resumeCd.t -= resumeCd.step;
+      resumeCd.n--;
+      if (resumeCd.n <= 0){ finishResumeCountdown(); return; }
+      resumeCountPaint(resumeCd.n, true);
+      if (sfxOn()) sfx('grab', true);
+    }
+  }
+  function finishResumeCountdown(){
+    if (!resumeCd.on) return;
+    resumeCd.on = false;
+    resumeCountShow(false);
+    if (!S.paused) return;
+    S.paused = false;
+    if (pauseModal) pauseModal.hidden = true;
+    last = 0;
+    if (S.sound) bgmPlay();
+  }
   function refreshPauseBtn(){
     if (!pauseBtn) return;
     var show = (S.state === 'playing' && !(LIVE.on && LIVE.phase === 'play'));
@@ -20864,12 +21177,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function resumeGame(){
     if (!S.paused) return;
-    S.paused = false;
-    if (pauseModal) pauseModal.hidden = true;
-    last = 0;
-    if (S.sound) bgmPlay();
+    if (resumeCd.on) return;
+    startResumeCountdown();              // v24 — 3 → 2 → 1 뒤에 재개
   }
   function pauseGoHome(){
+    cancelResumeCountdown(false);
     S.paused = false;
     if (pauseModal) pauseModal.hidden = true;
     panelOver.hidden = true;
@@ -20904,14 +21216,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 대결 방에서 창을 닫거나 앱을 벗어나면 방을 바로 닫아 목록에서 뺀다(유령 방 방지)
   window.addEventListener('pagehide', liveRoomAway);
   window.addEventListener('beforeunload', liveRoomAway);
-  // 전화가 오거나 다른 앱으로 잠깐 넘어가면(창이 흐려지면) 스스로 멈춰 둔다
+  // 전화가 오거나 다른 앱으로 잠깐 넘어가면(창이 흐려지면) 스스로 멈춰 둔다 — v24: 카운트다운 중이면 취소하고 일시정지로
   window.addEventListener('blur', function(){
     if (document.hidden) return;                            // visibilitychange 가 이미 맡는다
+    if (resumeCd.on) cancelResumeCountdown(true);
     if (S.state === 'playing' && !LIVE.on && !S.paused) pauseGame();
   });
   document.addEventListener('visibilitychange', function(){
     last = 0;
-    if (document.hidden) saveProgress({ server:true });      // 앱이 정리되기 전에 기록을 남긴다
+    if (document.hidden){
+      if (resumeCd.on) cancelResumeCountdown(true);          // v24 — 카운트다운 도중 화면을 벗어나면 다시 일시정지
+      saveProgress({ server:true });                        // 앱이 정리되기 전에 기록을 남긴다
+    }
     // 화면을 벗어나면 게임을 멈춰 두고, 돌아오면 [계속하기]로 이어 간다(혼자 놀 때만)
     if (document.hidden && S.state === 'playing' && !LIVE.on) pauseGame();
     // 화면을 벗어나면 배경음악을 멈추고, 돌아오면 이어서 흐르게 한다
@@ -20942,6 +21258,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   migrateStorage();          // 예전 저장 키 → 새 키 (기록 보존)
   loadAudioPrefs();          // v22 — BGM · 효과음 · 진동 개별 설정 불러오기
   loadName();
+  migrateSaveSchema();       // v24 — 저장 스키마 버전(blockTower.saveVersion=2) · 기본값 병합(기존 기록 보존)
   loadGifts();               // 이 별명이 모은 선물 수 → 황금 친구 열림 여부
   loadSecretProgress();      // 별·미션·최고층 진행도 → 물음표 비밀 친구 열림 여부
   showWho();
@@ -21904,8 +22221,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var recs = {}, r = readRecords(), i;
     for (i = 0; i < r.length; i++) recs[r[i].n] = { s: r[i].s, d: r[i].d, g: r[i].g };
     var pack = {
-      v: 90, n: playerName, best: (playerName ? myBestFloors() : deviceBest()),
-      coins: coinTotal, jelly: jellyTotal, boxes: boxTotal,
+      v: 90, sv: SAVE_VERSION, n: playerName, best: (playerName ? myBestFloors() : deviceBest()),
+      coins: coinTotal, coinEarned: coinEarned, jelly: jellyTotal, boxes: boxTotal,
       lv: loadUnlockLevel(), sel: loadStartLevel(),      // v98 — 열린 최고 단계 + 고른 시작 단계
       ux: uxP, recs: recs, at: todayStr()
     };
@@ -21955,6 +22272,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (upLv > curUnlock) localStorage.setItem(unlockKey(playerName), String(upLv));
       localStorage.setItem(lvKey(playerName), String(Math.min(upSel, Math.max(upLv, curUnlock))));
       if (pack.coins >= 0) localStorage.setItem(COIN_KEY2, String(Math.max(0, parseInt(pack.coins, 10) || 0)));
+      // v24 — 누적 코인도 코드에 있으면 함께 되살린다(없는 옛 코드는 coinLoad 가 지갑 잔액으로 맞춘다)
+      if (pack.coinEarned >= 0){
+        var ceKeep = Math.max(0, parseInt(pack.coinEarned, 10) || 0);
+        var ceCur = Math.max(0, parseInt(localStorage.getItem(COIN_EARN_KEY) || '0', 10) || 0);
+        localStorage.setItem(COIN_EARN_KEY, String(Math.max(ceKeep, ceCur)));
+      }
+      try { localStorage.setItem(SAVE_VERSION_KEY, String(SAVE_VERSION)); } catch(e){}   // v24 — 복원 후에도 스키마 버전 유지
       if (pack.jelly >= 0) saveJelly(parseInt(pack.jelly, 10) || 0);
       if (pack.boxes >= 0) saveBoxes(parseInt(pack.boxes, 10) || 0);
       if (pack.ux && typeof pack.ux === 'object'){
@@ -22735,7 +23059,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         '.cine-card.win .cc-nm{font-size:31px;color:#ffe9a8;text-shadow:0 3px 0 rgba(80,44,0,.5),0 12px 34px rgba(0,0,0,.9),0 0 40px rgba(255,200,90,.5)}',
         '.cine-card.win .cc-eyebrow{color:#ffd166}',
         '.cine-card.win{background:linear-gradient(180deg, rgba(4,2,12,0) 0%, rgba(4,2,12,.78) 30%, rgba(4,2,12,.82) 68%, rgba(4,2,12,0) 100%)}',
-        'body.cine-on .duel-actions{bottom:calc(78px + env(safe-area-inset-bottom));transition:opacity .25s ease}',
+        'body.cine-on .duel-actions{bottom:calc(78px + var(--safe-b));transition:opacity .25s ease}',
         'body.cine-on .duel-actions:not(.ready){opacity:0 !important;pointer-events:none}',
         'body.cine-win .duel-actions{opacity:0 !important;pointer-events:none}',
         'body.cine-on .dbtn{box-shadow:0 4px 0 rgba(0,0,0,.35), 0 8px 18px rgba(0,0,0,.5)}',
@@ -24132,7 +24456,78 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     wearList: function(id){ var C = charById(id) || CHARS[0], o = []; for (var t = 1; t <= 9; t++) o.push({ t: t, n: wearName(C, t), cut: wearOf(C, t).cut }); return o; },
     motifOf: function(id, tier){ return evoMotif(charById(id) || CHARS[0], tier || 1); },
     evoNameAt: function(id, tier){ return evoName(charById(id) || CHARS[0], tier || 1); },
-    garmentDemo: function(id, level, size){ var C = charById(id) || CHARS[0]; return evoShotAt(C, level, size || 160); }
+    garmentDemo: function(id, level, size){ var C = charById(id) || CHARS[0]; return evoShotAt(C, level, size || 160); },
+
+    // ---- v24 검사용 — 모바일·앱 스토어 UX 폴리싱 ----
+    againInfo: function(){
+      var a = document.getElementById('btn-again'), c = document.getElementById('btn-clear-again');
+      var now = (window.performance && performance.now) ? performance.now() : Date.now();
+      var left = S.againLockAt ? Math.max(0, Math.round(S.againLockAt + (S.againLockMs || 0) - now)) : 0;
+      return { disabled: !!(a && a.disabled), cool: !!(a && a.classList.contains('is-cool')),
+               clearDisabled: !!(c && c.disabled), clearCool: !!(c && c.classList.contains('is-cool')),
+               left: left, ms: S.againLockMs || AGAIN_LOCK_MS, state: S.state,
+               overShown: !!(panelOver && !panelOver.hidden) };
+    },
+    pauseInfo: function(){
+      return { paused: !!S.paused, modal: !!(pauseModal && !pauseModal.hidden), state: S.state,
+               cdOn: !!resumeCd.on, cdN: resumeCd.n, cdT: +resumeCd.t.toFixed(3), step: RESUME_CD_STEP,
+               cdShown: !!(resumeCountEl && !resumeCountEl.hidden),
+               cdText: resumeCountNum ? resumeCountNum.textContent : '' };
+    },
+    resumeStart: function(){ return startResumeCountdown(); },
+    resumeTick: function(dt){ resumeCdTick(dt == null ? 0 : dt); return window.__tower.test.pauseInfo(); },
+    dprInfo: function(){
+      var d = window.devicePixelRatio || 1;
+      var rootCs = getComputedStyle(document.documentElement);
+      return { devicePixelRatio: d, cap: Math.min(d, 2), cvW: cv.width, cvH: cv.height, W: S.W, H: S.H,
+               pxPerCss: +(cv.width / Math.max(1, S.W)).toFixed(3), styleW: cv.style.width, styleH: cv.style.height,
+               stageH: Math.round(stage.getBoundingClientRect().height), innerH: window.innerHeight,
+               adBannerH: (rootCs.getPropertyValue('--ad-banner-h') || '').trim(),
+               safeB: (rootCs.getPropertyValue('--safe-b') || '').trim() };
+    },
+    rotateInfo: function(){
+      var r = rotateHintEl ? rotateHintEl.getBoundingClientRect() : null;
+      return { shown: !!(rotateHintEl && !rotateHintEl.hidden), on: !!(rotateHintEl && rotateHintEl.classList.contains('on')),
+               w: window.innerWidth, h: window.innerHeight, landscape: window.innerWidth > window.innerHeight,
+               touch: isTouchDevice(), minSide: Math.min(window.innerWidth, window.innerHeight),
+               text: rotateHintEl ? rotateHintEl.innerText.replace(/\s+/g, ' ').trim() : '',
+               rect: r ? { w: Math.round(r.width), h: Math.round(r.height) } : null };
+    },
+    evoBadgeInfo: function(){
+      function info(el, num, chr){
+        if (!el) return null;
+        var r = el.getBoundingClientRect();
+        var e = (r.width > 0) ? document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) : null;
+        var hit = !!(e && e.closest && e.closest('.evo-badge') === el);
+        return { text: el.innerText.replace(/\s+/g, ' ').trim(),
+                 num: num ? num.textContent : '', char: chr ? chr.textContent : '',
+                 shown: !!(el.offsetParent !== null && r.width > 0 && r.height > 0),
+                 rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+                 hit: hit, hitTag: e ? (e.id || e.className || e.tagName) : null };
+      }
+      return { lobby: info(lobbyLvBadge, lobbyLvNum, null), over: info(overLvBadge, overLvNum, overLvChar),
+               clear: info(clearLvBadge, clearLvNum, clearLvChar),
+               lvShown: evoLvShown(), sheetShown: !!(charSheet && !charSheet.hidden), sheetId: sheetId };
+    },
+    evoBadgeClick: function(which){
+      var el = which === 'over' ? overLvBadge : (which === 'clear' ? clearLvBadge : lobbyLvBadge);
+      if (!el) return null;
+      el.click();
+      return { sheet: !!(charSheet && !charSheet.hidden), id: sheetId };
+    },
+    saveInfo: function(){
+      var raw = {};
+      try {
+        raw = { best: localStorage.getItem(BEST_KEY), coins: localStorage.getItem(COIN_KEY2), coinEarned: localStorage.getItem(COIN_EARN_KEY),
+                unlock: localStorage.getItem(unlockKey(playerName)), start: localStorage.getItem(lvKey(playerName)),
+                char: localStorage.getItem(CHAR_KEY), jelly: localStorage.getItem(giftKey(playerName)), boxes: localStorage.getItem(boxKey(playerName)),
+                backup: localStorage.getItem(SAVE_BACKUP_KEY), versionKey: localStorage.getItem(SAVE_VERSION_KEY) };
+      } catch(e){}
+      return { version: saveVersionNow(), current: SAVE_VERSION, defaults: mergeSaveDefaults({}),
+               snapshot: readSaveSnapshot(), raw: raw, player: playerName };
+    },
+    migrateSave: function(){ return migrateSaveSchema(); },
+    forceClear: function(){ if (S.state === 'playing') clearRun(); return S.state; }
   };
 })();
 </script>

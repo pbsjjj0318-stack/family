@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v36';   // 2026-12-18 v36 — 꼬마원숭이 개편: Lv.1~10 새 진화 그림(서 있는 모습·받침대 없음)·재주/코인/미션 축 단계별 특기·능력치 막대 연동·monkey 전용 코인 문턱·READY_CHARS에 monkey 추가, 그림 로더 ?v=11
+var CACHE = 'block-tower-v37';   // 2026-12-18 v37 — 울보요정 개편: Lv.1~10 새 진화 그림(서 있는 모습·받침대 없음)·눈물/보호막 충전 축 단계별 특기·능력치 막대 연동·crybaby 전용 코인 문턱·READY_CHARS에 crybaby 추가, 그림 로더 ?v=12
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

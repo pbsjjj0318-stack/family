@@ -3222,7 +3222,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   //  starRate : 블록을 쌓을 때마다 방어 별이 날아올 확률 — 잡으면 방어 +1
   //  (방어는 최대 2번까지 모이고, 별 하나가 방어 한 번을 막아 준다)
   var SHIELD_MAX = 2;           // 모을 수 있는 방어 최대 횟수
-  function shieldMax(){ return hasAb('starDouble') ? 3 : SHIELD_MAX; }   // 곰(꿀단지 별)은 한 칸 더
+  function shieldMax(){ var m = hasAb('starDouble') ? 3 : SHIELD_MAX; try { if (typeof crybabyOn === 'function' && crybabyOn(8)) m += 1; } catch(e){} return m; }   // 곰(꿀단지 별)은 한 칸 더 · 울보요정 Lv.8 방어 최대 +1
   var DIFFS = {
     easy:   { id:'easy',   name:'쉬움',   spd0:0.22, spdMax:0.38, air:0.90, hit:0.120, grace:0.24,
               starRate:0.10 },
@@ -4164,7 +4164,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      층수 해금 기록은 floorUnlockKey 하나를 함께 쓰고, 코인 몫은 그때 고른 캐릭터의 표로 계산한다. */
   function stageCoinTable(C){
     var cc = C || (typeof charDef === 'function' ? charDef() : null);
-    return (cc && cc.id === 'mochi') ? MOCHI_STAGE_COIN_UNLOCK : ((cc && cc.id === 'cat') ? CAT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'rabbit') ? RABBIT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'monkey') ? MONKEY_STAGE_COIN_UNLOCK : STAGE_COIN_UNLOCK)));
+    return (cc && cc.id === 'mochi') ? MOCHI_STAGE_COIN_UNLOCK : ((cc && cc.id === 'cat') ? CAT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'rabbit') ? RABBIT_STAGE_COIN_UNLOCK : ((cc && cc.id === 'monkey') ? MONKEY_STAGE_COIN_UNLOCK : ((cc && cc.id === 'crybaby') ? CRYBABY_STAGE_COIN_UNLOCK : STAGE_COIN_UNLOCK))));
   }
   function storedFloorUnlockLevel(){
     var raw = null;
@@ -5956,6 +5956,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var RABBIT_STAGE_COIN_UNLOCK = [0, 130, 380, 850, 1800, 3600, 7200, 14400, 29500, 58000];
   /* v36 — 꼬마원숭이 전용 누적 코인 해금 문턱(같은 OR 조건, 수치만 다름) */
   var MONKEY_STAGE_COIN_UNLOCK = [0, 140, 410, 900, 1900, 3800, 7600, 15200, 31000, 61000];
+  /* v37 — 울보요정 전용 누적 코인 해금 문턱(같은 OR 조건, 수치만 다름) */
+  var CRYBABY_STAGE_COIN_UNLOCK = [0, 150, 440, 950, 2000, 4000, 8000, 16000, 32500, 64000];
   var COIN_SHIELD_PRICE = 5, COIN_REVIVE_PRICE = 5;
   var coinBarEl = document.getElementById('coin-bar');
   var coinHudEl = document.getElementById('coin-hud');   // 화면 위쪽 금빛 지갑 배지
@@ -11259,7 +11261,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bunPerksResetRun();              // 찐빵 진화 Lv.1~10 — 판 시작 상태(코인 누적·방패 상한·콤보 여유)
     mochiPerksResetRun();            // 솜뭉치 정령 진화 Lv.1~10 — 판 시작 상태(성역 복귀 충전·콤보 여유)
     catPerksResetRun();
-    rabbitPerksResetRun(); monkeyPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
+    rabbitPerksResetRun(); monkeyPerksResetRun(); crybabyPerksResetRun();           // 토끼 진화 Lv.1~10 — 판 시작 상태              // 고양이 진화 Lv.1~10 — 판 시작 상태(콤보 여유)
     // 특기 사용 횟수 — 한 판이 시작될 때마다 되돌린다
     S.airJumped = false; S.catUsed = false; S.floatPinged = false; S.goblinPerf = 0; S.bananaSlow = 0;
     S.tailCharges = hasAb('tail') ? ((ABILITY.tail.use || 3)) : 0;
@@ -11554,7 +11556,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bunPerksSync();                 // 레벨이 올라 찐빵 진화 단계가 바뀌면 그 자리에서 새 효과를 켠다
     mochiPerksSync();               // 솜뭉치 정령도 진화 단계가 바뀌면 새 효과를 켠다
     catPerksSync();
-    rabbitPerksSync(); monkeyPerksSync();               // 토끼도 진화 단계가 바뀌면 새 효과를 켠다                 // 고양이도 진화 단계가 바뀌면 새 효과를 켠다
+    rabbitPerksSync(); monkeyPerksSync(); crybabyPerksSync();               // 토끼도 진화 단계가 바뀌면 새 효과를 켠다                 // 고양이도 진화 단계가 바뀌면 새 효과를 켠다
     // 딱 맞춤 — 블록 가운데에서 15% 안쪽으로 떨어뜨리면 '퍼펙트'(연속 콤보)
     var offC = Math.abs((m.x + m.w / 2) - (below.x + below.w / 2)) / Math.max(0.001, Math.min(m.w, below.w));
     var firstHaul = (S.level === 1);                                  // ① 이 판 첫 계단 — 손맛 각인
@@ -11582,7 +11584,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.goblinPerf = (S.goblinPerf || 0) + 1;
       if (S.goblinPerf % 3 === 0){ goldBonus += 0.032; abilPing('🦷 장난 한입! 계단 넓어짐', '#2f9d8a', true); }
     }
-    if (hasAb('tearDrop') && S.level > 0 && S.level % 15 === 0){
+    if (hasAb('tearDrop') && S.level > 0 && S.level % crybabyTearEvery() === 0){   // 울보요정 눈물 충전 간격은 진화 단계마다 짧아진다(Lv.2·5·9·10)
       addShield(1); abilPing('💧 눈물 방울! 방어 +1', '#5ea6e8', true);
     }
     if ((S.bananaSlow || 0) > 0) S.bananaSlow--;
@@ -12437,7 +12439,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     m.prog = m.def.goal;
     missionTotal++;
     saveSecretProgress(); checkSecrets();     // 미션 5번 — 미션 조건 비밀 친구 해금
-    var mGain = addShield(MISSION_SHIELD_GAIN);
+    var mGain = addShield(MISSION_SHIELD_GAIN + (crybabyOn(3) ? 1 : 0));   // 울보요정 Lv.3 — 미션 성공 방어 +1 추가
     var mkCoin = (typeof monkeyMissionCoin === 'function') ? monkeyMissionCoin() : 0;   // 원숭이 Lv.3·6·9·10 — 미션 성공 코인
     if (mkCoin > 0) coinAdd(mkCoin);
     updateMissionHud(true);
@@ -13588,7 +13590,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 모자를 쓴 키(로컬 단위) — 고르기 단추가 모자 끝까지 들어오게 위 여유를 잡는 데 쓴다
   function hatTopUnit(C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
+    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby')) return 142;   // 찐빵·솜뭉치 정령은 계절·산타 모자를 씌우지 않는다(2026-12-18)
     var hid = hatNow();
     if (!hid) return 142;
     var fit = hatFit(C, hid), im = hatImgs[hid];
@@ -13596,7 +13598,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return Math.max(142, -(fit.y - fit.w * ratio) + 6);
   }
   function drawHat(g, wig, C){
-    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
+    if (C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby')) return;   // 찐빵·솜뭉치 정령·고양이 — 진화 그림에 이미 머리 장식이 있어 산타모·계절 모자를 씌우지 않는다(2026-12-18)
     var hid = hatNow(), im = hid ? hatImgs[hid] : null;
     if (!im) return;                      // 아직 안 읽었거나 못 읽으면 모자 없이 그린다
     var fit = hatFit(C, hid);
@@ -13745,6 +13747,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       pal:{ main:'#b5825d', ace:'#ffe3c2', deep:'#7d4f32' },
       names:['아기 원숭이','스카프 원숭이','바나나 원숭이','탐험가 원숭이','공방 원숭이',
              '별 마법사 원숭이','빛의 사제 원숭이','왕실 망토 원숭이','천공의 날개 원숭이','별빛 군주 원숭이'],
+      stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
+    },
+    crybaby: {                     // 울보요정 — Lv.1~10 그림 10장(secret/crybaby_lv1..10.png, 전부 서 있는 모습·받침대 없음)을 그대로 쓴다(2026-12-18 v37)
+      maxTier: 10,
+      pal:{ main:'#a9c8e8', ace:'#ffe5d8', deep:'#89aed6' },
+      names:['아기 울보요정','리본 울보요정','손수건 요정','탐험가 요정','공방 요정',
+             '별 마법사 요정','빛의 사제 요정','왕실 망토 요정','천공의 날개 요정','별빛 여왕 요정'],
       stages:[ [], [], [], [], [], [], [], [], [], [] ]   // 새 그림이 있어 code 파츠는 그리지 않는다
     },
     jelly: {
@@ -16188,8 +16197,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function mochiPerkOf(tier){ return MOCHI_PERKS[Math.max(0, Math.min(MOCHI_PERKS.length - 1, (tier || 1) - 1))]; }
   function mochiPerkLine(tier){ var p = mochiPerkOf(tier); return p ? (p.name + ' · ' + p.eff) : ''; }
   // 캐릭터별 진화 특기 — 지금 캐릭터(C)의 단계(tier)에 맞는 표
-  function evoPerkOf(C, tier){ return (C && C.id === 'mochi') ? mochiPerkOf(tier) : ((C && C.id === 'cat') ? catPerkOf(tier) : ((C && C.id === 'rabbit') ? rabbitPerkOf(tier) : ((C && C.id === 'monkey') ? monkeyPerkOf(tier) : bunPerkOf(tier)))); }
-  function evoPerkLine(C, tier){ return (C && C.id === 'mochi') ? mochiPerkLine(tier) : ((C && C.id === 'cat') ? catPerkLine(tier) : ((C && C.id === 'rabbit') ? rabbitPerkLine(tier) : ((C && C.id === 'monkey') ? monkeyPerkLine(tier) : bunPerkLine(tier)))); }
+  function evoPerkOf(C, tier){ return (C && C.id === 'mochi') ? mochiPerkOf(tier) : ((C && C.id === 'cat') ? catPerkOf(tier) : ((C && C.id === 'rabbit') ? rabbitPerkOf(tier) : ((C && C.id === 'monkey') ? monkeyPerkOf(tier) : ((C && C.id === 'crybaby') ? crybabyPerkOf(tier) : bunPerkOf(tier))))); }
+  function evoPerkLine(C, tier){ return (C && C.id === 'mochi') ? mochiPerkLine(tier) : ((C && C.id === 'cat') ? catPerkLine(tier) : ((C && C.id === 'rabbit') ? rabbitPerkLine(tier) : ((C && C.id === 'monkey') ? monkeyPerkLine(tier) : ((C && C.id === 'crybaby') ? crybabyPerkLine(tier) : bunPerkLine(tier))))); }
   // 착지 코인(점수) 배율 — 찐빵 Lv.2(+5%)·Lv.8(+15%) · 솜뭉치 정령 Lv.8(+15%)
   function perkCoinMul(){
     var m = 1, bs = bunStageNow(), ms = mochiStageNow(), cs = catStageNow(), ks = monkeyStageNow();
@@ -16355,6 +16364,43 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function monkeyDuelMul(){ return monkeyOn(10) ? 2 : (monkeyOn(7) ? 1.2 : 1); }
   function monkeyPerksResetRun(){ S.monkeyStage = monkeyStageNow(); }
   function monkeyPerksSync(){ S.monkeyStage = monkeyStageNow(); }
+
+  /* 울보요정 진화 Lv.1~10 — 눈물·회복/보호막 충전 축(2026-12-18 v37) */
+  var CRYBABY_PERKS = [
+    { lv:1,  name:'아기 울보요정', eff:'눈물 충전 15층마다 방어 +1' },
+    { lv:2,  name:'분홍 리본',     eff:'눈물 충전 13층마다 방어 +1' },
+    { lv:3,  name:'손수건 요정',   eff:'미션 성공 방어 +1 추가' },
+    { lv:4,  name:'탐험가 요정',   eff:'선물 획득 시 방어 가득이면 코인 +3' },
+    { lv:5,  name:'공방 요정',     eff:'눈물 충전 11층마다 방어 +1' },
+    { lv:6,  name:'별 마법사',     eff:'판 시작 방어 +1' },
+    { lv:7,  name:'빛의 사제',     eff:'큰 선물 획득 방어 +1 추가' },
+    { lv:8,  name:'왕실 망토',     eff:'방어 최대 +1 (3개)' },
+    { lv:9,  name:'천공의 날개',   eff:'눈물 충전 9층마다 방어 +1' },
+    { lv:10, name:'별빛 여왕',     eff:'시작 방어 가득 · 눈물 충전 7층마다' }
+  ];
+  function crybabyStageNow(){
+    if (typeof charDef !== 'function') return 0;
+    var C = charDef();
+    if (!C || C.id !== 'crybaby') return 0;
+    return Math.max(1, Math.min(10, upgTier(upgLevelNow(), C)));
+  }
+  function crybabyOn(lv){ return crybabyStageNow() >= (lv || 1); }
+  function crybabyPerkOf(tier){ return CRYBABY_PERKS[Math.max(0, Math.min(CRYBABY_PERKS.length - 1, (tier || 1) - 1))]; }
+  function crybabyPerkLine(tier){ var p = crybabyPerkOf(tier); return p ? (p.name + ' · ' + p.eff) : ''; }
+  function crybabyTearEvery(){ var st = crybabyStageNow(); return st >= 10 ? 7 : (st >= 9 ? 9 : (st >= 5 ? 11 : (st >= 2 ? 13 : 15))); }
+  function crybabyPerksResetRun(){
+    S.crybabyStage = crybabyStageNow();
+    if (S.crybabyStage >= 10){ S.shield = shieldMax(); updateShieldHud(true); }        // Lv.10 별빛 여왕 — 시작 방어 가득
+    else if (S.crybabyStage >= 6) addShield(1);                                        // Lv.6 별 마법사 — 판 시작 방어 +1
+  }
+  function crybabyPerksSync(){
+    var st = crybabyStageNow();
+    if (st === S.crybabyStage) return;
+    var prev = S.crybabyStage || 0;
+    S.crybabyStage = st;
+    if (st >= 10 && prev < 10){ S.shield = shieldMax(); updateShieldHud(true); }
+    else if (st >= 6 && prev < 6) addShield(1);
+  }
 
   function upgRgba(hex, a){
     var c = hexRgb(hex) || [255, 255, 255];
@@ -16592,10 +16638,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var big = !!g.big;
     var cx = sx(g.u), y = giftY();
     S.gift = null;
-    var gained = addShield(1);
+    var gained = addShield(1 + ((big && crybabyOn(7)) ? 1 : 0));   // 울보요정 Lv.7 — 큰 선물 방어 +1 추가
+    var cryCoin = 0;
+    if (!gained && crybabyOn(4)){ cryCoin = 3; coinAdd(cryCoin); }   // 울보요정 Lv.4 — 방어 가득이면 코인 +3으로 회복 전환
     sfx('level');
     burst(cx, y + S.BH * 0.3, true, true);
-    addText(cx, y - S.BH * 1.4, (big ? '큰 선물' : '사탕') + (gained ? ' 획득! 방어 +1' : ' 획득! 방어 가득'),
+    addText(cx, y - S.BH * 1.4, (big ? '큰 선물' : '사탕') + (gained ? ' 획득! 방어 +' + gained : (cryCoin ? ' 획득! 방어 가득 · 코인 +3' : ' 획득! 방어 가득')),
             big ? '#c02c46' : '#b0741c');
     S.flash = 1;
     pet.dance = big ? 1.6 : 1.0; pet.danceT = 0;
@@ -18284,7 +18332,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       line:'rgba(155,105,70,.5)', body:['#b5825d','#9c6946','#7d4f32'], head:'#b5825d',
       belly:'rgba(246,232,210,.88)', cheek:'rgba(255,140,140,.38)', paw:'#a3704d',
       nose:'#633c26', ink:'#472b1c', earIn:'rgba(242,224,198,.88)', tail:'#9c6946' },
-    { id:'crybaby', name:'울보요정', kind:'round', spr:1, sprScale:0.80, ab:'tearDrop',
+    { id:'crybaby', name:'울보요정', kind:'round', spr:1, sprScale:1.06, ab:'tearDrop',
       line:'rgba(230,175,155,.5)', body:['#f9d6c4','#a9c8e8','#89aed6'], head:'#ffe5d8',
       belly:'rgba(182,212,240,.85)', cheek:'rgba(255,135,155,.42)', paw:'#ffe8dc',
       nose:'#e39d8b', ink:'#5a3e3a', earIn:'rgba(255,215,200,.8)', tail:'#a9c8e8' },
@@ -18327,7 +18375,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        (출시 때 비밀 친구는 유료 구매로 여는 종류 — 지금은 결제 없이 사유만 나눠 둔다.)
      · 예주 이름 예외는 isAllCharsOpen 한 곳에서만 판정한다.
      ============================================================================== */
-  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey'];
+  var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby'];
   var BETA_OPEN_NAME = '예주';          // v25 — 이 이름(앞뒤 공백 무시)으로 놀 때는 모든 친구를 연다
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
   function isAllCharsOpen(){
@@ -18761,8 +18809,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (C.ab === 'starDouble') shield = 3;
     var sk = SKILL[C.id] || SKILL.bun;
     var power = Math.round(58 + (26 - sk.cd) * 1.6 + (sk.kind === 'wide' || sk.kind === 'cloud' || sk.kind === 'ice' || sk.kind === 'burger' ? 10 : 0));
-    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey');
-    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey) ? bunStatStage(stage) : 0;
+    var isBun = (C.id === 'bun'), isMochi = (C.id === 'mochi'), isCat = (C.id === 'cat'), isRabbit = (C.id === 'rabbit'), isMonkey = (C.id === 'monkey'), isCrybaby = (C.id === 'crybaby');
+    var bs = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) ? bunStatStage(stage) : 0;
     var bAir = 0, bShield = 0, bPower = 0, bWidth = 0;
     if (isBun){
       if (bs >= 9){ air += BUN_AIR_BONUS; bAir = BUN_AIR_BONUS; }
@@ -18803,6 +18851,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       shield = 2;
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
+    } else if (isCrybaby){
+      // 울보요정 Lv.1~10 — 눈물 충전 단축률을 계단 넓이 막대에, 방어 최대를 방어 막대에 연동(2026-12-18 v37)
+      var tearEvery = bs >= 10 ? 7 : (bs >= 9 ? 9 : (bs >= 5 ? 11 : (bs >= 2 ? 13 : 15)));
+      width = Math.round((15 - tearEvery) / 15 * 100); bWidth = width;
+      shield = bs >= 8 ? 3 : 2;
+      bShield = bs >= 8 ? 1 : 0;
+      bPower = BUN_STAT_POWER_UP[bs - 1];
+      power += bPower;
     } else if (isMonkey){
       // 꼬마원숭이 Lv.1~10 — 같은 막대를 원숭이 수치로 연동(2026-12-18 v36)
       if (bs >= 8){ width = 30; bWidth = width; }
@@ -18813,19 +18869,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       bPower = BUN_STAT_POWER_UP[bs - 1];
       power += bPower;
     }
-    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey) ? ((width > 0 ? '+' + width : '0') + '%')
+    var wTxt = (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) ? ((width > 0 ? '+' + width : '0') + '%')
                     : ((width > 0 ? '+' + width.toFixed(1) : '0') + '%');
     var statPowerBase = isMochi ? 74 : 81;
     return [
       { k: '점프 높이', v: jumpH.toFixed(2) + '층', n: jumpH / 2.8, hint: '한 번에 뛰어오르는 높이(기본 1.58층)' },
       { k: '공중 체공', v: air.toFixed(2) + '초', n: air / 1.35, up: bAir ? '+' + bAir.toFixed(2) + '초' : '',
         hint: isRabbit ? '허공에 떠 있는 시간 — Lv.5 +0.04초 · Lv.9 +0.08초' : (isCat ? '허공에 떠 있는 시간 — Lv.9 날개 발바닥 +0.06초' : (isMochi ? '허공에 떠 있는 시간 — Lv.9 날개 체공 +0.10초' : (isBun ? '허공에 떠 있는 시간 — Lv.9 운해 활공 +0.08초' : '허공에 떠 있는 시간 — 길수록 착지가 여유'))) },
-      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey) && bWidth > 0,
-        hint: isMonkey ? 'Lv.2 코인 획득 +10% · Lv.5 +20% · Lv.8 +30%' : (isRabbit ? 'Lv.2 선물 획득 반경 +10% · Lv.7 +20% · Lv.10 황금 시간 +3초' : (isCat ? 'Lv.3 PERFECT 판정 +8% · Lv.6 5연속 폭 +25% · Lv.10 최대 배율 +20%' : (isMochi ? 'Lv.3 모서리 여유 +8% · Lv.5 중심 착지 +10% · Lv.10 연속 콤보 계단 폭 +20%' : (isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도')))) },
-      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey) && bShield > 0,
-        hint: isMonkey ? '기본 방어 2개 + 미션 코인(Lv.3·6·9·10)' : (isRabbit ? '기본 방어 2개 + 선물 코인(Lv.4·Lv.8)' : (isCat ? '기본 방어 2개 + 콤보 여유(Lv.4·Lv.10)' : (isMochi ? '기본 방어 2개 + 성역 복귀(Lv.6) · 성운 구제(Lv.10)' : (isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수')))) },
-      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey) && bPower > 0,
-        hint: (isBun || isMochi || isCat || isRabbit || isMonkey) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
+      { k: '계단 넓이', v: wTxt, n: (width + 2) / 24, up: '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) && bWidth > 0,
+        hint: isCrybaby ? '눈물 충전 단축 — Lv.2 13층 · Lv.5 11층 · Lv.9 9층 · Lv.10 7층마다 방어 +1' : (isMonkey ? 'Lv.2 코인 획득 +10% · Lv.5 +20% · Lv.8 +30%' : (isRabbit ? 'Lv.2 선물 획득 반경 +10% · Lv.7 +20% · Lv.10 황금 시간 +3초' : (isCat ? 'Lv.3 PERFECT 판정 +8% · Lv.6 5연속 폭 +25% · Lv.10 최대 배율 +20%' : (isMochi ? 'Lv.3 모서리 여유 +8% · Lv.5 중심 착지 +10% · Lv.10 연속 콤보 계단 폭 +20%' : (isBun ? 'Lv.3 모서리 착지 +8% · Lv.5 중심 착지 +15% · Lv.10 연속 콤보 계단 폭 +20%' : '밟을 때마다 계단이 넓어지는 정도'))))) },
+      { k: '방어 최대', v: shield + '개', n: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) ? shield / 4 : shield / 3, up: bShield ? '+' + bShield + '개' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) && bShield > 0,
+        hint: isCrybaby ? '기본 방어 2개 · Lv.6 시작 방어 +1 · Lv.8 최대 3개 · Lv.10 시작 가득' : (isMonkey ? '기본 방어 2개 + 미션 코인(Lv.3·6·9·10)' : (isRabbit ? '기본 방어 2개 + 선물 코인(Lv.4·Lv.8)' : (isCat ? '기본 방어 2개 + 콤보 여유(Lv.4·Lv.10)' : (isMochi ? '기본 방어 2개 + 성역 복귀(Lv.6) · 성운 구제(Lv.10)' : (isBun ? '기본 방어 2개 + 태양 방패(Lv.6) · 성광 수호(Lv.10)' : '별·선물로 모으는 방어 횟수'))))) },
+      { k: '스킬 위력', v: power + '점', n: power / 100, up: bPower ? '+' + bPower + '점' : '', hot: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) && bPower > 0,
+        hint: (isBun || isMochi || isCat || isRabbit || isMonkey || isCrybaby) ? ('레벨 10 스킬의 세기 + 단계별 특기 누적(기본 ' + statPowerBase + '점)') : '레벨 10 스킬의 세기(쿨다운·효과로 계산)' }
     ];
   }
   /* v24 — Lv.X 진화 배지: 로비(캐릭터 줄)·게임오버·완주 결과창에서 지금 캐릭터의 진화 단계를 보여 주고,
@@ -18942,7 +18998,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 진화 Lv.1~10 — 고른 단계(칩)의 한 줄 효과 + 수치
     if (csPerk){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey'){
+      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby'){
         var bp = evoPerkOf(C, showTier);
         csPerk.hidden = false;
         csPerk.innerHTML = '<b>Lv.' + showTier + ' ' + bp.name + '</b>' + bp.eff
@@ -18953,7 +19009,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 찐빵·솜뭉치 정령 — 고른 단계의 '시작 단계 해금 조건'(최고 층수 도달 또는 누적 코인 — 캐릭터마다 문턱)
     if (csUnlock){
-      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey'){
+      if (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby'){
         var uLv = showTier;
         if (uLv <= 1){
           csUnlock.hidden = false;
@@ -18972,7 +19028,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 능력치 막대
     if (csStats){
       var rows = charStats(C, showTier), hh = '';
-      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey') ? ' bun' : '');
+      csStats.className = 'cs-stats' + ((C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby') ? ' bun' : '');
       for (var j = 0; j < rows.length; j++){
         var r = rows[j];
         hh += '<div class="cs-stat' + ((r.up || r.hot) ? ' up' : '') + '" title="' + r.hint + '"><span class="lb">' + r.k + '</span>'
@@ -19084,9 +19140,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 이 그림이 있으면 그 친구는 EVO.stages / WEAR 옷을 겹쳐 그리지 않는다(그림에 이미 다 들어 있다)
      · 파일 이름: secret/bun_lv1..10.png · secret/mochi_lv1..10.png */
   var EVO_PX = 320, EVO_PAD = 4;
-  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {} };     // 캐릭터 id → { 단계(1~10): Image }
+  var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {} };     // 캐릭터 id → { 단계(1~10): Image }
   function loadEvoSprites(){
-    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey'];
+    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby'];
     for (var ci = 0; ci < ids.length; ci++){
       (function(cid){
         for (var bi = 1; bi <= 10; bi++){
@@ -19099,7 +19155,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               repaintCharThumb(cid);
             };
             im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=11';
+            im.src = 'secret/' + cid + '_lv' + k + '.png?v=12';
           })(bi);
         }
       })(ids[ci]);
@@ -19768,13 +19824,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawUpgBack(ctx, U, C);
     evoGarmentBack(ctx, C, U.tier, cq);         // 단계마다 새로 입는 옷 — 몸 뒤
     drawEvoArts(ctx, C, U.tier, 'back');        // 그 친구만의 진화 파츠 — 몸 뒤
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
+    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby') drawHeroRigBack(ctx, C, heroR, S.time);   // 결투 — 뒤팔·뒷다리 (v23: 찐빵·솜뭉치 정령은 진화 그림 그대로)
     if (!S.rigOnly){
       // 비밀 캐릭터 — 뛸 때·특기 터질 때 자세가 달라진다
       liveMode = (S.abGlow && S.abGlow.t > 0) ? 'ab' : ((pet.arc || 0) > S.BH * 0.35 ? 'jump' : 'idle');
       try { paintPet(ctx, C, wig, p.blink > 0 ? 0.16 : 1, U.tier); } finally { liveMode = 'idle'; }
     }
-    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
+    if (heroR && C.id !== 'bun' && C.id !== 'mochi' && C.id !== 'cat' && C.id !== 'rabbit' && C.id !== 'monkey' && C.id !== 'crybaby') drawHeroRigFront(ctx, C, heroR, S.time);  // 결투 — 앞다리·앞팔(주먹) (v23: 찐빵·솜뭉치 정령은 생략)
     if (!C.secret) drawHat(ctx, wig, C);   // 비밀 캐릭터·찐빵은 산타모 없이(drawHat 안에서 찐빵 제외)
     drawEvoArts(ctx, C, U.tier, 'front');       // 그 친구만의 진화 파츠 — 몸 위
     evoGarmentFront(ctx, C, U.tier, cq);        // 단계마다 새로 입는 옷 — 몸 위
@@ -24589,14 +24645,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                wearName: wearName(C, t), cut: wearOf(C, t).cut, collar: wearOf(C, t).collar,
                cape: wearOf(C, t).cape, pattern: wearOf(C, t).pat,
                parts: evoPartsOf(C, t).length, stages: evoDef(C).stages.length,
-               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey') ? evoPerkLine(C, t) : '' };
+               perk: (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby') ? evoPerkLine(C, t) : '' };
     },
     bunSprites: function(id){ var set = EVO_SPR[id || 'bun'] || {}; var o = {}; for (var k in set){ var im = set[k]; o[k] = im ? (im.naturalWidth + 'x' + im.naturalHeight) : 'none'; } return o; },
-    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey')) }; },
+    bunHat: function(id){ var C = charById(id || 'bun') || charDef(); return { id: C.id, hatNow: (typeof hatNow === 'function') ? (hatNow() || '') : '', hatTop: hatTopUnit(C), excluded: !!(C && (C.id === 'bun' || C.id === 'mochi' || C.id === 'cat' || C.id === 'rabbit' || C.id === 'monkey' || C.id === 'crybaby')) }; },
     bunCoinTest: function(base){ var got = bunCoinGain(base == null ? 1 : base); var before = coinTotal; coinAdd(got); return { got: got, before: before, after: coinTotal, carry: +(S.bunCoinCarry || 0).toFixed(3) }; },
     stageUnlock: function(){ return { char: charDef().id, coinTotal: coinTotal, coinEarned: coinEarned, coinUnlockLevel: coinUnlockLevel(),
       unlock: loadUnlockLevel(), stored: storedUnlockLevel(), floorStored: storedFloorUnlockLevel(), start: loadStartLevel(),
-      need: stageCoinTable().slice(0, MAX_LV), bunNeed: STAGE_COIN_UNLOCK.slice(0, MAX_LV), mochiNeed: MOCHI_STAGE_COIN_UNLOCK.slice(0, MAX_LV), catNeed: CAT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), rabbitNeed: RABBIT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), monkeyNeed: MONKEY_STAGE_COIN_UNLOCK.slice(0, MAX_LV),
+      need: stageCoinTable().slice(0, MAX_LV), bunNeed: STAGE_COIN_UNLOCK.slice(0, MAX_LV), mochiNeed: MOCHI_STAGE_COIN_UNLOCK.slice(0, MAX_LV), catNeed: CAT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), rabbitNeed: RABBIT_STAGE_COIN_UNLOCK.slice(0, MAX_LV), monkeyNeed: MONKEY_STAGE_COIN_UNLOCK.slice(0, MAX_LV), crybabyNeed: CRYBABY_STAGE_COIN_UNLOCK.slice(0, MAX_LV),
       note: (document.getElementById('start-unlock') || {}).textContent || '' }; },
     coinEarnSet: function(n){ coinEarned = Math.max(0, n | 0); coinEarnSave(); coinUnlockSync(); updateStartUnlockNote(); return coinEarned; },
     mochiPerks: function(tier){
@@ -24638,6 +24694,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                coinMul: perkCoinMul(), missionCoin: (st >= 9 ? 10 : (st >= 6 ? 6 : (st >= 3 ? 3 : 0))) * (st >= 10 ? 2 : 1),
                duelMul: (st >= 10 ? 2 : (st >= 7 ? 1.2 : 1)),
                allPerks: MONKEY_PERKS.slice(), titles: evoDef(charById('monkey')).names.slice() };
+    },
+    crybabyPerks: function(tier){
+      var st = (tier == null) ? crybabyStageNow() : Math.max(1, Math.min(10, tier | 0));
+      var p = crybabyPerkOf(st);
+      return { char: charDef().id, stage: crybabyStageNow(), tier: st, name: p.name, eff: p.eff, line: crybabyPerkLine(st),
+               tearEvery: st >= 10 ? 7 : (st >= 9 ? 9 : (st >= 5 ? 11 : (st >= 2 ? 13 : 15))),
+               shieldMax: shieldMax(), shield: S.shield || 0,
+               allPerks: CRYBABY_PERKS.slice(), titles: evoDef(charById('crybaby')).names.slice() };
     },
     mochiRescueSet: function(left, given){ if (!S.mochiRescue) S.mochiRescue = { given: 0, left: 0 };
       if (left != null) S.mochiRescue.left = Math.max(0, left | 0); if (given != null) S.mochiRescue.given = Math.max(0, given | 0);

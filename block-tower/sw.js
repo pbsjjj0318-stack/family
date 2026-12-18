@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v15';   // 2026-12-17 비밀 친구 5명 규칙 특기·v8 그림·살아 있는 그림
+var CACHE = 'block-tower-v16';   // 2026-12-18 2D 연출 보강 — 점프·착지 탄성·먼지별, 완벽 착지 충격파, 콤보 테두리 글로우, 결투 슬래시·스파크·카메라 흔들림
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

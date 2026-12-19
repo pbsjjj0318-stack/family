@@ -6688,8 +6688,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (coinTotal < COIN_REVIVE_PRICE) return false;     // 코인이 모자라면 묻지 않는다
     coinAskPending = { kind: kind, m: m };
     if (caTitleEl) caTitleEl.textContent = (kind === 'hit') ? '블록에 부딪히기 직전이에요' : '계단을 놓칩니다';
-    if (caSubEl) caSubEl.textContent = '🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어할까요? (지금 ' + coinTotal + '개 있어요)';
-    if (caYesEl) caYesEl.textContent = '🪙 코인 ' + COIN_REVIVE_PRICE + '개 써서 이어하기';
+    setCoinHtml(caSubEl, '\uE000 코인 ' + COIN_REVIVE_PRICE + '개로 이어할까요? (지금 ' + coinTotal + '개 있어요)');
+    setCoinHtml(caYesEl, '\uE000 코인 ' + COIN_REVIVE_PRICE + '개 써서 이어하기');
     if (caNoEl) caNoEl.textContent = '코인 안 쓰고 끝내기';
     if (coinAskEl) coinAskEl.hidden = false;
     S.paused = true;                                    // 고를 때까지 판을 멈춘다
@@ -6704,7 +6704,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function coinRescue19(){
     if (coinTotal < COIN_REVIVE_PRICE) return false;
     coinTotal -= COIN_REVIVE_PRICE; coinSave();
-    abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
+    abilPing('\uE000 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
     S.flash = Math.max(S.flash || 0, 0.8);
     return true;
   }
@@ -6716,7 +6716,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pushPiece(m.x, m.w, S.level + 1, m.dir, m.kind, m.seed, m.shape);
     S.mover = null;
     pet.grace = 1.15; pet.squash = 1; pet.ring = 1;
-    abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
+    abilPing('\uE000 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
     S.flash = Math.max(S.flash || 0, 0.8); S.shake = 3;
     spawnMover();
     return true;
@@ -7269,7 +7269,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var cbest = document.getElementById('clear-best');
       if (cbest) cbest.textContent = bestLineText();
       var cloot = document.getElementById('clear-loot');
-      if (cloot) cloot.textContent = '보상 · 🪙 코인 ' + coinTotal + ' · 🎁 선물 상자 ' + boxTotal;
+      setCoinHtml(cloot, '보상 · \uE000 코인 ' + coinTotal + ' · 🎁 선물 상자 ' + boxTotal);
       var box = document.getElementById('panel-clear');
       if (box){ box.hidden = false; document.body.classList.add('panel-open'); lockAgainButtons(); }   // v24 — 완주 결과창도 0.6초 잠금
     }, 1000);
@@ -7310,8 +7310,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (dlRevive){
       dlRevive.disabled = !can;
-      dlRevive.textContent = can ? '🪙 코인 ' + rCost + '개로 다시 싸우기'
-                                 : '🪙 코인이 모자라요 (' + coinTotal + '/' + rCost + ')';
+      setCoinHtml(dlRevive, can ? '\uE000 코인 ' + rCost + '개로 다시 싸우기'
+                                 : '\uE000 코인이 모자라요 (' + coinTotal + '/' + rCost + ')');
     }
     duelLoseEl.hidden = false;
   }
@@ -10012,7 +10012,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           var below = S.blocks[S.level];
           if (!below){ fail(); return; }
           coinTotal -= COIN_REVIVE_PRICE; coinSave();
-          abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
+          abilPing('\uE000 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
           S.flash = Math.max(S.flash || 0, 0.8);
           coinRejoin = true;
           S.runRevives = (S.runRevives || 0) + 1;   // v57 — 코인으로 이어하기도 부활로 센다
@@ -12479,7 +12479,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(cx, y - S.BH * 4.7, '방어 +1', '#2f9d8a');
     }
     if (rescued){
-      addText(cx, y - S.BH * 3.7, docRescued ? '🩺 응급 처치!' : (coinRescued ? '🪙 코인 이어하기!' : (sanctuaryRescued ? '🌟 성역 복귀! 직전 발판으로' : (shieldRescued && bunOn(6) ? '☀️ 태양 방패 발동!' : '방어 발동!'))), docRescued ? '#2f9d8a' : (coinRescued ? '#c08a1e' : (sanctuaryRescued ? '#b8860b' : '#2f9d8a')));
+      addText(cx, y - S.BH * 3.7, docRescued ? '🩺 응급 처치!' : (coinRescued ? '\uE000 코인 이어하기!' : (sanctuaryRescued ? '🌟 성역 복귀! 직전 발판으로' : (shieldRescued && bunOn(6) ? '☀️ 태양 방패 발동!' : '방어 발동!'))), docRescued ? '#2f9d8a' : (coinRescued ? '#c08a1e' : (sanctuaryRescued ? '#b8860b' : '#2f9d8a')));
       S.flash = 1;
       if (shieldRescued || sanctuaryRescued) goldShieldBurst(cx, y - S.BH * 1.15);   // v22 — 0.4초 히트스톱 + 골드 링 파동 + 골드 차임 + 진동
     }
@@ -18521,11 +18521,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = FONT;
-      var tw = ctx.measureText(b.text).width;
+      var parts = String(b.text).split('\uE000');   // v72 — 동전 자리표시자: 이모지 대신 금빛 동전을 직접 그린다
+      var coinN = parts.length - 1, fs = 15, coinW = fs * 1.18;
+      var measureParts = function(){ var w = coinN * coinW; for (var pi = 0; pi < parts.length; pi++) w += ctx.measureText(parts[pi]).width; return w; };
+      var tw = measureParts();
       if (tw + 36 > maxW){                     // 자리가 모자라면 글자를 조금 줄여 한 줄에 담는다
-        var fs = Math.max(10.5, 15 * (maxW - 36) / tw);
+        fs = Math.max(10.5, 15 * (maxW - 36) / tw);
         ctx.font = '700 ' + fs.toFixed(1) + 'px system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif';
-        tw = ctx.measureText(b.text).width;
+        coinW = fs * 1.18;
+        tw = measureParts();
       }
       var bw = tw + 36;
       var bcx = res ? (boxL + boxR) / 2 : S.W / 2;
@@ -18534,7 +18538,34 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       roundRect(ctx, bcx - bw / 2, by, bw, 32, 16);
       ctx.fill();
       ctx.fillStyle = b.color || '#d9435e';
-      ctx.fillText(b.text, bcx, by + 17);
+      if (!coinN){
+        ctx.fillText(b.text, bcx, by + 17);
+      } else {
+        ctx.textAlign = 'left';
+        var tx = bcx - tw / 2;
+        for (var pj = 0; pj < parts.length; pj++){
+          if (parts[pj]){ ctx.fillText(parts[pj], tx, by + 17); tx += ctx.measureText(parts[pj]).width; }
+          if (pj < coinN){
+            var ccx = tx + coinW / 2, ccy = by + 16, cr = fs * 0.52;
+            var cg = ctx.createRadialGradient(ccx - cr * 0.35, ccy - cr * 0.4, cr * 0.15, ccx, ccy, cr);
+            cg.addColorStop(0, '#fffbe0'); cg.addColorStop(0.35, '#ffe98a'); cg.addColorStop(0.62, '#ffd23e');
+            cg.addColorStop(0.85, '#f2a81c'); cg.addColorStop(1, '#c47d0a');
+            ctx.beginPath(); ctx.arc(ccx, ccy, cr, 0, Math.PI * 2);
+            ctx.fillStyle = cg; ctx.fill();
+            ctx.lineWidth = Math.max(1.4, fs * 0.11); ctx.strokeStyle = '#ffbf00'; ctx.stroke();
+            ctx.beginPath(); ctx.arc(ccx, ccy, cr * 0.72, 0, Math.PI * 2);
+            ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,240,180,.95)'; ctx.stroke();
+            ctx.fillStyle = '#8a5a08';
+            ctx.font = '900 ' + (fs * 0.62).toFixed(1) + 'px system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('₩', ccx, ccy + 0.5);
+            ctx.textAlign = 'left';
+            ctx.font = '700 ' + fs.toFixed(1) + 'px system-ui, -apple-system, "Apple SD Gothic Neo", sans-serif';
+            ctx.fillStyle = b.color || '#d9435e';
+            tx += coinW;
+          }
+        }
+      }
       ctx.restore();
     }
   }
@@ -20557,7 +20588,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (charCondOpen(C) || isAllCharsOpen()) return false;
     var price = charBuyPrice(C);
     if (coinTotal < price){
-      charToast('🪙 코인이 ' + Math.min(price - coinTotal, 99999) + '개 더 필요해요', 1800);
+      charToast('\uE000 코인이 ' + Math.min(price - coinTotal, 99999) + '개 더 필요해요', 1800);
       if (typeof sfx === 'function') sfx('fail');
       return false;
     }
@@ -20567,7 +20598,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (typeof refreshCharLocks === 'function') refreshCharLocks();
     if (typeof charSheet !== 'undefined' && charSheet && !charSheet.hidden && typeof renderCharSheet === 'function') renderCharSheet();
     if (typeof cpOpen !== 'undefined' && cpOpen && typeof renderCharPick === 'function') renderCharPick();
-    if (typeof charToast === 'function') charToast('🎉 ' + C.name + ' 해금! 🪙 ' + fmtNum(price) + '코인으로 바로 열었어요', 2600);
+    if (typeof charToast === 'function') charToast('🎉 ' + C.name + ' 해금! \uE000 ' + fmtNum(price) + '코인으로 바로 열었어요', 2600);
     if (typeof sfx === 'function') sfx('best');
     return true;
   }
@@ -21674,10 +21705,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!C || !CHAR_COND[C.id] || !charReady(C)) return '';
     var price = charBuyPrice(C), can = coinTotal >= price;
     return '<button class="coin-buy-btn" id="' + btnId + '" type="button"' + (can ? '' : ' disabled')
-      + '>🪙 ' + fmtNum(price) + '코인으로 바로 열기</button>'
+      + '><span class="gcoin" aria-hidden="true"></span> ' + fmtNum(price) + '코인으로 바로 열기</button>'
       + '<span class="bn coin-buy-note">' + (can
-          ? ('보유 🪙 ' + fmtNum(coinTotal) + '개 · 누르면 조건을 기다리지 않고 바로 열려요')
-          : ('보유 🪙 ' + fmtNum(coinTotal) + '개 · 코인이 ' + fmtNum(price - coinTotal) + '개 더 필요해요'))
+          ? ('보유 <span class="gcoin" aria-hidden="true"></span> ' + fmtNum(coinTotal) + '개 · 누르면 조건을 기다리지 않고 바로 열려요')
+          : ('보유 <span class="gcoin" aria-hidden="true"></span> ' + fmtNum(coinTotal) + '개 · 코인이 ' + fmtNum(price - coinTotal) + '개 더 필요해요'))
       + '</span>';
   }
   function bindCoinBuyButton(btnId, C){
@@ -22312,7 +22343,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 뻗는 다리를 몸 앞에 그릴 자세인가 — 차기만
   function legRigFront(R){ return !!(R && R.k === 'attack' && R.kind === 'kick'); }
 
-  var CHAR_H_K = 0.68;   // v35 — 너무 크지 않게 조금 줄임                // 캐릭터 키 — 블록 높이 대비(일반 친구도 비밀 친구와 같은 최종 크기로)
+  var CHAR_H_K = 0.74;   // v72 — 게임 중 캐릭터를 조금만(약 9%) 키움. 단계·캐릭터 간 일정 크기 유지, 히트박스·물리는 그대로                // 캐릭터 키 — 블록 높이 대비(일반 친구도 비밀 친구와 같은 최종 크기로)
   var SECRET_GROW = 238 / 130;        // 일반 친구를 비밀 캐릭터와 같은 크기로 — 238(비밀 도안 높이)/130(일반 도안 높이)
   function drawPet(){
     if (!S.blocks.length) return;
@@ -24136,7 +24167,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var charToastTimer = 0;
   function charToast(msg, ms){
     if (!charToastEl || !msg) return;
-    charToastEl.textContent = msg;
+    charToastEl.innerHTML = coinHtml(msg);   // v72 — 동전 자리표시자를 금빛 동전으로(글자는 이스케이프)
     charToastEl.hidden = false;
     placeCharToast();
     clearTimeout(charToastTimer);
@@ -24698,6 +24729,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+  /* v72 — 금빛 동전 통일: 문자열 속 자리표시자(\uE000)를 DOM에서는 CSS 금빛 동전으로,
+     캔버스 배너(drawBanner)에서는 직접 그린 금빛 동전으로 바꾼다. 옛 동전 이모지는 쓰지 않는다. */
+  var GCOIN_MARK = '\uE000';
+  var GCOIN_HTML = '<span class="gcoin" aria-hidden="true"></span>';
+  function coinHtml(s){ return escHtml(s).split(GCOIN_MARK).join(GCOIN_HTML); }
+  function setCoinHtml(el, s){ if (el) el.innerHTML = coinHtml(s); }
+  function icoHtml(ico){ return ico === GCOIN_MARK ? GCOIN_HTML : escHtml(ico || ''); }
 
   /* ---------- ④ 내 등수 · 1등과의 차이 ---------- */
   function myRankInfo(){
@@ -24981,11 +25019,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var cn = document.getElementById('lv-coin-note');
     if (cn){
       var ccN = (typeof charDef === 'function' ? charDef() : null) || { name: '찐빵' };
-      cn.textContent = '🪙 ' + ccN.name + ' 시작 단계는 최고 층수로도, 누적 코인으로도 열려요 — '
+      setCoinHtml(cn, '\uE000 ' + ccN.name + ' 시작 단계는 최고 층수로도, 누적 코인으로도 열려요 — '
         + 'Lv.2 ' + fmtNum(stageCoinNeed(2, ccN)) + ' · Lv.3 ' + fmtNum(stageCoinNeed(3, ccN)) + ' · Lv.4 ' + fmtNum(stageCoinNeed(4, ccN))
         + ' · Lv.5 ' + fmtNum(stageCoinNeed(5, ccN)) + ' · Lv.6 ' + fmtNum(stageCoinNeed(6, ccN)) + ' · Lv.7 ' + fmtNum(stageCoinNeed(7, ccN))
         + ' · Lv.8 ' + fmtNum(stageCoinNeed(8, ccN)) + ' · Lv.9 ' + fmtNum(stageCoinNeed(9, ccN)) + ' · Lv.10 ' + fmtNum(stageCoinNeed(10, ccN))
-        + '개 (지금 누적 ' + fmtNum(coinEarned) + '개 · ' + loadUnlockLevel(ccN) + '단계까지 열림)';
+        + '개 (지금 누적 ' + fmtNum(coinEarned) + '개 · ' + loadUnlockLevel(ccN) + '단계까지 열림)');
     }
   }
   function lvOpen(){
@@ -25117,7 +25155,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     { id:'welcomeShield', name:'시작 방어막',   ico:'🛡️', need:1, desc:'판을 시작할 때 방어 +1' },
     { id:'widePerfect',   name:'완벽 판정 확장', ico:'🎯', need:2, desc:'완벽 판정 폭이 60% 넓어져요' },
     { id:'recoverPlus',   name:'회복 콤보 +1',  ico:'💗', need:3, desc:'판당 회복 콤보를 한 번 더' },
-    { id:'coinDouble',    name:'코인 2배',      ico:'🪙', need:4, desc:'계단 위 코인을 2개씩 줍어요' },
+    { id:'coinDouble',    name:'코인 2배',      ico:'\uE000', need:4, desc:'계단 위 코인을 2개씩 줍어요' },
     { id:'healPlus',      name:'회복 하트 +1',  ico:'❤️', need:5, desc:'결투 회복 아이템이 두 번 나와요' }
   ];
   function uxSkillOn(id){ return !!uxP.skills[id]; }
@@ -25177,7 +25215,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var UX_ENVS = [
     { id:'shake',    name:'흔들림',   ico:'〰️', line:'탑과 계단이 살짝 흔들려요' },
     { id:'comeback', name:'역전 버프', ico:'🔄', line:'뒤처진 사람의 계단이 조금 느려져요' },
-    { id:'golden',   name:'황금 타임', ico:'🪙', line:'가끔 별빛 코인이 3배!' }
+    { id:'golden',   name:'황금 타임', ico:'\uE000', line:'가끔 별빛 코인이 3배!' }
   ];
   function uxEnvDef(id){
     for (var i = 0; i < UX_ENVS.length; i++) if (UX_ENVS[i].id === id) return UX_ENVS[i];
@@ -25434,7 +25472,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function uxShopNoteSet(msg, kind){
     if (!uxShopNote) return;
-    uxShopNote.textContent = msg || '';
+    uxShopNote.innerHTML = coinHtml(msg || '');   // v72 — 동전 자리표시자를 금빛 동전으로
     uxShopNote.className = 'ux-note' + (kind ? ' ' + kind : '');
   }
   function uxShopOpen(tab){
@@ -25492,9 +25530,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         else if (own){ btn.textContent = '입기'; }
         else {
           var price = [];
-          if (d.coin > 0) price.push('🪙' + d.coin);
+          if (d.coin > 0) price.push('\uE000' + d.coin);
           if (d.shard > 0) price.push('🧩' + d.shard);
-          btn.textContent = price.join(' ') || '무료';
+          btn.innerHTML = coinHtml(price.join(' ') || '무료');
         }
         (function(id, isOwn){ btn.addEventListener('click', function(e){ e.stopPropagation(); if (isOwn) uxSkinEquip(id); else uxSkinBuy(id); }); })(d.id, own);
         row.appendChild(ic); row.appendChild(tx); row.appendChild(btn);
@@ -25507,7 +25545,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var sk = UX_SKILLS[i], got = uxSkillOn(sk.id);
         var r2 = document.createElement('div');
         r2.className = 'ux-item' + (got ? ' on' : '');
-        var i2 = document.createElement('span'); i2.className = 'ui-ico'; i2.textContent = got ? sk.ico : '🔒';
+        var i2 = document.createElement('span'); i2.className = 'ui-ico'; if (got) i2.innerHTML = icoHtml(sk.ico); else i2.textContent = '🔒';
         var t2 = document.createElement('div'); t2.className = 'ui-tx';
         var n2 = document.createElement('span'); n2.className = 'ui-nm'; n2.textContent = sk.name;
         var s2 = document.createElement('span'); s2.className = 'ui-sub';
@@ -25535,7 +25573,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!d) return false;
     if (uxP.owned[id]) return uxSkinEquip(id);
     if (d.coin > 0 && coinTotal < d.coin){
-      uxShopNoteSet('🪙 코인이 ' + (d.coin - coinTotal) + '개 모자라요 — 계단을 쌓아 모아요', 'bad');
+      uxShopNoteSet('\uE000 코인이 ' + (d.coin - coinTotal) + '개 모자라요 — 계단을 쌓아 모아요', 'bad');
       sfx('fail');
       return false;
     }
@@ -25753,7 +25791,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       else if (!st.reward) btn.textContent = 'TOP 10 안에 들면 보상! (지금 ' + st.rank + '위)';
       else {
         btn.disabled = false;
-        btn.textContent = '🪙' + st.reward.coin + ' · 🧩' + st.reward.shard + ' 보상 받기 (' + st.rank + '위)';
+        setCoinHtml(btn, '\uE000' + st.reward.coin + ' · 🧩' + st.reward.shard + ' 보상 받기 (' + st.rank + '위)');
       }
     }
     var ov = document.getElementById('season-over');
@@ -25775,7 +25813,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     w.w = uxWeekKey(); w.claimed = 1;
     uxP.weekly = w; uxSave();
     uxSeasonRefresh(); uxHudSync();
-    banner('🏁 주간 시즌 ' + st.rank + '위 보상! 🪙' + st.reward.coin + ' · 🧩' + st.reward.shard, '#c0691c', 2.8);
+    banner('🏁 주간 시즌 ' + st.rank + '위 보상! \uE000' + st.reward.coin + ' · 🧩' + st.reward.shard, '#c0691c', 2.8);
     S.flash = Math.max(S.flash || 0, 0.6);
     sfx('best');
     return true;
@@ -26034,7 +26072,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var extra = '';
     if (e.id === 'golden') extra = (S.env.goldT > 0 ? ' x3!' : ' 대기');
     if (e.id === 'comeback') extra = (S.env.buff ? ' 켜짐' : ' 대기');
-    uxEnvChipEl.innerHTML = e.ico + ' 환경 <b>' + e.name + '</b>' + extra;
+    uxEnvChipEl.innerHTML = icoHtml(e.ico) + ' 환경 <b>' + e.name + '</b>' + extra;
   }
   function uxEnvSpeedMul(){
     var e = S.env;
@@ -26137,7 +26175,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var ev = uxEnvDef(d.ev);
       if (ev){
         uxEnvEl.hidden = false;
-        uxEnvEl.innerHTML = '<span class="le-t">' + ev.ico + ' 이 방의 환경 효과 · ' + ev.name + '</span>' + ev.line;
+        uxEnvEl.innerHTML = '<span class="le-t">' + icoHtml(ev.ico) + ' 이 방의 환경 효과 · ' + ev.name + '</span>' + ev.line;
       } else uxEnvEl.hidden = true;
     }
     if (uxAiBtn){
@@ -27607,7 +27645,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var C = charById(id); if (!C || !CHAR_COND[C.id]) return null;
       var price = charBuyPrice(C);
       return { id: id, price: price, can: coinTotal >= price, open: charCondOpen(C),
-               coinOpen: !!(coinOpenMap && coinOpenMap[id]), locked: charLocked(C), label: '🪙 ' + fmtNum(price) + '코인으로 바로 열기' };
+               coinOpen: !!(coinOpenMap && coinOpenMap[id]), locked: charLocked(C), label: '\uE000 ' + fmtNum(price) + '코인으로 바로 열기' };
     },
     lobbyTapInfo: function(){ return { taps: charStatObj.lobbyTaps || 0, fx: document.querySelectorAll('.cb-tap-fx').length, pop: !!(cbCv && cbCv.classList.contains('tap-pop')) }; },
     lobbyTapDo: function(){ return lobbyCharTap({}); },

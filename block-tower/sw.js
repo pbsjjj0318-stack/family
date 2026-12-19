@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v64';   // 2026-12-19 v59 — 선물 랜덤 위치 · 보석 크기/픽업 타이밍 · 착지·코인 판정 일치
+var CACHE = 'block-tower-v65';   // 2026-12-19 v65 — 메인 화면 단순화(제목·캐릭터·시작 + 아래 아이콘 바) · HUD 다이어트 · 상단 칩/예고 배너/방해 카드 글자 잘림 수정 · 3D 색종이 폭죽 · 3D 코인·보석
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

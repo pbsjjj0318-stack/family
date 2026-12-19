@@ -12590,10 +12590,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               (lvNow === 5 || !dKind) ? '#e8618b' : '#d2762f');
       // 캐릭터가 한 단계 강화됐다 — 무엇이 달라졌는지 한 줄 + 1.1초 빛 기둥 연출
       var charLvNow2 = upgLevelNow();         // v73 — 진화는 이 캐릭터 레벨 기준(단계 숫자와 별개)
+      var charLvPrev2 = Math.max(1, Math.min(MAX_LV, (S.charLvBase == null ? charLvNow2 : S.charLvBase) + Math.max(0, lvPrev - (S.stageLvBase || 1))));   // v74 — 넘어오기 전 캐릭터 레벨
       var U2 = upgInfo(charLvNow2);
-      if (charLvNow2 > 1 && lvNow > lvPrev){
+      if (charLvNow2 > charLvPrev2 && lvNow > lvPrev){
         addText(cx, y - S.BH * 8.2, '✨ 진화! ' + U2.name, shadeColor(U2.color, 0.82));
-        evoShow(charLvNow2, charLvNow2 - 1, { duel: !!(LIVE.on && LIVE.phase === 'play') });   // 진화 연출(확대)
+        evoShow(charLvNow2, charLvPrev2, { duel: !!(LIVE.on && LIVE.phase === 'play') });   // 진화 연출(확대)
       } else if (U2.shift > 0){
         addText(cx, y - S.BH * 8.2, '✨ 별빛 강화 +' + U2.shift + '단계', '#c08a1e');
       }
@@ -17227,7 +17228,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var C = (typeof charDef === 'function') ? charDef() : null;
     if (!C || S.charLvId !== C.id || S.charLvBase == null) return charLevelOf(C);
     var gain = Math.max(0, stageLevelNow() - (S.stageLvBase || 1));
-    return Math.max(1, S.charLvBase + gain);
+    return Math.max(1, Math.min(MAX_LV, S.charLvBase + gain));   // v74 — 캐릭터 레벨은 Lv.10에서 멈춘다
   }
   // 오른 캐릭터 레벨을 그 캐릭터 기록에만 저장한다(다른 캐릭터는 그대로)
   function charLevelSync(){
@@ -20923,7 +20924,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!charStatObj.charLevel) charStatObj.charLevel = {};
       for (var _cid in charStatObj.charBestLevel){
         var _clv = Math.max(1, Math.min(MAX_LV, charStatObj.charBestLevel[_cid] | 0));
+        charStatObj.charBestLevel[_cid] = _clv;   // v74 — 11 이상으로 저장된 기록은 10으로 보정
         if (_clv > (charStatObj.charLevel[_cid] || 0)) charStatObj.charLevel[_cid] = _clv;
+      }
+      for (var _cid2 in charStatObj.charLevel){
+        charStatObj.charLevel[_cid2] = Math.max(1, Math.min(MAX_LV, charStatObj.charLevel[_cid2] | 0));   // v74
       }
       saveCharStats();
     } catch(e){}
@@ -21086,6 +21091,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      2.2초(대결 1.2초) 뒤 스스로 사라지고, 화면을 톡 누르면 바로 닫힌다. */
   function evoShow(level, prevLevel, opts){
     opts = opts || {};
+    level = Math.max(1, Math.min(MAX_LV, level | 0));                 // v74 — Lv.11 표시 방지
+    prevLevel = Math.max(1, Math.min(MAX_LV, (prevLevel == null ? level - 1 : prevLevel) | 0));
+    if (prevLevel >= MAX_LV && !opts.note) return;                    // 이미 최고 단계면 변신 연출을 다시 뜨지 않는다
     var to = upgTier(level), from = upgTier(prevLevel || level - 1);
     var U = upgInfo(level);
     if (from === to && !opts.note){

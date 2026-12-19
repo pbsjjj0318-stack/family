@@ -2635,6 +2635,25 @@
     #panel-start .dock-fold[open]>summary{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.16);color:#f4effc}
   }
 
+  /* ===== v75 별명 — 메인엔 작은 버튼만, 누르면 별도 창으로 ===== */
+  #panel-start #fold-who[open]{order:0;flex:1 1 0;margin:0;padding:0;border-top:0}
+  #panel-start #fold-who[open]>summary{
+    display:flex;flex-direction:column;width:auto;min-height:46px;margin:0;padding:6px 2px 5px;
+    border-radius:20px;gap:2px;background:rgba(140,120,165,.12);box-shadow:none;color:var(--ink-soft);
+  }
+  #panel-start #fold-who[open]>summary::after{content:'';margin:0}
+  #panel-start #fold-who .dock-panel{
+    position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%);
+    width:min(360px,92vw);z-index:60;padding:18px 16px 14px;border-radius:24px;
+    background:rgba(255,252,255,.97);
+    box-shadow:0 0 0 100vmax rgba(60,45,90,.38),0 18px 44px rgba(60,45,90,.35);
+  }
+  #panel-start #fold-who .who-line{font-size:15.5px}
+  #who-dock-label{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  @media (prefers-color-scheme: dark){
+    #panel-start #fold-who .dock-panel{background:rgba(38,32,54,.97)}
+  }
+
   /* ===== v65 HUD 글자 잘림 방지 — 칩은 내용 폭만큼 늘고, 좁으면 줄바꿈. 말줄임(…) 없음 ===== */
   .hud{align-items:flex-start}
   .hud-left{flex:1 1 auto;flex-wrap:wrap;row-gap:4px;overflow:visible}
@@ -2827,7 +2846,7 @@
         <button id="btn-live" class="dock-btn" type="button" aria-label="실시간 대결"><i>🤝</i><b>대결</b></button>
         <button id="btn-levels" class="dock-btn" type="button" aria-label="레벨 안내"><i>📊</i><b>레벨</b></button>
         <details class="dock-fold" id="fold-who">
-          <summary class="dock-btn"><i>🙂</i><b>별명</b></summary>
+          <summary class="dock-btn" aria-label="별명 정하기"><i>🙂</i><b id="who-dock-label">별명</b></summary>
           <div class="dock-panel">
 <div class="who" id="who">
           <form class="who-form" id="who-form" autocomplete="off">
@@ -6306,6 +6325,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (whoForm) whoForm.hidden = !edit;
     if (whoSet)  whoSet.hidden = edit;
     if (whoNameEl && has) whoNameEl.textContent = playerName;
+    var whoDock = document.getElementById('who-dock-label');
+    if (whoDock) whoDock.textContent = has ? playerName : '별명';
     if (whoTip) whoTip.hidden = !edit;
     if (whoGuest) whoGuest.hidden = !edit;
     if (whoInput && edit) whoInput.value = has ? playerName : '';
@@ -6330,6 +6351,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     loadSecretProgress();     // 별명이 바뀌면 그 별명의 비밀 친구 진행도로
     loadBest();               // 최고 기록도 그 별명 것으로
     showWho();
+    var wf2 = document.getElementById('fold-who');
+    if (wf2) wf2.open = false;   // v75 — 정하면 창을 닫고 작은 버튼만 남긴다
     renderBoards();
     updateStartBtn();
     if (S.state === 'ready'){ reset('quiet'); showHint(false); }

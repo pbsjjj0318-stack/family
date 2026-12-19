@@ -6433,6 +6433,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sfx('grab');
     return m.coin;
   }
+  // v59 — 예전에는 점프 상승 중(p.arc > 0.5bh) 이 함수로 코인을 줬다. 이제 코인은 착지(landBlock) 때만 준다.
   function coinTouch19(){
     var m = S.mover;
     if (!m || !m.coin || m.coinTaken) return;
@@ -13344,17 +13345,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var skipLand = p._skipLand > 0;        // 공중 점프로 포물선을 새로 그린 직후
         if (skipLand) p._skipLand = 0;
         // 기념일 선물 받기 — 뛰어오른 순간 가까이에 있으면 받는다(종류별 크기에 맞춘 판정)
-        if (S.gift && Math.abs(p.u - S.gift.u) < (S.gift.big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() * baristaTolMul() * photographerTolMul() * genGiftTolMul() && p.arc > bh * 0.95) collectGift();   // 머리가 사탕 높이에 닿을 때 획득
+        // v59 — 작은 보석은 '그려진 보석 아래끝'에 캐릭터 정수리(실제 그림 잉크 높이)가 닿는 순간 줍는다(고정 높이 bh*0.95 대신)
+        if (S.gift){
+          var giftTolK = rabbitGiftTolMul() * octopusTolMul() * sharkTolMul() * mermaidTolMul() * baristaTolMul() * photographerTolMul() * genGiftTolMul();
+          if (S.gift.big){
+            if (Math.abs(p.u - S.gift.u) < GIFT_TOL_BOX * giftTolK && p.arc > bh * 0.95) collectGift();   // 큰 선물 상자 — 예전 판정 그대로
+          } else if (Math.abs(p.u - S.gift.u) < GIFT_TOL_JELLY * giftTolK && petHeadTopY(p) <= giftJellyGeom(S.gift).bottom){
+            collectGift();                                                                              // 보석 아래끝 == 정수리
+          }
+        }
         // 방어 별 줍기 — 뛰어올라 별에 닿으면 잡힌다
         if (S.star){
           if (Math.abs(p.u - S.star.u) < 0.12 && p.arc > bh * 1.0) collectStar();
           // (지난 판본의 따라오는 친구 — 지금은 쓰지 않는다)
           else if (hasAb('clone') && Math.abs(p.u - S.star.u) < 0.27 && p.arc > bh * 0.30){ S.cloneGrab = true; collectStar(); }
         }
-        if (p.arc > bh * 0.50) coinTouch19();          // 뛰어오르며 코인을 지나가면 줍는다
+        // v59 — 코인은 뛰어오르며 지나갈 때가 아니라, 이 계단에 '딱 착지한 순간' landBlock에서 준다(coinTouch19 호출 제거)
         // 내려오면서 새 블록 윗면 높이를 지나는 순간, 발밑에 블록이 있으면 착지!
-        if (!skipLand && q > 0.5 && prevArc > bh && p.arc <= bh){
-          if (tryLandOnMover()) return;
+        // v59 — 고정 BH 대신 '그려진' 다음 계단 윗면(흔들림·아래 블록 눌림 반영)에 발끝이 닿는 높이를 쓴다
+        if (!skipLand && q > 0.5 && S.mover){
+          var touchArc = moverTouchArc(S.mover);
+          if (prevArc > touchArc && p.arc <= touchArc){
+            if (tryLandOnMover()) return;
+          }
         }
       }
     } else {
@@ -13369,7 +13382,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!m || !S.blocks.length) return;
     if (S.fly || S.glide) return;            // 비상·활강 중에는 부딪히지 않는다
     if (pet.grace > 0) return;
-    if (pet.arc >= S.BH - 4) return;
+    if (pet.arc >= moverTouchArc(m) - 4) return;   // v59 — 그려진 다음 계단 윗면 높이에 맞춘 통과 기준
     var hw = Math.max(8, pet.size * diff().hit) / S.W;
     if (m.x < pet.u + hw && m.x + m.w > pet.u - hw){
       if (tailSwipe(m)) return;          // 여우 — 꼬리로 밀어낸다
@@ -17778,7 +17791,39 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function spawnGift(nb, force){
     if (!HOLIDAY && !force) return;
     var big = Math.random() >= ((rabbitOn(6) ? RABBIT_BIG_RATE : GIFT_JELLY_RATE) - fluffyBigBonus() - (octopusOn(8) ? 0.10 : (octopusOn(5) ? 0.05 : 0)) - (sharkOn(8) ? 0.10 : (sharkOn(5) ? 0.05 : 0)) - (cupcakeOn(8) ? 0.10 : (cupcakeOn(5) ? 0.05 : 0)));   // 토끼 Lv.6 — 큰 선물 확률 13%→20%      // 대부분은 작은 사탕, 가끔 큰 박스
-    S.gift = { u: nb.x + nb.w / 2, k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)) + (baristaOn(6) ? 6 : (baristaOn(3) ? 3 : 0)) + genGiftTime(), ph: Math.random() * 6.28, big: big };
+    S.gift = { u: giftSpawnU(nb), k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)) + (baristaOn(6) ? 6 : (baristaOn(3) ? 3 : 0)) + genGiftTime(), ph: Math.random() * 6.28, big: big };
+  }
+  // v59 — 선물이 뜨는 가로 자리를 다음 발판 '안쪽'의 무작위로 뽑는다(예전에는 발판 정중앙 한 곳에만 떴다)
+  //   · 양 끝에서 GIFT_SPAWN_MARGIN(화면 폭 대비)만큼 안쪽 — 발판 끝에 걸쳐 보이지 않게
+  //   · 발판이 아주 좁아 양쪽 여백을 못 줄 만큼이면(폭 <= margin*2) 안전하게 가운데
+  //   · 같은 발판에서 바로 다시 소환될 때 직전 자리와 GIFT_REPEAT_MIN 안이면 몇 번만 다시 뽑는다
+  var GIFT_SPAWN_MARGIN = 0.055;   // 화면 폭 대비 — 발판 양 끝에서 안쪽으로 이만큼
+  var GIFT_REPEAT_MIN   = 0.02;    // 직전 선물과 이 안(화면 폭 대비)이면 같은 자리로 본다
+  var GIFT_SPAWN_TRIES  = 2;       // 다시 뽑기 최대 횟수(무한 루프 방지)
+  function giftSpawnU(nb){
+    if (!nb) return 0.5;
+    var m = GIFT_SPAWN_MARGIN;
+    if (!(nb.w > m * 2)) return nb.x + nb.w / 2;
+    var lo = nb.x + m, hi = nb.x + nb.w - m;
+    var prev = (S.gift && S.gift.k === S.level) ? S.gift.u : null;
+    var u = lo + Math.random() * (hi - lo);
+    for (var i = 0; i < GIFT_SPAWN_TRIES && prev != null && Math.abs(u - prev) < GIFT_REPEAT_MIN; i++){
+      u = lo + Math.random() * (hi - lo);
+    }
+    return u;
+  }
+  // v59 — 보석이 실제로 그려지는 위치(아래끝·가로 반폭)를 drawGiftJelly와 같은 식으로 계산한다
+  function giftJellyGeom(g){
+    var s = S.BH * GIFT_JELLY_SCALE, r = s * 0.52;
+    var sway = Math.sin(S.time * 3.1 + g.ph) * s * 0.09;     // drawGiftJelly: cy += sin * s * 0.09
+    var rot = Math.sin(S.time * 1.9 + g.ph) * 0.10;          // drawGiftJelly: rotate(sin * 0.10)
+    var cy = giftY() + sway;
+    return { s: s, r: r, cy: cy, top: cy - r * 0.92 * Math.cos(rot), bottom: cy + r * 0.98 * Math.cos(rot), halfW: r };
+  }
+  // v59 — 캐릭터 정수리(그려진 그림 잉크의 맨 위)가 지금 프레임에 놓이는 화면 y
+  function petHeadTopY(p){
+    var ink = duelHeroInk(charDef());                       // evoBodyBox로 잰 실제 그림 잉크 높이(px)
+    return blockTopY(p.k) + sinkAtLevel(p.k) - (p.arc || 0) - ink.h;
   }
   function giftY(){
     var g = S.gift;
@@ -17798,9 +17843,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var FESTIVAL_TIME      = 18;     // 황금 축제 길이(15~20초 사이)
   var FESTIVAL_GOLD_BLOCKS = 3;    // 축제 뒤 이어지는 금빛 블록 보너스 개수
   var GIFT_BOX_SCALE   = 0.66;     // 큰 박스는 예전 크기의 0.66배
-  var GIFT_JELLY_SCALE = 0.74;     // 사탕 그림 높이 = 블록 높이의 0.74배(그림 속 몸통 지름도 같은 값 ≈ 0.75블록)
+  var GIFT_JELLY_SCALE = 0.63;     // v59 — 보석 크기를 조금 줄임 0.74→0.63(-15%). 보석 그림 높이 = 블록 높이의 0.63배
   var GIFT_TOL_BOX     = 0.075;    // 획득 판정 반경(화면 폭 대비) — 스프라이트보다 살짝만 너그럽게
-  var GIFT_TOL_JELLY   = 0.090;    // 사탕 몸통 반지름(화면 폭 대비) — 포장지 끝까지 잡지 않는다
+  var GIFT_TOL_JELLY   = 0.077;    // v59 — 작아진 보석에 맞춘 좌우 반폭(0.090→0.077). 보석 반폭 0.041 + 머리 반폭 ≈ 0.036
   var OLD_GIFT_UNLOCK  = 10;       // 예전 판본의 해금 조건(전체 선물 10개) — 옮겨 오는 데만 쓴다
   var jellyTotal = 0;              // 지금 별명이 모은 작은 사탕 수
   var boxTotal   = 0;              // 지금 별명이 모은 큰 선물 상자 수
@@ -19431,17 +19476,31 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   }
 
+  // v59 — 다음 계단이 그려지는 위아래 흔들림(drawMover와 같은 식). 착지·충돌 판정도 이 값을 같이 읽는다
+  function moverHoverFor(m){
+    var ph = S.BH;
+    var hover = Math.sin(S.time * 2.6) * ph * 0.05;          // 살짝 떠 있는 느낌
+    if (!m) return hover;
+    var hzId = hazOn() ? S.haz.id : '';
+    if (hzId === 'wobble') hover += Math.sin(S.time * 4.4 + m.seed) * ph * 0.07 + Math.sin(S.time * 30 + m.seed) * ph * 0.022 * (S.haz.wP || 0);
+    if (hzId === 'vortex') hover += Math.sin(S.time * 2.1 + m.seed) * ph * 0.11;   // 소용돌이 — 위아래로 크게 출렁
+    if (hzId === 'quake' && S.haz.qAmp > 0) hover += Math.sin(S.time * 34) * ph * 0.035 * S.haz.qAmp;
+    return hover;
+  }
+  // v59 — 발끝이 '그려진' 다음 계단 윗면에 닿는 arc 높이(지금 서 있는 계단 윗면 기준)
+  //   drawMover의 y = blockTopY(level+1) + sinkAtLevel(level+1) - hover 이므로
+  //   feetY(= blockTopY(level)+sinkAtLevel(level)-arc) <= y 가 되는 arc
+  function moverTouchArc(m){
+    return S.BH + (sinkAtLevel(S.level) - sinkAtLevel(S.level + 1)) + moverHoverFor(m);
+  }
   function drawMover(th){
     var m = S.mover;
     if (!m) return;
     var dark = !!th.stars;
     var ph = S.BH;
     var bh = ph - Math.max(3, ph * 0.14);   // 허공에 뜬 계단 한 칸
-    var hover = Math.sin(S.time * 2.6) * ph * 0.05;          // 살짝 떠 있는 느낌
+    var hover = moverHoverFor(m);                            // v59 — 착지 판정과 같은 식(moverHoverFor)을 같이 쓴다
     var hzId = hazOn() ? S.haz.id : '';
-    if (hzId === 'wobble') hover += Math.sin(S.time * 4.4 + m.seed) * ph * 0.07 + Math.sin(S.time * 30 + m.seed) * ph * 0.022 * (S.haz.wP || 0);
-    if (hzId === 'vortex') hover += Math.sin(S.time * 2.1 + m.seed) * ph * 0.11;   // 소용돌이 — 위아래로 크게 출렁
-    if (hzId === 'quake' && S.haz.qAmp > 0) hover += Math.sin(S.time * 34) * ph * 0.035 * S.haz.qAmp;
     var y = blockTopY(S.level + 1) + sinkAtLevel(S.level + 1) - hover;
     var px = sx(m.x), pw = m.w * S.W;
     var cx = px + pw / 2;

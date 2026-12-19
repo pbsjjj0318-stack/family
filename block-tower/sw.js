@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v58';   // 2026-12-19 v58 — 예주 이름 예외 해제: 닉네임과 상관없이 일반과 동일한 해금 조건 적용
+var CACHE = 'block-tower-v59';   // 2026-12-19 v59 — 선물 랜덤 위치 · 보석 크기/픽업 타이밍 · 착지·코인 판정 일치
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -1434,13 +1434,17 @@
   }
   .dh-hp{font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
   .dh-bar{
-    height:9px;border-radius:999px;background:rgba(90,70,120,.24);overflow:hidden;
+    position:relative;height:9px;border-radius:999px;background:rgba(90,70,120,.24);overflow:hidden;
     box-shadow:inset 0 1px 2px rgba(0,0,0,.18);
   }
-  .dh-r .dh-bar{display:flex;justify-content:flex-end}
-  .dh-bar i{display:block;height:100%;width:100%;border-radius:999px;
-    background:linear-gradient(90deg,#7ee0a0,#2f9d6a);transition:width .16s ease}
-  .dh-r .dh-bar i{background:linear-gradient(270deg,#ffb3c7,#e8446a)}
+  .dh-bar i{display:block;position:relative;z-index:2;height:100%;width:100%;border-radius:999px;
+    background:linear-gradient(90deg,#7ee0a0,#2f9d6a);transition:width .28s ease}
+  /* v70 — 맞은 만큼 하얗게 남았다가 실제 감소 비율만큼 따라 줄어드는 잔상 */
+  .dh-bar .dh-ghost{position:absolute;z-index:1;left:0;top:0;height:100%;width:100%;border-radius:999px;
+    background:rgba(255,120,140,.85);transition:width .75s ease .30s}
+  .dh-r .dh-bar .dh-ghost{left:auto;right:0}
+  .dh-bar.low i{background:linear-gradient(90deg,#ffb03a,#e8446a)}
+  .dh-r .dh-bar i{margin-left:auto;background:linear-gradient(270deg,#ffb3c7,#e8446a)}
   .dh-mid{flex:0 0 auto;text-align:center;padding:0 1px}
   .dh-mid b{font-family:Jua,Pretendard,sans-serif;font-size:16.5px;color:#8a5cd0;letter-spacing:.4px}
   .dh-mid span{display:block;font-size:11px;font-weight:800;color:var(--ink-soft);margin-top:-2px;white-space:nowrap}
@@ -3123,12 +3127,12 @@
     <div class="dh-row">
       <div class="dh-side">
         <div class="dh-top"><span class="dh-name" id="dh-me-name">찐빵</span><span class="dh-hp" id="dh-me-hp">HP 500/500</span></div>
-        <div class="dh-bar"><i id="dh-me-fill" style="width:100%"></i></div>
+        <div class="dh-bar" id="dh-me-bar"><span class="dh-ghost" id="dh-me-ghost" style="width:100%"></span><i id="dh-me-fill" style="width:100%"></i></div>
       </div>
       <div class="dh-mid"><b>VS</b><span id="dh-lv">레벨 1</span></div>
       <div class="dh-side dh-r">
         <div class="dh-top"><span class="dh-hp" id="dh-foe-hp">HP 600/600</span><span class="dh-name" id="dh-foe-name">말랑 슬라임</span></div>
-        <div class="dh-bar"><i id="dh-foe-fill" style="width:100%"></i></div>
+        <div class="dh-bar" id="dh-foe-bar"><span class="dh-ghost" id="dh-foe-ghost" style="width:100%"></span><i id="dh-foe-fill" style="width:100%"></i></div>
       </div>
     </div>
     <div class="dh-combo" id="dh-combo" hidden>연속 x2</div>
@@ -6743,8 +6747,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      ========================================================================= */
 
   var DUEL_PHP   = 500;      // v23 — 본 캐릭터 체력(1칸=100). 보스 HP와 같은 단위로 표기한다
-  var DUEL_HIT   = 100;      // 일반 공격에 잃는 체력(1칸)
-  var DUEL_HEAVY = 200;      // 강공격에 잃는 체력(2칸)
+  var DUEL_HIT   = 50;       // v70 — 일반 공격에 잃는 체력(최대 HP 500의 10%)
+  var DUEL_HEAVY = 100;      // v70 — 강공격에 잃는 체력(최대 HP 500의 20%)
   var DUEL_HEAL  = 100;      // 회복 하트로 채우는 체력(1칸)
   var ARENA_W    = 1.06;     // 결투 무대(마지막 계단) 너비 — 화면 폭 대비
   var DUEL_TAP   = 0.28;     // 공격 사이 간격
@@ -7104,14 +7108,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       CINE.foeHit(false);
       goldShieldBurst(p.cx + S.BH * 0.24, p.gy - S.BH * 1.05);   // v22 — 태양 방패 발동 연출
     } else {
-      // v23 — 강공격: 2레벨 이상은 절반(55%) 아래부터, 6레벨 이상은 70% 아래부터 HP -200
+      // 강공격: 2레벨 이상은 절반(55%) 아래부터, 6레벨 이상은 70% 아래부터 HP -100(20%)
       var rageAt = (B.lv >= 6) ? 0.70 : (B.lv >= 2 ? 0.55 : 0);
       var monDmg = (rageAt > 0 && B.hp <= B.hpMax * rageAt) ? DUEL_HEAVY : DUEL_HIT;
       B.php = Math.max(0, B.php - monDmg);
       B.tookDamage = true;                          // v57 — 무피해 결투 승리 조건
       B.hurtFlash = 0.55;
       duelFx({ kind:'impact', x: p.cx, y: p.gy - S.BH * 1.05, max: 0.4, color: '#ff8fa3' });
-      addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, monDmg > DUEL_HIT ? '강공격! HP -' + DUEL_HEAVY : '앗! HP -' + DUEL_HIT, '#e8446a');
+      addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, (monDmg > DUEL_HIT ? '강공격! HP -' : '앗! HP -') + monDmg + ' (' + Math.round(monDmg / B.phpMax * 100) + '%)', '#e8446a');
       burst(p.cx, p.gy - S.BH * 1.05, false, false);
       sfx('fail');
       haptic([30, 46, 40]);
@@ -7346,9 +7350,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var dhMeName    = document.getElementById('dh-me-name');
   var dhMeHp      = document.getElementById('dh-me-hp');
   var dhMeFill    = document.getElementById('dh-me-fill');
+  var dhMeGhost   = document.getElementById('dh-me-ghost');
+  var dhMeBar     = document.getElementById('dh-me-bar');
   var dhFoeName   = document.getElementById('dh-foe-name');
   var dhFoeHp     = document.getElementById('dh-foe-hp');
   var dhFoeFill   = document.getElementById('dh-foe-fill');
+  var dhFoeGhost  = document.getElementById('dh-foe-ghost');
   var dhLv        = document.getElementById('dh-lv');
   var dhCombo     = document.getElementById('dh-combo');
   var duelAtkEl   = document.getElementById('duel-atk');
@@ -7397,8 +7404,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                                      ((B.grow && B.phase !== 'win') ? ' <span class="dh-stars">' + B.grow.stars + '</span>' : '');
     var pf = Math.max(0, Math.min(1, B.php / B.phpMax));
     var mf = Math.max(0, Math.min(1, B.hp / B.hpMax));
+    // v70 — HP바는 실제 데미지 비율만큼만 줄고, 잔상이 그 구간을 보여 준 뒤 따라 줄어든다
     if (dhMeFill) dhMeFill.style.width = (pf * 100).toFixed(1) + '%';
     if (dhFoeFill) dhFoeFill.style.width = (mf * 100).toFixed(1) + '%';
+    if (dhMeGhost){
+      if (B._pfPrev != null && pf < B._pfPrev){ dhMeGhost.style.transition = 'none'; dhMeGhost.style.width = (B._pfPrev * 100).toFixed(1) + '%'; void dhMeGhost.offsetWidth; dhMeGhost.style.transition = ''; }
+      dhMeGhost.style.width = (pf * 100).toFixed(1) + '%';
+    }
+    if (dhFoeGhost){
+      if (B._mfPrev != null && mf < B._mfPrev){ dhFoeGhost.style.transition = 'none'; dhFoeGhost.style.width = (B._mfPrev * 100).toFixed(1) + '%'; void dhFoeGhost.offsetWidth; dhFoeGhost.style.transition = ''; }
+      dhFoeGhost.style.width = (mf * 100).toFixed(1) + '%';
+    }
+    B._pfPrev = pf; B._mfPrev = mf;
+    if (dhMeBar) dhMeBar.classList.toggle('low', pf <= 0.30);
     if (dhMeHp) dhMeHp.textContent = 'HP ' + Math.max(0, B.php) + '/' + B.phpMax;
     if (dhFoeHp) dhFoeHp.textContent = 'HP ' + Math.max(0, Math.ceil(B.hp)) + '/' + B.hpMax;
     if (dhCombo){

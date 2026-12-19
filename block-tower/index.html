@@ -1664,15 +1664,21 @@
   }
 
   /* ---------- ③ 신기록 축하 — 색종이·리본 ---------- */
-  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:30px;z-index:3}
+  /* v67 — 3D 색종이 폭죽: 원근(perspective) 안에서 앞뒤로 뒤집히며(rotateX/Y) 팔랑팔랑 떨어진다 */
+  .confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:30px;z-index:3;perspective:720px}
   .confetti i{
     position:absolute;top:-14px;width:9px;height:13px;border-radius:2px;opacity:0;
+    background:linear-gradient(135deg,rgba(255,255,255,.65),rgba(255,255,255,0) 45%,rgba(40,20,70,.22)),var(--c,#ffd35c);
+    box-shadow:0 3px 6px rgba(70,46,94,.20);
+    transform-style:preserve-3d;will-change:transform,opacity;
     animation:confFall 1.9s linear forwards;
   }
   @keyframes confFall{
-    0%{opacity:0;transform:translateY(-10px) rotate(0deg)}
-    12%{opacity:1}
-    100%{opacity:0;transform:translateY(560px) rotate(540deg)}
+    0%{opacity:0;transform:translate3d(0,-12px,var(--z,0px)) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(var(--sc,1))}
+    10%{opacity:1}
+    38%{transform:translate3d(var(--sway,18px),210px,var(--z,0px)) rotateX(calc(var(--rx,540deg)*.38)) rotateY(calc(var(--ry,360deg)*.38)) rotateZ(calc(var(--rz,220deg)*.38)) scale(var(--sc,1))}
+    72%{opacity:1;transform:translate3d(calc(var(--sway,18px)*-.6),400px,var(--z,0px)) rotateX(calc(var(--rx,540deg)*.72)) rotateY(calc(var(--ry,360deg)*.72)) rotateZ(calc(var(--rz,220deg)*.72)) scale(var(--sc,1))}
+    100%{opacity:0;transform:translate3d(calc(var(--sway,18px)*.4),560px,var(--z,0px)) rotateX(var(--rx,540deg)) rotateY(var(--ry,360deg)) rotateZ(var(--rz,220deg)) scale(var(--sc,1))}
   }
   .record-banner{
     position:relative;margin:8px 0 0;padding:9px 12px;border-radius:14px;
@@ -12989,9 +12995,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var a = (i / n) * Math.PI * 2 + Math.random() * 0.6;
       var sp = gold ? (90 + Math.random() * (extra ? 215 : 165)) : (55 + Math.random() * 105);
       var roll = Math.random();
-      // v65 — 색종이(입체)가 주인공, 별·하트는 몇 개만 섞는다
-      var type = (roll < (gold ? 0.66 : 0.58)) ? 'paper'
-               : (gold ? (roll < 0.85 ? 'star' : 'heart') : 'star');
+      // v67 — 3D 폭죽: 색종이 + 구체로 퍼지는 빛나는 불티(ember)가 주인공, 별·하트는 몇 개만
+      var type = (roll < (gold ? 0.46 : 0.42)) ? 'paper'
+               : (roll < (gold ? 0.88 : 0.86)) ? 'ember'
+               : (gold ? (roll < 0.95 ? 'star' : 'heart') : 'star');
       var color = gold ? palette[i % palette.length] : '#ffffff';
       var o = {
         type: type,
@@ -13013,6 +13020,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         o.max *= 1.18;                              // 종이는 공기저항으로 조금 더 오래 날린다
         o.alpha = 1;
         pushPaper(S.sparks, o, paperBits(extra ? 1 : 0, o.color));
+      } else if (type === 'ember'){
+        // 구체 표면 방향으로 고르게 퍼진다 — z(깊이) 속도가 원근 크기·밝기를 만든다
+        var uz = Math.random() * 2 - 1, ring = Math.sqrt(Math.max(0, 1 - uz * uz));
+        o.vx = Math.cos(a) * ring * sp;
+        o.vy = Math.sin(a) * ring * sp * 0.85 - (gold ? (extra ? 120 : 95) : 62);
+        o.vz = uz * sp; o.z = 0;
+        o.g = gold ? 330 : 460;
+        o.max = gold ? (0.85 + Math.random() * (extra ? 0.65 : 0.5)) : (0.5 + Math.random() * 0.35);
+        o.size = gold ? (2.0 + Math.random() * 1.7) : (1.6 + Math.random() * 1.3);
+        o.alpha = 1; o.ph = Math.random() * 6.28;
+        var rgb = hexRgb(o.color === '#ffffff' ? '#ffe9a8' : o.color);
+        o.rgb = rgb[0] + ',' + rgb[1] + ',' + rgb[2];
+        S.sparks.push(o);
       } else {
         S.sparks.push(o);
       }
@@ -13027,7 +13047,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           var aj = (j / 7) * Math.PI * 2 + Math.random() * 0.4;
           var spj = 70 + Math.random() * 150;
           var oj = {
-            type: (j % 4 === 0) ? 'heart' : ((j % 2 === 0) ? 'paper' : 'star'),
+            type: (j % 4 === 0) ? 'heart' : ((j % 2 === 0) ? 'paper' : 'ember'),
             x: sx0, y: sy0,
             vx: Math.cos(aj) * spj,
             vy: Math.sin(aj) * spj * 0.85 - 95,
@@ -13041,6 +13061,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             color: palette[(j + si * 2) % palette.length]
           };
           if (oj.type === 'paper'){ oj.g = 300; oj.max *= 1.15; oj.alpha = 1; pushPaper(S.sparks, oj, paperBits(1, oj.color)); }
+          else if (oj.type === 'ember'){
+            var uj = Math.random() * 2 - 1, rj = Math.sqrt(Math.max(0, 1 - uj * uj));
+            oj.vx = Math.cos(aj) * rj * spj; oj.vy = Math.sin(aj) * rj * spj * 0.85 - 78;
+            oj.vz = uj * spj; oj.z = 0; oj.g = 330; oj.alpha = 1; oj.ph = Math.random() * 6.28;
+            oj.size = 1.9 + Math.random() * 1.5;
+            var rgbj = hexRgb(oj.color); oj.rgb = rgbj[0] + ',' + rgbj[1] + ',' + rgbj[2];
+            S.sparks.push(oj);
+          }
           else S.sparks.push(oj);
         }
       }
@@ -14099,6 +14127,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       s.x += s.vx * dt;
       s.y += s.vy * dt;
       s.vx *= (1 - 1.6 * dt);
+      if (s.type === 'ember'){
+        // v67 — 깊이 이동 + 공기저항: 멀어지면 작아지고, 가까워지면 커진다(원근은 그리기에서)
+        s.z = (s.z || 0) + (s.vz || 0) * dt;
+        s.vz = (s.vz || 0) * (1 - 1.7 * dt);
+        s.vy *= (1 - 0.85 * dt);                    // 중력으로 떨어지되 항력으로 부드럽게
+      }
       if (s.vrot) s.rot += s.vrot * dt;
       if (s.type === 'paper'){
         // v65 — 3D 색종이: 앞뒤로 뒤집히며(flip), 살짝 기울고(tilt), 공기저항으로 팔랑팔랑 흔들리며 천천히 떨어진다
@@ -22897,6 +22931,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* 내려놓은 맨 윗블록 위에서 콩콩 뛰는 동물 친구 */
   function drawSparks(){
+    // v67 — 먼 입자부터 그려 가까운 입자가 위에 오게(깊이감). 종이 depth(가까움 +)를 z로 환산
+    if (S.sparks.length > 1) S.sparks.sort(function(p1, p2){
+      var z1 = p1.type === 'paper' ? -(p1.depth || 0) * 90 : (p1.z || 0);
+      var z2 = p2.type === 'paper' ? -(p2.depth || 0) * 90 : (p2.z || 0);
+      return z2 - z1;
+    });
     for (var i = 0; i < S.sparks.length; i++){
       var s = S.sparks[i];
       var k = 1 - s.life / s.max;
@@ -23028,6 +23068,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.strokeStyle = 'rgba(64,40,86,.46)';
         roundRect(ctx, -pw / 2, -ph / 2, pw, ph, rad);
         ctx.stroke();
+      } else if (s.type === 'ember'){
+        // v67 — 3D 폭죽 불티: 원근 크기·밝기 + 진행 방향 잔상 꼬리 + 반짝임 + 부드러운 소멸
+        var persp = Math.max(0.45, Math.min(1.7, 280 / (280 + (s.z || 0))));
+        var fade = k * k * (3 - 2 * k);
+        var tw = 0.78 + 0.22 * Math.sin(s.life * 26 + (s.ph || 0));
+        var er = Math.max(0.7, s.size * persp * (0.45 + 0.55 * fade));
+        ctx.globalAlpha = Math.max(0, Math.min(1, fade * tw * Math.min(1.25, persp))) * aMul;
+        ctx.lineCap = 'round';
+        var tx = -s.vx * 0.05 * persp, ty = -s.vy * 0.05 * persp;
+        ctx.strokeStyle = 'rgba(' + (s.rgb || '255,233,168') + ',0.34)';
+        ctx.lineWidth = er * 2.1;
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(0, 0); ctx.stroke();
+        ctx.strokeStyle = 'rgba(' + (s.rgb || '255,233,168') + ',0.85)';
+        ctx.lineWidth = er * 0.95;
+        ctx.beginPath(); ctx.moveTo(tx * 0.72, ty * 0.72); ctx.lineTo(0, 0); ctx.stroke();
+        ctx.fillStyle = 'rgba(' + (s.rgb || '255,233,168') + ',0.30)';
+        ctx.beginPath(); ctx.arc(0, 0, er * 2.3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.95)';
+        ctx.beginPath(); ctx.arc(0, 0, er * 0.62, 0, Math.PI * 2); ctx.fill();
       } else if (s.type === 'dust'){
         ctx.fillStyle = 'rgba(255,255,255,' + (0.55 * k).toFixed(3) + ')';
         ctx.beginPath();
@@ -24535,7 +24594,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (var i = 0; i < 28; i++){
       var s = document.createElement('i');
       s.style.left = (Math.random() * 94).toFixed(1) + '%';
-      s.style.background = colors[i % colors.length];
+      // v67 — 조각마다 깊이·뒤집힘·흔들림·크기를 달리해 입체로 떨어진다
+      var dep = Math.random() * 2 - 1;
+      s.style.setProperty('--c', colors[i % colors.length]);
+      s.style.setProperty('--z', (dep * 130).toFixed(0) + 'px');
+      s.style.setProperty('--sc', (1 + dep * 0.30).toFixed(2));
+      s.style.setProperty('--sway', ((Math.random() * 2 - 1) * 34).toFixed(0) + 'px');
+      s.style.setProperty('--rx', ((Math.random() < 0.5 ? -1 : 1) * (420 + Math.random() * 540)).toFixed(0) + 'deg');
+      s.style.setProperty('--ry', ((Math.random() < 0.5 ? -1 : 1) * (300 + Math.random() * 540)).toFixed(0) + 'deg');
+      s.style.setProperty('--rz', ((Math.random() * 2 - 1) * 320).toFixed(0) + 'deg');
       s.style.animationDelay = (Math.random() * 0.55).toFixed(2) + 's';
       s.style.animationDuration = (1.5 + Math.random() * 0.9).toFixed(2) + 's';
       if (i % 4 === 0){ s.style.width = '8px'; s.style.height = '8px'; s.style.borderRadius = '50%'; }
@@ -26309,7 +26376,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           f.list = [];
           for (var n = 0; n < f.n; n++){
             var a = rr(0, Math.PI * 2), sp = rr(0.3, 1) * f.sp;
-            f.list.push({ x:f.x, y:f.y, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp * 0.75 - 50, life:rr(0.5, 1) });
+            var uz2 = rr(-1, 1), rg2 = Math.sqrt(Math.max(0, 1 - uz2 * uz2));
+            f.list.push({ x:f.x, y:f.y, vx:Math.cos(a) * rg2 * sp, vy:Math.sin(a) * rg2 * sp * 0.75 - 50,
+                          vz:uz2 * sp, life:rr(0.5, 1), ph:rr(0, 6.28) });
           }
         }
         if (f.t >= f.dur) fx.splice(i, 1);
@@ -26419,9 +26488,23 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           for (var j = 0; j < f.list.length; j++){
             var sp = f.list[j], lt = p / sp.life;
             if (lt > 1) continue;
-            var px = sp.x + sp.vx * f.t, py = sp.y + sp.vy * f.t + 300 * f.t * f.t;
-            g.fillStyle = rgba(f.color, (1 - lt) * 0.95);
-            g.beginPath(); g.arc(px, py, 2.2 * (1 - lt) + 0.7, 0, Math.PI * 2); g.fill();
+            // v67 — 원근(멀면 작고 흐리게, 가까우면 크고 밝게) + 잔상 꼬리 + 반짝임
+            var persp2 = Math.max(0.45, Math.min(1.7, 300 / (300 + (sp.vz || 0) * f.t)));
+            var rx0 = sp.x + sp.vx * f.t, ry0 = sp.y + sp.vy * f.t + 300 * f.t * f.t;
+            var px = f.x + (rx0 - f.x) * persp2, py = f.y + (ry0 - f.y) * persp2;
+            var tw2 = 0.78 + 0.22 * Math.sin(f.t * 26 + (sp.ph || 0));
+            var al2 = (1 - lt) * (1 - lt) * tw2 * Math.min(1.2, persp2);
+            var sr2 = (2.2 * (1 - lt) + 0.7) * persp2;
+            g.lineCap = 'round';
+            g.strokeStyle = rgba(f.color, al2 * 0.55);
+            g.lineWidth = sr2 * 1.5;
+            g.beginPath();
+            g.moveTo(px - sp.vx * 0.045 * persp2, py - (sp.vy + 600 * f.t) * 0.045 * persp2);
+            g.lineTo(px, py); g.stroke();
+            g.fillStyle = rgba(f.color, Math.min(1, al2));
+            g.beginPath(); g.arc(px, py, sr2, 0, Math.PI * 2); g.fill();
+            g.fillStyle = 'rgba(255,255,255,' + Math.min(1, al2 * 0.9) + ')';
+            g.beginPath(); g.arc(px, py, sr2 * 0.45, 0, Math.PI * 2); g.fill();
           }
           g.restore();
         } else if (f.k === 'bolt'){

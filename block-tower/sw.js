@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v66';   // 2026-12-19 v66 — 판정 메시지(완벽!/굿!/미스!) 둥근 알약 모양·부드럽게 떠오르는 애니메이션으로 교체
+var CACHE = 'block-tower-v67';   // 2026-12-19 v67 — 폭죽 3D풍: 구체로 퍼지는 불티(원근·잔상·반짝임·중력·항력) + 색종이 원근 뒤집힘 + 결투 스파크 원근
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

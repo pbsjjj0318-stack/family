@@ -6355,6 +6355,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     loadGifts();
     loadBest();               // v78 — 최고 기록부터 그 별명 것으로(이전 별명 최고가 새 별명 해금에 섞이지 않게)
     coinLoad();               // v78 — 코인 지갑·누적도 그 별명 것으로(처음 쓰는 별명은 0부터)
+    uxLoad();                 // v79 — 스킨·스킬·조각·결투 승리 수도 그 별명 것으로(처음 쓰는 별명은 처음부터)
+    uxHudSync(); uxSeasonRefresh();
     loadSecretProgress();     // 별명이 바뀌면 그 별명의 비밀 친구 진행도로
     loadChar();               // v78 — 고른 캐릭터도 그 별명 것으로
     showWho();
@@ -25225,6 +25227,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      저장은 이 브라우저의 localStorage 한 곳(blockTower.ux)에 모은다.
      ============================================================================ */
   var UX_KEY = KEY_PREFIX + 'ux';
+  var UX_OWNER_KEY = KEY_PREFIX + 'uxOwner';   // v79 — 예전 공용 스킨·스킬 기록을 처음 물려받은 별명 표시
+  function uxNameSuffix(){ return playerName ? encodeURIComponent(playerName) : '_default'; }
+  function uxKey(){ return UX_KEY + '.' + uxNameSuffix(); }   // v79 — 스킨·스킬·조각·결투 승리 수는 별명별로 따로 둔다
   var uxP = { v:1, wins:0, shards:0, skin:'basic', owned:{ basic:1 }, skills:{}, intro:0, weekly:{}, hazSeen:0 };
 
   /* ---------- ① 속성 5종 — 얼음 → 불 → 대지 → 번개 → 어둠 → 얼음 (서로 물고 무는 고리) ---------- */
@@ -25365,8 +25370,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* =========================== 저장 =========================== */
   function uxLoad(){
+    // v79 — 별명이 바뀌면 이전 별명 기록을 메모리에서 비우고 그 별명 기록만 읽는다(새 별명은 처음부터).
+    // 예전 공용 기록(blockTower.ux)은 처음 이 판본을 연 별명이 한 번만 물려받는다(코인 분리 방식과 동일).
+    uxP = { v:1, wins:0, shards:0, skin:'basic', owned:{ basic:1 }, skills:{}, intro:0, weekly:{}, hazSeen:0 };
     var o = null;
-    try { o = JSON.parse(localStorage.getItem(UX_KEY) || 'null'); } catch(e){ o = null; }
+    try {
+      if (playerName && localStorage.getItem(uxKey()) == null && localStorage.getItem(UX_OWNER_KEY) == null
+          && localStorage.getItem(UX_KEY) != null){
+        localStorage.setItem(uxKey(), localStorage.getItem(UX_KEY));
+        localStorage.setItem(UX_OWNER_KEY, uxNameSuffix());
+      }
+      if (playerName && localStorage.getItem(uxKey()) != null && localStorage.getItem(UX_OWNER_KEY) == null)
+        localStorage.setItem(UX_OWNER_KEY, uxNameSuffix());
+      o = JSON.parse(localStorage.getItem(uxKey()) || localStorage.getItem(UX_KEY) || 'null');
+      // 별명이 아직 없으면(손님) 공용 기록을 보여 주되 물려받음 표시는 남기지 않는다 — 처음 정한 별명이 물려받는다
+      if (playerName && localStorage.getItem(uxKey()) == null) o = null;   // 새 별명은 공용 기록을 따라가지 않는다
+    } catch(e){ o = null; }
     if (!o || typeof o !== 'object') return;
     uxP.wins = Math.max(0, parseInt(o.wins, 10) || 0);
     uxP.shards = Math.max(0, parseInt(o.shards, 10) || 0);
@@ -25384,7 +25403,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     uxP.hazSeen = o.hazSeen ? 1 : 0;
     uxP.weekly = (o.weekly && typeof o.weekly === 'object') ? o.weekly : {};
   }
-  function uxSave(){ try { localStorage.setItem(UX_KEY, JSON.stringify(uxP)); } catch(e){} }
+  function uxSave(){
+    try {
+      localStorage.setItem(uxKey(), JSON.stringify(uxP));
+      localStorage.setItem(UX_KEY, JSON.stringify(uxP));   // 예전 공용 키는 지금 별명 값으로 맞춰 둔다(백업·호환용)
+      if (playerName && localStorage.getItem(UX_OWNER_KEY) == null) localStorage.setItem(UX_OWNER_KEY, uxNameSuffix());
+    } catch(e){}
+  }
   function uxShardAdd(n){ uxP.shards = Math.max(0, uxP.shards + (n | 0)); uxSave(); uxHudSync(); }
 
   /* =========================== HUD·시작 화면 표시 =========================== */

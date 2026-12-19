@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v61';   // 2026-12-19 v59 — 선물 랜덤 위치 · 보석 크기/픽업 타이밍 · 착지·코인 판정 일치
+var CACHE = 'block-tower-v62';   // 2026-12-19 v59 — 선물 랜덤 위치 · 보석 크기/픽업 타이밍 · 착지·코인 판정 일치
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

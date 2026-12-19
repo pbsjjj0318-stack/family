@@ -2635,22 +2635,27 @@
     #panel-start .dock-fold[open]>summary{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.16);color:#f4effc}
   }
 
-  /* ===== v75 별명 — 메인엔 작은 버튼만, 누르면 별도 창으로 ===== */
-  #panel-start #fold-who[open]{order:0;flex:1 1 0;margin:0;padding:0;border-top:0}
-  #panel-start #fold-who[open]>summary{
-    display:flex;flex-direction:column;width:auto;min-height:46px;margin:0;padding:6px 2px 5px;
-    border-radius:20px;gap:2px;background:rgba(140,120,165,.12);box-shadow:none;color:var(--ink-soft);
+  /* ===== v76 별명 — 캐릭터 변경 아래 작은 버튼, 누르면 별도 창으로 ===== */
+  #panel-start .who-mini-fold{margin:8px 0 0;text-align:center}
+  #panel-start .who-mini-btn{
+    display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:32px;
+    padding:5px 14px;border-radius:999px;cursor:pointer;list-style:none;
+    font-family:Pretendard,system-ui,sans-serif;font-size:14px;font-weight:700;color:var(--ink-soft);
+    background:rgba(255,255,255,.66);box-shadow:inset 0 0 0 1.2px rgba(140,120,165,.22);
   }
-  #panel-start #fold-who[open]>summary::after{content:'';margin:0}
+  #panel-start .who-mini-btn::-webkit-details-marker{display:none}
+  #panel-start .who-mini-btn b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #panel-start .who-mini-btn span{font-size:12.5px;opacity:.75;white-space:nowrap}
   #panel-start #fold-who .dock-panel{
     position:fixed;left:50%;bottom:calc(18px + var(--safe-b));transform:translateX(-50%);
-    width:min(360px,92vw);z-index:60;padding:18px 16px 14px;border-radius:24px;
+    width:min(360px,92vw);z-index:60;padding:18px 16px 14px;border-radius:24px;text-align:left;
     background:rgba(255,252,255,.97);
     box-shadow:0 0 0 100vmax rgba(60,45,90,.38),0 18px 44px rgba(60,45,90,.35);
   }
+  #panel-start #fold-who:not([open])>.dock-panel{display:none}
   #panel-start #fold-who .who-line{font-size:15.5px}
-  #who-dock-label{max-width:100%;overflow:hidden;text-overflow:ellipsis}
   @media (prefers-color-scheme: dark){
+    #panel-start .who-mini-btn{background:rgba(255,255,255,.10)}
     #panel-start #fold-who .dock-panel{background:rgba(38,32,54,.97)}
   }
 
@@ -2826,6 +2831,24 @@
           <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" role="button" tabindex="0" aria-label="함께 뛰는 친구 쓰다듬기"></canvas>
           <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
           <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 변경 <em>›</em></button>
+          <details class="who-mini-fold" id="fold-who">
+            <summary class="who-mini-btn" aria-label="별명 정하기">🙂 <b id="who-dock-label">별명</b> <span>바꾸기</span></summary>
+            <div class="dock-panel">
+  <div class="who" id="who">
+            <form class="who-form" id="who-form" autocomplete="off">
+              <input id="who-input" class="who-input" type="text" maxlength="12" placeholder="내 별명" aria-label="내 별명" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+              <button class="who-go" id="who-go" type="submit">정하기</button>
+            </form>
+            <div class="who-set" id="who-set" hidden>
+              <span class="who-line">🙂 <b id="who-name"></b> 님으로 놀아요</span>
+              <button class="who-chg" id="who-change" type="button">바꾸기</button>
+            </div>
+            <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
+            <button class="who-guest" id="who-guest" type="button">🙂 손님으로 바로 시작 (순위표에 저장 안 함)</button>
+            <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
+          </div>
+            </div>
+          </details>
         </div>
       </div>
 
@@ -2845,24 +2868,6 @@
         <button id="btn-backup" class="dock-btn" type="button" aria-label="기기 이전"><i>📤</i><b>이전</b><s>내보내기</s></button>
         <button id="btn-live" class="dock-btn" type="button" aria-label="실시간 대결"><i>🤝</i><b>대결</b></button>
         <button id="btn-levels" class="dock-btn" type="button" aria-label="레벨 안내"><i>📊</i><b>레벨</b></button>
-        <details class="dock-fold" id="fold-who">
-          <summary class="dock-btn" aria-label="별명 정하기"><i>🙂</i><b id="who-dock-label">별명</b></summary>
-          <div class="dock-panel">
-<div class="who" id="who">
-          <form class="who-form" id="who-form" autocomplete="off">
-            <input id="who-input" class="who-input" type="text" maxlength="12" placeholder="내 별명" aria-label="내 별명" enterkeyhint="done" autocapitalize="off" spellcheck="false">
-            <button class="who-go" id="who-go" type="submit">정하기</button>
-          </form>
-          <div class="who-set" id="who-set" hidden>
-            <span class="who-line">🙂 <b id="who-name"></b> 님으로 놀아요</span>
-            <button class="who-chg" id="who-change" type="button">바꾸기</button>
-          </div>
-          <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
-          <button class="who-guest" id="who-guest" type="button">🙂 손님으로 바로 시작 (순위표에 저장 안 함)</button>
-          <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
-        </div>
-          </div>
-        </details>
         <details class="dock-fold" id="fold-rank">
           <summary class="dock-btn"><i>🏆</i><b>순위</b></summary>
           <div class="dock-panel">

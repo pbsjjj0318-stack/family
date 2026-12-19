@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v65';   // 2026-12-19 v65 — 메인 화면 단순화(제목·캐릭터·시작 + 아래 아이콘 바) · HUD 다이어트 · 상단 칩/예고 배너/방해 카드 글자 잘림 수정 · 3D 색종이 폭죽 · 3D 코인·보석
+var CACHE = 'block-tower-v66';   // 2026-12-19 v66 — 판정 메시지(완벽!/굿!/미스!) 둥근 알약 모양·부드럽게 떠오르는 애니메이션으로 교체
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

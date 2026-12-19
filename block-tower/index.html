@@ -1553,42 +1553,46 @@
   }
   @media (prefers-color-scheme: dark){ .goal-link{color:#c8adff} }
 
-  /* ---------- ② 판정 표시 — 완벽!/굿!/미스! ---------- */
+  /* ---------- ② 판정 표시 — 완벽!/굿!/미스! ----------
+     v66 — 딱딱하게 튀어 오르던 팝 대신, 둥근 말풍선 알약이
+     살짝 아래에서 부드럽게 떠올랐다가 위로 스르르 사라진다.
+     착지 지점(화면 가운데 아래쪽)은 가리지 않게 위쪽에 띄운다. */
   .judge{
-    position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.6);
-    z-index:6;pointer-events:none;opacity:0;
-    display:flex;flex-direction:column;align-items:center;gap:2px;
+    position:absolute;left:50%;top:31%;transform:translate(-50%,-50%);
+    z-index:6;pointer-events:none;opacity:0;will-change:transform,opacity;
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    padding:9px 20px 10px;border-radius:999px;max-width:calc(100% - 28px);box-sizing:border-box;white-space:nowrap;
+    background:rgba(255,252,255,.82);
+    box-shadow:0 10px 26px rgba(120,85,150,.18), inset 0 0 0 1.5px rgba(255,255,255,.9);
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
   }
   .judge .jd-t{
-    font-family:Jua,Pretendard,sans-serif;font-size:34px;line-height:1;letter-spacing:-1px;
-    color:#e8618b;text-shadow:0 3px 0 rgba(255,255,255,.9), 0 8px 20px rgba(220,90,140,.35);
+    font-family:Jua,Pretendard,sans-serif;font-size:30px;line-height:1.05;letter-spacing:-.5px;
+    color:#e8618b;
   }
   .judge .jd-sub{
-    font-size:14.5px;font-weight:800;letter-spacing:-.2px;color:#fff;
-    background:rgba(60,40,80,.55);border-radius:999px;padding:3px 9px 4px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:#7a5a96;line-height:1.15;
   }
-  .judge.on{animation:judgePop .62s cubic-bezier(.2,1.5,.4,1) both}
-  @keyframes judgePop{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.55)}
-    28%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
-    46%{transform:translate(-50%,-50%) scale(.98)}
-    70%{opacity:1;transform:translate(-50%,-56%) scale(1)}
-    100%{opacity:0;transform:translate(-50%,-72%) scale(1)}
+  .judge.on{animation:judgeFloat .9s cubic-bezier(.22,.61,.36,1) both}
+  @keyframes judgeFloat{
+    0%{opacity:0;transform:translate(-50%,calc(-50% + 12px)) scale(.94)}
+    22%{opacity:1;transform:translate(-50%,-50%) scale(1)}
+    68%{opacity:1;transform:translate(-50%,calc(-50% - 7px)) scale(1)}
+    100%{opacity:0;transform:translate(-50%,calc(-50% - 20px)) scale(.99)}
   }
   .judge.k-perfect .jd-t{color:#e8618b}
-  .judge.k-good .jd-t{font-size:27px;color:#3f9d8a;text-shadow:0 2px 0 rgba(255,255,255,.9), 0 6px 16px rgba(60,150,130,.3)}
-  .judge.k-miss .jd-t{font-size:31px;color:#e04b5c;text-shadow:0 2px 0 rgba(255,255,255,.85), 0 8px 18px rgba(200,60,80,.35)}
-  .judge.k-miss.on{animation:judgeShake .7s cubic-bezier(.2,1.2,.4,1) both}
-  @keyframes judgeShake{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.8) rotate(-4deg)}
-    18%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(2deg)}
-    30%{transform:translate(-52%,-50%) scale(1.05) rotate(-2deg)}
-    42%{transform:translate(-48%,-50%) scale(1.05) rotate(1.5deg)}
-    60%{opacity:1;transform:translate(-50%,-52%) scale(1) rotate(0)}
-    100%{opacity:0;transform:translate(-50%,-64%) scale(.98)}
+  .judge.k-good .jd-t{font-size:25px;color:#2f9d8a}
+  .judge.k-miss .jd-t{font-size:27px;color:#e04b5c}
+  .judge.k-miss.on{animation:judgeMiss .9s cubic-bezier(.22,.61,.36,1) both}
+  @keyframes judgeMiss{
+    0%{opacity:0;transform:translate(-50%,calc(-50% + 10px)) scale(.95) rotate(-1.5deg)}
+    24%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+    68%{opacity:1;transform:translate(-50%,calc(-50% - 6px)) scale(1)}
+    100%{opacity:0;transform:translate(-50%,calc(-50% - 18px)) scale(.99)}
   }
   @media (prefers-color-scheme: dark){
-    .judge .jd-t{text-shadow:0 3px 0 rgba(20,14,32,.6), 0 8px 20px rgba(0,0,0,.5)}
+    .judge{background:rgba(38,30,58,.78);box-shadow:0 10px 26px rgba(0,0,0,.35), inset 0 0 0 1.5px rgba(190,165,255,.22)}
+    .judge .jd-sub{color:#cdb8ee}
     .judge.k-good .jd-t{color:#8fe8d2}
     .judge.k-perfect .jd-t{color:#ffb3cd}
     .judge.k-miss .jd-t{color:#ff97a3}
@@ -1811,17 +1815,11 @@
      2026-12-15 v90 — 14종 종합 개편에서 새로 생긴 화면
      (10초 요약 · 성장 단추 · 주간 시즌 배너 · 방해 패턴 카드 · 스킨 상점 · 기기 이전)
      ============================================================================ */
-  /* ① 첫 판정은 크게 — 손맛 각인 */
-  .judge.big .jd-t{font-size:52px;letter-spacing:-2px}
-  .judge.big .jd-sub{font-size:15.5px;padding:4px 12px 5px}
-  .judge.big.on{animation:judgeBig .86s cubic-bezier(.2,1.5,.4,1) both}
-  @keyframes judgeBig{
-    0%{opacity:0;transform:translate(-50%,-50%) scale(.5) rotate(-6deg)}
-    22%{opacity:1;transform:translate(-50%,-50%) scale(1.28) rotate(3deg)}
-    40%{transform:translate(-50%,-50%) scale(.96) rotate(-1.5deg)}
-    62%{opacity:1;transform:translate(-50%,-54%) scale(1.06)}
-    100%{opacity:0;transform:translate(-50%,-74%) scale(1)}
-  }
+  /* ① 첫 판정은 조금 크게 — 그래도 부드럽게 떠오른다 */
+  .judge.big{padding:11px 24px 12px}
+  .judge.big .jd-t{font-size:38px;letter-spacing:-1px}
+  .judge.big .jd-sub{font-size:14.5px}
+  .judge.big.on{animation:judgeFloat 1.05s cubic-bezier(.22,.61,.36,1) both}
 
   /* ③ 시작 화면 — 성장(스킨·스킬·기기 이전) 단추 줄 */
   .ux-row{display:flex;gap:6px;margin:0 0 10px}
@@ -13971,7 +13969,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           var hbJ2 = thJ2.getBoundingClientRect().bottom - stJ2.getBoundingClientRect().top + 10;
           var rowsJ2 = (S.banners && S.banners.length) || 0;
           var halfJ2 = (elJudge.offsetHeight || 40) / 2 + 4;
-          var jTop2 = Math.max(S.H * 0.34, hbJ2 + rowsJ2 * 36 + 6 + halfJ2);
+          var jTop2 = Math.max(S.H * 0.31, hbJ2 + rowsJ2 * 36 + 6 + halfJ2);
           var jPx = Math.round(Math.min(jTop2, S.H - 120)) + 'px';
           if (elJudge.style.top !== jPx) elJudge.style.top = jPx;
         }
@@ -24451,14 +24449,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var hbJ = thJ.getBoundingClientRect().bottom - stJ.getBoundingClientRect().top + 10;
         var rowsJ = bannerMaxRows();
         var halfJ = (elJudge.offsetHeight || 40) / 2 + 4;
-        var jTop = Math.max(S.H * 0.34, hbJ + rowsJ * 36 + 6 + halfJ);
+        var jTop = Math.max(S.H * 0.31, hbJ + rowsJ * 36 + 6 + halfJ);
         elJudge.style.top = Math.round(Math.min(jTop, S.H - 120)) + 'px';
       }
     } catch (e){}
     void elJudge.offsetWidth;
     elJudge.classList.add('on');
     clearTimeout(judgeTimer);
-    judgeTimer = setTimeout(function(){ elJudge.classList.remove('on'); }, 700);
+    judgeTimer = setTimeout(function(){ elJudge.classList.remove('on'); }, big ? 1080 : 930);
   }
 
   /* ---------- ② 진동 — 소리를 켜 두었을 때만(조용한 모드에서는 손맛만) ---------- */

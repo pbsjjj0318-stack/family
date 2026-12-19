@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v57';   // 2026-12-19 v57 — 캐릭터 해금 조건 다양화(charEvo·charFloor·charDuel·unlockedCount · noReviveFloor·perfectDuel·closeDuelLose·goldFeverRun·fastFloor · loginDays·totalRuns·nightPlay·lobbyTap·quickFall) + 코인으로 바로 열기
+var CACHE = 'block-tower-v58';   // 2026-12-19 v58 — 예주 이름 예외 해제: 닉네임과 상관없이 일반과 동일한 해금 조건 적용
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

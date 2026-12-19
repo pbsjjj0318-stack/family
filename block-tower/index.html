@@ -19998,14 +19998,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        새 친구를 완성하면 이 배열에 id 한 줄만 추가하면 저장값과 상관없이 바로 열린다.
      · charLockInfo(C).reason : '' 열림 · 'ready' 아직 작업 중 · 'locked' 비밀 친구 해금 조건
        (출시 때 비밀 친구는 유료 구매로 여는 종류 — 지금은 결제 없이 사유만 나눠 둔다.)
-     · 예주 이름 예외는 isAllCharsOpen 한 곳에서만 판정한다.
+     · v58 — 이름 예외(옛 '예주' 이름 전체 해금)는 없앴다: isAllCharsOpen()은 늘 false라
+       이름과 상관없이 누구나 같은 charLockInfo(C) 판정을 받는다.
      ============================================================================== */
   var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster', 'cleanbot', 'cookbot', 'spacebot', 'carbot', 'medibot', 'elephant', 'lion', 'panda', 'giraffe', 'hippo', 'capybara', 'doctor', 'police', 'firefighter', 'postman', 'teacher'];
-  var BETA_OPEN_NAME = '예주';          // v25 — 이 이름(앞뒤 공백 무시)으로 놀 때는 모든 친구를 연다
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
-  function isAllCharsOpen(){
-    return normName(typeof playerName === 'string' ? playerName : '') === BETA_OPEN_NAME;
-  }
+  // v58 — 예주 이름 예외 해제: 이름과 상관없이 누구나 같은 잠금 판정을 받는다
+  function isAllCharsOpen(){ return false; }
   /* v40 — 특수 조건 활성화: 찐빵만 처음부터 열려 있고, 나머지 개편 친구는 각자 조건을 채워야 활성화된다.
      READY_CHARS(개편 완료)와 분리 — 조건 판정은 charCondOpen 한 곳. 비밀 친구 조건은 그대로. */
   /* v57 — 해금 조건 다양화(2·3·4번) + 코인 즉시 해금(5번).
@@ -23271,14 +23270,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      잠금은 READY_CHARS가 우선이다: 작업 완료되지 않은 친구는 해금 조건과 상관없이 못 고른다. */
   function charLockInfo(C){
     if (!C) return { locked:false, reason:'' };
-    if (isAllCharsOpen()) return { locked:false, reason:'' };     // 예주 이름 예외
     if (!charReady(C)) return { locked:true, reason:'ready' };
     if (C.secret && !secretOpen(C)) return { locked:true, reason:'locked' };
     if (!C.secret && CHAR_COND[C.id] && !charCondOpen(C)) return { locked:true, reason:'cond' };
     return { locked:false, reason:'' };
   }
   function charLocked(C){ return charLockInfo(C).locked; }
-  // 비밀 친구를 아직 못 열었나 — 이때만 카드를 실루엣('???')으로 숨긴다(예주 예외면 숨기지 않는다)
+  // 비밀 친구를 아직 못 열었나 — 이때만 카드를 실루엣('???')으로 숨긴다
   function charSecretHidden(C){ return !!C && !!C.secret && !secretOpen(C) && !isAllCharsOpen(); }
   // 잠긴 친구를 눌렀을 때 보여 주는 짧은 안내
   function charLockMsg(C){

@@ -23877,6 +23877,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (cbBar) cbBar.addEventListener('click', function(e){
       if (cbBtn && (e.target === cbBtn || cbBtn.contains(e.target))) return;   // 단추가 이미 처리
       if (cbCv && (e.target === cbCv || cbCv.contains(e.target))) return;      // v57 — 캐릭터를 쓰다듬은 것은 고르기 창을 열지 않는다
+      var wf = document.getElementById('fold-who');
+      if (wf && wf.contains(e.target)) return;   // v77 — 별명 버튼·입력·정하기는 캐릭터 고르기로 가로채지 않는다
       openPick(e);
     });
     if (!cpModal) return;
@@ -24708,6 +24710,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   });
 
   /* ---- 내 별명 ---- */
+  var foldWho = document.getElementById('fold-who');
+  if (foldWho){
+    // v77 — 별명 창 안 클릭이 캐릭터 줄(cbBar)로 번져 고르기 창이 열리던 문제 방지
+    foldWho.addEventListener('click', function(e){ e.stopPropagation(); });
+    foldWho.addEventListener('toggle', function(){
+      if (foldWho.open) showWho('edit');   // 열면 바로 입력 칸부터 — 바꾸기 단추를 또 누를 필요 없음
+    });
+  }
   if (whoForm) whoForm.addEventListener('submit', function(e){
     e.preventDefault();
     commitName(whoInput ? whoInput.value : '');

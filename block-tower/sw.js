@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v56';   // 2026-12-19 v56 — 막대사탕을 💎 반짝이는 보석으로(그림·표기), 메인 '바꾸기 ›'→'캐릭터 변경 ›', 메인 외 전체(팝업·HUD·모달) 글씨 크기 한 단계 확대
+var CACHE = 'block-tower-v57';   // 2026-12-19 v57 — 캐릭터 해금 조건 다양화(charEvo·charFloor·charDuel·unlockedCount · noReviveFloor·perfectDuel·closeDuelLose·goldFeverRun·fastFloor · loginDays·totalRuns·nightPlay·lobbyTap·quickFall) + 코인으로 바로 열기
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -399,6 +399,30 @@
   }
   .char-toast[hidden]{display:none}
   @keyframes charToastIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+  /* ===== v57 — 로비 캐릭터 톡톡 쓰다듬기 · 코인으로 바로 열기 단추 ===== */
+  .cb-cv{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .cb-cv.tap-pop{animation:cbTapPop .44s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes cbTapPop{0%{transform:scale(1) rotate(0)}25%{transform:scale(.9) rotate(-5deg)}60%{transform:scale(1.09) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+  .cb-tap-fx{position:fixed;z-index:85;pointer-events:none;font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:20px;line-height:1;color:#e05585;
+    text-shadow:0 2px 5px rgba(255,255,255,.9);transform:translate(-50%,-50%);animation:cbTapFx .72s ease-out forwards;white-space:nowrap}
+  @keyframes cbTapFx{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}22%{opacity:1;transform:translate(-50%,-78%) scale(1.14)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+  .coin-buy-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:8px 12px;border:0;border-radius:13px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:15.5px;letter-spacing:-.2px;color:#6b4410;white-space:nowrap;
+    background:linear-gradient(180deg,#ffe79a,#ffc94d);box-shadow:0 3px 0 #d39a24, 0 5px 12px rgba(180,120,20,.26), inset 0 0 0 1.2px rgba(255,255,255,.55);
+  }
+  .coin-buy-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d39a24, 0 3px 8px rgba(180,120,20,.22)}
+  .coin-buy-btn[disabled]{filter:saturate(.45);opacity:.72;cursor:default}
+  .cp-buy{flex:0 0 auto;display:flex;align-items:center;gap:8px;margin-top:8px;padding:8px 10px;border-radius:15px;
+    background:rgba(255,214,120,.28);box-shadow:inset 0 0 0 1.2px rgba(224,165,46,.34)}
+  .cp-buy[hidden]{display:none}
+  .cp-buy .cp-buy-tx{flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;line-height:1.3;color:#6b4c12;letter-spacing:-.2px;word-break:keep-all}
+  .cp-buy .cp-buy-tx b{color:#8a5b10}
+  .cp-buy .cp-buy-tx i{font-style:normal;color:#9a7420;font-weight:800}
+  .cp-buy .cp-buy-tx em{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:#a07c2c;margin-top:1px}
+  .cp-buy .coin-buy-btn{flex:0 0 auto;font-size:14px;padding:8px 10px;min-height:38px}
+  .cs-block.cs-lock .coin-buy-btn{margin-top:7px;width:100%}
+  .cs-block.cs-lock .coin-buy-note{font-size:12.5px;font-weight:700;color:#96701f;margin-top:4px}
 
   /* ---------- 일시정지 ---------- */
   .pause-modal{
@@ -2613,7 +2637,7 @@
       <!-- 2) 가운데 — 지금 함께 뛰는 친구가 화면의 주인공 -->
       <div class="st-hero">
         <div class="char-bar" id="char-bar" role="group" aria-label="함께 뛸 친구">
-          <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" aria-hidden="true"></canvas>
+          <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" role="button" tabindex="0" aria-label="함께 뛰는 친구 쓰다듬기"></canvas>
           <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
           <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 변경 <em>›</em></button>
         </div>
@@ -3063,6 +3087,7 @@
         <p class="char-cap" id="char-cap"></p>
         <p class="char-lock" id="char-lock-tip" hidden>🔒 큰 선물 5개를 모으면 천사 여신이 열려요</p>
       </div>
+      <div class="cp-buy" id="cp-buy" hidden></div>
       <div class="cp-btns">
         <button class="btn btn-primary" id="cp-pick" type="button">이 친구로 정하고 닫기</button>
         <button class="btn btn-ghost" id="cp-detail" type="button">📊 자세히</button>
@@ -3251,6 +3276,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var cpPick     = document.getElementById('cp-pick');
   var cpDetail   = document.getElementById('cp-detail');
   var cpLead     = document.getElementById('cp-lead');
+  var cpBuy      = document.getElementById('cp-buy');
   var whoForm    = document.getElementById('who-form');
   var whoSet     = document.getElementById('who-set');
   var whoInput   = document.getElementById('who-input');
@@ -6450,6 +6476,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function coinHitRescue(m){
     if (coinTotal < COIN_REVIVE_PRICE) return false;
     coinTotal -= COIN_REVIVE_PRICE; coinSave();
+    S.runRevives = (S.runRevives || 0) + 1;
     pushPiece(m.x, m.w, S.level + 1, m.dir, m.kind, m.seed, m.shape);
     S.mover = null;
     pet.grace = 1.15; pet.squash = 1; pet.ring = 1;
@@ -6653,7 +6680,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       monHurt: 0, monLunge: 0, kd: 0, hurtFlash: 0,
       tele: null, blockT: 0, counter: 0, guard: 0,
       monAtkT: 2.0, winT: -1, loseT: -1, loseShown: false,
-      arena: A, fx: [], revived: 0,
+      arena: A, fx: [], revived: 0, tookDamage: false, closeLose: false,
       // 2026-12-15 — 평면 결투를 입체 대전으로. 규칙·HP·데미지는 그대로 두고 연출만 4차원으로
       cam: { z: 1.16, rot: -0.05, hit: 0 }, trail: [], hitStop: 0, ring: 0, shakeT: 0
     };
@@ -6853,6 +6880,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var rageAt = (B.lv >= 6) ? 0.70 : (B.lv >= 2 ? 0.55 : 0);
       var monDmg = (rageAt > 0 && B.hp <= B.hpMax * rageAt) ? DUEL_HEAVY : DUEL_HIT;
       B.php = Math.max(0, B.php - monDmg);
+      B.tookDamage = true;                          // v57 — 무피해 결투 승리 조건
       B.hurtFlash = 0.55;
       duelFx({ kind:'impact', x: p.cx, y: p.gy - S.BH * 1.05, max: 0.4, color: '#ff8fa3' });
       addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, monDmg > DUEL_HIT ? '강공격! HP -' + DUEL_HEAVY : '앗! HP -' + DUEL_HIT, '#e8446a');
@@ -6876,6 +6904,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (to < 2 || to > FINE_LEVELS) return false;       // 최종보스(10레벨)는 완주 연출이 맡는다
     S.lvBump = to;                                      // HUD 숫자·캐릭터 겉모습이 곧바로 새 레벨
     S.lvDone = to;                                      // 다음 계단에서 같은 레벨업을 또 알리지 않는다
+    noteFloorProgress(S.level);                         // v57 — 캐릭터별 진화 단계(보스 승리로 오른 레벨 포함)
     saveStartLevel(to);                                 // 이어하기 — 새 레벨 첫 층부터(높을 때만 저장)
     saveFails(to, 0);                                   // 새 레벨은 실패 기회 5번에서 다시
     updateHud();                                        // 상단 레벨 칩이 톡 튀며 새 숫자로
@@ -6897,9 +6926,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return true;
   }
   function duelWin(){
-    charStatObj.duelWins = (charStatObj.duelWins || 0) + 1; saveCharStats(); checkCharConds();
     var B = S.boss;
     if (!B || B.phase === 'win' || B.phase === 'lose') return;
+    charStatObj.duelWins = (charStatObj.duelWins || 0) + 1;
+    var _wcid = charDef().id;
+    if (!charStatObj.charDuelWins) charStatObj.charDuelWins = {};
+    charStatObj.charDuelWins[_wcid] = (charStatObj.charDuelWins[_wcid] || 0) + 1;       // v57 — 캐릭터별 보스 결투 승리
+    if (!B.tookDamage && B.php >= DUEL_PHP && B.phpMax === DUEL_PHP){                     // v57 — HP 500/500 무피해 승리
+      charStatObj.perfectDuels = (charStatObj.perfectDuels || 0) + 1;
+    }
+    saveCharStats(); checkCharConds();
     B.phase = 'win'; B.winT = 0;
     B.tele = null; B.dash = 0; S.dashPx = 0;
     document.body.classList.remove('tele-on');
@@ -7008,6 +7044,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function duelLose(){
     var B = S.boss;
     if (!B || B.phase === 'lose') return;
+    B.closeLose = (B.hp > 0 && B.hp <= B.hpMax * 0.15);   // v57 — 보스 HP 15% 이하로 남기고 아깝게 패배
     B.phase = 'lose'; B.loseT = 0; B.loseShown = false;
     B.php = 0; B.tele = null; B.dash = 0; S.dashPx = 0;
     document.body.classList.remove('tele-on');
@@ -7052,6 +7089,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.php = B.phpMax; B.phase = 'fight'; B.loseT = -1; B.loseShown = false;
     B.monAtkT = 1.9; B.tele = null; B.counter = 0; B.blockT = 0; B.hurtFlash = 0.4;
     B.revived++;
+    S.runRevives = (S.runRevives || 0) + 1;     // v57 — 결투 다시 싸우기도 부활로 센다
     if (duelLoseEl) duelLoseEl.hidden = true;
     duelActOn(true);
     banner('다시 간다! 힘내요', '#8a5cd0', 1.6);
@@ -7069,6 +7107,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (duelLoseEl) duelLoseEl.hidden = true;
     duelDomOff();
     S.overDuel = lv;
+    if (B.closeLose){ charStatObj.closeDuelLoses = (charStatObj.closeDuelLoses || 0) + 1; saveCharStats(); checkCharConds(); }   // v57 — 끈기 보상
     fail();                                  // 지금 층에서 기록을 정산하고 한 판을 마친다
   }
 
@@ -9727,6 +9766,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           abilPing('🪙 코인 ' + COIN_REVIVE_PRICE + '개로 이어하기!', '#c08a1e', true);
           S.flash = Math.max(S.flash || 0, 0.8);
           coinRejoin = true;
+          S.runRevives = (S.runRevives || 0) + 1;   // v57 — 코인으로 이어하기도 부활로 센다
           p.m.x = below.x + below.w / 2 - p.m.w / 2;
           landBlock(p.m);
         } else {
@@ -11652,6 +11692,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.blocks.push(newBlock((1 - BASE_W) / 2, BASE_W, flKind, blockShapeForFloor(fl)));
     }
     S.level = startFloor;
+    S.runRevives = 0; S.runStartFloor = startFloor; S.festRun = 0;   // v57 — 한 판 도전 조건: 부활 횟수 · 시작 층 · 황금 축제 횟수
     S.cam = startFloor; S.camTarget = startFloor;
     S.camX = 0; S.camXTarget = 0;
     S.pieces = []; S.sparks = []; S.texts = [];
@@ -11872,6 +11913,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.state = 'playing';
     S.paused = false;
     S.time = 0;
+    recordRunStart();                // v57 — 누적 판수 · 밤 시간대 플레이 · 출석 날짜
     setCombo(0);
     coinHud();                       // 코인 줄을 처음부터 보여 준다
     goalHud();                       // 다음 결투까지 몇 층
@@ -11981,10 +12023,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         return;                                              // 고양이 착지 — 공중에서 되돌아와 살아난다
       } else if (coinRejoin){                                // 골랐던 '코인으로 이어하기' — 그 층에서 이어서 오른다
         coinRejoin = false;
+        S.runRevives = (S.runRevives || 0) + 1;
         landX = below.x + below.w / 2 - baseW / 2;
         rescued = true; coinRescued = true;
       } else if (S.freeRevives > 0){                         // 처음 3번까지는 코인 없이 바로 무료 부활
         S.freeRevives--;
+        S.runRevives = (S.runRevives || 0) + 1;               // v57 — 부활 없는 한 판 조건
         landX = below.x + below.w / 2 - baseW / 2;
         rescued = true;
         S.flash = Math.max(S.flash || 0, 0.8);
@@ -11995,6 +12039,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     S.level++;
+    noteFloorProgress(S.level);     // v57 — 캐릭터별 최고 층·진화, 부활 없는 층, 60초 안 층
     bunPerksSync();                 // 레벨이 올라 찐빵 진화 단계가 바뀌면 그 자리에서 새 효과를 켠다
     mochiPerksSync();               // 솜뭉치 정령도 진화 단계가 바뀌면 새 효과를 켠다
     catPerksSync();
@@ -12552,6 +12597,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function fail(){
     S.state = 'over';
+    if (!S.overDuel && S.time <= 5){ charStatObj.quickFalls = (charStatObj.quickFalls || 0) + 1; saveCharStats(); checkCharConds(); }   // v57 — 시작 5초 안 낙하
+    noteFloorProgress(S.level);
     if (S.mover){
       pushPiece(S.mover.x, S.mover.w, S.level + 1, S.mover.dir, S.mover.kind, S.mover.seed, S.mover.shape);
       S.mover = null;
@@ -13343,6 +13390,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       if (S.freeRevives > 0){            // 처음 3번까지는 코인 없이 바로 무료 부활
         S.freeRevives--;
+        S.runRevives = (S.runRevives || 0) + 1;   // v57 — 부활 없는 한 판 조건
         pushPiece(m.x, m.w, S.level + 1, m.dir, m.kind, m.seed, m.shape);
         S.mover = null;
         pet.grace = 1.15; pet.squash = 1; pet.ring = 1;
@@ -17803,6 +17851,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // 황금 축제 — 사탕 20개마다. 황금 10초보다 길다
   function startFestival(cx, cy){
     S.golden = { t: 0, max: FESTIVAL_TIME + (rabbitOn(10) ? RABBIT_GOLD_BONUS : 0), fest: true };
+    if (S.state === 'playing'){
+      S.festRun = (S.festRun || 0) + 1;          // v57 — 한 판에 황금 축제 몇 번
+      if (S.festRun > (charStatObj.feverRunBest || 0)){ charStatObj.feverRunBest = S.festRun; saveCharStats(); checkCharConds(); }
+    }
     S.flash = Math.max(S.flash || 0, 0.9);
     addText(cx, cy - S.BH * 3.2, '황금 축제!', '#e09a10');
     addText(cx, cy - S.BH * 4.3, '블록이 온통 금빛이에요', '#c08a1e');
@@ -19956,96 +20008,214 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   /* v40 — 특수 조건 활성화: 찐빵만 처음부터 열려 있고, 나머지 개편 친구는 각자 조건을 채워야 활성화된다.
      READY_CHARS(개편 완료)와 분리 — 조건 판정은 charCondOpen 한 곳. 비밀 친구 조건은 그대로. */
-  /* v50 — 조건 난이도를 특기 강함 등급에 맞춤: 매우 어려움 23명(생존 이중무효·부활·폭·방어충전+미끄럼 무효 등)
-     · 어려움 24명(단일 무효·속도/PERFECT 상위·방어 충전) · 보통 23명(경제+보조) · 쉬움 14명(순수 경제).
-     같은 조건 종류 안에서는 강한 친구일수록 수치가 크다. 이미 열린 친구는 openMap 기록으로 그대로 열려 있다(소급 잠금 없음). */
+  /* v57 — 해금 조건 다양화(2·3·4번) + 코인 즉시 해금(5번).
+     · 기본 누적 조건(13명): best · coins · stars · candies · boxes · missions · streak · shield · duel
+     · [2번 캐릭터·진화 연계형] charEvo(who·n) · charFloor(who·n) · charDuel(who·n) · unlockedCount(n)
+     · [3번 보스전·한 판 도전형] noReviveFloor · perfectDuel · closeDuelLose · goldFeverRun · fastFloor
+     · [4번 출석·이스터에그형] loginDays · totalRuns · nightPlay · lobbyTap · quickFall
+     각 항목의 buyCoins 는 조건을 채우지 않고 코인으로 바로 열 때의 값(난이도 비례 500~3,500). */
   var CHAR_COND = {
-    mochi: { cond:'best', n:170, hint:'최고 170층 달성', unit:'층' },
-    cat: { cond:'streak', n:5, hint:'PERFECT 5연속 달성', unit:'연속' },
-    rabbit: { cond:'candies', n:20, hint:'작은 보석 20개 모으기', unit:'개' },
-    bear: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층' },
-    jelly: { cond:'boxes', n:9, hint:'큰 선물 상자 9개 모으기', unit:'개' },
-    monkey: { cond:'missions', n:5, hint:'미션 5회 성공', unit:'회' },
-    macaron: { cond:'stars', n:25, hint:'별 25개 모으기', unit:'개' },
-    fluffy: { cond:'candies', n:30, hint:'작은 보석 30개 모으기', unit:'개' },
-    crybaby: { cond:'shield', n:9, hint:'보호막으로 9회 버티기', unit:'회' },
-    donut: { cond:'coins', n:9000, hint:'누적 코인 9,000개 모으기', unit:'개' },
-    astro: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층' },
-    fox: { cond:'duel', n:8, hint:'결투 8회 승리', unit:'승' },
-    goblin: { cond:'best', n:220, hint:'최고 220층 달성', unit:'층' },
-    dog: { cond:'streak', n:3, hint:'PERFECT 3연속 달성', unit:'연속' },
-    owl: { cond:'missions', n:7, hint:'미션 7회 성공', unit:'회' },
-    squirrel: { cond:'candies', n:15, hint:'작은 보석 15개 모으기', unit:'개' },
-    hedgehog: { cond:'shield', n:10, hint:'보호막으로 10회 버티기', unit:'회' },
-    penguin: { cond:'best', n:130, hint:'최고 130층 달성', unit:'층' },
-    octopus: { cond:'boxes', n:4, hint:'큰 선물 상자 4개 모으기', unit:'개' },
-    robot: { cond:'coins', n:7000, hint:'누적 코인 7,000개 모으기', unit:'개' },
-    unicorn: { cond:'stars', n:35, hint:'별 35개 모으기', unit:'개' },
-    babydragon: { cond:'best', n:90, hint:'최고 90층 달성', unit:'층' },
-    ghost: { cond:'duel', n:9, hint:'결투 9회 승리', unit:'승' },
-    cupcake: { cond:'coins', n:1500, hint:'누적 코인 1,500개 모으기', unit:'개' },
-    ballerina: { cond:'stars', n:45, hint:'별 45개 모으기', unit:'개' },
-    dino: { cond:'best', n:130, hint:'최고 130층 달성', unit:'층' },
-    ninja: { cond:'streak', n:8, hint:'PERFECT 8연속 달성', unit:'연속' },
-    flowerfairy: { cond:'missions', n:9, hint:'미션 9회 성공', unit:'회' },
-    firetruck: { cond:'shield', n:10, hint:'보호막으로 10회 버티기', unit:'회' },
-    mermaid: { cond:'best', n:80, hint:'최고 80층 달성', unit:'층' },
-    shark: { cond:'candies', n:45, hint:'작은 보석 45개 모으기', unit:'개' },
-    pirate: { cond:'boxes', n:4, hint:'큰 선물 상자 4개 모으기', unit:'개' },
-    swan: { cond:'duel', n:6, hint:'결투 6회 승리', unit:'승' },
-    blackknight: { cond:'best', n:130, hint:'최고 130층 달성', unit:'층' },
-    cyberboy: { cond:'coins', n:9000, hint:'누적 코인 9,000개 모으기', unit:'개' },
-    soccer: { cond:'streak', n:4, hint:'PERFECT 4연속 달성', unit:'연속' },
-    skater: { cond:'candies', n:50, hint:'작은 보석 50개 모으기', unit:'개' },
-    dragonrider: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층' },
-    idol: { cond:'stars', n:30, hint:'별 30개 모으기', unit:'개' },
-    magicalgirl: { cond:'missions', n:10, hint:'미션 10회 성공', unit:'회' },
-    barista: { cond:'coins', n:2000, hint:'누적 코인 2,000개 모으기', unit:'개' },
-    photographer: { cond:'stars', n:30, hint:'별 30개 모으기', unit:'개' },
-    sakuramiko: { cond:'duel', n:8, hint:'결투 8회 승리', unit:'승' },
-    streamer: { cond:'stars', n:30, hint:'별 30개 모으기', unit:'개' },
-    hiphop: { cond:'streak', n:6, hint:'PERFECT 6연속 달성', unit:'연속' },
-    sneakerhead: { cond:'coins', n:800, hint:'누적 코인 800개 모으기', unit:'개' },
-    webtoon: { cond:'missions', n:5, hint:'미션 5회 성공', unit:'회' },
-    esports: { cond:'best', n:115, hint:'최고 115층 달성', unit:'층' },
-    cafeboss: { cond:'coins', n:2000, hint:'누적 코인 2,000개 모으기', unit:'개' },
-    traveltuber: { cond:'candies', n:30, hint:'작은 보석 30개 모으기', unit:'개' },
-    trainer: { cond:'shield', n:9, hint:'보호막으로 9회 버티기', unit:'회' },
-    developer: { cond:'coins', n:5000, hint:'누적 코인 5,000개 모으기', unit:'개' },
-    bandvocal: { cond:'stars', n:30, hint:'별 30개 모으기', unit:'개' },
-    coffeemaster: { cond:'boxes', n:4, hint:'큰 선물 상자 4개 모으기', unit:'개' },
-    camper: { cond:'best', n:170, hint:'최고 170층 달성', unit:'층' },
-    director: { cond:'missions', n:5, hint:'미션 5회 성공', unit:'회' },
-    chef: { cond:'coins', n:800, hint:'누적 코인 800개 모으기', unit:'개' },
-    cyclist: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층' },
-    fisher: { cond:'candies', n:30, hint:'작은 보석 30개 모으기', unit:'개' },
-    golfer: { cond:'streak', n:6, hint:'PERFECT 6연속 달성', unit:'연속' },
-    hiker: { cond:'best', n:170, hint:'최고 170층 달성', unit:'층' },
-    carpenter: { cond:'coins', n:7000, hint:'누적 코인 7,000개 모으기', unit:'개' },
-    busdriver: { cond:'shield', n:7, hint:'보호막으로 7회 버티기', unit:'회' },
-    farmer: { cond:'candies', n:15, hint:'작은 보석 15개 모으기', unit:'개' },
-    calligrapher: { cond:'missions', n:8, hint:'미션 8회 성공', unit:'회' },
-    baduk: { cond:'duel', n:3, hint:'결투 3회 승리', unit:'승' },
-    trot: { cond:'stars', n:30, hint:'별 30개 모으기', unit:'개' },
-    hanbokmaster: { cond:'boxes', n:9, hint:'큰 선물 상자 9개 모으기', unit:'개' },
-    cleanbot: { cond:'candies', n:15, hint:'작은 보석 15개 모으기', unit:'개' },
-    cookbot: { cond:'coins', n:800, hint:'누적 코인 800개 모으기', unit:'개' },
-    spacebot: { cond:'best', n:40, hint:'최고 40층 달성', unit:'층' },
-    carbot: { cond:'streak', n:10, hint:'PERFECT 10연속 달성', unit:'연속' },
-    medibot: { cond:'shield', n:6, hint:'보호막으로 6회 버티기', unit:'회' },
-    elephant: { cond:'boxes', n:3, hint:'큰 선물 상자 3개 모으기', unit:'개' },
-    lion: { cond:'duel', n:7, hint:'결투 7회 승리', unit:'승' },
-    panda: { cond:'missions', n:3, hint:'미션 3회 성공', unit:'회' },
-    giraffe: { cond:'best', n:40, hint:'최고 40층 달성', unit:'층' },
-    hippo: { cond:'stars', n:40, hint:'별 40개 모으기', unit:'개' },
-    capybara: { cond:'candies', n:45, hint:'작은 보석 45개 모으기', unit:'개' },
-    doctor: { cond:'shield', n:6, hint:'보호막으로 6회 버티기', unit:'회' },
-    police: { cond:'streak', n:6, hint:'PERFECT 6연속 달성', unit:'연속' },
-    firefighter: { cond:'boxes', n:7, hint:'큰 선물 상자 7개 모으기', unit:'개' },
-    postman: { cond:'candies', n:15, hint:'작은 보석 15개 모으기', unit:'개' },
-    teacher: { cond:'missions', n:3, hint:'미션 3회 성공', unit:'회' }
+    mochi: { cond:'best', n:170, hint:'최고 170층 달성', unit:'층', buyCoins:1500 },
+    cat: { cond:'streak', n:5, hint:'PERFECT 5연속 달성', unit:'연속', buyCoins:900 },
+    bear: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층', buyCoins:1300 },
+    astro: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층', buyCoins:1300 },
+    penguin: { cond:'best', n:130, hint:'최고 130층 달성', unit:'층', buyCoins:1200 },
+    dog: { cond:'streak', n:3, hint:'PERFECT 3연속 달성', unit:'연속', buyCoins:700 },
+    jelly: { cond:'boxes', n:9, hint:'큰 선물 상자 9개 모으기', unit:'개', buyCoins:1500 },
+    monkey: { cond:'missions', n:5, hint:'미션 5회 성공', unit:'회', buyCoins:1100 },
+    macaron: { cond:'stars', n:25, hint:'별 25개 모으기', unit:'개', buyCoins:1200 },
+    fluffy: { cond:'candies', n:30, hint:'작은 보석 30개 모으기', unit:'개', buyCoins:1400 },
+    crybaby: { cond:'shield', n:9, hint:'보호막으로 9회 버티기', unit:'회', buyCoins:1200 },
+    donut: { cond:'coins', n:9000, hint:'누적 코인 9,000개 모으기', unit:'개', buyCoins:2000 },
+    fox: { cond:'duel', n:8, hint:'결투 8회 승리', unit:'승', buyCoins:1800 },
+    unicorn: { cond:'charEvo', who:'mochi', n:2, hint:'솜뭉치 정령으로 Lv.2 진화', unit:'단계', buyCoins:1000 },
+    babydragon: { cond:'charEvo', who:'bun', n:3, hint:'찐빵으로 Lv.3 진화', unit:'단계', buyCoins:1600 },
+    blackknight: { cond:'charEvo', who:'bear', n:3, hint:'곰으로 Lv.3 진화', unit:'단계', buyCoins:1800 },
+    magicalgirl: { cond:'charEvo', who:'crybaby', n:2, hint:'울보요정으로 Lv.2 진화', unit:'단계', buyCoins:1200 },
+    ninja: { cond:'charEvo', who:'cat', n:2, hint:'고양이로 Lv.2 진화', unit:'단계', buyCoins:1200 },
+    dragonrider: { cond:'charEvo', who:'bun', n:5, hint:'찐빵으로 Lv.5 진화', unit:'단계', buyCoins:3500 },
+    squirrel: { cond:'charFloor', who:'rabbit', n:80, hint:'토끼로 80층 도달', unit:'층', buyCoins:1300 },
+    hiker: { cond:'charFloor', who:'bun', n:120, hint:'찐빵으로 120층 도달', unit:'층', buyCoins:1700 },
+    police: { cond:'charFloor', who:'dog', n:100, hint:'강아지로 100층 도달', unit:'층', buyCoins:1500 },
+    doctor: { cond:'charFloor', who:'crybaby', n:70, hint:'울보요정으로 70층 도달', unit:'층', buyCoins:1200 },
+    teacher: { cond:'charFloor', who:'owl', n:50, hint:'부엉이로 50층 도달', unit:'층', buyCoins:1500 },
+    carpenter: { cond:'charFloor', who:'bear', n:100, hint:'곰으로 100층 도달', unit:'층', buyCoins:1700 },
+    lion: { cond:'charDuel', who:'cat', n:2, hint:'고양이로 보스 결투 2승', unit:'승', buyCoins:1600 },
+    trainer: { cond:'charDuel', who:'bear', n:2, hint:'곰으로 보스 결투 2승', unit:'승', buyCoins:1600 },
+    baduk: { cond:'charDuel', who:'mochi', n:1, hint:'솜뭉치 정령으로 보스 결투 1승', unit:'승', buyCoins:1200 },
+    esports: { cond:'charDuel', who:'bun', n:3, hint:'찐빵으로 보스 결투 3승', unit:'승', buyCoins:2200 },
+    cafeboss: { cond:'unlockedCount', n:10, hint:'열린 친구 10명 모으기', unit:'명', buyCoins:1200 },
+    soccer: { cond:'unlockedCount', n:12, hint:'열린 친구 12명 모으기', unit:'명', buyCoins:1500 },
+    idol: { cond:'unlockedCount', n:15, hint:'열린 친구 15명 모으기', unit:'명', buyCoins:2000 },
+    traveltuber: { cond:'unlockedCount', n:20, hint:'열린 친구 20명 모으기', unit:'명', buyCoins:2800 },
+    firefighter: { cond:'noReviveFloor', n:100, hint:'부활 없이 한 판에 100층 도달', unit:'층', buyCoins:2200 },
+    hedgehog: { cond:'noReviveFloor', n:70, hint:'부활 없이 한 판에 70층 도달', unit:'층', buyCoins:1500 },
+    hippo: { cond:'noReviveFloor', n:50, hint:'부활 없이 한 판에 50층 도달', unit:'층', buyCoins:1000 },
+    capybara: { cond:'noReviveFloor', n:90, hint:'부활 없이 한 판에 90층 도달', unit:'층', buyCoins:2000 },
+    dino: { cond:'noReviveFloor', n:80, hint:'부활 없이 한 판에 80층 도달', unit:'층', buyCoins:1800 },
+    postman: { cond:'noReviveFloor', n:60, hint:'부활 없이 한 판에 60층 도달', unit:'층', buyCoins:1200 },
+    firetruck: { cond:'noReviveFloor', n:60, hint:'부활 없이 한 판에 60층 도달', unit:'층', buyCoins:1200 },
+    swan: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
+    cyberboy: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
+    fisher: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
+    robot: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
+    golfer: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
+    ballerina: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
+    farmer: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
+    trot: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
+    bandvocal: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
+    director: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
+    pirate: { cond:'goldFeverRun', n:3, hint:'한 판에 황금 축제 3회 터뜨리기', unit:'회', buyCoins:3000 },
+    sneakerhead: { cond:'goldFeverRun', n:2, hint:'한 판에 황금 축제 2회 터뜨리기', unit:'회', buyCoins:2000 },
+    goblin: { cond:'goldFeverRun', n:2, hint:'한 판에 황금 축제 2회 터뜨리기', unit:'회', buyCoins:2000 },
+    hanbokmaster: { cond:'goldFeverRun', n:2, hint:'한 판에 황금 축제 2회 터뜨리기', unit:'회', buyCoins:2000 },
+    rabbit: { cond:'fastFloor', n:25, hint:'판 시작 60초 안에 25층 오르기', unit:'층', buyCoins:1400 },
+    skater: { cond:'fastFloor', n:25, hint:'판 시작 60초 안에 25층 오르기', unit:'층', buyCoins:1400 },
+    cyclist: { cond:'fastFloor', n:20, hint:'판 시작 60초 안에 20층 오르기', unit:'층', buyCoins:1100 },
+    hiphop: { cond:'fastFloor', n:30, hint:'판 시작 60초 안에 30층 오르기', unit:'층', buyCoins:1800 },
+    busdriver: { cond:'fastFloor', n:30, hint:'판 시작 60초 안에 30층 오르기', unit:'층', buyCoins:1800 },
+    shark: { cond:'fastFloor', n:20, hint:'판 시작 60초 안에 20층 오르기', unit:'층', buyCoins:1100 },
+    flowerfairy: { cond:'loginDays', n:3, hint:'서로 다른 날 3일 출석', unit:'일', buyCoins:700 },
+    barista: { cond:'loginDays', n:3, hint:'서로 다른 날 3일 출석', unit:'일', buyCoins:800 },
+    camper: { cond:'loginDays', n:4, hint:'서로 다른 날 4일 출석', unit:'일', buyCoins:900 },
+    coffeemaster: { cond:'loginDays', n:5, hint:'서로 다른 날 5일 출석', unit:'일', buyCoins:1100 },
+    calligrapher: { cond:'loginDays', n:7, hint:'서로 다른 날 7일 출석', unit:'일', buyCoins:1500 },
+    sakuramiko: { cond:'loginDays', n:5, hint:'서로 다른 날 5일 출석', unit:'일', buyCoins:1300 },
+    cupcake: { cond:'totalRuns', n:10, hint:'누적 10판 플레이', unit:'판', buyCoins:900 },
+    photographer: { cond:'totalRuns', n:10, hint:'누적 10판 플레이', unit:'판', buyCoins:900 },
+    mermaid: { cond:'totalRuns', n:12, hint:'누적 12판 플레이', unit:'판', buyCoins:1100 },
+    chef: { cond:'totalRuns', n:20, hint:'누적 20판 플레이', unit:'판', buyCoins:1500 },
+    webtoon: { cond:'totalRuns', n:25, hint:'누적 25판 플레이', unit:'판', buyCoins:1800 },
+    owl: { cond:'nightPlay', n:1, hint:'밤 10시~새벽 5시 사이에 1판 플레이', unit:'판', buyCoins:500 },
+    ghost: { cond:'nightPlay', n:2, hint:'밤 시간대(22~05시)에 2판 플레이', unit:'판', buyCoins:900 },
+    developer: { cond:'nightPlay', n:2, hint:'밤 시간대(22~05시)에 2판 플레이', unit:'판', buyCoins:1100 },
+    streamer: { cond:'nightPlay', n:3, hint:'밤 시간대(22~05시)에 3판 플레이', unit:'판', buyCoins:1400 },
+    octopus: { cond:'lobbyTap', n:10, hint:'로비 캐릭터 톡톡 쓰다듬기 10번', unit:'번', buyCoins:700 },
+    panda: { cond:'lobbyTap', n:15, hint:'로비 캐릭터 톡톡 쓰다듬기 15번', unit:'번', buyCoins:900 },
+    giraffe: { cond:'lobbyTap', n:20, hint:'로비 캐릭터 톡톡 쓰다듬기 20번', unit:'번', buyCoins:1100 },
+    elephant: { cond:'lobbyTap', n:25, hint:'로비 캐릭터 톡톡 쓰다듬기 25번', unit:'번', buyCoins:1300 },
+    cleanbot: { cond:'lobbyTap', n:30, hint:'로비 캐릭터 톡톡 쓰다듬기 30번', unit:'번', buyCoins:1500 },
+    spacebot: { cond:'quickFall', n:2, hint:'판 시작 5초 안에 넘어지기 2번', unit:'회', buyCoins:600 },
+    cookbot: { cond:'quickFall', n:2, hint:'판 시작 5초 안에 넘어지기 2번', unit:'회', buyCoins:600 },
+    carbot: { cond:'quickFall', n:3, hint:'판 시작 5초 안에 넘어지기 3번', unit:'회', buyCoins:800 },
+    medibot: { cond:'quickFall', n:3, hint:'판 시작 5초 안에 넘어지기 3번', unit:'회', buyCoins:800 },
   };
-  var charStatObj = { bestStreak:0, shieldSaves:0, duelWins:0 };   // v53 이름 충돌 수정 — 아래 charStats(C, stage) 함수와 겹쳐 📊 자세히가 멈추던 것
+  var COIN_OPEN_PREFIX = KEY_PREFIX + 'coinopen.';
+  var coinOpenMap = {};              // v57 — 코인으로 바로 연 친구 id → 1
+  function loadCoinOpenMap(){
+    coinOpenMap = {};
+    try { var raw = localStorage.getItem(pkey(COIN_OPEN_PREFIX)); if (raw) coinOpenMap = JSON.parse(raw) || {}; } catch(e){ coinOpenMap = {}; }
+  }
+  function saveCoinOpenMap(){
+    try { localStorage.setItem(pkey(COIN_OPEN_PREFIX), JSON.stringify(coinOpenMap)); } catch(e){}
+  }
+  function charBuyPrice(C){
+    var d = C && CHAR_COND[C.id]; if (!d) return 0;
+    if (d.buyCoins > 0) return d.buyCoins | 0;
+    var hi = (d.cond === 'charEvo' || d.cond === 'perfectDuel' || d.cond === 'goldFeverRun' || d.cond === 'charDuel' || d.cond === 'unlockedCount' || d.cond === 'noReviveFloor' || d.cond === 'fastFloor' || d.cond === 'charFloor');
+    return Math.max(300, Math.min(5000, (hi ? 1200 : 800) + ((d.n | 0) * 20)));
+  }
+  function charCondUnit(d){
+    if (!d) return '';
+    if (d.unit) return d.unit;
+    switch (d.cond){
+      case 'charEvo': return '단계';
+      case 'charFloor': case 'noReviveFloor': case 'fastFloor': return '층';
+      case 'charDuel': return '승';
+      case 'unlockedCount': return '명';
+      case 'loginDays': return '일';
+      case 'totalRuns': case 'nightPlay': return '판';
+      case 'lobbyTap': return '번';
+      default: return '회';
+    }
+  }
+  // 열린 친구 수 — unlockedCount 조건 친구가 서로를 다시 부르지 않게, unlockedCount 조건은 빼고 센다(달성하면 openMap에 기록돼 그때부터 센다)
+  function unlockedCharCount(){
+    var n = 0, om = (typeof openMap === 'object' && openMap) ? openMap : {}, cm = coinOpenMap || {};
+    for (var i = 0; i < CHARS.length; i++){
+      var C = CHARS[i];
+      if (C.secret){
+        if (om[C.id] || secretGot(C) >= C.secret.n) n++;
+        continue;
+      }
+      if (!charReady(C)) continue;
+      if (om[C.id] || cm[C.id]){ n++; continue; }
+      var d = CHAR_COND[C.id];
+      if (!d){ n++; continue; }              // 조건 없는 기본 친구(찐빵)는 늘 열려 있다
+      if (d.cond !== 'unlockedCount' && charCondGot(C) >= d.n) n++;
+    }
+    return n;
+  }
+  function charStatDefaults(){
+    return { bestStreak:0, shieldSaves:0, duelWins:0, charBestFloor:{}, charBestLevel:{}, charDuelWins:{},
+             noReviveBest:0, perfectDuels:0, closeDuelLoses:0, feverRunBest:0, fastFloorBest:0,
+             loginDates:[], totalRuns:0, nightRuns:0, lobbyTaps:0, quickFalls:0 };
+  }
+  var charStatObj = charStatDefaults();   // v53 이름 충돌 수정 — 아래 charStats(C, stage) 함수와 겹쳐 📊 자세히가 멈추던 것
+  function loginDayStr(d){
+    d = d || new Date();
+    var m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + '-' + (m < 10 ? '0' + m : m) + '-' + (day < 10 ? '0' + day : day);
+  }
+  function recordLoginDay(){
+    var k = loginDayStr();
+    if (!Array.isArray(charStatObj.loginDates)) charStatObj.loginDates = [];
+    if (charStatObj.loginDates.indexOf(k) < 0){ charStatObj.loginDates.push(k); saveCharStats(); return true; }
+    return false;
+  }
+  // 한 판을 시작할 때 — 누적 판수·밤 시간대 플레이·출석 날짜
+  function recordRunStart(){
+    try {
+      charStatObj.totalRuns = (charStatObj.totalRuns || 0) + 1;
+      var hr = new Date().getHours();
+      if (hr >= 22 || hr < 5) charStatObj.nightRuns = (charStatObj.nightRuns || 0) + 1;
+      recordLoginDay();
+      saveCharStats();
+      checkCharConds();
+    } catch(e){}
+  }
+  // 층이 올라갈 때마다 — 캐릭터별 최고 층·진화 단계, 부활 없는 최고 층, 60초 안 최고 층
+  function noteFloorProgress(floor){
+    try {
+      var C = (typeof charDef === 'function') ? charDef() : null;
+      var id = C ? C.id : 'bun';
+      var fl = Math.max(0, floor | 0);
+      var lv = (typeof levelOf === 'function') ? levelOf(Math.max(1, fl)) : 1;
+      if (typeof S !== 'undefined' && S && S.lvBump && S.lvBump > lv) lv = S.lvBump;
+      var changed = false;
+      if (!charStatObj.charBestFloor) charStatObj.charBestFloor = {};
+      if (!charStatObj.charBestLevel) charStatObj.charBestLevel = {};
+      if (fl > (charStatObj.charBestFloor[id] || 0)){ charStatObj.charBestFloor[id] = fl; changed = true; }
+      if (lv > (charStatObj.charBestLevel[id] || 0)){ charStatObj.charBestLevel[id] = lv; changed = true; }
+      if ((!S || !S.runRevives) && fl > (charStatObj.noReviveBest || 0)){ charStatObj.noReviveBest = fl; changed = true; }
+      if (S && S.time != null && S.time <= 60){
+        var gain = fl - (S.runStartFloor || 0);
+        if (gain > (charStatObj.fastFloorBest || 0)){ charStatObj.fastFloorBest = gain; changed = true; }
+      }
+      if (changed){ saveCharStats(); checkCharConds(); }
+    } catch(e){}
+  }
+  // v57 — 코인으로 바로 해금: 조건을 채우지 않아도 코인을 내고 즉시 연다
+  function charOpenByCoin(id){
+    var C = charById(id);
+    if (!C || !CHAR_COND[C.id] || !charReady(C)) return false;
+    if (charCondOpen(C) || isAllCharsOpen()) return false;
+    var price = charBuyPrice(C);
+    if (coinTotal < price){
+      charToast('🪙 코인이 ' + Math.min(price - coinTotal, 99999) + '개 더 필요해요', 1800);
+      if (typeof sfx === 'function') sfx('fail');
+      return false;
+    }
+    coinTotal -= price; coinSave(); coinHud();
+    coinOpenMap[C.id] = 1; saveCoinOpenMap();
+    checkCharConds();
+    if (typeof refreshCharLocks === 'function') refreshCharLocks();
+    if (typeof charSheet !== 'undefined' && charSheet && !charSheet.hidden && typeof renderCharSheet === 'function') renderCharSheet();
+    if (typeof cpOpen !== 'undefined' && cpOpen && typeof renderCharPick === 'function') renderCharPick();
+    if (typeof charToast === 'function') charToast('🎉 ' + C.name + ' 해금! 🪙 ' + fmtNum(price) + '코인으로 바로 열었어요', 2600);
+    if (typeof sfx === 'function') sfx('best');
+    return true;
+  }
   function charCondGot(C){
     var d = C && CHAR_COND[C.id]; if (!d) return 0;
     if (d.cond === 'best') return (typeof myBest === 'function') ? myBest() : 0;
@@ -20057,22 +20227,56 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (d.cond === 'streak') return charStatObj.bestStreak || 0;
     if (d.cond === 'shield') return charStatObj.shieldSaves || 0;
     if (d.cond === 'duel') return charStatObj.duelWins || 0;
+    if (d.cond === 'charEvo') return (charStatObj.charBestLevel && charStatObj.charBestLevel[d.who]) || 0;
+    if (d.cond === 'charFloor') return (charStatObj.charBestFloor && charStatObj.charBestFloor[d.who]) || 0;
+    if (d.cond === 'charDuel') return (charStatObj.charDuelWins && charStatObj.charDuelWins[d.who]) || 0;
+    if (d.cond === 'unlockedCount') return unlockedCharCount();
+    if (d.cond === 'noReviveFloor') return charStatObj.noReviveBest || 0;
+    if (d.cond === 'perfectDuel') return charStatObj.perfectDuels || 0;
+    if (d.cond === 'closeDuelLose') return charStatObj.closeDuelLoses || 0;
+    if (d.cond === 'goldFeverRun') return charStatObj.feverRunBest || 0;
+    if (d.cond === 'fastFloor') return charStatObj.fastFloorBest || 0;
+    if (d.cond === 'loginDays') return (charStatObj.loginDates || []).length;
+    if (d.cond === 'totalRuns') return charStatObj.totalRuns || 0;
+    if (d.cond === 'nightPlay') return charStatObj.nightRuns || 0;
+    if (d.cond === 'lobbyTap') return charStatObj.lobbyTaps || 0;
+    if (d.cond === 'quickFall') return charStatObj.quickFalls || 0;
     return 0;
   }
   function charCondOpen(C){
     if (!C || !CHAR_COND[C.id]) return true;
     if (typeof openMap === 'object' && openMap && openMap[C.id]) return true;
+    if (coinOpenMap && coinOpenMap[C.id]) return true;
     return charCondGot(C) >= CHAR_COND[C.id].n;
   }
   function charCondShort(C){
     var d = CHAR_COND[C.id]; if (!d) return '';
-    return '🔒 ' + Math.min(charCondGot(C), d.n) + '/' + d.n + d.unit;
+    return '🔒 ' + Math.min(charCondGot(C), d.n) + '/' + d.n + charCondUnit(d);
   }
   function saveCharStats(){
-    try { localStorage.setItem(pkey(KEY_PREFIX + 'charstats.'), JSON.stringify(charStats)); } catch(e){}
+    try { localStorage.setItem(pkey(KEY_PREFIX + 'charstats.'), JSON.stringify(charStatObj)); } catch(e){}
   }
   function loadCharStats(){
-    try { var raw = localStorage.getItem(pkey(KEY_PREFIX + 'charstats.')); if (raw){ var o = JSON.parse(raw) || {}; charStatObj.bestStreak = o.bestStreak | 0; charStatObj.shieldSaves = o.shieldSaves | 0; charStatObj.duelWins = o.duelWins | 0; } } catch(e){}
+    try {
+      var raw = localStorage.getItem(pkey(KEY_PREFIX + 'charstats.'));
+      if (raw){
+        var o = JSON.parse(raw) || {};
+        charStatObj.bestStreak = o.bestStreak | 0; charStatObj.shieldSaves = o.shieldSaves | 0; charStatObj.duelWins = o.duelWins | 0;
+        charStatObj.charBestFloor = (o.charBestFloor && typeof o.charBestFloor === 'object') ? o.charBestFloor : {};
+        charStatObj.charBestLevel = (o.charBestLevel && typeof o.charBestLevel === 'object') ? o.charBestLevel : {};
+        charStatObj.charDuelWins = (o.charDuelWins && typeof o.charDuelWins === 'object') ? o.charDuelWins : {};
+        charStatObj.noReviveBest = Math.max(0, o.noReviveBest | 0);
+        charStatObj.perfectDuels = Math.max(0, o.perfectDuels | 0);
+        charStatObj.closeDuelLoses = Math.max(0, o.closeDuelLoses | 0);
+        charStatObj.feverRunBest = Math.max(0, o.feverRunBest | 0);
+        charStatObj.fastFloorBest = Math.max(0, o.fastFloorBest | 0);
+        charStatObj.loginDates = Array.isArray(o.loginDates) ? o.loginDates.filter(function(x){ return /^\d{4}-\d{2}-\d{2}$/.test(String(x)); }) : [];
+        charStatObj.totalRuns = Math.max(0, o.totalRuns | 0);
+        charStatObj.nightRuns = Math.max(0, o.nightRuns | 0);
+        charStatObj.lobbyTaps = Math.max(0, o.lobbyTaps | 0);
+        charStatObj.quickFalls = Math.max(0, o.quickFalls | 0);
+      }
+    } catch(e){}
   }
   // 조건을 처음 채운 순간 활성화 알림 — 이미 달성한 사용자는 조용히 열린다(openMap에 기록)
   var charCondChecking = false;
@@ -20081,17 +20285,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     charCondChecking = true;
     var wins = [];
     try {
-      for (var i = 0; i < CHARS.length; i++){
-        var C = CHARS[i];
-        if (!CHAR_COND[C.id] || (typeof openMap === 'object' && openMap && openMap[C.id])) continue;
-        if (charCondGot(C) >= CHAR_COND[C.id].n){ openMap[C.id] = 1; wins.push(C); }
+      for (var pass = 0; pass < 3; pass++){
+        var newly = 0;
+        for (var i = 0; i < CHARS.length; i++){
+          var C = CHARS[i];
+          if (!CHAR_COND[C.id]) continue;
+          if ((typeof openMap === 'object' && openMap && openMap[C.id]) || (coinOpenMap && coinOpenMap[C.id])) continue;
+          if (charCondGot(C) >= CHAR_COND[C.id].n){ openMap[C.id] = 1; wins.push(C); newly++; }
+        }
+        if (!newly) break;
       }
       if (wins.length){
         if (typeof saveSecretProgress === 'function') saveSecretProgress();
         if (typeof refreshCharLocks === 'function') refreshCharLocks();
         if (!quiet && typeof charToast === 'function'){
           for (var j = 0; j < wins.length; j++) charToast('🎉 ' + wins[j].name + ' 활성화! 이제 고를 수 있어요', 2600);
+          if (typeof sfx === 'function') sfx('best');
         }
+        if (typeof charSheet !== 'undefined' && charSheet && !charSheet.hidden && typeof renderCharSheet === 'function') renderCharSheet();
       }
     } catch(e){}
     charCondChecking = false;
@@ -20273,6 +20484,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { starTotal = Math.max(0, parseInt(localStorage.getItem(pkey(STAR_PREFIX)) || '0', 10) || 0); } catch(e){ starTotal = 0; }
     try { missionTotal = Math.max(0, parseInt(localStorage.getItem(pkey(MIS_PREFIX)) || '0', 10) || 0); } catch(e){ missionTotal = 0; }
     loadCharStats();
+    loadCoinOpenMap();
+    recordLoginDay();            // v57 — 출석 날짜(YYYY-MM-DD) 기록
+    // v57 — 예전 기록은 캐릭터별 기록이 없으니, 기본 친구 찐빵은 최고 기록만큼 이미 올라간 것으로 물려받는다
+    try {
+      var _mb = (typeof myBest === 'function') ? myBest() : 0;
+      if (_mb > (charStatObj.charBestFloor.bun || 0)) charStatObj.charBestFloor.bun = _mb;
+      if (_mb > 0){ var _ml = levelOf(_mb); if (_ml > (charStatObj.charBestLevel.bun || 0)) charStatObj.charBestLevel.bun = _ml; }
+      saveCharStats();
+    } catch(e){}
     // 예전 판본에서 큰 선물 상자를 다 모았으면 천사 여신은 그대로 열려 있다
     if (boxTotal >= BOX_UNLOCK_COUNT) openMap.gold = 1;
     saveSecretProgress();
@@ -20323,6 +20543,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!wins.length) return wins;
     saveSecretProgress();
     refreshCharLocks();
+    if (typeof checkCharConds === 'function') checkCharConds();   // v57 — 비밀 친구가 열리면 '열린 친구 수' 조건도 같이 살핀다
     for (i = 0; i < wins.length; i++) revealSecret(wins[i], i * 1300);
     return wins;
   }
@@ -20771,6 +20992,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sheetTier = 0;
     charSheet.hidden = false;
     renderCharSheet();
+    if (typeof placeCharToast === 'function') placeCharToast();
   }
   function closeCharSheet(){
     if (!charSheet) return;
@@ -20913,7 +21135,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (csLock){
       var LK = charLockInfo(C);
       if (locked){
-        if (LK.reason === 'ready'){
+        if (LK.reason === 'cond' && CHAR_COND[C.id]){
+          // v57 — 특수 조건 잠금: 진행도 + 코인으로 바로 열기 단추 (v56까지 이 갈래가 '비밀 친구'로 잘못 가 멈추던 것 수정)
+          var cdX = CHAR_COND[C.id], gotX = Math.min(charCondGot(C), cdX.n), unitX = charCondUnit(cdX);
+          csLock.innerHTML = '<span class="bt">🔒 특수 조건</span><span class="bl">' + cdX.hint + '</span>'
+            + '<span class="bn">지금 ' + gotX + '/' + cdX.n + unitX + ' · 채우면 활성화돼요</span>'
+            + coinBuyBtnHtml(C, 'cs-buy-coin');
+          bindCoinBuyButton('cs-buy-coin', C);
+        } else if (LK.reason === 'ready'){
           var extra = '';
           if (C.secret && !secretOpen(C)){
             var got0 = Math.min(secretGot(C), C.secret.n);
@@ -20921,12 +21150,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             extra = '<span class="bl">' + C.secret.hint + '</span>'
               + '<span class="bn">지금 ' + got0 + '/' + C.secret.n + unit0 + ' · ' + secretLeft(C) + unit0 + ' 더!</span>';
           }
-          csLock.innerHTML = (LK.reason === 'cond' ? '<span class="bt">🔒 특수 조건</span><span class="bl">' + CHAR_COND[C.id].hint + ' (' + Math.min(charCondGot(C), CHAR_COND[C.id].n) + '/' + CHAR_COND[C.id].n + ') — 채우면 활성화돼요</span>' : '<span class="bt">🚧 준비 중</span><span class="bl">지금 새로 작업하고 있는 친구예요 — 완성되면 바로 고를 수 있어요</span>') + extra;
-        } else {
+          csLock.innerHTML = '<span class="bt">🚧 준비 중</span><span class="bl">지금 새로 작업하고 있는 친구예요 — 완성되면 바로 고를 수 있어요</span>' + extra;
+        } else if (C.secret){
           var got = Math.min(secretGot(C), C.secret.n);
-          var unit = (C.secret.cond === 'best') ? '층' : (C.secret.cond === 'boxes' ? '개' : (C.secret.cond === 'candies' ? '개' : '개'));
+          var unit = (C.secret.cond === 'best') ? '층' : '개';
           csLock.innerHTML = '<span class="bt">🔒 아직 잠겨 있어요</span><span class="bl">' + C.secret.hint + '</span>'
             + '<span class="bn">지금 ' + got + '/' + C.secret.n + unit + ' · ' + secretLeft(C) + unit + ' 더!</span>';
+        } else {
+          csLock.innerHTML = '<span class="bt">🔒 아직 잠겨 있어요</span><span class="bl">' + charLockMsg(C) + '</span>';
         }
       } else if (C.secret && !isAllCharsOpen()){
         csLock.innerHTML = '<span class="bt">🔓 열렸어요</span><span class="bl">비밀 친구 — 조건을 채워 열었어요</span>';
@@ -20941,6 +21172,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         : (C.id === charDef().id ? '지금 함께 뛰는 친구 ✓' : '이 친구로 선택');
       csPick.disabled = LKpick.locked;
     }
+  }
+  // v57 — 코인으로 바로 열기 단추(자세히 시트) — HTML 조각과 클릭 연결
+  function coinBuyBtnHtml(C, btnId){
+    if (!C || !CHAR_COND[C.id] || !charReady(C)) return '';
+    var price = charBuyPrice(C), can = coinTotal >= price;
+    return '<button class="coin-buy-btn" id="' + btnId + '" type="button"' + (can ? '' : ' disabled')
+      + '>🪙 ' + fmtNum(price) + '코인으로 바로 열기</button>'
+      + '<span class="bn coin-buy-note">' + (can
+          ? ('보유 🪙 ' + fmtNum(coinTotal) + '개 · 누르면 조건을 기다리지 않고 바로 열려요')
+          : ('보유 🪙 ' + fmtNum(coinTotal) + '개 · 코인이 ' + fmtNum(price - coinTotal) + '개 더 필요해요'))
+      + '</span>';
+  }
+  function bindCoinBuyButton(btnId, C){
+    var el = document.getElementById(btnId);
+    if (!el) return;
+    el.onclick = function(e){
+      if (e){ e.preventDefault(); e.stopPropagation(); }
+      if (charOpenByCoin(C.id)){
+        if (cpOpen && typeof renderCharPick === 'function') renderCharPick();
+        if (charSheet && !charSheet.hidden) renderCharSheet();
+      }
+    };
+    el.onpointerdown = function(e){ e.stopPropagation(); };
   }
   // 확대 시트에서 그 단계의 변신을 바로 미리 본다 — 시트를 닫고 컷씬을 튼다
   function sheetTransform(){
@@ -22906,9 +23160,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       charPickOpen();
     }
     if (cbBtn) cbBtn.addEventListener('click', openPick);
-    if (cbCv) cbCv.addEventListener('click', openPick);
+    if (cbCv){
+      // v57 — 로비 캐릭터 톡톡 쓰다듬기(lobbyTap 조건) — 고르기 창 대신 반응 애니메이션 + 카운트
+      cbCv.addEventListener('click', function(e){
+        e.preventDefault(); e.stopPropagation();
+        lobbyCharTap(e);
+      });
+      cbCv.addEventListener('keydown', function(e){
+        if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); lobbyCharTap(e); }
+      });
+    }
     if (cbBar) cbBar.addEventListener('click', function(e){
       if (cbBtn && (e.target === cbBtn || cbBtn.contains(e.target))) return;   // 단추가 이미 처리
+      if (cbCv && (e.target === cbCv || cbCv.contains(e.target))) return;      // v57 — 캐릭터를 쓰다듬은 것은 고르기 창을 열지 않는다
       openPick(e);
     });
     if (!cpModal) return;
@@ -23021,7 +23285,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var info = charLockInfo(C);
     if (info.reason === 'ready') return '🚧 지금 작업 중이에요';
     if (info.reason === 'locked') return '🔒 ' + (C && C.secret ? C.secret.hint : '아직 잠겨 있어요');
-    if (info.reason === 'cond') return '🔒 ' + CHAR_COND[C.id].hint + ' (' + Math.min(charCondGot(C), CHAR_COND[C.id].n) + '/' + CHAR_COND[C.id].n + ')';
+    if (info.reason === 'cond') return '🔒 ' + CHAR_COND[C.id].hint + ' (' + Math.min(charCondGot(C), CHAR_COND[C.id].n) + '/' + CHAR_COND[C.id].n + charCondUnit(CHAR_COND[C.id]) + ')';
     return '';
   }
   function refreshCharLocks(){
@@ -23167,6 +23431,37 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (t >= 0xAC00 && t <= 0xD7A3) return ((t - 0xAC00) % 28 === 0) ? '로' : '으로';
     return '로';
   }
+  // v57 — 로비 캐릭터 톡톡 쓰다듬기: 반응 애니메이션 + '+1' 반짝이 + 카운트 저장
+  var lobbyTapMarks = ['💗', '✨', '💕', '🐾', '💖'];
+  function showLobbyTapFx(x, y, text){
+    try {
+      var el = document.createElement('div');
+      el.className = 'cb-tap-fx';
+      el.textContent = text;
+      el.style.left = Math.round(x) + 'px';
+      el.style.top = Math.round(y) + 'px';
+      document.body.appendChild(el);
+      setTimeout(function(){ try { if (el.parentNode) el.parentNode.removeChild(el); } catch(e){} }, 760);
+    } catch(e){}
+  }
+  function lobbyCharTap(e){
+    if (typeof cpOpen !== 'undefined' && cpOpen) return charStatObj.lobbyTaps || 0;
+    charStatObj.lobbyTaps = (charStatObj.lobbyTaps || 0) + 1;
+    saveCharStats();
+    var r = cbCv ? cbCv.getBoundingClientRect() : null;
+    if (cbCv){
+      cbCv.classList.remove('tap-pop'); void cbCv.offsetWidth; cbCv.classList.add('tap-pop');
+      setTimeout(function(){ if (cbCv) cbCv.classList.remove('tap-pop'); }, 480);
+    }
+    var x = (e && e.clientX) ? e.clientX : (r ? r.left + r.width / 2 : (window.innerWidth || 390) / 2);
+    var y = (e && e.clientY) ? (e.clientY - 6) : (r ? r.top + r.height / 2 : 200);
+    var mk = lobbyTapMarks[(charStatObj.lobbyTaps - 1) % lobbyTapMarks.length];
+    showLobbyTapFx(x, y, mk + ' +1');
+    sfx('grab', true);
+    try { if (typeof haptic === 'function') haptic(8); } catch(err){}
+    checkCharConds();
+    return charStatObj.lobbyTaps;
+  }
   function renderCharBar(pop){
     if (!cbBar) return;
     var C = charDef(), A = ABILITY[C.ab];
@@ -23212,18 +23507,59 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     for (var i = 0; i < CHARS.length; i++) if (charLocked(CHARS[i])) n++;
     return n;
   }
+  // v57 — 고르기 창 안 '코인으로 바로 열기' 안내 띠 + 토스트가 단추를 가리지 않게 자리 잡기
+  function placeCharToast(){
+    if (!charToastEl) return;
+    try {
+      if ((typeof cpOpen !== 'undefined') && cpOpen && cpBuy && !cpBuy.hidden){
+        var r = cpBuy.getBoundingClientRect();
+        charToastEl.style.bottom = Math.round(Math.max(26, (window.innerHeight || 844) - r.top + 10)) + 'px';
+        return;
+      }
+      if (typeof charSheet !== 'undefined' && charSheet && !charSheet.hidden){
+        var bs = charSheet.querySelector('.cs-btns');
+        if (bs){ var rb = bs.getBoundingClientRect(); charToastEl.style.bottom = Math.round(Math.max(26, (window.innerHeight || 844) - rb.top + 8)) + 'px'; return; }
+      }
+      if ((typeof cpOpen !== 'undefined') && cpOpen){ charToastEl.style.bottom = 'calc(104px + var(--safe-b))'; return; }
+    } catch(e){}
+    charToastEl.style.bottom = '';
+  }
+  function hidePickerCoinBuy(){
+    if (cpBuy){ cpBuy.hidden = true; cpBuy.innerHTML = ''; }
+    placeCharToast();
+  }
+  function showPickerCoinBuy(C){
+    if (!cpBuy || !C || !CHAR_COND[C.id]) return;
+    var d = CHAR_COND[C.id], got = Math.min(charCondGot(C), d.n), price = charBuyPrice(C), can = coinTotal >= price;
+    cpBuy.hidden = false;
+    cpBuy.innerHTML = '<span class="cp-buy-tx"><b>' + C.name + '</b> · ' + d.hint
+      + ' <i>(' + got + '/' + d.n + charCondUnit(d) + ')</i>'
+      + '<em>보유 🪙 ' + fmtNum(coinTotal) + '개' + (can ? ' · 코인으로 바로 열 수 있어요' : ' · 코인이 ' + fmtNum(price - coinTotal) + '개 더 필요해요') + '</em></span>'
+      + '<button class="coin-buy-btn" id="cp-buy-btn" type="button"' + (can ? '' : ' disabled') + '>🪙 ' + fmtNum(price) + '코인으로 바로 열기</button>';
+    var b = document.getElementById('cp-buy-btn');
+    if (b){
+      b.onpointerdown = function(e){ e.stopPropagation(); };
+      b.onclick = function(e){
+        if (e){ e.preventDefault(); e.stopPropagation(); }
+        if (charOpenByCoin(C.id)){ hidePickerCoinBuy(); renderCharPick(); renderCharBar(false); }
+      };
+    }
+    placeCharToast();
+  }
   var charToastTimer = 0;
   function charToast(msg, ms){
     if (!charToastEl || !msg) return;
     charToastEl.textContent = msg;
     charToastEl.hidden = false;
+    placeCharToast();
     clearTimeout(charToastTimer);
-    charToastTimer = setTimeout(function(){ if (charToastEl) charToastEl.hidden = true; }, ms || 1600);
+    charToastTimer = setTimeout(function(){ if (charToastEl){ charToastEl.hidden = true; charToastEl.style.bottom = ''; } }, ms || 1600);
   }
   function charPickOpen(id){
     if (!cpModal) return false;
     cpModal.hidden = false;
     cpOpen = true;
+    hidePickerCoinBuy();
     if (id && charById(id) && !charLocked(charById(id))) setChar(id);
     renderCharPick();
     return true;
@@ -23232,11 +23568,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!cpModal) return;
     cpModal.hidden = true;
     cpOpen = false;
+    hidePickerCoinBuy();
+    placeCharToast();
   }
   function pickChar(id){
     var C = charById(id);
     if (!C) return false;
-    if (charLocked(C)){ charToast(charLockMsg(C)); sfx('grab', true); return false; }   // v25 — 잠긴 친구: 선택되지 않고 짧은 안내만
+    if (charLocked(C)){                                   // v25 — 잠긴 친구: 선택되지 않고 짧은 안내만
+      var infoL = charLockInfo(C);                        // v57 — 조건 잠금이면 고르기 창 안에 '코인으로 바로 열기' 안내를 띄운다
+      if (infoL.reason === 'cond' && charReady(C)) showPickerCoinBuy(C); else hidePickerCoinBuy();
+      charToast(charLockMsg(C)); sfx('grab', true); placeCharToast();
+      return false;
+    }
+    hidePickerCoinBuy();
     var changed = (charDef().id !== id);
     setChar(id);
     renderCharPick();
@@ -26606,9 +26950,39 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                allPerks: JELLY_PERKS.slice(), titles: evoDef(charById('jelly')).names.slice() };
     },
     charConds: function(){
-      var out = {};
-      for (var id in CHAR_COND){ var C = charById(id); out[id] = { hint: CHAR_COND[id].hint, got: charCondGot(C), n: CHAR_COND[id].n, open: charCondOpen(C), locked: charLocked(C) }; }
-      return { conds: out, stats: charStats, ready: READY_CHARS.slice() };
+      var out = {}, counts = {};
+      for (var id in CHAR_COND){
+        var C = charById(id), d = CHAR_COND[id];
+        counts[d.cond] = (counts[d.cond] || 0) + 1;
+        out[id] = { cond: d.cond, who: d.who || '', hint: d.hint, unit: charCondUnit(d), got: charCondGot(C), n: d.n,
+                    buyCoins: charBuyPrice(C), coinOpen: !!(coinOpenMap && coinOpenMap[id]), open: charCondOpen(C), locked: charLocked(C) };
+      }
+      return { conds: out, types: counts, stats: JSON.parse(JSON.stringify(charStatObj)), ready: READY_CHARS.slice(),
+               unlockedCount: unlockedCharCount(), coinTotal: coinTotal, coinOpenMap: JSON.parse(JSON.stringify(coinOpenMap)) };
+    },
+    charCondStat: function(){ return JSON.parse(JSON.stringify(charStatObj)); },
+    charCondSet: function(patch){
+      patch = patch || {};
+      for (var k in patch){ if (Object.prototype.hasOwnProperty.call(patch, k)) charStatObj[k] = patch[k]; }
+      saveCharStats(); var wins = checkCharConds();
+      return { stats: JSON.parse(JSON.stringify(charStatObj)), wins: wins.map(function(c){ return c.id; }) };
+    },
+    coinOpenChar: function(id){ return charOpenByCoin(id); },
+    coinOpenInfo: function(id){
+      var C = charById(id); if (!C || !CHAR_COND[C.id]) return null;
+      var price = charBuyPrice(C);
+      return { id: id, price: price, can: coinTotal >= price, open: charCondOpen(C),
+               coinOpen: !!(coinOpenMap && coinOpenMap[id]), locked: charLocked(C), label: '🪙 ' + fmtNum(price) + '코인으로 바로 열기' };
+    },
+    lobbyTapInfo: function(){ return { taps: charStatObj.lobbyTaps || 0, fx: document.querySelectorAll('.cb-tap-fx').length, pop: !!(cbCv && cbCv.classList.contains('tap-pop')) }; },
+    lobbyTapDo: function(){ return lobbyCharTap({}); },
+    runStats: function(){ return { totalRuns: charStatObj.totalRuns || 0, nightRuns: charStatObj.nightRuns || 0,
+               loginDates: (charStatObj.loginDates || []).slice(), runRevives: S.runRevives || 0, festRun: S.festRun || 0,
+               time: +(+S.time || 0).toFixed(2), level: S.level, runStartFloor: S.runStartFloor || 0 }; },
+    pickerBuyInfo: function(){
+      if (!cpBuy) return null;
+      return { hidden: !!cpBuy.hidden, text: cpBuy.innerText || '', html: cpBuy.innerHTML,
+               btn: (function(){ var b = document.getElementById('cp-buy-btn'); return b ? { text: b.textContent, disabled: !!b.disabled } : null; })() };
     },
     evo7Perks: function(id, tier){
       var cid = id || charDef().id;

@@ -7130,7 +7130,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var U = upgInfo(to);
     if (U.tier > 1){
       addText(sx(pet.u), blockTopY(pet.k) - S.BH * 7.0, '✨ 진화! ' + U.name, shadeColor(U.color, 0.82));
-      CINE.evoAfter(1250, function(){ evoShow(to, lv, { duel: true }); });   // 변신 컷씬 — 폭발·VICTORY 뒤에(v93)
+      CINE.evoAfter(1250, function(){ evoShow(to, lv, { duel: true, boss: true }); });   // 보스 승리 변신 컷씬 — 폭발·VICTORY 뒤에(v93·v68 상세 연출)
     } else {
       upgFxStart(to);                                    // 새 옷이 없으면 빛 기둥으로
     }
@@ -20979,8 +20979,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       else return;
     }
     var duel = !!opts.duel || !!(LIVE.on && LIVE.phase === 'play');
+    var boss = !!opts.boss;   // v68 — 보스 승리 뒤 레벨업은 길고 상세한 변신 연출
     S.evoShow = {
-      t: 0, max: duel ? 1.15 : (opts.note ? 2.9 : 2.2),
+      t: 0, max: boss ? 3.6 : (duel ? 1.15 : (opts.note ? 2.9 : 2.2)), boss: boss,
+      perk: isEvoChar(charDef()) ? evoPerkLine(charDef(), to) : '',
       from: from, to: to, level: level, name: U.name, color: U.color,
       wear: isEvoChar(charDef()) ? evoName(charDef(), to) : wearName(charDef(), to),
       wearFrom: isEvoChar(charDef()) ? evoName(charDef(), from) : wearName(charDef(), from),
@@ -21065,27 +21067,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var e = S.evoShow;
     if (!e) return;
     var T = e.max, t = e.t, C = charById(e.ch) || charDef();
-    var duel = !!e.duel;
+    var boss = !!e.boss;
+    var duel = !!e.duel && !boss;
     var W = S.W, H = S.H;
     var low = H < 700 && !duel;              // 작은 폰 — 캐릭터를 조금 줄이고 배너 자리를 따로 잡는다
-    var cx = W / 2, size = Math.min(W * (duel ? 0.40 : (low ? 0.50 : 0.58)),
-                                    H * (duel ? 0.20 : (low ? 0.22 : 0.26)), duel ? 132 : 208);
-    var baseY = H * (duel ? 0.56 : 0.60);
-    // ① 어두워지기
-    var veil = duel ? 0 : Math.min(1, t / 0.26) * Math.min(1, Math.max(0, (T - t) / 0.34));
+    var cx = W / 2, size = boss ? Math.min(W * 0.74, H * 0.34, 268)
+                                 : Math.min(W * (duel ? 0.40 : (low ? 0.50 : 0.58)),
+                                            H * (duel ? 0.20 : (low ? 0.22 : 0.26)), duel ? 132 : 208);
+    var baseY = H * (boss ? 0.64 : (duel ? 0.56 : 0.60));
+    // ① 어두워지기 — 보스 변신은 무대를 확실히 어둡게 깔고 빛을 모은다
+    var veil = duel ? 0 : Math.min(1, t / (boss ? 0.42 : 0.26)) * Math.min(1, Math.max(0, (T - t) / (boss ? 0.42 : 0.34)));
     if (veil > 0){
       ctx.save();
-      ctx.fillStyle = 'rgba(26,16,38,' + (0.58 * veil).toFixed(3) + ')';
+      ctx.fillStyle = 'rgba(22,13,36,' + ((boss ? 0.72 : 0.58) * veil).toFixed(3) + ')';
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
     }
-    // ③ 옷이 하나씩 입혀지는 정도
-    var aOld   = 1 - evoSmooth(t, duel ? 0.35 : 0.62, duel ? 0.55 : 1.02);
-    var aBack  = evoSmooth(t, duel ? 0.30 : 0.72, duel ? 0.52 : 1.14);
-    var aFront = evoSmooth(t, duel ? 0.45 : 1.00, duel ? 0.62 : 1.46);
-    var glow   = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 0.10) / (duel ? 0.9 : 1.5))));
-    var done   = evoSmooth(t, duel ? 0.70 : 1.42, duel ? 0.85 : 1.62);
+    // ③ 옷이 하나씩 입혀지는 정도 — 보스: 옛 모습이 빛에 녹고(0.9~1.7) 새 모습이 뒤→앞 순으로 떠오른다
+    var aOld   = 1 - evoSmooth(t, boss ? 0.95 : (duel ? 0.35 : 0.62), boss ? 1.75 : (duel ? 0.55 : 1.02));
+    var aBack  = evoSmooth(t, boss ? 1.45 : (duel ? 0.30 : 0.72), boss ? 2.20 : (duel ? 0.52 : 1.14));
+    var aFront = evoSmooth(t, boss ? 1.90 : (duel ? 0.45 : 1.00), boss ? 2.50 : (duel ? 0.62 : 1.46));
+    var glow   = boss ? Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 0.25) / 2.75)))
+                      : Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 0.10) / (duel ? 0.9 : 1.5))));
+    var done   = evoSmooth(t, boss ? 2.45 : (duel ? 0.70 : 1.42), boss ? 2.78 : (duel ? 0.85 : 1.62));
     var pop    = 0.90 + 0.10 * evoSmooth(t, 0, 0.24) + 0.04 * done;
+    // 보스 변신 — 빛에 떠올랐다가 새 모습으로 천천히 내려앉는다
+    var floatY = boss ? -size * 0.11 * Math.sin(Math.PI * Math.max(0, Math.min(1, (t - 0.45) / 2.35))) : 0;
 
     // ② 빛 기둥·고리·소용돌이
     ctx.save();
@@ -21128,17 +21135,101 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     ctx.restore();
 
+    // v68 보스 변신 전용 — 회전 빛살 · 발밑 마법진 · 떠오르는 빛 입자
+    if (boss && glow > 0.02){
+      ctx.save();
+      var cyy = baseY + floatY - size * 0.50;
+      // 빛살 — 중심에서 천천히 돌며 뻗는다
+      ctx.translate(cx, cyy); ctx.rotate(t * 0.35);
+      for (var ri2 = 0; ri2 < 12; ri2++){
+        ctx.rotate(Math.PI / 6);
+        var lg = ctx.createLinearGradient(0, 0, size * 1.25, 0);
+        lg.addColorStop(0, upgRgba('#ffffff', 0.16 * glow));
+        lg.addColorStop(1, upgRgba(e.color, 0));
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(size * 1.25, -size * 0.055); ctx.lineTo(size * 1.25, size * 0.055);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      ctx.save();
+      // 발밑 마법진 — 점선 고리 두 개가 반대 방향으로 돈다
+      var mcA = Math.min(1, t / 0.6) * Math.min(1, Math.max(0, (T - t) / 0.5));
+      for (var mi = 0; mi < 2; mi++){
+        ctx.save();
+        ctx.translate(cx, baseY + size * 0.045);
+        ctx.rotate(t * (mi ? -0.9 : 0.65));
+        ctx.setLineDash([size * 0.09, size * 0.05]);
+        ctx.strokeStyle = upgRgba(mi ? '#ffffff' : e.color, (mi ? 0.55 : 0.8) * mcA);
+        ctx.lineWidth = mi ? 1.6 : 2.6;
+        ctx.beginPath(); ctx.ellipse(0, 0, size * (0.46 + mi * 0.13), size * (0.115 + mi * 0.033), 0, 0, 6.2832); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.setLineDash([]);
+      // 떠오르는 빛 입자 — 발밑에서 나선으로 올라간다(결정적 위치, 폰 부담 없음)
+      for (var pi = 0; pi < 34; pi++){
+        var pp = (t * 0.42 + pi / 34) % 1;
+        var pang = pi * 2.399 + t * 1.7;
+        var prad = size * (0.16 + 0.34 * ((pi * 37) % 10) / 10);
+        var px = cx + Math.cos(pang) * prad;
+        var py = baseY - pp * size * 1.35;
+        var pa = Math.sin(Math.PI * pp) * glow;
+        if (pa <= 0.03) continue;
+        evoStar(ctx, px, py, 1.4 + 2.0 * ((pi * 13) % 5) / 5, (pi % 3 === 0) ? '#ffffff' : e.color, pa * 0.95);
+      }
+      ctx.restore();
+    }
+
     // 캐릭터
     var tierTo = e.to, tierFrom = e.from;
     var grow = evoScale(tierTo, true);
     var sc = (size / 205) * grow;
     ctx.save();
-    ctx.translate(cx, baseY);
+    ctx.translate(cx, baseY + floatY);
     ctx.scale(sc * pop, sc * pop);
     evoIgnoreHat = true;
     try { drawEvoCutPet(ctx, C, tierFrom, tierTo, aOld, aBack, aFront); } finally { evoIgnoreHat = false; }
     ctx.restore();
 
+    // 변신 한가운데 — 옛 모습과 새 모습이 겹치는 순간 흰빛이 한 번 번진다
+    if (boss){
+      var flashP = Math.exp(-Math.pow((t - 1.85) / 0.20, 2));
+      if (flashP > 0.03){
+        ctx.save();
+        var fg = ctx.createRadialGradient(cx, baseY + floatY - size * 0.5, 2, cx, baseY + floatY - size * 0.5, size * 0.95);
+        fg.addColorStop(0, 'rgba(255,255,255,' + (0.75 * flashP).toFixed(3) + ')');
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(cx, baseY + floatY - size * 0.5, size * 0.95, 0, 6.2832); ctx.fill();
+        ctx.restore();
+      }
+      // 완료 폭죽 — 3D 불티가 구체로 퍼지고 중력으로 떨어진다(두 번, 결정적 궤적)
+      var fwCols = ['#ffd35c', '#ff9ec2', '#8ee6d3', '#b8b5ff', '#fff3bd', '#ff7b9c'];
+      var fwAt = [2.58, 2.98], fwX = [cx, cx], fwY = [baseY - size * 1.18, baseY - size * 0.95];
+      for (var fi = 0; fi < 2; fi++){
+        var ft = t - fwAt[fi];
+        if (ft < 0 || ft > 1.05) continue;
+        ctx.save();
+        for (var fj = 0; fj < 30; fj++){
+          var fa = fj / 30 * 6.2832 + fi * 0.7;
+          var fsp = size * (0.55 + 0.5 * ((fj * 29) % 10) / 10);
+          var fz = ((fj * 17) % 10) / 10 * 2 - 1;
+          var fring = Math.sqrt(Math.max(0.05, 1 - fz * fz));
+          var drag = (1 - Math.exp(-ft * 2.2)) / 2.2;
+          var fx = fwX[fi] + Math.cos(fa) * fring * fsp * drag + (fi ? (fj % 2 ? 1 : -1) * W * 0.20 * Math.min(1, ft * 3) : 0);
+          var fy = fwY[fi] + Math.sin(fa) * fring * fsp * 0.82 * drag + size * 0.55 * ft * ft;
+          var fsc = 1 + fz * 0.45;
+          var fal = Math.max(0, 1 - ft / 1.05) * (0.65 + 0.35 * Math.sin(t * 22 + fj * 2.4));
+          if (fal <= 0.03) continue;
+          ctx.globalAlpha = fal;
+          ctx.fillStyle = fwCols[(fj + fi * 2) % fwCols.length];
+          ctx.beginPath(); ctx.arc(fx, fy, (1.5 + 1.6 * ((fj * 7) % 5) / 5) * fsc, 0, 6.2832); ctx.fill();
+          ctx.globalAlpha = fal * 0.9; ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(fx, fy, 0.9 * fsc, 0, 6.2832); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
     // 완료 순간 — 별빛 폭발 + 흰 섬광
     if (done > 0 && done < 1){
       var fr = done;
@@ -21149,32 +21240,60 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.restore();
     }
 
-    // ④ 배너
-    if (t > (duel ? 0.62 : 1.30)){
-      var ba = Math.min(1, (t - (duel ? 0.62 : 1.30)) * 5);
+    // ④ 배너 — 보스 변신은 완료 순간에 크게, 옛 칭호 → 새 칭호와 새 특기까지 보여 준다
+    var bannerAt = boss ? 2.52 : (duel ? 0.62 : 1.30);
+    if (t > bannerAt){
+      var ba = Math.min(1, (t - bannerAt) * 5);
       ctx.save();
       ctx.globalAlpha = ba * Math.min(1, (T - t) / 0.22);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      var by = baseY - size * (duel ? 1.30 : (low ? 1.18 : 1.54));
-      ctx.font = '700 ' + (duel ? 17 : 22) + 'px Jua, Pretendard, sans-serif';
+      var by = boss ? Math.max(64, baseY - size * 1.52) : baseY - size * (duel ? 1.30 : (low ? 1.18 : 1.54));
+      ctx.font = '700 ' + (boss ? 30 : (duel ? 17 : 22)) + 'px Jua, Pretendard, sans-serif';
       ctx.fillStyle = '#fff6d8';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
       // 10레벨(별빛)은 옷 단계가 9로 같아도 레벨 숫자는 10으로 적는다(v92)
       ctx.fillText('✨ Lv.' + (e.level || e.to) + (e.evoArt ? ' 진화 완료!' : ' 변신 완료!'), cx, by);
       ctx.shadowBlur = 0;
-      var wtag = (e.evoArt ? '✨ ' : '👕 ') + (e.wear || e.name);
-      ctx.font = '700 ' + (duel ? 11 : 13) + 'px Pretendard, sans-serif';
+      var wtag = boss && e.wearFrom && e.wearFrom !== e.wear
+        ? ('Lv.' + e.from + ' ' + e.wearFrom + '  →  Lv.' + e.to + ' ' + (e.wear || e.name))
+        : ((e.evoArt ? '✨ ' : '👕 ') + (e.wear || e.name));
+      ctx.font = '700 ' + (boss ? 14 : (duel ? 11 : 13)) + 'px Pretendard, sans-serif';
+      if (boss && ctx.measureText(wtag).width > W - 56) ctx.font = '700 12px Pretendard, sans-serif';
       var tw3 = ctx.measureText(wtag).width;
-      roundRect(ctx, cx - tw3 / 2 - 11, by + (duel ? 15 : 19), tw3 + 22, duel ? 20 : 25, 12);
+      roundRect(ctx, cx - tw3 / 2 - 11, by + (boss ? 24 : (duel ? 15 : 19)), tw3 + 22, boss ? 30 : (duel ? 20 : 25), 14);
       ctx.fillStyle = upgRgba(e.color, 0.92); ctx.fill();
       ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1.2; ctx.stroke();
       ctx.fillStyle = '#ffffff';
-      ctx.fillText(wtag, cx, by + (duel ? 25 : 32));
+      ctx.fillText(wtag, cx, by + (boss ? 39 : (duel ? 25 : 32)));
+      // 새 단계 특기 안내 — 발밑 아래 알약
+      if (boss && e.perk){
+        var ptag = '새 특기 · ' + e.perk;
+        ctx.font = '700 13px Pretendard, sans-serif';
+        if (ctx.measureText(ptag).width > W - 56) ctx.font = '700 11.5px Pretendard, sans-serif';
+        var tw4 = Math.min(W - 32, ctx.measureText(ptag).width);
+        var py2 = Math.min(H - 44, baseY + size * 0.30);
+        roundRect(ctx, cx - tw4 / 2 - 13, py2 - 16, tw4 + 26, 32, 16);
+        ctx.fillStyle = 'rgba(255,246,216,.94)'; ctx.fill();
+        ctx.strokeStyle = upgRgba(e.color, 0.9); ctx.lineWidth = 1.4; ctx.stroke();
+        ctx.fillStyle = '#5a3d16';
+        ctx.fillText(ptag, cx, py2);
+      }
+      ctx.restore();
+    }
+    // 변신 중 안내 — 빛이 모이는 동안 한 줄
+    if (boss && t > 0.45 && t < 2.45){
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (t - 0.45) * 3) * Math.min(1, (2.45 - t) * 3) * 0.92;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 15px Jua, Pretendard, sans-serif';
+      ctx.fillStyle = '#fff6d8';
+      ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 7;
+      ctx.fillText(t < 1.45 ? '🏆 보스 승리! 진화의 빛이 모이고 있어요…' : '✨ 변신 중…', cx, Math.max(56, baseY - size * 1.52));
       ctx.restore();
     }
     // 건너뛰기 안내
-    if (!duel && t < T - 0.35 && H >= 700){
+    if (!duel && t < T - 0.35 && (boss || H >= 700)){
       ctx.save();
       ctx.globalAlpha = 0.55 * Math.min(1, t * 2);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -27808,11 +27927,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sheetMove: sheetMove,
     sheetPick: function(){ sheetPick(); return charDef().id; },
     sheetTransform: function(){ sheetTransform(); return !!S.evoShow; },
-    evoShow: function(level, prev){ evoShow(level == null ? 10 : level, prev == null ? 9 : prev); return !!S.evoShow; },
+    evoShow: function(level, prev, boss){ evoShow(level == null ? 10 : level, prev == null ? 9 : prev, boss ? { duel: true, boss: true } : null); return !!S.evoShow; },
     evoShowInfo: function(){ return S.evoShow ? { t: +S.evoShow.t.toFixed(2), max: S.evoShow.max, from: S.evoShow.from, to: S.evoShow.to, name: S.evoShow.name } : null; },
     evoShowClose: evoShowClose,
-    cutAt: function(level, prev, t2){
-      evoShow(level == null ? 10 : level, prev == null ? 9 : prev);
+    cutAt: function(level, prev, t2, boss){
+      evoShow(level == null ? 10 : level, prev == null ? 9 : prev, boss ? { duel: true, boss: true } : null);
       if (!S.evoShow) return null;
       S.evoShow.t = Math.max(0, Math.min(S.evoShow.max - 0.01, t2 || 0));
       return { t: S.evoShow.t, max: S.evoShow.max, wear: S.evoShow.wear, name: S.evoShow.name };

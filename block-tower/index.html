@@ -17791,7 +17791,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function spawnGift(nb, force){
     if (!HOLIDAY && !force) return;
     var big = Math.random() >= ((rabbitOn(6) ? RABBIT_BIG_RATE : GIFT_JELLY_RATE) - fluffyBigBonus() - (octopusOn(8) ? 0.10 : (octopusOn(5) ? 0.05 : 0)) - (sharkOn(8) ? 0.10 : (sharkOn(5) ? 0.05 : 0)) - (cupcakeOn(8) ? 0.10 : (cupcakeOn(5) ? 0.05 : 0)));   // 토끼 Lv.6 — 큰 선물 확률 13%→20%      // 대부분은 작은 사탕, 가끔 큰 박스
-    S.gift = { u: giftSpawnU(nb), k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)) + (baristaOn(6) ? 6 : (baristaOn(3) ? 3 : 0)) + genGiftTime(), ph: Math.random() * 6.28, big: big };
+    S.gift = { u: giftSpawnU(nb, big), k: S.level, t: 0, max: fluffyGiftTime() + (unicornOn(7) ? 6 : (unicornOn(3) ? 3 : 0)) + (mermaidOn(7) ? 6 : (mermaidOn(3) ? 3 : 0)) + (flowerfairyOn(8) ? 6 : (flowerfairyOn(5) ? 3 : 0)) + (baristaOn(6) ? 6 : (baristaOn(3) ? 3 : 0)) + genGiftTime(), ph: Math.random() * 6.28, big: big };
   }
   // v59 — 선물이 뜨는 가로 자리를 다음 발판 '안쪽'의 무작위로 뽑는다(예전에는 발판 정중앙 한 곳에만 떴다)
   //   · 양 끝에서 GIFT_SPAWN_MARGIN(화면 폭 대비)만큼 안쪽 — 발판 끝에 걸쳐 보이지 않게
@@ -17800,11 +17800,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var GIFT_SPAWN_MARGIN = 0.055;   // 화면 폭 대비 — 발판 양 끝에서 안쪽으로 이만큼
   var GIFT_REPEAT_MIN   = 0.02;    // 직전 선물과 이 안(화면 폭 대비)이면 같은 자리로 본다
   var GIFT_SPAWN_TRIES  = 2;       // 다시 뽑기 최대 횟수(무한 루프 방지)
-  function giftSpawnU(nb){
+  function giftSpawnU(nb, big){
     if (!nb) return 0.5;
     var m = GIFT_SPAWN_MARGIN;
     if (!(nb.w > m * 2)) return nb.x + nb.w / 2;
     var lo = nb.x + m, hi = nb.x + nb.w - m;
+    // v60 — 일반 모드엔 좌우 이동 조작이 없으므로, 캐릭터가 서는 자리(pet.uTarget)에서 점프로 닿는 범위 안에서만 무작위 위치로 뽑는다
+    if (!S.skyMode && pet && pet.uTarget != null){
+      var reach = (big ? GIFT_TOL_BOX : GIFT_TOL_JELLY) * 0.62;
+      lo = Math.max(lo, pet.uTarget - reach);
+      hi = Math.min(hi, pet.uTarget + reach);
+      if (lo >= hi) return Math.max(nb.x + m, Math.min(nb.x + nb.w - m, pet.uTarget));
+    }
     var prev = (S.gift && S.gift.k === S.level) ? S.gift.u : null;
     var u = lo + Math.random() * (hi - lo);
     for (var i = 0; i < GIFT_SPAWN_TRIES && prev != null && Math.abs(u - prev) < GIFT_REPEAT_MIN; i++){

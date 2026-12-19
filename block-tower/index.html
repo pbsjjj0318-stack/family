@@ -479,6 +479,13 @@
   .coin-hud b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:21px;line-height:1;color:#42260a;letter-spacing:.2px}
   .coin-hud.pop{animation:coinHudPop .46s cubic-bezier(.2,1.5,.4,1)}
   @keyframes coinHudPop{0%{transform:scale(1)}38%{transform:scale(1.16)}100%{transform:scale(1)}}
+  /* v69 — 금빛 동전 아이콘(이모지 대신 CSS 황금 동전) */
+  .gcoin{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;vertical-align:-.18em;position:relative;
+    background:radial-gradient(circle at 32% 28%,#fffbe0 0%,#ffe98a 30%,#ffd23e 55%,#f2a81c 80%,#c47d0a 100%);
+    border:1.5px solid #9a6208;box-shadow:inset 0 0 0 2px rgba(255,246,190,.85),inset 0 -3px 5px rgba(146,90,12,.45),0 1px 3px rgba(146,90,12,.4)}
+  .gcoin::after{content:'₩';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:.62em;font-weight:900;color:#8a5a08;text-shadow:0 1px 0 rgba(255,250,210,.9)}
+  .gcoin.big{width:34px;height:34px} .gcoin.big::after{font-size:20px}
   body.duel-on .coin-hud{opacity:0}
   @media (max-width:360px){
     .coin-hud{right:14px;padding:5px 11px 5px 8px}
@@ -2740,7 +2747,7 @@
       <span class="combo-chip" id="combo-chip" hidden>🔥 <b id="combo-n">2</b> 콤보</span>
     </div>
     <!-- 코인 수량 — 놀이 중 화면 위쪽에 늘 보이게 (쓰는 단추는 아래 줄에 그대로) -->
-    <div id="coin-hud" class="coin-hud" hidden><span class="ch-ico">🪙</span><b id="coin-num">0</b></div>
+    <div id="coin-hud" class="coin-hud" hidden><span class="ch-ico"><span class="gcoin" aria-hidden="true"></span></span><b id="coin-num">0</b></div>
   </div>
 
   <!-- 지금 목표 — 다음 결투·다음 방해까지 몇 층 -->
@@ -2839,7 +2846,7 @@
 <div class="season" id="season-start">
         <div class="ss-head"><span class="ss-t">🏁 주간 시즌 <b id="ss-week">이번 주</b></span><span class="ss-left" id="ss-left"></span></div>
         <p class="ss-rank" id="ss-rank">이번 주 내 기록이 아직 없어요</p>
-        <p class="ss-reward">주간 TOP 10 보상 🪙 코인 15 · 🧩 스킨 조각 2<br>TOP 3는 🪙 코인 40 · 🧩 스킨 조각 5 (블록 스킨 사는 데 써요)</p>
+        <p class="ss-reward">주간 TOP 10 보상 <span class="gcoin" aria-hidden="true"></span> 코인 15 · 🧩 스킨 조각 2<br>TOP 3는 <span class="gcoin" aria-hidden="true"></span> 코인 40 · 🧩 스킨 조각 5 (블록 스킨 사는 데 써요)</p>
         <button class="ss-claim" id="ss-claim" type="button" disabled>보상 받기</button>
       </div>
       <div class="board">
@@ -2862,7 +2869,7 @@
             <div class="gc-row"><span class="gc-ico">⚔️</span><span class="gc-tx"><b>100층마다 수호자와 1:1 결투!</b><i>레벨 10까지 · 마지막은 별을 삼킨 마왕</i></span></div>
             <div class="gc-row"><span class="gc-ico">⚠️</span><span class="gc-tx"><b>15층부터 방해모드 23종</b><i>🌪️ 돌풍 · 🧊 미끄럼 · 🪞 거울 모드… 3층 전에 미리 알려 줘요</i></span></div>
           </div>
-            <p class="fold-note">🪙 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
+            <p class="fold-note"><span class="gcoin" aria-hidden="true"></span> 코인은 보호막·이어하기·블록 스킨에, 🧩 스킨 조각은 스킨 해금에 써요. 결투 승리·신기록·주간 순위로 모여요.</p>
           </div>
         </details>
       </footer>
@@ -2913,7 +2920,7 @@
       <p class="over-score"><b id="clear-score">1000</b>층 · 10레벨 끝판 마왕까지 물리쳤어요</p>
       <div class="over-evo"><button class="evo-badge" id="clear-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="clear-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="clear-lv-num">10</span></span> <span class="eb-go">도감 ›</span></button></div>
       <p class="best-line" id="clear-best">전체 최고 기록 0층</p>
-      <p class="best-line" id="clear-loot">보상 · 🪙 코인 0 · 🎁 선물 상자 0</p>
+      <p class="best-line" id="clear-loot">보상 · <span class="gcoin" aria-hidden="true"></span> 코인 0 · 🎁 선물 상자 0</p>
       <div class="over-actions">
         <button id="btn-clear-again" class="btn btn-primary" type="button">한 번 더</button>
         <button id="btn-clear-home" class="btn btn-ghost" type="button">처음으로</button>
@@ -3143,7 +3150,7 @@
       <p class="duel-card-t" id="dl-title">아쉬워요!</p>
       <p class="duel-card-s" id="dl-sub">조금만 더였어요!</p>
       <div class="dl-btns">
-        <button id="dl-revive" class="btn btn-primary" type="button">🪙 코인 10개로 다시 싸우기</button>
+        <button id="dl-revive" class="btn btn-primary" type="button"><span class="gcoin" aria-hidden="true"></span> 코인 10개로 다시 싸우기</button>
         <button id="dl-settle" class="btn btn-ghost" type="button">여기서 정산하기</button>
       </div>
     </div>
@@ -3151,11 +3158,11 @@
   <!-- 계단을 놓쳤을 때 — 코인으로 이어할지, 안 쓰고 끝낼지 고르기 -->
   <div class="duel-modal" id="panel-coin-ask" hidden>
     <div class="duel-card" role="dialog" aria-modal="true" aria-labelledby="ca-title">
-      <div class="duel-card-ico">🪙</div>
+      <div class="duel-card-ico"><span class="gcoin big" aria-hidden="true"></span></div>
       <p class="duel-card-t" id="ca-title">코인으로 이어할까요?</p>
       <p class="duel-card-s" id="ca-sub">코인 5개로 이 층에서 이어서 올라요.</p>
       <div class="dl-btns">
-        <button id="ca-yes" class="btn btn-primary" type="button">🪙 코인 5개로 이어하기</button>
+        <button id="ca-yes" class="btn btn-primary" type="button"><span class="gcoin" aria-hidden="true"></span> 코인 5개로 이어하기</button>
         <button id="ca-no" class="btn btn-ghost" type="button">코인 안 쓰고 끝내기</button>
       </div>
     </div>
@@ -3276,7 +3283,7 @@
         <span class="ux-t" id="ux-shop-t">🎨 블록 스킨 상점</span>
         <button class="tut-x" id="ux-shop-x" type="button" aria-label="닫기">✕</button>
       </div>
-      <div class="ux-wallet"><span>🪙 <b id="ux-coin">0</b></span><span>🧩 <b id="ux-shard">0</b></span><span>⚔️ <b id="ux-win">0</b></span></div>
+      <div class="ux-wallet"><span><span class="gcoin" aria-hidden="true"></span> <b id="ux-coin">0</b></span><span>🧩 <b id="ux-shard">0</b></span><span>⚔️ <b id="ux-win">0</b></span></div>
       <div class="ux-tabs">
         <button class="ux-tab on" id="ux-tab-skin" type="button">🎨 스킨</button>
         <button class="ux-tab" id="ux-tab-skill" type="button">⚡ 스킬</button>
@@ -6553,6 +6560,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var dir = sw >= 0 ? 1 : -1;                       // 앞면(+) / 뒷면(−)
     var bx = cx - dir * th * (0.35 + 0.65 * wf);      // 뒤판 중심 — 두께만큼 뒤로 빠진다
     ctx.save();
+    // 금빛 후광 — 동전 뒤 은은한 황금 빛무리
+    var glow = ctx.createRadialGradient(cx, y, r * 0.4, cx, y, r * 1.9);
+    glow.addColorStop(0, 'rgba(255,214,80,.50)');
+    glow.addColorStop(1, 'rgba(255,214,80,0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath(); ctx.ellipse(cx, y, r * 1.9, r * 1.9, 0, 0, Math.PI * 2); ctx.fill();
     // 바닥 그림자 — 동전 아래 옅은 타원
     ctx.fillStyle = 'rgba(86,58,110,.20)';
     ctx.beginPath(); ctx.ellipse(cx, y + r * 1.02, rx * 0.95, r * 0.26, 0, 0, Math.PI * 2); ctx.fill();
@@ -6566,15 +6579,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.beginPath(); ctx.ellipse(kx, y, rx, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     // 2) 앞면 — 위는 밝고 아래는 어두운 금빛 원판(뒷면은 한 단계 어둡게)
-    var g = ctx.createLinearGradient(cx, y - r, cx, y + r);
+    var g = ctx.createRadialGradient(cx - rx * 0.35, y - r * 0.4, r * 0.1, cx, y, r * 1.15);
     if (dir > 0){
-      g.addColorStop(0, '#fff6bf');
-      g.addColorStop(0.45, '#ffd54e');
-      g.addColorStop(1, '#e09612');
+      g.addColorStop(0, '#fffde6');
+      g.addColorStop(0.35, '#ffe98a');
+      g.addColorStop(0.68, '#ffd23e');
+      g.addColorStop(1, '#e89a10');
     } else {
-      g.addColorStop(0, '#f2cd74');
-      g.addColorStop(0.5, '#d29b26');
-      g.addColorStop(1, '#9d6c0c');
+      g.addColorStop(0, '#ffedb0');
+      g.addColorStop(0.5, '#eab53a');
+      g.addColorStop(1, '#b57d0e');
     }
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.ellipse(cx, y, rx, r, 0, 0, Math.PI * 2); ctx.fill();
@@ -24086,8 +24100,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     cpBuy.hidden = false;
     cpBuy.innerHTML = '<span class="cp-buy-tx"><b>' + C.name + '</b> · ' + d.hint
       + ' <i>(' + got + '/' + d.n + charCondUnit(d) + ')</i>'
-      + '<em>보유 🪙 ' + fmtNum(coinTotal) + '개' + (can ? ' · 코인으로 바로 열 수 있어요' : ' · 코인이 ' + fmtNum(price - coinTotal) + '개 더 필요해요') + '</em></span>'
-      + '<button class="coin-buy-btn" id="cp-buy-btn" type="button"' + (can ? '' : ' disabled') + '>🪙 ' + fmtNum(price) + '코인으로 바로 열기</button>';
+      + '<em>보유 <span class="gcoin" aria-hidden="true"></span> ' + fmtNum(coinTotal) + '개' + (can ? ' · 코인으로 바로 열 수 있어요' : ' · 코인이 ' + fmtNum(price - coinTotal) + '개 더 필요해요') + '</em></span>'
+      + '<button class="coin-buy-btn" id="cp-buy-btn" type="button"' + (can ? '' : ' disabled') + '><span class="gcoin" aria-hidden="true"></span> ' + fmtNum(price) + '코인으로 바로 열기</button>';
     var b = document.getElementById('cp-buy-btn');
     if (b){
       b.onpointerdown = function(e){ e.stopPropagation(); };

@@ -3645,8 +3645,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     try {
       var b = num(BEST_KEY); if (b !== undefined) raw.best = Math.max(0, b);
-      var c = num(COIN_KEY2); if (c !== undefined) raw.coins = Math.max(0, c);
-      var e = num(COIN_EARN_KEY); if (e !== undefined) raw.coinEarned = Math.max(0, e);
+      var c = num(coinKey()); if (c !== undefined) raw.coins = Math.max(0, c);   // v78 — 지금 별명 지갑
+      var e = num(coinEarnKey()); if (e !== undefined) raw.coinEarned = Math.max(0, e);
       var u = num(unlockKey(playerName)); if (u !== undefined) raw.unlock = Math.max(1, Math.min(MAX_LV, u));
       var s = num(lvKey(playerName)); if (s !== undefined) raw.start = Math.max(1, Math.min(MAX_LV, s));
       var j = num(giftKey(playerName)); if (j !== undefined) raw.jelly = Math.max(0, j);
@@ -6353,8 +6353,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     saveName(n);
     S.guest = false;
     loadGifts();
+    loadBest();               // v78 — 최고 기록부터 그 별명 것으로(이전 별명 최고가 새 별명 해금에 섞이지 않게)
+    coinLoad();               // v78 — 코인 지갑·누적도 그 별명 것으로(처음 쓰는 별명은 0부터)
     loadSecretProgress();     // 별명이 바뀌면 그 별명의 비밀 친구 진행도로
-    loadBest();               // 최고 기록도 그 별명 것으로
+    loadChar();               // v78 — 고른 캐릭터도 그 별명 것으로
     showWho();
     var wf2 = document.getElementById('fold-who');
     if (wf2) wf2.open = false;   // v75 — 정하면 창을 닫고 작은 버튼만 남긴다
@@ -6439,6 +6441,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var coinEarned = 0;                      // 누적 획득 코인(쓰는 것은 줄지 않는다) — 찐빵 시작 단계 해금 조건
   var COIN_KEY2 = 'blockTower.coins';
   var COIN_EARN_KEY = 'blockTower.coinEarned';
+  var COIN_OWNER_KEY = 'blockTower.coinsOwner';   // v78 — 예전 공용 코인 기록을 처음 물려받은 별명 표시
+  function coinNameSuffix(){ return playerName ? encodeURIComponent(playerName) : '_default'; }
+  function coinKey(){ return COIN_KEY2 + '.' + coinNameSuffix(); }
+  function coinEarnKey(){ return COIN_EARN_KEY + '.' + coinNameSuffix(); }
   /* 찐빵 진화 Lv.1~10 — 시작 단계 해금 조건(누적 코인). 기존 '최고 층수 도달' 해금과 OR 조건이다.
      한 판 안의 100층마다 Lv.1→10 진화(기존 층수 시스템)는 그대로 둔다. */
   var STAGE_COIN_UNLOCK = [0, 100, 300, 700, 1500, 3000, 6000, 12000, 25000, 50000];
@@ -6542,16 +6548,38 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var coinNumEl = document.getElementById('coin-num');
 
   function coinLoad(){
-    try { coinTotal = Math.max(0, parseInt(localStorage.getItem(COIN_KEY2) || '0', 10) || 0); } catch(e){ coinTotal = 0; }
-    try { coinEarned = Math.max(0, parseInt(localStorage.getItem(COIN_EARN_KEY) || '0', 10) || 0); } catch(e){ coinEarned = 0; }
+    try {
+      // v78 — 코인은 별명별로 따로 둔다. 예전 공용 기록은 처음 이 판본을 연 별명이 한 번만 물려받고,
+      // 처음 쓰는 새 별명은 0부터 시작한다(기존 별명으로 돌아오면 그 별명 지갑이 그대로 돌아온다).
+      if (localStorage.getItem(coinKey()) == null && localStorage.getItem(COIN_OWNER_KEY) == null
+          && localStorage.getItem(COIN_KEY2) != null){
+        localStorage.setItem(coinKey(), localStorage.getItem(COIN_KEY2));
+        if (localStorage.getItem(COIN_EARN_KEY) != null) localStorage.setItem(coinEarnKey(), localStorage.getItem(COIN_EARN_KEY));
+        localStorage.setItem(COIN_OWNER_KEY, coinNameSuffix());
+      }
+      if (localStorage.getItem(coinKey()) != null && localStorage.getItem(COIN_OWNER_KEY) == null)
+        localStorage.setItem(COIN_OWNER_KEY, coinNameSuffix());
+      coinTotal = Math.max(0, parseInt(localStorage.getItem(coinKey()) || '0', 10) || 0);
+      coinEarned = Math.max(0, parseInt(localStorage.getItem(coinEarnKey()) || '0', 10) || 0);
+    } catch(e){ coinTotal = 0; coinEarned = 0; }
     if (coinEarned < coinTotal){ coinEarned = coinTotal; coinEarnSave(); }   // 이 기능 전에 모은 코인은 지금 지갑 잔액만큼은 누적으로 쳐 준다
     coinHud();
   }
   function coinSave(){
-    try { localStorage.setItem(COIN_KEY2, String(coinTotal)); } catch(e){}
+    try {
+      localStorage.setItem(coinKey(), String(coinTotal));
+      localStorage.setItem(COIN_KEY2, String(coinTotal));   // 예전 공용 키는 지금 별명 값으로 맞춰 둔다(백업·호환용)
+      if (localStorage.getItem(COIN_OWNER_KEY) == null) localStorage.setItem(COIN_OWNER_KEY, coinNameSuffix());
+    } catch(e){}
     coinHud();
   }
-  function coinEarnSave(){ try { localStorage.setItem(COIN_EARN_KEY, String(coinEarned)); } catch(e){} }
+  function coinEarnSave(){
+    try {
+      localStorage.setItem(coinEarnKey(), String(coinEarned));
+      localStorage.setItem(COIN_EARN_KEY, String(coinEarned));
+      if (localStorage.getItem(COIN_OWNER_KEY) == null) localStorage.setItem(COIN_OWNER_KEY, coinNameSuffix());
+    } catch(e){}
+  }
   function coinAdd(n){
     coinTotal = Math.max(0, coinTotal + n); coinSave(); coinPop();
     if (n > 0){ coinEarned += n; coinEarnSave(); coinUnlockSync(); if (typeof checkCharConds === 'function') checkCharConds(); }   // 누적 코인 — 시작 단계 해금 조건
@@ -12203,7 +12231,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     closeStartFolds();
     if (charLocked(charDef())){                    // v25 — 잠긴 친구로는 판을 시작하지 않는다
       charId = defaultCharId();
-      try { localStorage.setItem(CHAR_KEY, charId); } catch(e){}
+      saveCharSel();   // v78 — 그 별명 선택으로 저장
       showChar();
     }
     charPickClose();
@@ -20713,6 +20741,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { localStorage.setItem(pkey(KEY_PREFIX + 'charstats.'), JSON.stringify(charStatObj)); } catch(e){}
   }
   function loadCharStats(){
+    charStatObj = charStatDefaults();   // v78 — 별명이 바뀌면 이전 별명 기록을 메모리에서 비우고 그 별명 기록만 읽는다(새 별명은 Lv.1·해금 조건 처음부터)
     try {
       var raw = localStorage.getItem(pkey(KEY_PREFIX + 'charstats.'));
       if (raw){
@@ -20771,6 +20800,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return CHARS[0].id;
   }
   var CHAR_KEY = KEY_PREFIX + 'char';
+  var CHAR_OWNER_KEY = KEY_PREFIX + 'charOwner';   // v78 — 예전 공용 선택 기록을 처음 물려받은 별명 표시
+  function charSelKey(){ return CHAR_KEY + '.' + (playerName ? encodeURIComponent(playerName) : '_default'); }
+  function saveCharSel(){
+    try {
+      localStorage.setItem(charSelKey(), charId);
+      localStorage.setItem(CHAR_KEY, charId);   // 예전 공용 키는 지금 별명 선택으로 맞춰 둔다(호환용)
+      if (localStorage.getItem(CHAR_OWNER_KEY) == null)
+        localStorage.setItem(CHAR_OWNER_KEY, playerName ? encodeURIComponent(playerName) : '_default');
+    } catch(e){}
+  }
   var charId = 'bun';                    // v25 — 첫 값도 열려 있는 찐빵
   function charById(id){
     for (var i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
@@ -24028,7 +24067,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (charLocked(charDef())){
       charId = defaultCharId();
-      try { localStorage.setItem(CHAR_KEY, charId); } catch(e){}
+      saveCharSel();   // v78 — 그 별명 선택으로 저장
       // 로비(대결 방)에 앉아 있었으면 그 자리에도 바꿔 둔다
       if (LIVE.on && LIVE.phase === 'lobby' && LIVE.slot > 0) liveWriteMe({ ch: charId, u: Date.now() });
     }
@@ -24303,7 +24342,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var CC = charById(id);
     if (!CC || charLocked(CC)) return;               // v25 — 잠긴 친구는 어떤 경로로도 고를 수 없다
     charId = id;
-    try { localStorage.setItem(CHAR_KEY, id); } catch(e){}
+    saveCharSel();   // v78 — 그 별명 선택으로 저장
     showChar();
     updateAbHud(true);
     if (typeof updateStartUnlockNote === 'function') updateStartUnlockNote();   // 캐릭터마다 코인 해금 문턱이 달라 그 안내를 새로 그린다
@@ -24314,10 +24353,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function loadChar(){
     var v = null;
-    try { v = localStorage.getItem(CHAR_KEY); } catch(e){ v = null; }
+    try {
+      v = localStorage.getItem(charSelKey());
+      if (v == null && localStorage.getItem(CHAR_OWNER_KEY) == null){
+        v = localStorage.getItem(CHAR_KEY);   // v78 — 예전 공용 선택은 처음 연 별명이 한 번만 물려받는다
+        if (v != null) localStorage.setItem(CHAR_OWNER_KEY, playerName ? encodeURIComponent(playerName) : '_default');
+      }
+    } catch(e){ v = null; }
     // v25 — 저장값이 잠긴 친구를 가리키면 자동으로 찐빵(defaultCharId)으로 바꿔 둔다
     if (v && charById(v) && !charLocked(charById(v))) charId = v;
-    else { charId = defaultCharId(); try { localStorage.setItem(CHAR_KEY, charId); } catch(e){} }
+    else { charId = defaultCharId(); saveCharSel(); }
     showChar();
   }
   panelStart.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
@@ -25768,11 +25813,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (upLv > curUnlock) localStorage.setItem(unlockKey(playerName), String(upLv));
       if (upLv > storedFloorUnlockLevel()) localStorage.setItem(floorUnlockKey(playerName), String(upLv));
       localStorage.setItem(lvKey(playerName), String(Math.min(upSel, Math.max(upLv, curUnlock))));
-      if (pack.coins >= 0) localStorage.setItem(COIN_KEY2, String(Math.max(0, parseInt(pack.coins, 10) || 0)));
+      if (pack.coins >= 0){ var pc78 = String(Math.max(0, parseInt(pack.coins, 10) || 0)); localStorage.setItem(coinKey(), pc78); localStorage.setItem(COIN_KEY2, pc78); }   // v78 — 복원한 별명 지갑에 넣는다
       // v24 — 누적 코인도 코드에 있으면 함께 되살린다(없는 옛 코드는 coinLoad 가 지갑 잔액으로 맞춘다)
       if (pack.coinEarned >= 0){
         var ceKeep = Math.max(0, parseInt(pack.coinEarned, 10) || 0);
-        var ceCur = Math.max(0, parseInt(localStorage.getItem(COIN_EARN_KEY) || '0', 10) || 0);
+        var ceCur = Math.max(0, parseInt(localStorage.getItem(coinEarnKey()) || '0', 10) || 0);
+        localStorage.setItem(coinEarnKey(), String(Math.max(ceKeep, ceCur)));
         localStorage.setItem(COIN_EARN_KEY, String(Math.max(ceKeep, ceCur)));
       }
       try { localStorage.setItem(SAVE_VERSION_KEY, String(SAVE_VERSION)); } catch(e){}   // v24 — 복원 후에도 스키마 버전 유지
@@ -26353,7 +26399,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   renderBoards();
   srvLoad();                 // 친구 기록은 이 폰 기록을 먼저 그린 뒤에 받아 온다
   loadBest();
-  coinLoad();                // 별빛 코인 — 이 브라우저에 모아 둔 개수
+  coinLoad();                // v78 — 지금 별명 코인 지갑·누적
+  checkCharConds(true);      // v78 — 코인 누적까지 읽은 뒤 조건 해금을 조용히 기록
   loadChar();
   loadDiff();
   updateAbHud(false);
@@ -28174,7 +28221,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     saveInfo: function(){
       var raw = {};
       try {
-        raw = { best: localStorage.getItem(BEST_KEY), coins: localStorage.getItem(COIN_KEY2), coinEarned: localStorage.getItem(COIN_EARN_KEY),
+        raw = { best: localStorage.getItem(BEST_KEY), coins: localStorage.getItem(coinKey()), coinEarned: localStorage.getItem(coinEarnKey()),
                 unlock: localStorage.getItem(unlockKey(playerName)), start: localStorage.getItem(lvKey(playerName)),
                 char: localStorage.getItem(CHAR_KEY), jelly: localStorage.getItem(giftKey(playerName)), boxes: localStorage.getItem(boxKey(playerName)),
                 backup: localStorage.getItem(SAVE_BACKUP_KEY), versionKey: localStorage.getItem(SAVE_VERSION_KEY) };

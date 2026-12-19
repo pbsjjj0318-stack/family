@@ -482,7 +482,7 @@
   /* v69 — 금빛 동전 아이콘(이모지 대신 CSS 황금 동전) */
   .gcoin{display:inline-block;width:1.05em;height:1.05em;border-radius:50%;vertical-align:-.18em;position:relative;
     background:radial-gradient(circle at 32% 28%,#fffbe0 0%,#ffe98a 30%,#ffd23e 55%,#f2a81c 80%,#c47d0a 100%);
-    border:1.5px solid #9a6208;box-shadow:inset 0 0 0 2px rgba(255,246,190,.85),inset 0 -3px 5px rgba(146,90,12,.45),0 1px 3px rgba(146,90,12,.4)}
+    border:2px solid #ffbf00;box-shadow:0 0 0 1px #ffe066,inset 0 0 0 2px rgba(255,246,190,.95),inset 0 -3px 5px rgba(212,140,0,.45),0 1px 4px rgba(255,191,0,.55)}
   .gcoin::after{content:'₩';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:.62em;font-weight:900;color:#8a5a08;text-shadow:0 1px 0 rgba(255,250,210,.9)}
   .gcoin.big{width:34px;height:34px} .gcoin.big::after{font-size:20px}
@@ -6575,9 +6575,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.beginPath(); ctx.ellipse(cx, y + r * 1.02, rx * 0.95, r * 0.26, 0, 0, Math.PI * 2); ctx.fill();
 
     // 1) 옆면(두께) — 뒤판에서 앞판으로 이어지는 금빛 띠(짙은 테두리로 또렷하게)
-    ctx.strokeStyle = 'rgba(92,56,10,.95)';
+    ctx.strokeStyle = '#e09a00';   // v71 — 테두리는 확실히 금빛
     ctx.lineWidth = Math.max(1, r * 0.15);
-    ctx.fillStyle = dir > 0 ? '#c08516' : '#a26d0e';
+    ctx.fillStyle = dir > 0 ? '#f0aa12' : '#d99400';
     for (var k = 5; k >= 1; k--){
       var kx = cx + (bx - cx) * (k / 5);
       ctx.beginPath(); ctx.ellipse(kx, y, rx, r, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -6596,15 +6596,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.ellipse(cx, y, rx, r, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(78,46,6,.98)';            // 살짝 어두운 외곽선
-    ctx.lineWidth = Math.max(1.4, r * 0.17);
+    ctx.strokeStyle = '#ffbf00';                      // v71 — 바깥 테두리는 확실히 금빛 황금색
+    ctx.lineWidth = Math.max(2, r * 0.22);
     ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,224,102,.95)';        // 금빛 테두리 안쪽 밝은 선
+    ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath(); ctx.ellipse(cx, y, rx * 0.93, r * 0.93, 0, 0, Math.PI * 2); ctx.stroke();
 
     // 3) 테두리 링 — 볼록한 링(밝은 선 + 안쪽 어두운 홈)
     ctx.strokeStyle = dir > 0 ? 'rgba(255,250,214,.98)' : 'rgba(255,236,176,.72)';
     ctx.lineWidth = Math.max(1, r * 0.12);
     ctx.beginPath(); ctx.ellipse(cx, y, rx * 0.72, r * 0.72, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.strokeStyle = 'rgba(128,78,10,.62)';
+    ctx.strokeStyle = 'rgba(201,138,0,.75)';   // 안쪽 홈도 금빛
     ctx.lineWidth = Math.max(0.8, r * 0.075);
     ctx.beginPath(); ctx.ellipse(cx, y, rx * 0.82, r * 0.82, 0, 0, Math.PI * 2); ctx.stroke();
 

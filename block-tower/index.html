@@ -7137,8 +7137,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function duelLevelUp(lv){
     var to = (lv | 0) + 1;
     if (to < 2 || to > FINE_LEVELS) return false;       // 최종보스(10레벨)는 완주 연출이 맡는다
+    var charLvPrev = upgLevelNow();                     // v73 — 변신 연출은 이 캐릭터 레벨 기준
     S.lvBump = to;                                      // HUD 숫자·캐릭터 겉모습이 곧바로 새 레벨
     S.lvDone = to;                                      // 다음 계단에서 같은 레벨업을 또 알리지 않는다
+    var charLvTo = upgLevelNow();
     noteFloorProgress(S.level);                         // v57 — 캐릭터별 진화 단계(보스 승리로 오른 레벨 포함)
     saveStartLevel(to);                                 // 이어하기 — 새 레벨 첫 층부터(높을 때만 저장)
     saveFails(to, 0);                                   // 새 레벨은 실패 기회 5번에서 다시
@@ -7148,12 +7150,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var lvLabel = (to === 5) ? ('랜덤 블록 · ' + shapeNow + ' 등장')
                 : (dKind ? (dessertName(dKind) + ' · ' + shapeNow + ' 등장') : (shapeNow + ' 등장'));
     addText(sx(pet.u), blockTopY(pet.k) - S.BH * 5.4, '레벨 ' + to + '! ' + lvLabel, '#d2762f');
-    var U = upgInfo(to);
-    if (U.tier > 1){
+    var U = upgInfo(charLvTo);
+    if (charLvTo > charLvPrev){
       addText(sx(pet.u), blockTopY(pet.k) - S.BH * 7.0, '✨ 진화! ' + U.name, shadeColor(U.color, 0.82));
-      CINE.evoAfter(1250, function(){ evoShow(to, lv, { duel: true, boss: true }); });   // 보스 승리 변신 컷씬 — 폭발·VICTORY 뒤에(v93·v68 상세 연출)
+      CINE.evoAfter(1250, function(){ evoShow(charLvTo, charLvPrev, { duel: true, boss: true }); });   // 보스 승리 변신 컷씬 — 폭발·VICTORY 뒤에(v93·v68 상세 연출)
     } else {
-      upgFxStart(to);                                    // 새 옷이 없으면 빛 기둥으로
+      upgFxStart(charLvTo);                              // 이미 최고 레벨이면 빛 기둥으로
     }
     S.flash = Math.max(S.flash || 0, 0.6);
     pet.dance = Math.max(pet.dance || 0, 1.6); pet.danceT = 0;
@@ -11941,6 +11943,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       S.blocks.push(newBlock((1 - BASE_W) / 2, BASE_W, flKind, blockShapeForFloor(fl)));
     }
     S.level = startFloor;
+    S.charLvId = charDef().id; S.charLvBase = charLevelOf(charDef()); S.stageLvBase = startLv;   // v73 — 이번 판 캐릭터 레벨 출발점
     S.runRevives = 0; S.runStartFloor = startFloor; S.festRun = 0;   // v57 — 한 판 도전 조건: 부활 횟수 · 시작 층 · 황금 축제 횟수
     S.cam = startFloor; S.camTarget = startFloor;
     S.camX = 0; S.camXTarget = 0;
@@ -12586,14 +12589,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               '레벨 ' + lvNow + '! ' + lvLabel,
               (lvNow === 5 || !dKind) ? '#e8618b' : '#d2762f');
       // 캐릭터가 한 단계 강화됐다 — 무엇이 달라졌는지 한 줄 + 1.1초 빛 기둥 연출
-      var U2 = upgInfo(lvNow);
-      if (U2.tier > 1 && lvNow > lvPrev){
+      var charLvNow2 = upgLevelNow();         // v73 — 진화는 이 캐릭터 레벨 기준(단계 숫자와 별개)
+      var U2 = upgInfo(charLvNow2);
+      if (charLvNow2 > 1 && lvNow > lvPrev){
         addText(cx, y - S.BH * 8.2, '✨ 진화! ' + U2.name, shadeColor(U2.color, 0.82));
-        evoShow(lvNow, lvNow - 1, { duel: !!(LIVE.on && LIVE.phase === 'play') });   // 진화 연출(확대)
+        evoShow(charLvNow2, charLvNow2 - 1, { duel: !!(LIVE.on && LIVE.phase === 'play') });   // 진화 연출(확대)
       } else if (U2.shift > 0){
         addText(cx, y - S.BH * 8.2, '✨ 별빛 강화 +' + U2.shift + '단계', '#c08a1e');
       }
-      if (!S.evoShow) upgFxStart(lvNow);      // 변신 컷씬이 있으면 빛 기둥은 컷씬이 대신한다
+      if (!S.evoShow) upgFxStart(charLvNow2); // 변신 컷씬이 있으면 빛 기둥은 컷씬이 대신한다
       if (failsBefore > 0) addText(cx, y - S.BH * 6.9, '실패 기회 초기화', '#3aa07a');
       burst(cx, y - S.BH * 0.5, true, true);
       sfx('evolve');                          // v22 — 진화·레벨업: 상승 아르페지오 팬파레
@@ -17201,9 +17205,45 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { level: level, tier: tier, shift: shift, name: name, note: '',
              color: color, rings: rings, sparks: Math.min(8, sparks) };
   }
-  // 지금 놀이에서 보여 줄 레벨 — 쌓은 층의 레벨(대기 중이면 1레벨 = 기본)
-  // 결투 승리 직후에는 다음 계단을 쌓기 전이라도 새 레벨 옷·오라로 바로 바뀐다(S.lvBump — v92)
-  function upgLevelNow(){ return Math.max(levelOf(Math.max(1, S.level || 1)), S.lvBump || 0); }
+  /* v73 — 캐릭터 레벨은 캐릭터마다 따로 키운다.
+     · 저장: charStatObj.charLevel[id] (별명별 charstats 안). 예전 charBestLevel 기록이 있으면 그 값을 물려받는다.
+     · 판 안에서는 시작할 때 그 캐릭터 레벨에서 출발해, 단계(100층)를 넘거나 보스를 이길 때마다 +1 오른다.
+       높은 단계에서 시작해도 안 키운 캐릭터는 Lv.1 그대로다 — 다른 캐릭터 레벨이 따라 오르지 않는다.
+     · 단계(시작 단계 해금·HUD 단계 숫자)는 전체 진행으로 그대로 둔다. */
+  function charLevelOf(C){
+    var id = C ? C.id : (typeof charDef === 'function' ? charDef().id : 'bun');
+    var lv = 1;
+    try {
+      if (typeof charStatObj === 'object' && charStatObj){
+        if (charStatObj.charLevel && charStatObj.charLevel[id]) lv = Math.max(lv, charStatObj.charLevel[id] | 0);
+        if (charStatObj.charBestLevel && charStatObj.charBestLevel[id]) lv = Math.max(lv, Math.min(MAX_LV, charStatObj.charBestLevel[id] | 0));
+      }
+    } catch(e){}
+    return Math.max(1, Math.min(MAX_LV, lv));
+  }
+  function stageLevelNow(){ return Math.max(levelOf(Math.max(1, S.level || 1)), S.lvBump || 0); }
+  // 지금 캐릭터의 레벨 — 판 시작 레벨 + 이번 판에서 넘은 단계 수
+  function upgLevelNow(){
+    var C = (typeof charDef === 'function') ? charDef() : null;
+    if (!C || S.charLvId !== C.id || S.charLvBase == null) return charLevelOf(C);
+    var gain = Math.max(0, stageLevelNow() - (S.stageLvBase || 1));
+    return Math.max(1, S.charLvBase + gain);
+  }
+  // 오른 캐릭터 레벨을 그 캐릭터 기록에만 저장한다(다른 캐릭터는 그대로)
+  function charLevelSync(){
+    try {
+      var C = (typeof charDef === 'function') ? charDef() : null;
+      if (!C || typeof charStatObj !== 'object' || !charStatObj) return false;
+      var lv = Math.max(1, Math.min(MAX_LV, upgLevelNow()));
+      if (!charStatObj.charLevel) charStatObj.charLevel = {};
+      if (!charStatObj.charBestLevel) charStatObj.charBestLevel = {};
+      var changed = false;
+      if (lv > (charStatObj.charLevel[C.id] || 0)){ charStatObj.charLevel[C.id] = lv; changed = true; }
+      if (lv > (charStatObj.charBestLevel[C.id] || 0)){ charStatObj.charBestLevel[C.id] = lv; changed = true; }
+      if (changed && typeof saveCharStats === 'function') saveCharStats();
+      return changed;
+    } catch(e){ return false; }
+  }
 
   /* ================= 찐빵 진화 Lv.1~10 단계 효과 (2026-12-18) =================
      병수 님 확정 표(추천 특기 밸런스 메모)를 블록타워 규칙에 옮긴 것.
@@ -20533,7 +20573,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return n;
   }
   function charStatDefaults(){
-    return { bestStreak:0, shieldSaves:0, duelWins:0, charBestFloor:{}, charBestLevel:{}, charDuelWins:{},
+    return { bestStreak:0, shieldSaves:0, duelWins:0, charBestFloor:{}, charBestLevel:{}, charLevel:{}, charDuelWins:{},
              noReviveBest:0, perfectDuels:0, closeDuelLoses:0, feverRunBest:0, fastFloorBest:0,
              loginDates:[], totalRuns:0, nightRuns:0, lobbyTaps:0, quickFalls:0 };
   }
@@ -20566,13 +20606,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var C = (typeof charDef === 'function') ? charDef() : null;
       var id = C ? C.id : 'bun';
       var fl = Math.max(0, floor | 0);
-      var lv = (typeof levelOf === 'function') ? levelOf(Math.max(1, fl)) : 1;
-      if (typeof S !== 'undefined' && S && S.lvBump && S.lvBump > lv) lv = S.lvBump;
+      var lv = Math.max(1, Math.min(MAX_LV, (typeof upgLevelNow === 'function') ? upgLevelNow() : 1));   // v73 — 캐릭터별 레벨만 기록
       var changed = false;
       if (!charStatObj.charBestFloor) charStatObj.charBestFloor = {};
       if (!charStatObj.charBestLevel) charStatObj.charBestLevel = {};
       if (fl > (charStatObj.charBestFloor[id] || 0)){ charStatObj.charBestFloor[id] = fl; changed = true; }
       if (lv > (charStatObj.charBestLevel[id] || 0)){ charStatObj.charBestLevel[id] = lv; changed = true; }
+      if (!charStatObj.charLevel) charStatObj.charLevel = {};
+      if (lv > (charStatObj.charLevel[id] || 0)){ charStatObj.charLevel[id] = lv; changed = true; }   // v73 — 이 캐릭터만 레벨업 저장
       if ((!S || !S.runRevives) && fl > (charStatObj.noReviveBest || 0)){ charStatObj.noReviveBest = fl; changed = true; }
       if (S && S.time != null && S.time <= 60){
         var gain = fl - (S.runStartFloor || 0);
@@ -20650,6 +20691,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         charStatObj.bestStreak = o.bestStreak | 0; charStatObj.shieldSaves = o.shieldSaves | 0; charStatObj.duelWins = o.duelWins | 0;
         charStatObj.charBestFloor = (o.charBestFloor && typeof o.charBestFloor === 'object') ? o.charBestFloor : {};
         charStatObj.charBestLevel = (o.charBestLevel && typeof o.charBestLevel === 'object') ? o.charBestLevel : {};
+        charStatObj.charLevel = (o.charLevel && typeof o.charLevel === 'object') ? o.charLevel : {};   // v73 — 캐릭터별 레벨
         charStatObj.charDuelWins = (o.charDuelWins && typeof o.charDuelWins === 'object') ? o.charDuelWins : {};
         charStatObj.noReviveBest = Math.max(0, o.noReviveBest | 0);
         charStatObj.perfectDuels = Math.max(0, o.perfectDuels | 0);
@@ -20877,6 +20919,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var _mb = (typeof myBest === 'function') ? myBest() : 0;
       if (_mb > (charStatObj.charBestFloor.bun || 0)) charStatObj.charBestFloor.bun = _mb;
       if (_mb > 0){ var _ml = levelOf(_mb); if (_ml > (charStatObj.charBestLevel.bun || 0)) charStatObj.charBestLevel.bun = _ml; }
+      // v73 마이그레이션 — 예전 캐릭터별 최고 단계 기록을 그 캐릭터 레벨로 물려받는다(기록 없는 캐릭터는 Lv.1부터)
+      if (!charStatObj.charLevel) charStatObj.charLevel = {};
+      for (var _cid in charStatObj.charBestLevel){
+        var _clv = Math.max(1, Math.min(MAX_LV, charStatObj.charBestLevel[_cid] | 0));
+        if (_clv > (charStatObj.charLevel[_cid] || 0)) charStatObj.charLevel[_cid] = _clv;
+      }
       saveCharStats();
     } catch(e){}
     // 예전 판본에서 큰 선물 상자를 다 모았으면 천사 여신은 그대로 열려 있다
@@ -21547,7 +21595,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var sheetTier = 0;          // 확대 시트에서 눌러 본 단계(0 = 지금 내 단계)
   function renderCharSheet(){
     var C = charById(sheetId) || charDef();
-    var lvNow = upgLevelNow();
+    var lvNow = (C.id === charDef().id) ? upgLevelNow() : charLevelOf(C);   // v73 — 그 캐릭터 레벨
     var tier = upgTier(lvNow, C);
     var U = upgInfo(lvNow, C);
     var locked = charLocked(C);
@@ -21579,7 +21627,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var tf = document.getElementById('cs-wear-transform');
       if (tf) tf.onclick = function(){ sheetTransform(); };
     }
-    var bestF = myBest(), bestLv = levelOf(Math.max(1, bestF));
+    var bestF = (charStatObj.charBestFloor && charStatObj.charBestFloor[C.id]) || 0;   // v73 — 이 캐릭터 기록만
+    var bestLv = Math.max(lvNow, charLevelOf(C));
     if (csSub) csSub.textContent = '지금 Lv.' + lvNow + ' · 최고 Lv.' + bestLv + ' (' + bestF + '층)';
     // 진화 칩 1~10 — 누르면 그 단계 모습을 미리 본다
     if (csChips){
@@ -21727,7 +21776,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function sheetTransform(){
     var C = charById(sheetId) || charDef();
     if (charLocked(C)){ charToast(charLockMsg(C)); return; }   // v25 — 잠긴 친구면 변신 보기로도 고를 수 없다
-    var lv = sheetTier ? sheetTier : upgLevelNow();
+    var lv = sheetTier ? sheetTier : ((C.id === charDef().id) ? upgLevelNow() : charLevelOf(C));   // v73
     if (lv <= 1) lv = 2;                    // 아직 1단계면 다음 단계 변신을 보여 준다
     var prev = Math.max(1, lv - 1);
     closeCharSheet();
@@ -23858,7 +23907,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     liveMode = 'card';
-    try { paintPet(g, C, 0, 1, upgTier(upgLevelNow(), C)); } finally { liveMode = 'idle'; }
+    try { paintPet(g, C, 0, 1, upgTier((C.id === charDef().id && S.state === 'playing') ? upgLevelNow() : charLevelOf(C), C)); } finally { liveMode = 'idle'; }   // v73 — 카드마다 자기 레벨 그림
     if (!C.secret) drawHat(g, 0, C);
     g.restore();
     if (charSecretHidden(C) || (!C.secret && CHAR_COND[C.id] && !charCondOpen(C) && !isAllCharsOpen())){   // v25 비밀 실루엣 · v40 조건 미달성 친구도 실루엣
@@ -27994,7 +28043,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     },
     statRows: function(id, lv){
       var C = charById(id || charDef().id) || charDef();
-      return charStats(C, lv == null ? upgLevelNow() : lv);
+      return charStats(C, lv == null ? ((C.id === charDef().id) ? upgLevelNow() : charLevelOf(C)) : lv);
     },
     sheetClose: function(){ closeCharSheet(); return true; },
     sheetMove: sheetMove,

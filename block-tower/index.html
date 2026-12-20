@@ -6820,26 +6820,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // (이름·대사·색만 새로. 체력·코인·선물 등 판정과 밸런스는 그대로 둔다)
   var DUEL_FOES = [
     { id:'slime',  name:'심연의 점액수',   line:'깊은 곳에서… 너를 기다렸다',      atk:'심연 촉수',
-      hp:600, coin:20, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
+      hp:690, coin:24, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
     { id:'bat',    name:'핏빛 야수 박쥐',  line:'피비린내가 나는구나',              atk:'핏빛 날개',
-      hp:700, coin:22, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
+      hp:840, coin:27, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
     { id:'mush',   name:'독포자 흑마도사', line:'내 버섯밭에 발을 들였구나',       atk:'독포자 폭발',
-      hp:800, coin:25, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
+      hp:1000, coin:31, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
     { id:'scorp',  name:'저주받은 모래망령', line:'모래가… 너를 삼키리라',          atk:'저주 꼬리',
-      hp:900, coin:28, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
+      hp:1170, coin:36, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
     { id:'knight', name:'멸망의 유령기사', line:'이 계단은… 무덤이다',              atk:'멸망의 검',
-      hp:1000, coin:30, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
+      hp:1350, coin:40, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
     { id:'golem',  name:'흑요석 거인',    line:'쿠우웅… 부서질 때까지',            atk:'흑요석 주먹',
-      hp:1120, coin:34, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
+      hp:1510, coin:46, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
     { id:'mage',   name:'사악한 호박 대공', line:'네 영혼을 등불로 삼으마',         atk:'저주불',
-      hp:1250, coin:38, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
+      hp:1750, coin:53, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
     { id:'ice',    name:'혹한의 서리여왕', line:'얼어붙은 채로 영원히 누워라',      atk:'혹한의 창',
-      hp:1400, coin:42, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
+      hp:1960, coin:60, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
     { id:'dragon', name:'심연의 흑룡',    line:'여기가… 네 무덤이다',             atk:'심연의 숨결',
-      hp:1600, coin:50, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
+      hp:2240, coin:72, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
     // 10레벨(1000층) 끝판 최종보스 — 별을 삼킨 마왕. 다른 보스와 차원이 다른 위용
     { id:'final',  name:'별을 삼킨 마왕',  line:'별조차 나를 삼켰다. 마지막 시험이라', atk:'종말의 별빛',
-      hp:2500, coin:200, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
+      hp:3500, coin:280, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
   ];
   function duelForLevel(lv){
     return DUEL_FOES[Math.max(0, Math.min(DUEL_FOES.length - 1, (lv | 0) - 1))];
@@ -7087,7 +7087,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(p.cx, p.gy - S.BH * 2.7, perfect ? '완벽 방어!' : '막았다!', perfect ? '#d99a00' : '#2f9d8a');
       sfx('perfect');
       document.body.classList.remove('tele-on');
-      B.monAtkT = Math.max(0.95, 1.95 - B.lv * 0.06);   // v23 — 막은 뒤 다음 공격이 조금 더 빨리 온다
+      B.monAtkT = Math.max(0.82, 1.82 - B.lv * 0.07);   // v80 — 보스 강화: 막은 뒤 다음 공격이 더 빨리 온다
       CINE.guard(perfect);
       if (perfect) duelCounterStrike();                // 완벽 방어 — 곧바로 한 대
       duelHudTick();
@@ -7129,7 +7129,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function duelMonTelegraph(){
     var B = S.boss;
     if (!B || B.phase !== 'fight') return;
-    var dur = Math.max(0.62, 0.98 - B.lv * 0.036);   // v23 — 고레벨일수록 예고가 짧아진다
+    var dur = Math.max(0.54, 0.94 - B.lv * 0.040);   // v80 — 보스 강화: 예고가 더 짧아진다(고레벨일수록)
     B.tele = { t: 0, dur: dur, done: false, atk: B.def.atk };
     B.monLunge = 0;
     document.body.classList.add('tele-on');
@@ -7169,8 +7169,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       CINE.foeHit(false);
       goldShieldBurst(p.cx + S.BH * 0.24, p.gy - S.BH * 1.05);   // v22 — 태양 방패 발동 연출
     } else {
-      // 강공격: 2레벨 이상은 절반(55%) 아래부터, 6레벨 이상은 70% 아래부터 HP -100(20%)
-      var rageAt = (B.lv >= 6) ? 0.70 : (B.lv >= 2 ? 0.55 : 0);
+      // v80 보스 강화 — 강공격 구간 확대: 2레벨+ HP 60% 아래, 5레벨+ 70% 아래, 8레벨+ 80% 아래부터 HP -100(20%)
+      var rageAt = (B.lv >= 8) ? 0.80 : (B.lv >= 5 ? 0.70 : (B.lv >= 2 ? 0.60 : 0));
       var monDmg = (rageAt > 0 && B.hp <= B.hpMax * rageAt) ? DUEL_HEAVY : DUEL_HIT;
       B.php = Math.max(0, B.php - monDmg);
       B.tookDamage = true;                          // v57 — 무피해 결투 승리 조건
@@ -7183,7 +7183,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       CINE.foeHit(true);
       if (B.php <= 0){ duelLose(); return; }
     }
-    B.monAtkT = Math.max(0.80, 1.66 - B.lv * 0.075) + Math.random() * 0.30;   // v23 — 고레벨 보스일수록 공격 템포가 빠르다
+    B.monAtkT = Math.max(0.68, 1.58 - B.lv * 0.085) + Math.random() * 0.24;   // v80 — 보스 강화: 공격 템포가 더 빠르다(고레벨일수록)
     duelHudTick();
   }
 

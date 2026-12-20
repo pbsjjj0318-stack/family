@@ -1,6 +1,6 @@
 {
-  "name": "블록타워 게임",
-  "short_name": "블록타워",
+  "name": "톡톡타워",
+  "short_name": "톡톡타워",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

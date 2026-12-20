@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v89';   // 2026-12-20 v89 — 오프닝 영상 타이틀 '톡톡타워'로 수정(opening-intro.mp4?v=89)
+var CACHE = 'block-tower-v90';   // 2026-12-20 v90 — manifest 앱 이름 '블록타워 게임'→'톡톡타워'
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

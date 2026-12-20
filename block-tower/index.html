@@ -2390,7 +2390,7 @@
     grid-column:1 / -1;justify-self:center;
     width:var(--hero) !important;height:var(--hero) !important;max-width:76vw;
     margin:0;border-radius:50%;
-    background:radial-gradient(circle at 50% 58%, rgba(255,255,255,.95) 0%, rgba(255,236,246,.72) 46%, rgba(255,236,246,0) 70%);
+    background:none;
   }
   #panel-start .char-bar .cb-tx{
     grid-column:1;justify-self:end;
@@ -2531,7 +2531,7 @@
 
   @media (prefers-color-scheme: dark){
     #panel-start .st-head .opening-btn{background:rgba(255,255,255,.10);color:#f4effc}
-    #panel-start .char-bar .cb-cv{background:radial-gradient(circle at 50% 58%, rgba(255,255,255,.10) 0%, rgba(190,150,240,.12) 46%, rgba(190,150,240,0) 70%)}
+    #panel-start .char-bar .cb-cv{background:none}
     #panel-start .char-bar .cb-btn{color:#e8dfff;background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.16)}
     #panel-start .best-line.over-chance{color:#f3bd90}
     #panel-start .who-chg{background:rgba(255,255,255,.10)}
@@ -21887,7 +21887,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               repaintCharThumb(cid);
             };
             im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=25';
+            im.src = 'secret/' + cid + '_lv' + k + '.png?v=26';
           })(bi);
         }
       })(order[ci][0]);

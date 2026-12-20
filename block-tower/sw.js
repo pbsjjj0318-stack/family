@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v88';   // 2026-12-19 v68 — 보스 승리 뒤 레벨업 변신 상세 연출(3.6초·빛기둥·마법진·빛살·떠오름·흰 섬광·3D 폭죽·칭호 변화·새 특기 안내)
+var CACHE = 'block-tower-v89';   // 2026-12-20 v89 — 오프닝 영상 타이틀 '톡톡타워'로 수정(opening-intro.mp4?v=89)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

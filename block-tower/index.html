@@ -2697,7 +2697,7 @@
 <body>
 <!-- v61 — 오프닝을 게임 코드보다 먼저 띄운다(시작 화면이 먼저 보였다가 오프닝이 덮이던 문제) -->
 <div id="opening">
-  <video playsinline webkit-playsinline preload="auto" muted autoplay src="opening-intro.mp4"></video>
+  <video playsinline webkit-playsinline preload="auto" muted autoplay src="opening-intro.mp4?v=89"></video>
   <div class="op-cap"><b>PROLOGUE</b><span>별을 삼킨 마왕, 그리고 작은 모험</span></div>
   <button class="op-mute" type="button" aria-label="소리 켜기">🔇</button>
   <button class="op-skip" type="button">건너뛰기 ⏭️</button>
@@ -26391,7 +26391,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 건너뛰기 ⏭️ · 영상이 끝나면 → 타이틀 화면 / 세션 첫 진입에 한 번만 자동
      ========================================================================= */
   var OPEN_SESSION_KEY = KEY_PREFIX + 'openingShown';
-  var OPEN_VIDEO = 'opening-intro.mp4';
+  var OPEN_VIDEO = 'opening-intro.mp4?v=89';
   var OPEN_STILLS = ['opening-still-stack.png', 'opening-still-duel.png'];
   var openingEl = null;
 
@@ -26509,6 +26509,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        · 조작 단추는 띠 위로 올려 절대 가리지 않는다
        · 10레벨(1000층) 최종보스는 3D 인트로 영상(boss10-intro.mp4)을 먼저 튼다
      · 2026-12-16 v94 — 첫 화면 오프닝 영상(opening-intro.mp4 / 미니앱은 키어트 2컷)
+     · 2026-12-20 — 오프닝 타이틀 글자 '블록타워'→'톡톡타워'(BLOCK TOWER→TOKTOK TOWER), 영상 ?v=89
      ========================================================================= */
   var CINE = (function(){
     var on = false, frozen = false, videoOn = false, did = false;

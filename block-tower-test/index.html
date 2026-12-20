@@ -2779,6 +2779,17 @@
   #war-top .wt-hpbar{position:relative;flex:1;height:20px;border-radius:999px;background:rgba(10,6,20,.72);overflow:hidden;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.22)}
   #war-top .wt-hpbar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff5d73,#ff9f5d);transition:width .12s linear}
   #war-top .wt-hpbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff}
+  #war-top .wt-row3{display:flex;align-items:stretch;gap:6px}
+  #war-top .wt-castle{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
+    background:rgba(16,44,58,.78);box-shadow:inset 0 0 0 1.1px rgba(120,230,220,.45)}
+  #war-top .wt-castle.foe{background:rgba(70,16,38,.8);box-shadow:inset 0 0 0 1.1px rgba(255,140,150,.5)}
+  #war-top .wt-castle[hidden]{display:none}
+  #war-top .wt-castle .wtc-nm{font-size:10.5px;font-weight:800;white-space:nowrap}
+  #war-top .wt-castle .wtc-bar{position:relative;flex:1 1 auto;min-width:22px;height:10px;border-radius:999px;background:rgba(8,4,16,.78);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  #war-top .wt-castle .wtc-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#5ee6c8,#8fd8ff);transition:width .12s linear}
+  #war-top .wt-castle.foe .wtc-bar i{background:linear-gradient(90deg,#ff4d6d,#ffb347)}
+  #war-top .wt-castle.low .wtc-bar i{background:linear-gradient(90deg,#ff5d73,#ffb347)}
+  #war-top .wt-castle .wtc-txt{font-size:10.5px;font-weight:800;white-space:nowrap}
   #war-top .wt-allies{display:flex;gap:5px;flex-wrap:wrap}
   #war-top .wa-chip{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,60,70,.72);box-shadow:inset 0 0 0 1.1px rgba(120,230,220,.4);white-space:nowrap}
   #war-top .wa-chip.down{opacity:.55;background:rgba(60,20,30,.7);box-shadow:inset 0 0 0 1.1px rgba(255,140,150,.35)}
@@ -2809,7 +2820,14 @@
   #war-end .esc-card p{color:#d6c8f2}
   #war-end .esc-card .btn-ghost{background:rgba(255,255,255,.1);color:#efe6ff;box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.25)}
 
-  /* ===== 순위표 — 방탈출 진행 표기('2단계 120층'·'4단계 전쟁중 · 12/30') ===== */
+  /* ===== 2단계 신규 강력 보스 — 보라/금빛 오라 강조 (이름이 잘리지 않게 이름·HP 두 줄로) ===== */
+  body.esc-s2-boss #duel-hud .dh-side.dh-r .dh-top{flex-direction:column-reverse;align-items:flex-end;gap:0;line-height:1.06;margin-bottom:4px}
+  body.esc-s2-boss #duel-hud .dh-side.dh-r .dh-name{font-size:14px;max-width:100%;color:#ffe08a;text-shadow:0 0 12px rgba(190,120,255,.95), 0 0 22px rgba(255,200,90,.65), 0 1px 0 #000}
+  body.esc-s2-boss #duel-hud .dh-side.dh-r .dh-bar{box-shadow:0 0 12px rgba(190,120,255,.9), 0 0 20px rgba(255,200,90,.45), inset 0 1px 2px rgba(0,0,0,.18)}
+  body.esc-s2-boss #duel-hud .dh-side.dh-r .dh-bar i{background:linear-gradient(270deg,#d6a4ff,#ffd76e)}
+  body.esc-s2-boss #duel-hud .dh-mid b{color:#c08bff;text-shadow:0 0 10px rgba(255,210,120,.8)}
+
+  /* ===== 순위표 — 방탈출 진행 표기('2단계 120층'·'4단계 수성전중 · 12/30') ===== */
   .board-row .esc-board-sc{font-family:Jua,Pretendard,sans-serif;font-size:13.5px;letter-spacing:-.3px;color:var(--ink)}
   #panel-start .board-row .esc-board-sc{font-size:13px}
   .board-row .board-tag{font-size:10.5px;padding:2px 5px}
@@ -2962,8 +2980,8 @@
           <div class="esc-key" data-k="1"><i class="ek-ico">🔒</i><b class="ek-nm">초보키</b><span class="ek-sub">1단계·100층</span></div>
           <div class="esc-key" data-k="2"><i class="ek-ico">🔒</i><b class="ek-nm">일반키</b><span class="ek-sub">2단계·150층</span></div>
           <div class="esc-key" data-k="3"><i class="ek-ico">🔒</i><b class="ek-nm">중간키</b><span class="ek-sub">3단계·200층</span></div>
-          <div class="esc-key" data-k="4"><i class="ek-ico">🔒</i><b class="ek-nm">고난키</b><span class="ek-sub">4단계·전쟁터</span></div>
-          <div class="esc-key" data-k="5"><i class="ek-ico">🔒</i><b class="ek-nm">마스터키</b><span class="ek-sub">5단계·전쟁터</span></div>
+          <div class="esc-key" data-k="4"><i class="ek-ico">🔒</i><b class="ek-nm">고난키</b><span class="ek-sub">4단계·수성전</span></div>
+          <div class="esc-key" data-k="5"><i class="ek-ico">🔒</i><b class="ek-nm">마스터키</b><span class="ek-sub">5단계·공성전</span></div>
         </div>
         <button class="esc-reset-link" id="esc-reset-link" type="button" hidden>🔄 완주 기록 남기고 1단계부터 다시 도전</button>
       </section>
@@ -2973,8 +2991,8 @@
           <button type="button" data-esc="1:0">1단계</button>
           <button type="button" data-esc="2:48">2단계(48층)</button>
           <button type="button" data-esc="3:48">3단계(48층)</button>
-          <button type="button" data-esc="4:0">4단계 전쟁터</button>
-          <button type="button" data-esc="5:0">5단계 전쟁터</button>
+          <button type="button" data-esc="4:0">4단계 수성전</button>
+          <button type="button" data-esc="5:0">5단계 공성전</button>
           <button type="button" data-esc="clear5" class="etb-clear">5단계 클리어(리셋)</button>
         </div>
       </details>
@@ -3540,6 +3558,18 @@
         <span class="wt-kills">처치 <b id="war-kills">0</b>/30</span>
         <div class="wt-hpbar"><i id="war-hp-fill"></i><b id="war-hp-txt">100/100</b></div>
       </div>
+      <div class="wt-row3">
+        <div class="wt-castle ally" id="war-ally-wrap">
+          <span class="wtc-nm" id="war-ally-nm">🛡 아군 성문</span>
+          <div class="wtc-bar"><i id="war-ally-fill"></i></div>
+          <b class="wtc-txt" id="war-ally-txt">1000/1000</b>
+        </div>
+        <div class="wt-castle foe" id="war-foe-wrap" hidden>
+          <span class="wtc-nm">👹 마왕성</span>
+          <div class="wtc-bar"><i id="war-foe-fill"></i></div>
+          <b class="wtc-txt" id="war-foe-txt">2200/2200</b>
+        </div>
+      </div>
       <div class="wt-allies" id="war-allies"></div>
     </div>
     <div id="war-ctrl">
@@ -3558,7 +3588,7 @@
         <div class="esc-big" id="war-brief-ico">⚔️</div>
         <span class="wb-tag" id="war-brief-tag">4단계 · 고난키</span>
         <h2 id="war-brief-title">4단계 전쟁터</h2>
-        <p id="war-brief-sub">AI 동료 3명과 함께 보스 30명을 물리쳐요!<br>(5명씩 6웨이브 · 목숨 3개)</p>
+        <p id="war-brief-sub">AI 동료 3명과 함께 아군 성문을 지켜요!<br>보스 30명(5명씩 6웨이브)을 막아내면 승리 · 성문 HP 0 또는 목숨 3개 소진 → 패배</p>
         <div class="wb-keys">
           <span>◀ ▶ 이동 (키보드 ← →)</span>
           <span>⤒ 점프 (스페이스)</span>
@@ -7525,8 +7555,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     uxHintHide();
     duelDomOff();
     CINE.end();
-    if (lv >= FINE_LEVELS){ clearRun(); return; }
     if (window.ESC0 && ESC0.afterDuelEnd && ESC0.afterDuelEnd(lv)) return;   // 5단계 방탈출 테스트판
+    if (lv >= FINE_LEVELS){ clearRun(); return; }
     if (A){
       pet.uTarget = A.cx;
       S.camXTarget = A.cx - 0.5;
@@ -28645,9 +28675,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   };
 /* ===== 5단계 방탈출 테스트판 모듈 (메인 스크립트와 같은 스코프) ===== */
 /* ============================================================================
-   톡톡타워 · 5단계 방탈출 + 전쟁터 (테스트판 전용 모듈)
-   - 1단계 초보키(100층) · 2단계 일반키(150층) · 3단계 중간키(200층, HP 100/100)
-   - 4단계 고난키(전쟁터·AI 동료 3명·보스 30명·목숨 3개) · 5단계 마스터키(전쟁터·혼자·보스 30명·목숨 3개)
+   톡톡타워 · 5단계 방탈출 + 공성전 (테스트판 전용 모듈)
+   - 1단계 초보키(100층): 10층마다 보스(1~10레벨) · 100층 10레벨 최종보스 격파 → 1단계 완료
+   - 2단계 일반키(150층): 50·100·150층 신규 강력 보스(심연의 수호룡·혹한의 심판자·태초의 별빛 패왕)
+   - 3단계 중간키(200층, 보스 HP 100/100 · 내 HP 100/100)
+   - 4단계 고난키(🛡️ 수성전: 아군 성문을 지켜라 · AI 동료 3명 · 보스 30명 · 목숨 3개)
+   - 5단계 마스터키(⚔️ 공성전: 아군 성을 지키고 적 마왕성을 부숴라 · 혼자 · 보스 30명 · 목숨 3개)
    - 기록은 이 테스트 페이지 전용 저장소(ttEscape.*)에만 남긴다. 라이브 Firestore scores 는 건드리지 않는다.
    ========================================================================= */
 (function(){
@@ -28657,13 +28690,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var BOARD_KEY = 'ttEscape.board.v1';
 
   var STAGE = {
-    1: { nm: '1단계', key: '초보키',   goal: 100, mode: 'tower', ico: '🥉', sub: '100층 돌파 · 기존 타워 오르기 규칙' },
-    2: { nm: '2단계', key: '일반키',   goal: 150, mode: 'tower', ico: '🔑', sub: '150층 돌파 · 50·100·150층 보스' },
+    1: { nm: '1단계', key: '초보키',   goal: 100, mode: 'tower', ico: '🥉', sub: '100층 돌파 · 10층마다 보스(1~10레벨) · 100층 10레벨 최종보스' },
+    2: { nm: '2단계', key: '일반키',   goal: 150, mode: 'tower', ico: '🔑', sub: '150층 돌파 · 50·100·150층 신규 강력 보스' },
     3: { nm: '3단계', key: '중간키',   goal: 200, mode: 'tower', ico: '🗝️', sub: '200층 돌파 · 50층마다 보스 · 보스 HP 100 / 내 HP 100' },
-    4: { nm: '4단계', key: '고난키',   goal: 30,  mode: 'war',   ico: '🛡️', sub: '전쟁터 · AI 동료 3명과 보스 30명 처치' },
-    5: { nm: '5단계', key: '마스터키', goal: 30,  mode: 'war',   ico: '👑', sub: '전쟁터 · 혼자서 보스 30명 처치' }
+    4: { nm: '4단계', key: '고난키',   goal: 30,  mode: 'war',   ico: '🛡️', sub: '수성전 · 아군 성문을 지켜라! AI 동료 3명과 보스 30명' },
+    5: { nm: '5단계', key: '마스터키', goal: 30,  mode: 'war',   ico: '👑', sub: '공성전 · 아군 성을 지키고 적 마왕성을 부숴라! 보스 30명' }
   };
   var KEY_ORDER = [1, 2, 3, 4, 5];
+  // 2단계(일반키) 50·100·150층 신규 강력 보스 — _boss3d/ 완성형(s3) 고티어 스프라이트 재활용 + 고유 이름·강화 스탯
+  var STAGE2_BOSSES = [
+    { id:'dragon', name:'심연의 수호룡',    line:'심연의 문을 지키는 자가 왔다',  atk:'심연의 용염',
+      hp:1500, coin:90,  gift:true, c1:'#5b2a9e', c2:'#12042a', aura:'#b07bff' },
+    { id:'ice',    name:'혹한의 심판자',    line:'모두 얼어붙은 심판을 받아라',  atk:'절대영도 심판',
+      hp:2000, coin:130, gift:true, c1:'#3a8ec9', c2:'#04162a', aura:'#7ff0ff' },
+    { id:'final',  name:'태초의 별빛 패왕', line:'태초의 별빛 앞에 무릎 꿇어라', atk:'태초의 별빛',
+      hp:2600, coin:220, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
+  ];
 
   function freshState(){
     return { stage: 1, keys: { 1: false, 2: false, 3: false, 4: false, 5: false },
@@ -28721,12 +28763,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (st === 4){
       if (keys.charAt(3) === '1') base = '4단계 완료 · 고난키';
-      else base = '4단계 전쟁중' + (w > 0 ? ' · ' + w + '/30' : '');
+      else base = '4단계 수성전중' + (w > 0 ? ' · ' + w + '/30' : '');
       if (mc > 0) base += ' · 마스터키 ×' + mc;
       return base;
     }
     if (keys.charAt(4) === '1' || r.cleared5) return '5단계 완주 · 마스터키 ×' + (mc || 1);
-    return '5단계 전쟁중' + (w > 0 ? ' · ' + w + '/30' : '');
+    return '5단계 공성전중' + (w > 0 ? ' · ' + w + '/30' : '');
   }
   function currentEntry(){
     var st = ESC.stage;
@@ -28771,7 +28813,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var k = KEY_ORDER[i], st = STAGE[k], owned = !!ESC.keys[k], now = (ESC.stage === k);
       var cls = 'esc-key' + (owned ? ' is-owned' : '') + (now ? ' is-now' : '');
       var ico = owned ? '🗝️' : (now ? '🔓' : '🔒');
-      var sub = owned ? '획득!' : (st.mode === 'war' ? (st.nm + '·전쟁터') : (st.nm + '·' + st.goal + '층'));
+      var sub = owned ? '획득!' : (st.mode === 'war' ? (st.nm + '·' + (k === 4 ? '수성전' : '공성전')) : (st.nm + '·' + st.goal + '층'));
       h += '<div class="' + cls + '" data-k="' + k + '"><i class="ek-ico">' + ico + '</i><b class="ek-nm">' + st.key + '</b><span class="ek-sub">' + sub + '</span></div>';
     }
     return h;
@@ -28794,9 +28836,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintStartBtn(){
     var st = STAGE[ESC.stage];
-    var txt = st.mode === 'war' ? ('▶ ' + st.nm + ' 전쟁터 출전') : ('▶ ' + st.nm + ' 도전 시작 (' + st.key + ')');
+    var wn = (ESC.stage === 5) ? '공성전' : '수성전';
+    var txt = st.mode === 'war' ? ('▶ ' + st.nm + ' ' + wn + ' 출전') : ('▶ ' + st.nm + ' 도전 시작 (' + st.key + ')');
     var top = el('btn-start-top'); if (top) top.textContent = txt;
-    var b = el('btn-start'); if (b) b.textContent = st.mode === 'war' ? (st.nm + ' 전쟁터') : (st.nm + ' 도전 시작');
+    var b = el('btn-start'); if (b) b.textContent = st.mode === 'war' ? (st.nm + ' ' + wn) : (st.nm + ' 도전 시작');
     var f = el('btn-first-top'); if (f) f.hidden = true;
   }
   function paintPlayChip(){
@@ -28818,26 +28861,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var ESC0 = {
     get active(){ return true; },
     get stage(){ return ESC.stage; },
-    // 50층마다 보스 — 단계 목표층(100/150/200)까지. 돌려주는 값은 보스 순번(1~4)
+    // 1단계: 10층마다 보스(10·20·…·100층 = 1~10레벨, 100층 = 10레벨 최종보스)
+    // 2단계: 50·100·150층마다 신규 강력 보스(1~3) · 3단계: 50층마다 보스(1~4)
     bossOrdinal: function(){
       if (S.state !== 'playing' || S.level <= 0) return 0;
       var st = ESC.stage;
       if (st < 1 || st > 3) return 0;
       var goal = STAGE[st].goal;
       if (S.level > goal) return 0;
-      if (st === 1) return S.level === 100 ? 1 : 0;        // 1단계는 기존 규칙 그대로 — 100층 수호자만
-      if (S.level % 50 !== 0) return 0;                    // 2·3단계는 50층마다 보스
+      if (st === 1) return (S.level % 10 === 0) ? Math.round(S.level / 10) : 0;   // 1단계 — 10층마다 보스
+      if (S.level % 50 !== 0) return 0;                                           // 2·3단계 — 50층마다 보스
       return Math.round(S.level / 50);
     },
     tuneBoss: function(B, ord){
       B.escStage = ESC.stage;
       B.escOrd = ord;
+      if (ESC.stage === 2){
+        // 2단계 신규 강력 보스 — 완성형(s3) 고티어 스프라이트 + 보라/금빛 오라 + HP·공격력 강화
+        B.evo = { stage: 10, k: 's3', label: '강림형', scale: 1.0, grade: B.grow ? B.grow.grade : 5,
+                  stars: B.grow ? B.grow.stars : '★★★★★', lv: ord, tier: 9, skills: 5 };
+        B.hpMax = Math.max(1, Math.round(B.hpMax * 1.2)); B.hp = B.hpMax;   // 추가 강화(×1.2)
+        document.body.classList.add('esc-s2-boss');
+      }
       if (ESC.stage === 3){
         B.hpMax = 100; B.hp = 100; B.phpMax = 100; B.php = 100; B.escHp100 = true;
       }
     },
     scaleMonDmg: function(B, dmg){
       if (ESC.stage === 3 && B && B.phpMax === 100) return Math.max(1, Math.round(dmg * 0.2));
+      if (ESC.stage === 2) return Math.round(dmg * 1.35);     // 2단계 신규 강력 보스 — 공격력 +35%
       return dmg;
     },
     onDuelWin: function(B){
@@ -28851,6 +28903,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
     },
     afterDuelEnd: function(lv){
+      document.body.classList.remove('esc-s2-boss');
       if (pendingClear){
         var st = pendingClear; pendingClear = 0;
         showStageClear(st, { from: 'tower' });
@@ -28875,6 +28928,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var ids = ['panel-start', 'panel-over', 'panel-clear', 'esc-clear-panel', 'esc-reset-panel', 'pause-modal', 'panel-coin-ask', 'panel-duel-lose', 'duel-copy'];
     for (var i = 0; i < ids.length; i++){ var e = el(ids[i]); if (e) e.hidden = true; }
     document.body.classList.remove('panel-open');
+    document.body.classList.remove('esc-s2-boss');
   }
   function showStageClear(st, opts){
     opts = opts || {};
@@ -28903,9 +28957,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var rc = el('esc-clear-rec'); if (rc) rc.textContent = '완주 기록 · 마스터키 ×' + ESC.masterClears + ' · 리셋 ×' + ESC.resets;
     var nx = el('esc-clear-next');
     if (nx){
-      if (st < 5) nx.textContent = STAGE[st + 1].nm + ' ' + (STAGE[st + 1].mode === 'war' ? '전쟁터 도전 ▶' : '도전 ▶');
-      else nx.textContent = '🎖️ 5단계 전쟁터 다시 도전 ▶';
+      if (st < 5) nx.textContent = STAGE[st + 1].nm + ' ' + (STAGE[st + 1].mode === 'war' ? ((st + 1 === 4 ? '수성전' : '공성전') + ' 도전 ▶') : '도전 ▶');
+      else nx.textContent = '🎖️ 5단계 공성전 다시 도전 ▶';
     }
+    document.body.classList.remove('esc-s2-boss');
     hideAllPanels();
     S.state = 'ready'; S.paused = false;
     try { if (typeof bgmHush === 'function') bgmHush(); } catch (e) {}
@@ -28971,6 +29026,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 메인 스크립트 함수 덮어쓰기(테스트판 저장소·표기) ---------------- */
   function installPatches(){
     loadStartLevel = function(){ return 1; };
+    // 2단계 — 50·100·150층 신규 강력 보스(심연의 수호룡 · 혹한의 심판자 · 태초의 별빛 패왕)
+    var _origDuelForLevel = duelForLevel;
+    duelForLevel = function(lv){
+      if (ESC.stage === 2){
+        var i2 = Math.max(0, Math.min(2, (lv | 0) - 1));
+        return STAGE2_BOSSES[i2];
+      }
+      return _origDuelForLevel(lv);
+    };
+    var _origUxBossEvo = uxBossEvo;
+    uxBossEvo = function(B){
+      var ev = _origUxBossEvo(B);
+      if (ESC.stage === 2){ ev.k = 's3'; ev.stage = 10; ev.label = '강림형'; ev.scale = 1.0; }
+      return ev;
+    };
     srvLoad = function(){};
     srvSave = function(){};
     srvReadList = function(){ return Promise.resolve([]); };
@@ -29066,20 +29136,38 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!show){ if (!gl.hidden) gl.hidden = true; _goalSigEsc = ''; return; }
       var fl = Math.max(0, S.level || 0);
       var goal = st.goal;
-      var nextBoss = (ESC.stage === 1) ? 100 : Math.min(goal, (Math.floor(fl / 50) + 1) * 50);
+      var nextBoss, foes, ord, prevB, spanB, isFinal;
+      if (ESC.stage === 1){                      // 1단계 — 10층마다 보스(1~10레벨), 100층 10레벨 최종보스
+        nextBoss = Math.min(goal, (Math.floor(fl / 10) + 1) * 10);
+        ord = Math.max(1, Math.round(nextBoss / 10));
+        foes = ['심연의 점액수', '핏빛 야수 박쥐', '독포자 흑마도사', '저주받은 모래망령', '멸망의 유령기사',
+                '흑요석 거인', '사악한 호박 대공', '혹한의 서리여왕', '심연의 흑룡', '별을 삼킨 마왕'];
+        prevB = Math.max(0, nextBoss - 10); spanB = 10;
+        isFinal = (nextBoss === goal);
+      } else if (ESC.stage === 2){               // 2단계 — 50·100·150층 신규 강력 보스
+        nextBoss = Math.min(goal, (Math.floor(fl / 50) + 1) * 50);
+        ord = Math.max(1, Math.round(nextBoss / 50));
+        foes = ['심연의 수호룡', '혹한의 심판자', '태초의 별빛 패왕'];
+        prevB = Math.max(0, nextBoss - 50); spanB = 50;
+        isFinal = (nextBoss === goal);
+      } else {                                   // 3단계 — 50층마다 보스
+        nextBoss = Math.min(goal, (Math.floor(fl / 50) + 1) * 50);
+        ord = Math.max(1, Math.round(nextBoss / 50));
+        foes = ['심연의 점액수', '핏빛 야수 박쥐', '독포자 흑마도사', '저주받은 모래망령'];
+        prevB = Math.max(0, nextBoss - 50); spanB = 50;
+        isFinal = (nextBoss === goal);
+      }
       var left = Math.max(0, nextBoss - fl);
       var sig = ESC.stage + ':' + nextBoss + ':' + left;
       if (sig === _goalSigEsc && !gl.hidden) return;
       _goalSigEsc = sig;
       gl.hidden = false;
       var ico = el('gl-ico'), txt = el('gl-txt'), num = el('gl-num'), fill = el('gl-fill'), chip = el('goal-chip');
-      var foes = ['심연의 점액수', '핏빛 야수 박쥐', '독포자 흑마도사', '저주받은 모래망령'];
-      var ord = (ESC.stage === 1) ? 1 : Math.max(1, Math.round(nextBoss / 50));
-      if (ico) ico.textContent = nextBoss === goal ? '🏁' : '⚔️';
-      if (txt) txt.textContent = (nextBoss === goal ? '최종 보스 ' : '다음 보스 ') + (foes[Math.min(3, ord - 1)] || '수호자');
+      if (ico) ico.textContent = isFinal ? '🏁' : '⚔️';
+      var label = isFinal ? ('최종 보스 ' + (foes[Math.min(foes.length - 1, ord - 1)] || '수호자'))
+                          : ((ESC.stage === 1 ? ('보스 ' + ord + '레벨 ') : '다음 보스 ') + (foes[Math.min(foes.length - 1, ord - 1)] || '수호자'));
+      if (txt) txt.textContent = label;
       if (num) num.textContent = left > 0 ? (left + '층') : '지금!';
-      var prevB = (ESC.stage === 1) ? 0 : Math.max(0, nextBoss - 50);
-      var spanB = nextBoss - prevB || 50;
       if (fill) fill.style.width = Math.round(Math.max(0, Math.min(1, (fl - prevB) / spanB)) * 100) + '%';
       if (chip) chip.classList.toggle('hot', left <= 10);
     };
@@ -29171,13 +29259,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var layer = null, cv = null, g = null;
     var W = 390, H = 844, groundY = 556, dpr = 1;
     var api = { active: false, phase: 'idle', t: 0 };
-    var stage = 4, solo = false;
+    var stage = 4, solo = false, mode = 'defend';     // defend = 4단계 수성전 · siege = 5단계 공성전
     var player = null, allies = [], bosses = [], fx = [], floats = [], sparks = [];
     var kills = 0, wave = 0, lives = 3, interT = 0, winT = 0, loseDone = false, winDone = false;
     var shake = 0, flash = 0, bannerMsg = null, last = 0, raf = 0, started = false;
     var inp = { l: false, r: false, atk: false };
     var heroSpr = null, allySprs = [], bossImgs = {};
     var COOL = 7;
+
+    /* ---------------- 공성전 — 왼쪽 아군 성(문) · 오른쪽 적 마왕성 ---------------- */
+    var GATE_W = 62, FOE_W = 74;                      // 아군 성벽 폭 · 적 마왕성 폭
+    var ALLY_TGT = { castle: true, x: 0 };            // 보스에게 '아군 성(문)'을 타깃으로 넘기는 표식
+    var ALLY_HP = 1000, ALLY_HP5 = 900, FOE_HP = 2200;
+    var allyCastle = null, enemyCastle = null;
+    var castleSig = '';
 
     var BOSS_IDS = ['slime', 'bat', 'mush', 'scorp', 'knight', 'golem', 'mage', 'ice', 'dragon', 'final'];
     var BOSS_NM = { slime: '심연의 점액수', bat: '핏빛 야수 박쥐', mush: '독포자 흑마도사', scorp: '저주받은 모래망령', knight: '멸망의 유령기사',
@@ -29187,9 +29282,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
     function $(id){ return document.getElementById(id); }
 
+    function gateFront(){ return GATE_W; }            // 아군 성이 무너지는 경계선(전투면)
+    function foeFront(){ return W - FOE_W; }          // 적 마왕성 앞면
+    function minPX(){ return gateFront() + 22; }
+    function maxPX(){ return (stage === 5) ? (foeFront() - 18) : (W - 22); }
+    function minBX(){ return gateFront() + 24; }
+
+    function initCastles(){
+      allyCastle = { hp: (stage === 4 ? ALLY_HP : ALLY_HP5), hpMax: (stage === 4 ? ALLY_HP : ALLY_HP5), hitT: 0, shake: 0, warned: false };
+      enemyCastle = (stage === 5) ? { hp: FOE_HP, hpMax: FOE_HP, hitT: 0, shake: 0, warned: false, dead: false } : null;
+      castleSig = '';
+    }
+
     /* 전쟁터 난이도 — 웨이브(1~6)가 올라갈수록 보스 체력·공격력이 점진적으로 오른다.
-       4단계(동료 3명): 체력 160(1웨이브) → 250(6웨이브), 공격 13~19(+웨이브 보정), 쿨 1.1~1.6초, 이동 52~78, 선딜 0.32초
-       5단계(혼자):     체력 130(1웨이브) → 205(6웨이브), 공격 15~22(+웨이브 보정), 쿨 0.95~1.45초, 이동 58~86, 선딜 0.30초 */
+       4단계(수성전·동료 3명): 체력 160(1웨이브) → 250(6웨이브), 공격 13~19(+웨이브 보정), 쿨 1.1~1.6초, 이동 52~78, 선딜 0.32초
+       5단계(공성전·혼자):     체력 130(1웨이브) → 205(6웨이브), 공격 15~22(+웨이브 보정), 쿨 0.95~1.45초, 이동 58~86, 선딜 0.30초 */
     function tune(w){
       solo = (stage === 5);
       var wv = clamp(w || wave || 1, 1, 6);
@@ -29245,7 +29352,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     /* ---------------- 열기/닫기 ---------------- */
     function open(st){
-      stage = st; solo = (st === 5);
+      stage = st; solo = (st === 5); mode = solo ? 'siege' : 'defend';
       layer = $('war-layer'); cv = $('war-cv'); g = cv.getContext('2d');
       if (!layer) return;
       layer.hidden = false;
@@ -29254,17 +29361,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       kills = 0; wave = 0; lives = 3; interT = 0; winT = 0; winDone = false; loseDone = false;
       shake = 0; flash = 0; bannerMsg = null; bosses = []; allies = []; fx = []; floats = []; sparks = [];
       inp.l = inp.r = inp.atk = false;
-      heroSpr = null;
+      heroSpr = null; hudSig = '';
+      initCastles();
       try { var C = charDef(); heroSpr = charSprite(C, 150); } catch (e) { heroSpr = null; }
       allySprs = solo ? [] : pickAllies().map(function(C){ return { C: C, spr: charSprite(C, 120) }; });
       var def = STAGE[st];
       var tag = $('war-brief-tag'), tt = $('war-brief-title'), sb = $('war-brief-sub'), ic = $('war-brief-ico');
-      if (ic) ic.textContent = solo ? '👑' : '⚔️';
-      if (tag) tag.textContent = def.nm + ' · ' + def.key;
-      if (tt) tt.textContent = def.nm + ' 전쟁터';
+      if (ic) ic.textContent = solo ? '⚔️' : '🛡️';
+      if (tag) tag.textContent = def.nm + ' · ' + def.key + ' · ' + (solo ? '공성전' : '수성전');
+      if (tt) tt.textContent = def.nm + (solo ? ' 공성전' : ' 수성전');
       if (sb) sb.innerHTML = solo
-        ? ('혼자서 보스 30명을 물리쳐요!<br>(5명씩 6웨이브 · 목숨 3개 · AI 동료 없음)')
-        : ('AI 동료 3명과 함께 보스 30명을 물리쳐요!<br>(5명씩 6웨이브 · 목숨 3개)');
+        ? ('혼자서 아군 성을 지키며 <b>적 마왕성을 부숴요!</b><br>보스 30명(5명씩 6웨이브)을 뚫고 오른쪽 성채까지 전진!<br>적 마왕성 HP 0 → 승리 · 아군 성 HP 0 또는 목숨 3개 소진 → 패배')
+        : ('AI 동료 3명과 함께 <b>아군 성문을 지켜요!</b><br>오른쪽에서 몰려오는 보스 30명(5명씩 6웨이브)을 막아내면 승리<br>성문 HP 0 또는 목숨 3개 소진 → 패배');
       var br = $('war-brief'); if (br) br.hidden = false;
       var en = $('war-end'); if (en) en.hidden = true;
       updateHud();
@@ -29276,6 +29384,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       api.active = false; api.phase = 'idle';
       if (layer) layer.hidden = true;
       bosses = []; allies = []; player = null;
+      allyCastle = null; enemyCastle = null; castleSig = '';
       inp.l = inp.r = inp.atk = false;
     }
     function sizeCanvas(){
@@ -29285,7 +29394,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (cv){ cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       if (g) g.setTransform(dpr, 0, 0, dpr, 0, 0);
       groundY = Math.round(H * 0.64);
-      if (player){ if (player.y >= groundY - 1) player.y = groundY; }
+      if (player){ if (player.y >= groundY - 1) player.y = groundY; player.x = clamp(player.x, minPX(), maxPX()); }
       for (var i = 0; i < allies.length; i++) allies[i].y = groundY;
       for (var j = 0; j < bosses.length; j++) bosses[j].y = groundY;
     }
@@ -29297,14 +29406,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var en = $('war-end'); if (en) en.hidden = true;
       kills = 0; wave = 0; lives = 3; interT = 0; winT = 0; winDone = false; loseDone = false;
       bosses = []; fx = []; floats = []; sparks = [];
-      player = { x: W * 0.34, y: groundY, vy: 0, vx: 0, dir: 1, hp: 100, hpMax: 100, alive: true, inv: 1.2,
+      initCastles();
+      player = { x: gateFront() + 68, y: groundY, vy: 0, vx: 0, dir: 1, hp: 100, hpMax: 100, alive: true, inv: 1.2,
                  atkCd: 0, atkAnim: 0, skillCd: 0, skillAnim: 0, hitT: 0, combo: 0, comboT: 0, respawnT: 0 };
       allies = [];
       if (!solo){
-        var offs = [-64, 34, 92];
+        var offs = [-44, 42, 88];
+        var aMin = gateFront() + 20, aMax = W - 84;
         for (var i = 0; i < allySprs.length; i++){
           var C = allySprs[i].C;
-          allies.push({ C: C, spr: allySprs[i].spr, x: clamp(player.x + offs[i], 30, W - 30), y: groundY, dir: 1, hp: 90, hpMax: 90,
+          allies.push({ C: C, spr: allySprs[i].spr, x: clamp(player.x + offs[i], aMin, aMax), y: groundY, dir: 1, hp: 90, hpMax: 90,
                         down: false, reviveT: 0, atkCd: 0, atkAnim: 0, hitT: 0, bob: Math.random() * 6.28 });
         }
       }
@@ -29315,7 +29426,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     function styleInit(){
       var s = $('war-stage-title');
-      if (s) s.textContent = STAGE[stage].nm + (solo ? ' 전쟁터 · 혼자' : ' 전쟁터 · 동료 3');
+      if (s) s.textContent = STAGE[stage].nm + (solo ? ' 공성전 · 혼자' : ' 수성전 · 동료 3');
     }
     function bhpMax(){ return tune(wave || 1).bossHp; }
 
@@ -29324,23 +29435,33 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var T = tune(n), base = (n - 1) * 5;
       for (var i = 0; i < 5; i++){
         var id = BOSS_IDS[(base + i) % BOSS_IDS.length];
-        var left = (i % 2 === 0);
-        var x = left ? -(26 + i * 30) : (W + 26 + i * 30);
-        bosses.push({ id: id, x: x, y: groundY, dir: left ? 1 : -1, hp: T.bossHp, hpMax: T.bossHp,
+        var x;
+        if (solo) x = foeFront() - 4 - (4 - i) * 20;       // 적 마왕성 앞에서 출현해 왼쪽 아군 성으로 진군
+        else x = W + 22 + i * 34;                          // 오른쪽 성문 밖에서 몰려온다
+        bosses.push({ id: id, x: x, y: groundY, dir: -1, hp: T.bossHp, hpMax: T.bossHp,
                       spd: rnd(T.spd[0], T.spd[1]), dmg: rnd(T.dmg[0], T.dmg[1]), cdMin: T.cd[0], cdMax: T.cd[1],
                       atkCd: rnd(0.9, 1.7), wind: 0, windT: T.windT, stun: 0, hitT: 0, spawnT: 0.55, lungeT: 0, dead: false,
                       bob: Math.random() * 6.28, stunned: 0 });
       }
-      setBanner('웨이브 ' + n + '/6 — 보스 5명 출현!', '#ffd166', 1.5);
+      setBanner(solo ? ('웨이브 ' + n + '/6 — 적 보스 5명 출현!') : ('웨이브 ' + n + '/6 — 보스 5명이 성문으로 몰려온다!'), '#ffd166', 1.5);
       updateHud();
     }
     function aliveBosses(){ var o = []; for (var i = 0; i < bosses.length; i++) if (!bosses[i].dead) o.push(bosses[i]); return o; }
     function setBanner(txt, col, dur){ bannerMsg = { txt: txt, col: col || '#fff', t: 0, max: dur || 1.6 }; }
 
     /* ---------------- 입력 ---------------- */
+    function atkDmg(crit){ return Math.round(17 * (crit ? 1.65 : 1) * (1 + Math.min(5, player.combo / 6) * 0.06)); }
     function attack(){
       if (api.phase !== 'play' || !player || !player.alive || player.atkCd > 0) return;
-      if (!inp.l && !inp.r){ var nb0 = nearestBoss(player.x); if (nb0 && Math.abs(nb0.x - player.x) < 96) player.dir = nb0.x >= player.x ? 1 : -1; }
+      if (!inp.l && !inp.r){
+        var nb0 = nearestBoss(player.x), bestD = 1e9, wantDir = 0;
+        if (nb0){ var d0 = Math.abs(nb0.x - player.x); if (d0 < 96){ bestD = d0; wantDir = nb0.x >= player.x ? 1 : -1; } }
+        if (enemyCastle && enemyCastle.hp > 0){
+          var dc0 = foeFront() - player.x;
+          if (dc0 <= 84 && dc0 >= -14 && dc0 < bestD) wantDir = 1;
+        }
+        if (wantDir) player.dir = wantDir;
+      }
       player.atkCd = 0.30; player.atkAnim = 0.22;
       player.combo++; player.comboT = 1.2;
       var didHit = false, list = aliveBosses();
@@ -29350,9 +29471,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (dx * player.dir < -22 || Math.abs(dx) > 74) continue;
         if (Math.abs(b.y - player.y) > 66) continue;
         var crit = Math.random() < 0.16;
-        var dmg = Math.round(17 * (crit ? 1.65 : 1) * (1 + Math.min(5, player.combo / 6) * 0.06));
-        damageBoss(b, dmg, crit, player.dir, 9);
+        damageBoss(b, atkDmg(crit), crit, player.dir, 9);
         didHit = true;
+      }
+      // 5단계 공성전 — 적 마왕성 직접 타격
+      if (enemyCastle && enemyCastle.hp > 0 && player.dir > 0){
+        var dc = foeFront() - player.x;
+        if (dc >= -12 && dc <= 70){
+          var critC = Math.random() < 0.16;
+          damageEnemyCastle(atkDmg(critC), critC, false);
+          didHit = true;
+        }
       }
       try { if (typeof sfx === 'function') sfx(didHit ? 'grab' : 'place'); } catch (e) {}
       sparks.push({ x: player.x + player.dir * 44, y: player.y - 44, vx: player.dir * 60, vy: -30, t: 0, max: 0.18, col: '#fff3c4', r: 2.5 });
@@ -29362,7 +29491,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       player.skillCd = COOL; player.skillAnim = 0.55;
       fx.push({ kind: 'ring', x: player.x, y: player.y - 40, t: 0, max: 0.5, r0: 20, r1: 132, col: '#ffe27a' });
       fx.push({ kind: 'ring', x: player.x, y: player.y - 40, t: 0, max: 0.62, r0: 10, r1: 160, col: '#8fd8ff' });
-      var list = aliveBosses(), n = 0;
+      var list = aliveBosses(), n = 0, hitCastle = false;
       for (var i = 0; i < list.length; i++){
         var b = list[i]; if (b.spawnT > 0) continue;
         if (Math.abs(b.x - player.x) <= 128 && Math.abs(b.y - player.y) < 90){
@@ -29372,13 +29501,75 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           n++;
         }
       }
+      if (api.phase === 'play' && enemyCastle && enemyCastle.hp > 0){
+        var dc = foeFront() - player.x;
+        if (dc >= -24 && dc <= 152){ damageEnemyCastle(64, true, true); hitCastle = true; }
+      }
       shake = Math.max(shake, 8); flash = 0.35;
-      setBanner('✨ 스킬 발동!' + (n ? ' 보스 ' + n + '명 타격!' : ''), '#8fd8ff', 0.9);
-      try { if (typeof sfx === 'function') sfx('perfect'); } catch (e) {}
+      if (api.phase === 'play'){
+        setBanner('✨ 스킬 발동!' + (n || hitCastle ? ' 보스 ' + n + '명 타격!' + (hitCastle ? ' 적 마왕성 강타!' : '') : ''), '#8fd8ff', 0.9);
+        try { if (typeof sfx === 'function') sfx('perfect'); } catch (e) {}
+      }
     }
     function jump(){
       if (api.phase !== 'play' || !player || !player.alive) return;
       if (player.y >= groundY - 0.5){ player.vy = -470; try { if (typeof sfx === 'function') sfx('place'); } catch (e) {} }
+    }
+
+    /* ---------------- 성(성문·마왕성) 피해 ---------------- */
+    function damageAllyCastle(dmg){
+      if (!allyCastle || allyCastle.hp <= 0 || api.phase !== 'play') return;
+      allyCastle.hp = Math.max(0, allyCastle.hp - dmg);
+      allyCastle.hitT = 0.34; allyCastle.shake = Math.min(13, 5 + dmg * 0.4);
+      floats.push({ x: gateFront() - 10 + rnd(-6, 6), y: groundY - 108 - rnd(0, 30), txt: '-' + dmg, col: '#ff8098', t: 0, max: 0.62, big: false });
+      for (var i = 0; i < 5; i++){
+        sparks.push({ x: gateFront() - 10 + rnd(-8, 4), y: groundY - rnd(26, 102), vx: rnd(-130, 30), vy: rnd(-180, -40), t: 0, max: rnd(0.3, 0.55), col: i % 2 ? '#d8c9a8' : '#ffb1c8', r: rnd(1.6, 3) });
+      }
+      shake = Math.max(shake, 5);
+      try { if (typeof sfx === 'function') sfx('fail'); } catch (e) {}
+      updateHud();
+      if (allyCastle.hp <= 0){ defeat('castle'); return; }
+      if (allyCastle.hp <= allyCastle.hpMax * 0.3 && !allyCastle.warned){
+        allyCastle.warned = true;
+        setBanner('🚨 ' + (stage === 4 ? '성문이' : '아군 성이') + ' 위험해요!', '#ff8fa3', 1.5);
+      }
+    }
+    function damageEnemyCastle(dmg, crit, fromSkill){
+      if (!enemyCastle || enemyCastle.hp <= 0 || api.phase !== 'play') return;
+      enemyCastle.hp = Math.max(0, enemyCastle.hp - dmg);
+      enemyCastle.hitT = 0.24; enemyCastle.shake = crit ? 11 : 7;
+      var hx = foeFront() - 8, hy = groundY - 58;
+      floats.push({ x: hx - rnd(4, 26), y: hy - rnd(46, 96), txt: (crit ? '★-' : '-') + dmg, col: crit ? '#ffe066' : '#ffffff', t: 0, max: 0.66, big: !!crit });
+      var ns = crit ? 10 : 5;
+      for (var i = 0; i < ns; i++){
+        sparks.push({ x: hx + rnd(-10, 10), y: hy - rnd(0, 60), vx: rnd(-160, 50), vy: rnd(-200, -30), t: 0, max: rnd(0.28, 0.55), col: i % 2 ? '#ffd166' : '#ff8f6b', r: rnd(1.8, 3.4) });
+      }
+      fx.push({ kind: 'ring', x: hx, y: hy, t: 0, max: 0.36, r0: 6, r1: crit ? 88 : 58, col: crit ? '#ffe066' : '#ffb37a' });
+      shake = Math.max(shake, crit ? 7 : 3.5);
+      if (crit) flash = Math.max(flash, 0.14);
+      updateHud();
+      if (enemyCastle.hp <= 0){ castleDown(); return; }
+      if (enemyCastle.hp <= enemyCastle.hpMax * 0.34 && !enemyCastle.warned){
+        enemyCastle.warned = true;
+        setBanner('💥 적 마왕성이 크게 흔들린다!', '#ffd166', 1.5);
+      }
+    }
+    function castleDown(){
+      if (winDone || api.phase !== 'play' || !enemyCastle) return;
+      var l = aliveBosses();
+      for (var i = 0; i < l.length; i++){
+        var b = l[i]; b.spawnT = 0; b.dead = true;
+        for (var k = 0; k < 8; k++) sparks.push({ x: b.x + rnd(-16, 16), y: b.y - rnd(20, 70), vx: rnd(-170, 170), vy: rnd(-230, -30), t: 0, max: rnd(0.3, 0.6), col: '#ffd166', r: rnd(1.8, 3.4) });
+      }
+      kills = 30;
+      enemyCastle.hp = 0; enemyCastle.dead = true; enemyCastle.hitT = 0.6; enemyCastle.shake = 16;
+      for (var f = 0; f < 3; f++) fx.push({ kind: 'ring', x: foeFront() - 14, y: groundY - 80, t: 0, max: 0.7 + f * 0.22, r0: 12, r1: 150 + f * 44, col: f % 2 ? '#ffe066' : '#ff8f6b' });
+      for (var s = 0; s < 28; s++) sparks.push({ x: foeFront() - rnd(0, 56), y: groundY - rnd(10, 160), vx: rnd(-230, 60), vy: rnd(-290, -40), t: 0, max: rnd(0.5, 1.0), col: s % 2 ? '#ffd166' : '#ff6b81', r: rnd(2, 4.2) });
+      api.phase = 'win'; winT = 1.35; winDone = false;
+      shake = 16; flash = 0.8;
+      setBanner('💥 적 마왕성 함락! 공성전 승리!', '#ffe08a', 1.9);
+      try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
+      updateHud();
     }
 
     /* ---------------- 피해·처치 ---------------- */
@@ -29386,7 +29577,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (b.dead) return;
       b.hp = Math.max(0, b.hp - dmg);
       b.hitT = 0.16;
-      if (kb){ b.x = clamp(b.x + (dir || 1) * kb * 0.45, 16, W - 16); }
+      if (kb){ b.x = clamp(b.x + (dir || 1) * kb * 0.45, minBX() - 4, W + 110); }
       floats.push({ x: b.x + rnd(-12, 12), y: b.y - 84, txt: (crit ? '★-' : '-') + dmg, col: crit ? '#ffe066' : '#ffffff', t: 0, max: 0.62, big: crit });
       for (var i = 0; i < (crit ? 8 : 4); i++){
         sparks.push({ x: b.x + rnd(-14, 14), y: b.y - rnd(30, 76), vx: rnd(-120, 120), vy: rnd(-170, -30), t: 0, max: rnd(0.25, 0.5), col: crit ? '#ffe066' : '#ffb1c8', r: rnd(1.6, 3.2) });
@@ -29405,10 +29596,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (kills < 30) saveState();
       recordBoard(false);
       try { if (typeof sfx === 'function') sfx('grab'); } catch (e) {}
+      // 5단계 공성전 — 쓰러뜨린 충격파가 적 마왕성도 흔든다
+      if (stage === 5 && enemyCastle && enemyCastle.hp > 0){
+        var sh = Math.min(enemyCastle.hp, 45);
+        enemyCastle.hp -= sh; enemyCastle.hitT = 0.2; enemyCastle.shake = 7;
+        floats.push({ x: foeFront() - 26, y: groundY - 132, txt: '성채 충격 -' + sh, col: '#ffd166', t: 0, max: 0.8, big: false });
+        if (enemyCastle.hp <= 0){ castleDown(); return; }
+      }
       updateHud();
       if (kills >= 30){
+        if (stage === 5){
+          // 보스 30명을 모두 격퇴해도 아직 적 마왕성이 남아 있으면 성채를 부숴야 승리
+          setBanner('🔥 보스 30명 격퇴! 이제 적 마왕성을 부숴요!', '#ffe08a', 1.8);
+          flash = 0.5; shake = 8;
+          try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
+          updateHud();
+          return;
+        }
         api.phase = 'win'; winT = 1.0; winDone = false;
-        setBanner('🏆 보스 30명 모두 처치!', '#ffe08a', 1.6);
+        setBanner('🏆 수성전 승리! 보스 30명 모두 격퇴!', '#ffe08a', 1.6);
         flash = 0.7; shake = 10;
         try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
       } else if (aliveBosses().length === 0){
@@ -29443,28 +29649,37 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         shake = 12;
         for (var i = 0; i < aliveBosses().length; i++){
           var b = bosses[i]; if (b.dead) continue;
-          var dx = b.x - player.x; b.x = clamp(b.x + (dx >= 0 ? 1 : -1) * 70, 16, W - 16); b.stun = 0.8; b.wind = 0;
+          var dx = b.x - player.x; b.x = clamp(b.x + (dx >= 0 ? 1 : -1) * 70, minBX(), W + 110); b.stun = 0.8; b.wind = 0;
         }
         try { if (typeof sfx === 'function') sfx('gameover'); } catch (e) {}
       } else {
-        defeat();
+        defeat('lives');
       }
     }
     function respawn(){
       player.alive = true; player.hp = player.hpMax; player.inv = 2.2; player.y = groundY; player.vy = 0;
-      player.x = clamp(W * 0.5, 30, W - 30); player.respawnT = 0;
+      player.x = clamp(Math.min(W * 0.44, maxPX()), minPX(), maxPX()); player.respawnT = 0;
       setBanner('다시 일어서요! 무적 2초', '#9fe8ff', 1.2);
       updateHud();
     }
-    function defeat(){
+    function defeat(reason){
+      if (api.phase === 'lose') return;
       api.phase = 'lose';
-      player.alive = false;
+      if (player) player.alive = false;
       saveState(); recordBoard(false);
       var en = $('war-end'); if (en) en.hidden = false;
       var tt = $('war-end-title'), sb = $('war-end-sub'), ic = $('war-end-ico');
-      if (ic) ic.textContent = '😵';
-      if (tt) tt.textContent = '목숨을 모두 잃었어요';
-      if (sb) sb.innerHTML = STAGE[stage].nm + ' 전쟁터 · 처치 <b>' + kills + ' / 30</b> · 웨이브 ' + Math.max(1, wave) + '/6<br>기록은 명단에 「' + escapeLabel(currentEntry()) + '」로 남았어요';
+      var modeNm = stage === 4 ? '수성전' : '공성전';
+      if (reason === 'castle'){
+        if (ic) ic.textContent = stage === 4 ? '🏚️' : '🏳️';
+        if (tt) tt.textContent = stage === 4 ? '아군 성문이 무너졌어요' : '아군 성이 함락되었어요';
+      } else {
+        if (ic) ic.textContent = '😵';
+        if (tt) tt.textContent = '목숨을 모두 잃었어요';
+      }
+      if (sb) sb.innerHTML = STAGE[stage].nm + ' ' + modeNm + ' · 처치 <b>' + kills + ' / 30</b> · 웨이브 ' + Math.max(1, wave) + '/6' +
+            ((stage === 5 && enemyCastle) ? '<br>적 마왕성 HP <b>' + Math.max(0, Math.round(enemyCastle.hp)) + ' / ' + enemyCastle.hpMax + '</b>' : '') +
+            '<br>기록은 명단에 「' + escapeLabel(currentEntry()) + '」로 남았어요';
       try { if (typeof sfx === 'function') sfx('gameover'); } catch (e) {}
     }
     function finishWin(){
@@ -29484,6 +29699,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (shake > 0) shake = Math.max(0, shake - dt * 22);
       if (flash > 0) flash = Math.max(0, flash - dt * 2.4);
       if (bannerMsg){ bannerMsg.t += dt; if (bannerMsg.t >= bannerMsg.max) bannerMsg = null; }
+      if (allyCastle && allyCastle.hitT > 0) allyCastle.hitT = Math.max(0, allyCastle.hitT - dt);
+      if (enemyCastle && enemyCastle.hitT > 0) enemyCastle.hitT = Math.max(0, enemyCastle.hitT - dt);
       for (var fi = fx.length - 1; fi >= 0; fi--){ fx[fi].t += dt; if (fx[fi].t >= fx[fi].max) fx.splice(fi, 1); }
       for (var i = floats.length - 1; i >= 0; i--){ var f = floats[i]; f.t += dt; f.y -= 34 * dt; if (f.t >= f.max) floats.splice(i, 1); }
       for (var si = sparks.length - 1; si >= 0; si--){ var s = sparks[si]; s.t += dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 420 * dt; if (s.t >= s.max) sparks.splice(si, 1); }
@@ -29504,32 +29721,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (P.skillAnim > 0) P.skillAnim -= dt;
         if (P.comboT > 0){ P.comboT -= dt; if (P.comboT <= 0) P.combo = 0; }
         var mv = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
-        if (mv !== 0){ P.x = clamp(P.x + mv * 178 * dt, 22, W - 22); P.dir = mv; }
+        if (mv !== 0){ P.x = clamp(P.x + mv * 178 * dt, minPX(), maxPX()); P.dir = mv; }
         // 점프 물리
         if (P.y < groundY || P.vy < 0){ P.vy += 1250 * dt; P.y += P.vy * dt; if (P.y >= groundY){ P.y = groundY; P.vy = 0; } }
         if (inp.atk) attack();
+        if (api.phase !== 'play') return;
       }
 
-      // ---- 동료 AI ----
+      // ---- 동료 AI (4단계 수성전 — 성문 앞 사선을 지킨다) ----
       for (var ai = 0; ai < allies.length; ai++){
         var a = allies[ai]; a.bob += dt * 3;
         if (a.hitT > 0) a.hitT -= dt;
         if (a.atkAnim > 0) a.atkAnim -= dt;
+        var aMin = gateFront() + 20, aMax = W - 84;
         if (a.down){
           a.reviveT -= dt;
-          if (a.reviveT <= 0){ a.down = false; a.hp = 45; a.x = clamp(P.x - 44 * (ai + 1), 24, W - 24); updateHud(); }
+          if (a.reviveT <= 0){ a.down = false; a.hp = 45; a.x = clamp(P.x - 42 * (ai + 1), aMin, aMax); updateHud(); }
           continue;
         }
         if (a.atkCd > 0) a.atkCd -= dt;
         var tg = nearestBoss(a.x); if (!tg) continue;
         var side = (a.x <= tg.x) ? 1 : -1;
-        var want = clamp(tg.x - side * 46, 20, W - 20);
-        if (Math.abs(want - a.x) > 10){ a.x += (want > a.x ? 1 : -1) * 132 * dt; a.dir = want > a.x ? 1 : -1; }
+        var want = clamp(tg.x - side * 46, aMin, aMax);
+        if (Math.abs(want - a.x) > 10){ a.x = clamp(a.x + (want > a.x ? 1 : -1) * 132 * dt, aMin, aMax); a.dir = want > a.x ? 1 : -1; }
         else a.dir = side;
         if (Math.abs(tg.x - a.x) <= 56 && Math.abs(tg.y - a.y) < 50 && tg.spawnT <= 0 && a.atkCd <= 0){
           a.atkCd = 0.62; a.atkAnim = 0.2;
           damageBoss(tg, 9, false, a.dir, 5);
         }
+        if (api.phase !== 'play') return;
       }
 
       // ---- 보스들 ----
@@ -29543,23 +29763,33 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (b.atkCd > 0) b.atkCd -= dt;
         var tgt = pickTarget(b);
         if (!tgt) continue;
+        var isCastle = (tgt === ALLY_TGT);
         var dx = tgt.x - b.x;
         if (b.wind > 0){
           b.wind -= dt;
           if (b.wind <= 0){
             b.lungeT = 0.18;
-            if (Math.abs(tgt.x - b.x) <= 70 && Math.abs((tgt.y || groundY) - b.y) < 34){
+            if (isCastle){
+              if (Math.abs(tgt.x - b.x) <= 84){
+                damageAllyCastle(Math.max(3, Math.round(b.dmg * (stage === 4 ? 0.55 : 0.5))));
+                if (api.phase !== 'play') return;
+              }
+            } else if (Math.abs(tgt.x - b.x) <= 70 && Math.abs((tgt.y || groundY) - b.y) < 34){
               if (tgt === P) hitPlayer(Math.round(b.dmg)); else hitAlly(tgt, Math.round(b.dmg));
+              if (api.phase !== 'play') return;
             }
             try { if (typeof sfx === 'function') sfx('place'); } catch (e) {}
           }
           continue;
         }
         b.dir = dx > 0 ? 1 : -1;
-        if (Math.abs(dx) <= 56 && Math.abs((tgt.y || groundY) - b.y) < 34 && b.atkCd <= 0){
+        if (isCastle){
+          if (b.x - tgt.x <= 68 && b.atkCd <= 0){ b.wind = (b.windT || 0.32) + 0.12; b.atkCd = rnd(b.cdMin, b.cdMax) * 1.1; }
+          else if (b.x - tgt.x > 58){ b.x = clamp(b.x - b.spd * dt, minBX(), W + 110); }
+        } else if (Math.abs(dx) <= 56 && Math.abs((tgt.y || groundY) - b.y) < 34 && b.atkCd <= 0){
           b.wind = b.windT || 0.32; b.atkCd = rnd(b.cdMin, b.cdMax);
         } else if (Math.abs(dx) > 42){
-          b.x = clamp(b.x + b.dir * b.spd * dt, 14, W - 14);
+          b.x = clamp(b.x + b.dir * b.spd * dt, minBX(), W + 110);
         }
       }
       // 보스끼리 겹치면 살짝 밀어낸다
@@ -29570,8 +29800,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           var dd = A2.x - A1.x;
           if (Math.abs(dd) < 30){
             var push = (30 - Math.abs(dd)) * 0.5 * (dd >= 0 ? 1 : -1);
-            A1.x = clamp(A1.x - push * dt * 12, 14, W - 14);
-            A2.x = clamp(A2.x + push * dt * 12, 14, W - 14);
+            A1.x = clamp(A1.x - push * dt * 12, minBX(), W + 110);
+            A2.x = clamp(A2.x + push * dt * 12, minBX(), W + 110);
           }
         }
       }
@@ -29600,6 +29830,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var a = allies[i]; if (a.down) continue;
         var da = Math.abs(a.x - b.x) + 14;   // 보스는 조금 더 동료 쪽을 노린다
         if (da < bd){ bd = da; best = a; }
+      }
+      // 성(성문)도 타깃 — 가까운 아군보다 성이 더 가까우면 성을 공격한다
+      if (allyCastle && allyCastle.hp > 0){
+        ALLY_TGT.x = gateFront();
+        var dc = Math.abs(b.x - gateFront()) - 10;
+        if (dc < bd){ bd = dc; best = ALLY_TGT; }
       }
       if (!best && player && player.alive){ best = player; }
       return best;
@@ -29640,9 +29876,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.lineTo(W * 0.68, groundY - 42); g.lineTo(W * 0.80, groundY - 64); g.lineTo(W * 0.90, groundY - 40);
       g.lineTo(W, groundY - 52); g.lineTo(W, groundY);
       g.closePath(); g.fill();
-      // 성 불빛
-      g.fillStyle = 'rgba(255,170,90,.75)';
-      g.fillRect(W * 0.278, groundY - 116, 3, 5); g.fillRect(W * 0.285, groundY - 96, 3, 5);
       // 땅
       var gr = g.createLinearGradient(0, groundY, 0, H);
       gr.addColorStop(0, '#2c1832'); gr.addColorStop(0.25, '#1c1026'); gr.addColorStop(1, '#0d0716');
@@ -29668,10 +29901,173 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     function hpBar(x, y, w, ratio, col1, col2){
       var h = 6;
-      g.fillStyle = 'rgba(10,6,20,.8)'; g.fillRect(x - w / 2 - 1, y - 1, w + 2, h + 2);
+      g.fillStyle = 'rgba(10,6,20,.82)'; g.fillRect(x - w / 2 - 1.5, y - 1.5, w + 3, h + 3);
       var gr = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
       gr.addColorStop(0, col1); gr.addColorStop(1, col2);
       g.fillStyle = gr; g.fillRect(x - w / 2, y, Math.max(0, w * ratio), h);
+    }
+    function drawCracks(x, y, w, h, lvl){
+      g.save();
+      g.strokeStyle = 'rgba(8,6,14,.82)'; g.lineWidth = 1.8; g.lineCap = 'round';
+      var paths = [
+        [[0.22, 0.10], [0.30, 0.26], [0.24, 0.40], [0.34, 0.56]],
+        [[0.68, 0.18], [0.62, 0.34], [0.70, 0.46]],
+        [[0.44, 0.42], [0.52, 0.58], [0.46, 0.76]],
+        [[0.78, 0.52], [0.70, 0.66], [0.78, 0.82]],
+        [[0.18, 0.62], [0.26, 0.74], [0.20, 0.88]]
+      ];
+      var n = lvl >= 2 ? 5 : 2;
+      for (var i = 0; i < n; i++){
+        var p = paths[i]; g.beginPath();
+        for (var j = 0; j < p.length; j++){
+          var px = x + p[j][0] * w + (j ? Math.sin(i * 7 + j * 3) * 2 : 0);
+          var py = y + p[j][1] * h;
+          if (!j) g.moveTo(px, py); else g.lineTo(px, py);
+        }
+        g.stroke();
+      }
+      g.restore();
+    }
+    /* 왼쪽 아군 성문/성벽 */
+    function drawAllyCastle(t){
+      if (!allyCastle) return;
+      var x1 = GATE_W, topY = groundY - 200;
+      var ratio = Math.max(0, allyCastle.hp / allyCastle.hpMax);
+      var hk = allyCastle.hitT > 0 ? (allyCastle.hitT / 0.34) : 0;
+      var shx = hk ? (Math.random() - 0.5) * allyCastle.shake * hk : 0;
+      var shy = hk ? (Math.random() - 0.5) * 2.6 * hk : 0;
+      g.save(); g.translate(shx, shy);
+      // 성벽 본체
+      var wg = g.createLinearGradient(0, topY, x1, groundY);
+      wg.addColorStop(0, '#737e9c'); wg.addColorStop(0.45, '#48516e'); wg.addColorStop(1, '#262c44');
+      g.fillStyle = wg; g.fillRect(0, topY + 26, x1, groundY - topY - 26);
+      // 성가퀴
+      for (var i = 0; i < 4; i++){ g.fillStyle = i % 2 ? '#5a6482' : '#7d88a6'; g.fillRect(i * 16, topY, 11, 28); }
+      g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(0, topY + 26, x1, 3);
+      // 벽돌 이음새
+      g.strokeStyle = 'rgba(15,18,32,.32)'; g.lineWidth = 1;
+      for (var r = 0; r < 8; r++){ var yy = topY + 46 + r * 19; g.beginPath(); g.moveTo(0, yy); g.lineTo(x1, yy); g.stroke(); }
+      for (var r2 = 0; r2 < 8; r2++){
+        for (var c = 0; c < 3; c++){
+          var bx = c * 22 + (r2 % 2 ? 11 : 0) + 3, by = topY + 46 + r2 * 19;
+          g.beginPath(); g.moveTo(bx, by); g.lineTo(bx, by + 19); g.stroke();
+        }
+      }
+      // 나무 성문 (아치)
+      var dx0 = x1 - 42, dx1 = x1 - 4, dTop = groundY - 104;
+      g.save();
+      g.beginPath();
+      g.moveTo(dx0, groundY); g.lineTo(dx0, dTop + 20);
+      g.quadraticCurveTo((dx0 + dx1) / 2, dTop - 14, dx1, dTop + 20);
+      g.lineTo(dx1, groundY); g.closePath();
+      g.fillStyle = '#170f1c'; g.fill();
+      g.clip();
+      var dg = g.createLinearGradient(dx0, dTop, dx1, groundY);
+      dg.addColorStop(0, '#8a623a'); dg.addColorStop(0.55, '#5e3f21'); dg.addColorStop(1, '#33200f');
+      g.fillStyle = dg; g.fillRect(dx0, dTop - 14, dx1 - dx0, groundY - dTop + 14);
+      g.strokeStyle = 'rgba(30,16,6,.65)'; g.lineWidth = 1.4;
+      for (var p = 1; p < 5; p++){ var px = dx0 + (dx1 - dx0) * p / 5; g.beginPath(); g.moveTo(px, dTop - 14); g.lineTo(px, groundY); g.stroke(); }
+      g.fillStyle = 'rgba(40,44,58,.92)';
+      g.fillRect(dx0, dTop + 26, dx1 - dx0, 6); g.fillRect(dx0, dTop + 62, dx1 - dx0, 6);
+      g.strokeStyle = '#d8b46a'; g.lineWidth = 2.2; g.beginPath(); g.arc((dx0 + dx1) / 2 + 4, dTop + 48, 5, 0, 6.283); g.stroke();
+      g.restore();
+      g.strokeStyle = '#a4b0cc'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(dx0, groundY); g.lineTo(dx0, dTop + 20); g.quadraticCurveTo((dx0 + dx1) / 2, dTop - 14, dx1, dTop + 20); g.lineTo(dx1, groundY); g.stroke();
+      // 푸른 별 휘장
+      var ex = x1 - 42, ey = topY + 46;
+      g.fillStyle = '#2c6ec9'; g.beginPath(); g.moveTo(ex, ey); g.lineTo(ex + 24, ey); g.lineTo(ex + 24, ey + 18); g.lineTo(ex + 12, ey + 30); g.lineTo(ex, ey + 18); g.closePath(); g.fill();
+      g.strokeStyle = '#ffd76e'; g.lineWidth = 2; g.stroke();
+      g.fillStyle = '#ffd76e'; g.font = '900 13px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('★', ex + 12, ey + 19);
+      // 횃불
+      var fl = 0.7 + 0.3 * Math.sin(t * 13 + 1);
+      var torches = [[x1 - 48, groundY - 128], [5, groundY - 92]];
+      for (var ti = 0; ti < torches.length; ti++){
+        var cxx = torches[ti][0], cyy = torches[ti][1];
+        var tg = g.createRadialGradient(cxx, cyy, 1, cxx, cyy, 26);
+        tg.addColorStop(0, 'rgba(255,200,90,' + (0.55 * fl).toFixed(2) + ')'); tg.addColorStop(1, 'rgba(255,150,60,0)');
+        g.fillStyle = tg; g.beginPath(); g.arc(cxx, cyy, 26, 0, 6.283); g.fill();
+        g.fillStyle = '#ffcf6b'; g.beginPath(); g.arc(cxx, cyy, 3.4 + fl * 1.2, 0, 6.283); g.fill();
+      }
+      // 균열 (체력이 줄면)
+      if (ratio < 0.72) drawCracks(2, topY + 32, x1 - 8, groundY - topY - 44, ratio < 0.4 ? 2 : 1);
+      // 피격 섬광
+      if (hk > 0){ g.fillStyle = 'rgba(255,240,220,' + (hk * 0.42).toFixed(3) + ')'; g.fillRect(0, topY, x1, groundY - topY); }
+      g.restore();
+      // 성 위 HP 바 + 이름표
+      var bw = 58, bx = 4 + bw / 2, by = topY - 16;
+      g.save();
+      g.font = '800 9.5px Pretendard, system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillStyle = 'rgba(255,245,225,.95)'; g.strokeStyle = 'rgba(0,0,0,.72)'; g.lineWidth = 2.5;
+      var lbl = (stage === 4) ? '아군 성문' : '아군 성';
+      g.strokeText(lbl, bx, by - 6); g.fillText(lbl, bx, by - 6);
+      g.restore();
+      hpBar(bx, by, bw, ratio, ratio < 0.34 ? '#ff5d73' : '#5ee6c8', ratio < 0.34 ? '#ffb347' : '#8fd8ff');
+    }
+    /* 오른쪽 적 마왕성 */
+    function drawEnemyCastle(t){
+      if (!enemyCastle) return;
+      var w = FOE_W, x0 = W - w, x1 = W, topY = groundY - 214;
+      var ratio = Math.max(0, enemyCastle.hp / enemyCastle.hpMax);
+      var hk = enemyCastle.hitT > 0 ? Math.min(1, enemyCastle.hitT / 0.24) : 0;
+      var shx = hk ? (Math.random() - 0.5) * enemyCastle.shake * hk : 0;
+      var shy = hk ? (Math.random() - 0.5) * 2.2 * hk : 0;
+      g.save(); g.translate(shx, shy);
+      // 외벽 본체
+      var bg = g.createLinearGradient(x0, groundY - 130, x1, groundY);
+      bg.addColorStop(0, '#3a1e56'); bg.addColorStop(0.55, '#241136'); bg.addColorStop(1, '#10071c');
+      g.fillStyle = bg; g.fillRect(x0 + 4, groundY - 128, w - 4, 128);
+      // 탑 3개 + 뾰족 지붕
+      var towers = [ { cx: x0 + 14, tw: 20, th: 150 }, { cx: x0 + 40, tw: 26, th: 196 }, { cx: x0 + 63, tw: 18, th: 140 } ];
+      for (var i = 0; i < towers.length; i++){
+        var T0 = towers[i], bx0 = T0.cx - T0.tw / 2, bTop = groundY - T0.th;
+        var tg = g.createLinearGradient(bx0, bTop, bx0 + T0.tw, groundY);
+        tg.addColorStop(0, '#4a2670'); tg.addColorStop(0.5, '#2b1444'); tg.addColorStop(1, '#160a26');
+        g.fillStyle = tg; g.fillRect(bx0, bTop + 14, T0.tw, T0.th - 14);
+        g.fillStyle = '#12061f'; g.beginPath(); g.moveTo(bx0 - 4, bTop + 18); g.lineTo(T0.cx, bTop - 26); g.lineTo(bx0 + T0.tw + 4, bTop + 18); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(255,90,110,.55)'; g.lineWidth = 1.2; g.stroke();
+        var winOn = 0.55 + 0.45 * Math.sin(t * 2.6 + i * 1.7);
+        g.fillStyle = 'rgba(255,80,100,' + (0.5 + 0.5 * winOn).toFixed(2) + ')';
+        g.fillRect(T0.cx - 2.5, bTop + 44, 5, 9);
+        if (T0.tw > 22){ g.fillRect(T0.cx - 6, bTop + 74, 4, 7); g.fillRect(T0.cx + 2, bTop + 74, 4, 7); }
+      }
+      // 뿔 달린 마왕성 성문
+      var gx0 = x0 + 12, gx1 = x1 - 12, gTop = groundY - 92;
+      g.save();
+      g.beginPath();
+      g.moveTo(gx0, groundY); g.lineTo(gx0, gTop + 26);
+      g.quadraticCurveTo((gx0 + gx1) / 2, gTop - 22, gx1, gTop + 26);
+      g.lineTo(gx1, groundY); g.closePath();
+      g.fillStyle = '#0a0312'; g.fill();
+      g.clip();
+      var dg = g.createLinearGradient(0, gTop - 20, 0, groundY);
+      dg.addColorStop(0, 'rgba(220,50,90,.55)'); dg.addColorStop(0.6, 'rgba(110,20,70,.45)'); dg.addColorStop(1, 'rgba(20,6,30,.2)');
+      g.fillStyle = dg; g.fillRect(gx0, gTop - 30, gx1 - gx0, groundY - gTop + 30);
+      g.fillStyle = '#0a0312';
+      for (var f = 0; f < 5; f++){ var fx0 = gx0 + 5 + f * 9; g.beginPath(); g.moveTo(fx0, gTop + 44); g.lineTo(fx0 + 4.5, gTop + 58); g.lineTo(fx0 + 9, gTop + 44); g.closePath(); g.fill(); }
+      g.restore();
+      g.strokeStyle = 'rgba(255,110,130,.75)'; g.lineWidth = 2.4;
+      g.beginPath(); g.moveTo(gx0, groundY); g.lineTo(gx0, gTop + 26); g.quadraticCurveTo((gx0 + gx1) / 2, gTop - 22, gx1, gTop + 26); g.lineTo(gx1, groundY); g.stroke();
+      // 뿔
+      g.fillStyle = '#200d32';
+      g.beginPath(); g.moveTo(gx0 - 2, gTop + 30); g.quadraticCurveTo(gx0 - 12, gTop + 2, gx0 + 4, gTop + 10); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(gx1 + 2, gTop + 30); g.quadraticCurveTo(gx1 + 12, gTop + 2, gx1 - 4, gTop + 10); g.closePath(); g.fill();
+      // 중앙 붉은 마안
+      var eg = g.createRadialGradient(x0 + 40, groundY - 128, 1, x0 + 40, groundY - 128, 16);
+      eg.addColorStop(0, 'rgba(255,120,140,' + (0.75 + 0.25 * Math.sin(t * 4)).toFixed(2) + ')'); eg.addColorStop(1, 'rgba(255,60,90,0)');
+      g.fillStyle = eg; g.beginPath(); g.arc(x0 + 40, groundY - 128, 16, 0, 6.283); g.fill();
+      // 균열
+      if (ratio < 0.75) drawCracks(x0 + 8, topY + 54, w - 16, groundY - topY - 64, ratio < 0.4 ? 2 : 1);
+      // 피격 섬광
+      if (hk > 0){ g.fillStyle = 'rgba(255,235,210,' + (hk * 0.45).toFixed(3) + ')'; g.fillRect(x0, topY - 26, w, groundY - topY + 26); }
+      g.restore();
+      // HP 바
+      var bw = 66, bx = W - 37, by = topY - 48;
+      g.save();
+      g.font = '800 9.5px Pretendard, system-ui, sans-serif'; g.textAlign = 'center';
+      g.fillStyle = 'rgba(255,235,225,.95)'; g.strokeStyle = 'rgba(0,0,0,.72)'; g.lineWidth = 2.5;
+      g.strokeText('적 마왕성', bx, by - 6); g.fillText('적 마왕성', bx, by - 6);
+      g.restore();
+      hpBar(bx, by, bw, ratio, '#ff4d6d', '#ffb347');
     }
     function drawBossEnt(b, seen){
       var bh = (solo ? 92 : 84) + (b.id === 'final' ? 10 : 0);
@@ -29794,6 +30190,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.save();
       if (shake > 0.3) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
       drawBg(t);
+      // 성(성벽·성문 · 적 마왕성)
+      drawAllyCastle(t);
+      if (enemyCastle) drawEnemyCastle(t);
       // 보스(뒤)
       var nmSeen = [];
       for (var i = 0; i < bosses.length; i++){ var b = bosses[i]; if (!b.dead) drawBossEnt(b, nmSeen); }
@@ -29820,7 +30219,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         g.save();
         g.globalAlpha = Math.max(0, al2);
         g.textAlign = 'center';
-        g.font = '900 24px Jua, Pretendard, system-ui, sans-serif';
+        g.font = '900 22px Jua, Pretendard, system-ui, sans-serif';
         var ty = H * 0.34;
         g.lineWidth = 6; g.strokeStyle = 'rgba(10,6,20,.85)';
         g.strokeText(bannerMsg.txt, W / 2, ty);
@@ -29870,6 +30269,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               return '<span class="wa-chip' + (a.down ? ' down' : '') + '">' + (a.down ? '💤 ' + a.C.name + ' ' + Math.ceil(a.reviveT) + '초' : '🤝 ' + a.C.name + ' ' + Math.round(a.hp)) + '</span>';
             }).join('');
           }
+        }
+      }
+      // 성(성문 · 적 마왕성) HP 바
+      var cSigNow = (allyCastle ? Math.round(allyCastle.hp) + '/' + allyCastle.hpMax : '-') + '|' +
+                    (enemyCastle ? Math.round(enemyCastle.hp) + '/' + enemyCastle.hpMax : '-') + '|' + stage + '|' + (solo ? 's' : 'd');
+      if (cSigNow !== castleSig){
+        castleSig = cSigNow;
+        var aw = $('war-ally-wrap'), an = $('war-ally-nm'), af = $('war-ally-fill'), at = $('war-ally-txt');
+        if (aw) aw.classList.toggle('low', !!allyCastle && allyCastle.hp <= allyCastle.hpMax * 0.34);
+        if (an) an.textContent = (stage === 4) ? '🛡 아군 성문' : '🏰 아군 성';
+        if (af && allyCastle) af.style.width = Math.max(0, Math.min(100, allyCastle.hp / allyCastle.hpMax * 100)).toFixed(1) + '%';
+        if (at && allyCastle) at.textContent = Math.max(0, Math.round(allyCastle.hp)) + '/' + allyCastle.hpMax;
+        var fw = $('war-foe-wrap');
+        if (fw) fw.hidden = !enemyCastle;
+        if (enemyCastle){
+          var ff = $('war-foe-fill'), ft = $('war-foe-txt');
+          if (fw) fw.classList.toggle('low', enemyCastle.hp <= enemyCastle.hpMax * 0.34);
+          if (ff) ff.style.width = Math.max(0, Math.min(100, enemyCastle.hp / enemyCastle.hpMax * 100)).toFixed(1) + '%';
+          if (ft) ft.textContent = Math.max(0, Math.round(enemyCastle.hp)) + '/' + enemyCastle.hpMax;
         }
       }
     }
@@ -29924,11 +30342,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       info: function(){
         var bs = [];
         for (var i = 0; i < bosses.length; i++){ var b = bosses[i]; if (!b.dead) bs.push({ id: b.id, x: Math.round(b.x), hp: Math.round(b.hp), hpMax: b.hpMax, wind: +b.wind.toFixed(2), spawnT: +b.spawnT.toFixed(2) }); }
-        return { active: api.active, phase: api.phase, stage: stage, solo: solo, wave: wave, kills: kills, lives: lives,
+        return { active: api.active, phase: api.phase, stage: stage, solo: solo, mode: mode, wave: wave, kills: kills, lives: lives,
                  hp: player ? Math.round(player.hp) : 0, hpMax: player ? player.hpMax : 0, px: player ? Math.round(player.x) : 0,
                  py: player ? Math.round(player.y) : 0, alive: !!(player && player.alive), skillCd: player ? +player.skillCd.toFixed(2) : 0,
                  interT: +interT.toFixed(2), allies: allies.map(function(a){ return { id: a.C.id, name: a.C.name, hp: Math.round(a.hp), down: !!a.down, x: Math.round(a.x) }; }),
-                 allyCount: allies.length, bosses: bs, bossAlive: bs.length };
+                 allyCount: allies.length, bosses: bs, bossAlive: bs.length,
+                 gateHp: allyCastle ? Math.round(allyCastle.hp) : 0, gateMax: allyCastle ? allyCastle.hpMax : 0,
+                 enemyHp: enemyCastle ? Math.round(enemyCastle.hp) : 0, enemyMax: enemyCastle ? enemyCastle.hpMax : 0,
+                 foeFront: foeFront(), gateFront: gateFront(), W: W, groundY: groundY };
       },
       _test: {
         killWave: function(){ var l = aliveBosses(); for (var i = 0; i < l.length; i++){ l[i].spawnT = 0; damageBoss(l[i], 9999, true, 1, 0); } return kills; },
@@ -29938,7 +30359,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         skipInter: function(){ interT = 0.01; return true; },
         winNow: function(){ kills = 30; api.phase = 'win'; winT = 0.15; winDone = false; return true; },
         setInv: function(n){ if (player) player.inv = n; return true; },
-        bossAttackNow: function(){ for (var i = 0; i < bosses.length; i++){ if (!bosses[i].dead){ bosses[i].atkCd = 0; bosses[i].wind = 0.05; } } return true; }
+        bossAttackNow: function(){ for (var i = 0; i < bosses.length; i++){ if (!bosses[i].dead){ bosses[i].atkCd = 0; bosses[i].wind = 0.05; } } return true; },
+        hitGate: function(n){ damageAllyCastle(Math.max(1, n | 0)); return allyCastle ? Math.round(allyCastle.hp) : 0; },
+        hitCastle: function(n){ if (enemyCastle && enemyCastle.hp > 0){ enemyCastle.hp = Math.max(1, enemyCastle.hp - Math.max(0, n | 0)); enemyCastle.hitT = 0.24; enemyCastle.shake = 7; updateHud(); } return enemyCastle ? Math.round(enemyCastle.hp) : 0; },
+        teleport: function(x){ if (player) player.x = clamp(x | 0, minPX(), maxPX()); return player ? Math.round(player.x) : 0; },
+        setPlayerDir: function(d){ if (player) player.dir = d < 0 ? -1 : 1; return player ? player.dir : 0; }
       }
     };
     return out;

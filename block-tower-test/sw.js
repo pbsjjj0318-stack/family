@@ -1,7 +1,7 @@
 /* 톡톡타워 5단계 방탈출 테스트판 전용 서비스워커.
    라이브(block-tower/)와 캐시를 섞지 않도록 캐시 이름·범위를 block-tower-test 로만 분리한다.
    네트워크 우선: 열 때마다 새 파일을 받고, 인터넷이 없을 때만 저장해 둔 것을 씁니다. */
-var CACHE = 'block-tower-test-v3';
+var CACHE = 'block-tower-test-v4';
 var SCOPE = './';
 
 self.addEventListener('install', function (e) {

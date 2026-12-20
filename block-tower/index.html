@@ -547,7 +547,7 @@
   .demo-block--b{left:96px;bottom:34px;background:linear-gradient(180deg,#d8f7e2,#a9e8c2);animation:demoSlide 2.4s ease-in-out infinite}
   .demo-block--c{display:none}
   @keyframes demoSlide{0%{transform:translateX(190px)}42%,100%{transform:translateX(0)}}
-  .demo-bun{position:absolute;z-index:3;left:58px;bottom:26px;width:54px;height:54px;filter:drop-shadow(0 3px 3px rgba(90,40,80,.35));animation:demoJump 2.4s ease-in-out infinite}
+  .demo-bun{position:absolute;z-index:3;left:58px;bottom:26px;width:54px;height:54px;animation:demoJump 2.4s ease-in-out infinite}
   @keyframes demoJump{0%,36%{transform:translate(0,0) rotate(0deg)}52%{transform:translate(44px,-52px) rotate(-8deg)}66%,100%{transform:translate(88px,-28px) rotate(0deg)}}
   .demo-tap{position:absolute;z-index:4;left:158px;top:0;font-family:Jua,Pretendard,sans-serif;font-size:19px;color:#e05a8a;opacity:0;animation:demoTap 2.4s ease-in-out infinite}
   @keyframes demoTap{0%,38%{opacity:0;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}68%,100%{opacity:0}}
@@ -6628,9 +6628,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     glow.addColorStop(1, 'rgba(255,214,80,0)');
     ctx.fillStyle = glow;
     ctx.beginPath(); ctx.ellipse(cx, y, r * 1.9, r * 1.9, 0, 0, Math.PI * 2); ctx.fill();
-    // 바닥 그림자 — 동전 아래 옅은 타원
-    ctx.fillStyle = 'rgba(86,58,110,.20)';
-    ctx.beginPath(); ctx.ellipse(cx, y + r * 1.02, rx * 0.95, r * 0.26, 0, 0, Math.PI * 2); ctx.fill();
 
     // 1) 옆면(두께) — 뒤판에서 앞판으로 이어지는 금빛 띠(짙은 테두리로 또렷하게)
     ctx.strokeStyle = '#e09a00';   // v71 — 테두리는 확실히 금빛
@@ -9649,15 +9646,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var bimg = bpk ? bpk.im : null;
     var bkey = bpk ? bpk.key : '';
 
-    // 바닥 그림자
-    ctx.save();
-    ctx.globalAlpha = 0.20 + 0.10 * intro;
-    ctx.fillStyle = '#241338';
-    ctx.beginPath();
-    ctx.ellipse(m.cx - lunge * 0.5, m.gy + 4, m.h * 0.30, m.h * 0.065, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
     // 보스 뒤 어두운 기운 — 보스마다 다른 빛깔의 오라가 어둠과 함께 피어오른다
     ctx.save();
     var ar = hexRgb(B.def.aura);
@@ -10710,10 +10698,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   function skyDrawBall(cx, sy, r, col, p, dark){
     var cy = sy + r;
-    ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.30)' : 'rgba(92,66,118,.15)';
-    ctx.beginPath(); ctx.ellipse(cx, cy + r * 0.95, r * 0.72, r * 0.20, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
     var g = ctx.createRadialGradient(cx - r * 0.38, cy - r * 0.44, r * 0.06, cx + r * 0.14, cy + r * 0.24, r * 1.22);
     g.addColorStop(0, mixColor(col, '#ffffff', 0.74));
     g.addColorStop(0.30, mixColor(col, '#ffffff', 0.20));
@@ -10752,11 +10736,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function skyDrawCloud(cx, sy, w, col, p, dark){
     var h = S.BH * 0.60;
     var puff = w * 0.20;
-    ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(92,66,118,.13)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.02, w * 0.46, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
     var g = ctx.createLinearGradient(0, sy - puff, 0, sy + h);
     g.addColorStop(0, '#ffffff');
     g.addColorStop(0.42, mixColor(col, '#ffffff', 0.74));
@@ -10795,8 +10774,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var h = S.BH * 0.56;
     var x0 = cx - w / 2;
     ctx.save();
-    ctx.fillStyle = 'rgba(92,66,118,.13)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.02, w * 0.46, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
     roundRect(ctx, x0, sy, w, h, Math.min(8, h * 0.26));
     var g = ctx.createLinearGradient(0, sy, 0, sy + h);
     g.addColorStop(0, '#ffffff');
@@ -10865,11 +10842,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function skyDrawRibbon(cx, sy, w, col, p, dark){
     var h = S.BH * 0.52;
     var x0 = cx - w / 2, x1 = cx + w / 2;
-    ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(92,66,118,.13)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.20, w * 0.44, h * 0.22, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
     ctx.beginPath();
     ctx.moveTo(x0, sy + h * 0.30);
     ctx.quadraticCurveTo(x0 - w * 0.06, sy + h * 0.86, x0 + w * 0.10, sy + h * 0.96);
@@ -10915,11 +10887,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function skyDrawBox(cx, sy, w, col, p, dark){
     var h = S.BH * 0.78;
     var x0 = cx - w / 2;
-    ctx.save();
-    ctx.fillStyle = dark ? 'rgba(0,0,0,.28)' : 'rgba(92,66,118,.13)';
-    ctx.beginPath(); ctx.ellipse(cx, sy + h * 1.05, w * 0.46, h * 0.20, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-
     roundRect(ctx, x0, sy, w, h, Math.min(7, h * 0.20));
     var g = ctx.createLinearGradient(0, sy, 0, sy + h);
     g.addColorStop(0, mixColor(col, '#ffffff', 0.62));
@@ -19369,8 +19336,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var keep = ctx;
     ctx = c2;
     ctx.clearRect(0, 0, cv2.width, cv2.height);
-    ctx.fillStyle = 'rgba(120,90,140,.10)';
-    ctx.beginPath(); ctx.ellipse(220, 302, 156, 17, 0, 0, Math.PI * 2); ctx.fill();
     drawBlockShape(38, 234, 364, 58, '#ffc2d4', false, 0, 1.1);
     drawBlockShape(70, 164, 300, 58, '#ffe3a3', false, 0, 2.2);
     drawBlockShape(102, 94, 236, 58, '#c5efd3', false, 0, 3.3);
@@ -22519,21 +22484,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     ctx.save();
 
-    // 바닥 그림자 — 블록 윗면(밝은 면) 위에 앉는 접지 그늘
-    var air = p.arc + hop;
-    var sh = Math.max(0, 1 - air / (S.BH * 1.6));
-    if (sh > 0.04){
-      var shY = groundY + S.BH * 0.11;
-      var shRx = h * 0.33 * (0.62 + 0.38 * sh), shRy = h * 0.090 * (0.62 + 0.38 * sh);
-      ctx.fillStyle = 'rgba(74,51,88,' + (0.04 + 0.09 * sh).toFixed(3) + ')';
-      ctx.beginPath();
-      ctx.ellipse(cx + swayX, shY, shRx, shRy, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(56,34,70,' + (0.04 + 0.11 * sh).toFixed(3) + ')';
-      ctx.beginPath();
-      ctx.ellipse(cx + swayX, shY, shRx * 0.60, shRy * 0.60, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
     // 착지 물결
     if (p.ring > 0){
       var rr = h * (0.22 + (1 - p.ring) * 0.5);
@@ -23717,12 +23667,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     moverY = baseTop - (stackUp ? 0 : 0);        // 다가올 때는 아래층 높이에 있다
     if (stackUp) moverY = baseTop - bh;          // 착지하면 한 층 위로 올라간다
 
-    // 바닥 그림자
-    g.save();
-    g.fillStyle = (th && th.stars) ? 'rgba(10,8,22,.45)' : 'rgba(90,60,110,.16)';
-    g.beginPath(); g.ellipse(W / 2, baseY + 5, bw * 0.52, 6, 0, 0, Math.PI * 2); g.fill();
-    g.restore();
-
     // 아래 계단(고정) — 인게임과 같은 재질
     var keepCtx = ctx;
     ctx = g;
@@ -23748,12 +23692,6 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (C){
       var hUnits = C.secret ? secretBodyH(C) : (130 * (C.sprScale || 1));
       var sUnit = petH / hUnits;
-      // 캐릭터 발밑 그림자 — 떠오를수록 작아지고 옅어진다
-      var kSh = 1 - Math.min(0.55, arc / (bh * 2.2));
-      g.save();
-      g.fillStyle = 'rgba(60,36,80,' + (0.20 * kSh).toFixed(3) + ')';
-      g.beginPath(); g.ellipse(W / 2, standTop + 2, petH * 0.34 * kSh, petH * 0.10 * kSh, 0, 0, Math.PI * 2); g.fill();
-      g.restore();
       g.save();
       g.translate(W / 2, feetY);
       g.scale(sUnit * (1 + squash * 0.18), sUnit * (1 - squash * 0.22));

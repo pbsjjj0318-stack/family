@@ -28664,7 +28664,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------------- 단계 클리어 · 리셋 · 이동 ---------------- */
   function hideAllPanels(){
-    var ids = ['panel-start', 'panel-over', 'panel-clear', 'esc-clear-panel', 'esc-reset-panel', 'pause-modal'];
+    var ids = ['panel-start', 'panel-over', 'panel-clear', 'esc-clear-panel', 'esc-reset-panel', 'pause-modal', 'panel-coin-ask', 'panel-duel-lose', 'duel-copy'];
     for (var i = 0; i < ids.length; i++){ var e = el(ids[i]); if (e) e.hidden = true; }
     document.body.classList.remove('panel-open');
   }
@@ -28707,6 +28707,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function goHome(){
     WAR.close(true);
     hideAllPanels();
+    try { if (S.paused){ S.paused = false; } } catch (e) {}
     var ps = el('panel-start'); if (ps) ps.hidden = false;
     document.body.classList.add('panel-open');
     try { closeStartFolds(); } catch (e) {}

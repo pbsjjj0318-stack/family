@@ -29187,11 +29187,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
     function $(id){ return document.getElementById(id); }
 
-    function tune(){
+    /* 전쟁터 난이도 — 웨이브(1~6)가 올라갈수록 보스 체력·공격력이 점진적으로 오른다.
+       4단계(동료 3명): 체력 160(1웨이브) → 250(6웨이브), 공격 13~19(+웨이브 보정), 쿨 1.1~1.6초, 이동 52~78, 선딜 0.32초
+       5단계(혼자):     체력 130(1웨이브) → 205(6웨이브), 공격 15~22(+웨이브 보정), 쿨 0.95~1.45초, 이동 58~86, 선딜 0.30초 */
+    function tune(w){
       solo = (stage === 5);
-      return solo
-        ? { bossHp: 56, spd: [46, 70], dmg: [8, 12], cd: [1.25, 1.85] }
-        : { bossHp: 62, spd: [38, 60], dmg: [7, 11], cd: [1.5, 2.1] };
+      var wv = clamp(w || wave || 1, 1, 6);
+      var k = (wv - 1) / 5;                 // 0(1웨이브) → 1(6웨이브)
+      var dg = 1 + 0.04 * (wv - 1);         // 웨이브마다 공격력 +4%
+      if (solo){
+        return { bossHp: Math.round(130 + (205 - 130) * k), spd: [58, 86],
+                 dmg: [Math.round(15 * dg), Math.round(22 * dg)], cd: [0.95, 1.45], windT: 0.30 };
+      }
+      return { bossHp: Math.round(160 + (250 - 160) * k), spd: [52, 78],
+               dmg: [Math.round(13 * dg), Math.round(19 * dg)], cd: [1.1, 1.6], windT: 0.32 };
     }
 
     /* ---------------- 캐릭터 그림 만들기 ---------------- */
@@ -29308,18 +29317,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var s = $('war-stage-title');
       if (s) s.textContent = STAGE[stage].nm + (solo ? ' 전쟁터 · 혼자' : ' 전쟁터 · 동료 3');
     }
-    function bhpMax(){ return tune().bossHp; }
+    function bhpMax(){ return tune(wave || 1).bossHp; }
 
     function spawnWave(n){
       wave = n;
-      var T = tune(), base = (n - 1) * 5;
+      var T = tune(n), base = (n - 1) * 5;
       for (var i = 0; i < 5; i++){
         var id = BOSS_IDS[(base + i) % BOSS_IDS.length];
         var left = (i % 2 === 0);
         var x = left ? -(26 + i * 30) : (W + 26 + i * 30);
         bosses.push({ id: id, x: x, y: groundY, dir: left ? 1 : -1, hp: T.bossHp, hpMax: T.bossHp,
                       spd: rnd(T.spd[0], T.spd[1]), dmg: rnd(T.dmg[0], T.dmg[1]), cdMin: T.cd[0], cdMax: T.cd[1],
-                      atkCd: rnd(0.9, 1.7), wind: 0, stun: 0, hitT: 0, spawnT: 0.55, lungeT: 0, dead: false,
+                      atkCd: rnd(0.9, 1.7), wind: 0, windT: T.windT, stun: 0, hitT: 0, spawnT: 0.55, lungeT: 0, dead: false,
                       bob: Math.random() * 6.28, stunned: 0 });
       }
       setBanner('웨이브 ' + n + '/6 — 보스 5명 출현!', '#ffd166', 1.5);
@@ -29359,7 +29368,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (Math.abs(b.x - player.x) <= 128 && Math.abs(b.y - player.y) < 90){
           var dir = b.x >= player.x ? 1 : -1;
           damageBoss(b, 42, true, dir, 46);
-          b.stun = 0.9;
+          b.stun = 0.65;
           n++;
         }
       }
@@ -29411,7 +29420,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!player || !player.alive || api.phase !== 'play') return;
       if (player.inv > 0) return;
       player.hp = Math.max(0, player.hp - dmg);
-      player.hitT = 0.25; player.inv = 0.45;
+      player.hitT = 0.25; player.inv = 0.35;
       shake = Math.max(shake, 6);
       floats.push({ x: player.x, y: player.y - 88, txt: '-' + dmg, col: '#ff8098', t: 0, max: 0.6, big: false });
       try { if (typeof sfx === 'function') sfx('fail'); } catch (e) {}
@@ -29519,7 +29528,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         else a.dir = side;
         if (Math.abs(tg.x - a.x) <= 56 && Math.abs(tg.y - a.y) < 50 && tg.spawnT <= 0 && a.atkCd <= 0){
           a.atkCd = 0.62; a.atkAnim = 0.2;
-          damageBoss(tg, 11, false, a.dir, 5);
+          damageBoss(tg, 9, false, a.dir, 5);
         }
       }
 
@@ -29548,7 +29557,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         }
         b.dir = dx > 0 ? 1 : -1;
         if (Math.abs(dx) <= 56 && Math.abs((tgt.y || groundY) - b.y) < 34 && b.atkCd <= 0){
-          b.wind = 0.38; b.atkCd = rnd(b.cdMin, b.cdMax);
+          b.wind = b.windT || 0.32; b.atkCd = rnd(b.cdMin, b.cdMax);
         } else if (Math.abs(dx) > 42){
           b.x = clamp(b.x + b.dir * b.spd * dt, 14, W - 14);
         }

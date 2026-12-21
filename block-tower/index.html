@@ -3056,9 +3056,9 @@
     v.style.display='none'; mute.style.display='none';
     var st=document.createElement('div'); st.className='op-stills';
     var a=document.createElement('div'); a.className='op-slide on';
-    var ia=document.createElement('img'); ia.alt=''; ia.src='opening-still-stack.png'; a.appendChild(ia); st.appendChild(a);
+    var ia=document.createElement('img'); ia.alt=''; ia.src='opening-still-stack.webp?v=100'; a.appendChild(ia); st.appendChild(a);
     var b=document.createElement('div'); b.className='op-slide';
-    var ib=document.createElement('img'); ib.alt=''; ib.src='opening-still-duel.png'; b.appendChild(ib); st.appendChild(b);
+    var ib=document.createElement('img'); ib.alt=''; ib.src='opening-still-duel.webp?v=100'; b.appendChild(ib); st.appendChild(b);
     ov.insertBefore(st, cap); cap.classList.add('on');
     later(1900,function(){ b.classList.add('on'); });
     later(3600,finish);
@@ -10253,17 +10253,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   var boss3dImg = {}, boss3dRed = {}, boss3dFail = {};
   function boss3dLoad(){
-    // 30장(10종 × 3단계)을 화면에 지장 없이 조금씩 미리 받아 둔다 — 초기형부터(먼저 만나는 순서)
-    var order = ['s1', 's2', 's3'], q = [], i, k;
-    for (i = 0; i < order.length; i++){
-      for (k in BOSS3D){ if (BOSS3D.hasOwnProperty(k)) q.push([k, order[i]]); }
-    }
-    var n = 0;
-    (function step(){
-      var c = 0;
-      while (n < q.length && c < 2){ boss3dGet(q[n][0], q[n][1]); n++; c++; }
-      if (n < q.length) setTimeout(step, 40);
-    })();
+    /* v100 — 보스 30장을 미리 다 받지 않는다. 결투에서 만날 때 boss3dGet이 그 단계만 받는다 */
   }
   // 그 단계의 그림 정보 — 초기형·중기형이 없으면 완성형 표를 쓴다
   function boss3dSpriteOf(id, k){
@@ -10276,7 +10266,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return base;
   }
   function boss3dKeyOf(id, k){ return id + ':' + (k || 's3'); }
-  function boss3dSrcOf(sp){ return (sp.dir || '_boss3d/') + sp.f + '.png'; }
+  function boss3dSrcOf(sp){ return (sp.dir || '_boss3d/') + sp.f + '.webp?v=100'; }
   // 그림 하나를 (처음 한 번만) 받아 둔다 — 아직 안 왔으면 null
   function boss3dGet(id, k){
     var sp = boss3dSpriteOf(id, k);
@@ -22699,6 +22689,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function openCharSheet(id){
     if (!charSheet) return;
     sheetId = id || charDef().id;
+    try { evoLoadChar(sheetId); if (typeof SECRET_IMG !== 'undefined' && SECRET_IMG[sheetId]) loadSecretOne(sheetId); } catch(e){}   // v100
     sheetTier = 0;
     charSheet.hidden = false;
     renderCharSheet();
@@ -22956,7 +22947,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------------- 3D 실사 스프라이트 ---------------- */
   var sprites = {};                         // id → 다 읽은 Image
-  function spriteOf(C){ return (C && sprites[C.id]) || null; }
+  function spriteOf(C){ if (C && !sprites[C.id] && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id] && typeof loadSecretOne === 'function') loadSecretOne(C.id); return (C && sprites[C.id]) || null; }
   function loadSprites(){
     for (var id in SPRITE_DATA){
       if (!Object.prototype.hasOwnProperty.call(SPRITE_DATA, id)) continue;
@@ -22972,16 +22963,21 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 비밀 캐릭터 — 다크 판타지 보스 완성형 그림으로 교체
   var SECRET_IMG = { sec01:1, sec02:1, sec03:1, sec04:1, sec05:1, sec06:1, sec07:1, sec08:1, sec09:1, sec10:1, sec11:1, sec12:1, sec13:1, sec14:1, sec15:1, sec16:1, sec17:1, sec18:1, sec19:1, sec20:1, sec21:1, sec22:1, sec23:1, sec24:1, sec25:1, sec26:1, sec27:1, sec28:1, sec29:1, sec30:1, sec31:1, sec32:1, sec33:1, sec34:1, sec35:1, sec36:1, sec37:1, sec38:1, sec39:1, sec40:1 };   // 비밀 캐릭터 40종(검은 옛 5명은 뺐다)
+  var secretPending = {};
+  function loadSecretOne(key){
+    if (!SECRET_IMG[key] || sprites[key] || secretPending[key]) return;
+    secretPending[key] = 1;
+    var im = new Image();
+    im.onload = function(){ sprites[key] = im; delete secretPending[key]; repaintCharThumb(key); };
+    im.onerror = function(){ delete secretPending[key]; };
+    im.src = 'secret40/sec_' + key.slice(3) + '.webp?v=100';
+  }
   function loadSecretSprites(){
-    /* 비밀 캐릭터 40종 — secret40/sec_XX.png (키 sec01 → sec_01.png) */
-    for (var id in SECRET_IMG){
-      (function(key){
-        var im = new Image();
-        im.onload = function(){ sprites[key] = im; repaintCharThumb(key); };
-        im.onerror = function(){};
-        im.src = 'secret40/sec_' + key.slice(3) + '.png?v=1';
-      })(id);
-    }
+    /* v100 — 비밀 40종은 처음에 다 받지 않는다. 고른 캐릭터만 먼저, 나머지는 고르기 창을 열 때 */
+    try { if (typeof charId !== 'undefined' && SECRET_IMG[charId]) loadSecretOne(charId); } catch(e){}
+  }
+  function loadSecretThumbs(){
+    for (var id in SECRET_IMG) loadSecretOne(id);
   }
   /* ---------------- 진화 그림 Lv.1~10 — 찐빵(bun)·솜뭉치 정령(mochi) (2026-12-18) ----------------
      병수 님이 보내 준 10단계 그림을 칸마다 잘라 배경을 지운 320px 투명 PNG 로 secret/ 에 두었다.
@@ -22990,29 +22986,44 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 파일 이름: secret/bun_lv1..10.png · secret/mochi_lv1..10.png */
   var EVO_PX = 320, EVO_PAD = 4;
   var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {}, dino: {}, shark: {}, ninja: {}, pirate: {}, firetruck: {}, ballerina: {}, mermaid: {}, flowerfairy: {}, cupcake: {}, swan: {}, blackknight: {}, cyberboy: {}, soccer: {}, skater: {}, dragonrider: {}, idol: {}, magicalgirl: {}, barista: {}, photographer: {}, sakuramiko: {}, streamer: {}, hiphop: {}, sneakerhead: {}, webtoon: {}, esports: {}, cafeboss: {}, traveltuber: {}, trainer: {}, developer: {}, bandvocal: {}, coffeemaster: {}, camper: {}, director: {}, chef: {}, cyclist: {}, fisher: {}, golfer: {}, hiker: {}, carpenter: {}, busdriver: {}, farmer: {}, calligrapher: {}, baduk: {}, trot: {}, hanbokmaster: {}, cleanbot: {}, cookbot: {}, spacebot: {}, carbot: {}, medibot: {}, elephant: {}, lion: {}, panda: {}, giraffe: {}, hippo: {}, capybara: {}, doctor: {}, police: {}, firefighter: {}, postman: {}, teacher: {} };     // 캐릭터 id → { 단계(1~10): Image }
-  function loadEvoSprites(){
-    var ids = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster', 'cleanbot', 'cookbot', 'spacebot', 'carbot', 'medibot', 'elephant', 'lion', 'panda', 'giraffe', 'hippo', 'capybara', 'doctor', 'police', 'firefighter', 'postman', 'teacher'];
-    // v45 — Lv.1을 먼저 다 읽어 선택 화면이 빨리 제 그림으로 차게 하고, 나머지 단계는 뒤에 읽는다
-    var order = [];
-    for (var oi = 0; oi < ids.length; oi++) order.push([ids[oi], 1]);
-    for (var oj = 2; oj <= 10; oj++) for (var ok = 0; ok < ids.length; ok++) order.push([ids[ok], oj]);
-    for (var ci = 0; ci < order.length; ci++){
-      (function(cid){
-        for (var bi = order[ci][1]; bi <= order[ci][1]; bi++){
-          (function(k){
-            var im = new Image();
-            im._evoArt = true;
-            im.onload = function(){
-              EVO_SPR[cid][k] = im;
-              try { for (var kk in evoBoxCache) delete evoBoxCache[kk]; } catch(e){}
-              repaintCharThumb(cid);
-            };
-            im.onerror = function(){};
-            im.src = 'secret/' + cid + '_lv' + k + '.png?v=29';
-          })(bi);
-        }
-      })(order[ci][0]);
+  var EVO_IDS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster', 'cleanbot', 'cookbot', 'spacebot', 'carbot', 'medibot', 'elephant', 'lion', 'panda', 'giraffe', 'hippo', 'capybara', 'doctor', 'police', 'firefighter', 'postman', 'teacher'];
+  var evoPending = {}, evoQueue = [], evoActive = 0;
+  function evoPump(){
+    while (evoActive < 6 && evoQueue.length){
+      var job = evoQueue.shift();
+      (function(cid, k){
+        evoActive++;
+        var im = new Image();
+        im._evoArt = true;
+        im.onload = function(){
+          EVO_SPR[cid][k] = im;
+          delete evoPending[cid + '_' + k];
+          evoActive--; evoPump();
+          try { for (var kk in evoBoxCache) delete evoBoxCache[kk]; } catch(e){}
+          repaintCharThumb(cid);
+          try { if (typeof sheetId !== 'undefined' && sheetId === cid && typeof renderCharSheet === 'function' && charSheet && !charSheet.hidden) renderCharSheet(); } catch(e){}
+        };
+        im.onerror = function(){ delete evoPending[cid + '_' + k]; evoActive--; evoPump(); };
+        im.src = 'secret/' + cid + '_lv' + k + '.webp?v=100';
+      })(job[0], job[1]);
     }
+  }
+  function evoLoadOne(cid, tier, front){
+    if (!EVO_SPR[cid]) return;
+    var t = Math.max(1, Math.min(10, Math.floor(tier) || 1));
+    if (EVO_SPR[cid][t] || evoPending[cid + '_' + t]) return;
+    evoPending[cid + '_' + t] = 1;
+    if (front) evoQueue.unshift([cid, t]); else evoQueue.push([cid, t]);
+    evoPump();
+  }
+  function evoLoadChar(cid){ for (var t = 1; t <= 10; t++) evoLoadOne(cid, t); }
+  function evoLoadThumbs(){ for (var i = 0; i < EVO_IDS.length; i++) evoLoadOne(EVO_IDS[i], 1); }
+  function loadEvoSprites(){
+    /* v100 — 850장을 처음에 다 받지 않는다. 고른 캐릭터 10장만 먼저,
+       나머지 썸네일은 고르기 창을 열 때, 다른 단계는 필요할 때(evoArtAt) 받는다 */
+    var id = 'bun';
+    try { if (typeof charId !== 'undefined' && EVO_SPR[charId]) id = charId; } catch(e){}
+    evoLoadChar(id);
   }
   function loadBunEvoSprites(){ loadEvoSprites(); }   // 옛 이름 호환
   function evoArtAt(C, tier){
@@ -23021,6 +23032,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!set) return null;
     var t = Math.max(1, Math.min(10, Math.floor(tier)));
     if (set[t]) return set[t];
+    evoLoadOne(C.id, t, true);   // v100 — 필요한 단계만 그때 받는다
     // v45 — 그 단계 그림이 아직 안 읽혔으면 같은 친구의 다른 단계 그림을 쓴다.
     // 예전 동물 그림으로 대체하면 선택한 친구와 그림이 어긋나 보인다.
     for (var d = 1; d < 10; d++){
@@ -25396,6 +25408,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function charPickOpen(id){
     if (!cpModal) return false;
+    try { evoLoadThumbs(); loadSecretThumbs(); } catch(e){}   // v100 — 고르기 창 열 때 썸네일 받기
     cpModal.hidden = false;
     cpOpen = true;
     hidePickerCoinBuy();
@@ -25437,6 +25450,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var CC = charById(id);
     if (!CC || charLocked(CC)) return;               // v25 — 잠긴 친구는 어떤 경로로도 고를 수 없다
     charId = id;
+    try { evoLoadChar(id); if (typeof SECRET_IMG !== 'undefined' && SECRET_IMG[id]) loadSecretOne(id); } catch(e){}   // v100
     saveCharSel();   // v78 — 그 별명 선택으로 저장
     showChar();
     updateAbHud(true);
@@ -27546,7 +27560,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      ========================================================================= */
   var OPEN_SESSION_KEY = KEY_PREFIX + 'openingShown';
   var OPEN_VIDEO = 'opening-intro.mp4?v=89';
-  var OPEN_STILLS = ['opening-still-stack.png', 'opening-still-duel.png'];
+  var OPEN_STILLS = ['opening-still-stack.webp?v=100', 'opening-still-duel.webp?v=100'];
   var openingEl = null;
 
   function openingSeen(){
@@ -28471,7 +28485,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         out[id] = {};
         ['s1', 's2', 's3'].forEach(function(k){
           var sp = boss3dSpriteOf(id, k), im = boss3dImg[boss3dKeyOf(id, k)];
-          out[id][k] = { f: sp.f, src: (sp.dir || '_boss3d/') + sp.f + '.png',
+          out[id][k] = { f: sp.f, src: (sp.dir || '_boss3d/') + sp.f + '.webp?v=100',
                          ok: !!(im && im.complete && im.naturalWidth), fail: !!boss3dFail[boss3dKeyOf(id, k)],
                          px: sp.px, box: sp.box, hr: +sp.hr.toFixed(3) };
           });

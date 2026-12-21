@@ -1,9 +1,6 @@
-var CACHE = 'block-tower-v99';   // 2026-12-21 v99 — 개인정보처리방침(privacy.html) 링크 + 별명 욕설·전화번호 필터(순위표 이름 포함)
-// v95 — 2·3단계 신규 보스 7종 미리 받기(오프라인·첫 결투 로딩 대비)
-var PRECACHE = [
-  './_boss3d/boss_s2_50.png', './_boss3d/boss_s2_100.png', './_boss3d/boss_s2_150.png',
-  './_boss3d/boss_s3_50.png', './_boss3d/boss_s3_100.png', './_boss3d/boss_s3_150.png', './_boss3d/boss_s3_200.png'
-];
+var CACHE = 'block-tower-v100';   // 2026-12-21 v100 — 이미지 WebP 변환 + 지연 로딩(첫 로딩 축소)
+// v100 — 미리 받기 없음(지연 로딩). 필요한 그림만 그때 받는다
+var PRECACHE = [];
 self.addEventListener('install', function(e){
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function(c){

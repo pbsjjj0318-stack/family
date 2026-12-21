@@ -19180,6 +19180,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     jellyTotal = Math.max(0, n | 0);
     try { localStorage.setItem(giftKey(playerName), String(jellyTotal)); } catch(e){}
     updateGiftHud();
+    try { if (typeof checkCharConds === 'function') checkCharConds(); } catch(e){}   // v103 — 보유 보석 조건(공룡·유니콘) 확인
   }
   function saveBoxes(n){
     boxTotal = Math.max(0, n | 0);
@@ -21513,6 +21514,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
        - streak(콤보) · shield(보호막) · perfectDuel(무피해 승리) · closeDuelLose(아깝게 패배)
        - boxes(선물 상자) · missions(미션 성공) · coins(누적 코인)
        - loginDays(출석) · totalRuns(판) · nightPlay(밤 플레이) · lobbyTap(로비 쓰다듬기) · unlockedCount(열린 친구)
+       - multi(parts)         : 여러 조건을 모두 채우면 열림 — parts 각각의 cond·n·hint (v103 공룡·유니콘: 3단계 이상 · 코인 1,000개 보유 · 보석 100개 보유)
+         parts 조건: stageReach(n)=지금 n단계 이상 · coinsHeld(n)=보유 코인 n개 이상 · gemsHeld(n)=보유 보석 n개 이상
      · buyCoins 는 조건을 기다리지 않고 🪙 코인으로 바로 열 때의 값. */
   var CHAR_COND = {
     macaron: { cond:'stageFloor', st:1, n:20, hint:'1단계 20층 돌파', unit:'층', buyCoins:400 },
@@ -21533,10 +21536,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     hedgehog: { cond:'noReviveFloor', n:30, hint:'부활 없이 한 판에 30층 도달', unit:'층', buyCoins:700 },
     octopus: { cond:'lobbyTap', n:15, hint:'로비 캐릭터 톡톡 15번 쓰다듬기', unit:'번', buyCoins:600 },
     babydragon: { cond:'charEvo', who:'bun', n:2, hint:'찐빵으로 Lv.2 진화', unit:'단계', buyCoins:800 },
-    unicorn: { cond:'charEvo', who:'mochi', n:2, hint:'솜뭉치 정령으로 Lv.2 진화', unit:'단계', buyCoins:800 },
+    unicorn: { cond:'multi', n:3, hint:'3단계 이상 + 코인 1,000개 + 보석 100개 보유', unit:'가지', buyCoins:800,
+               parts:[ { cond:'stageReach', n:3, hint:'3단계 이상' },
+                       { cond:'coinsHeld', n:1000, hint:'코인 1,000개 보유', unit:'개' },
+                       { cond:'gemsHeld', n:100, hint:'보석 100개 보유', unit:'개' } ] },
     robot: { cond:'perfectDuel', n:1, hint:'보스 결투를 무피해로 승리', unit:'회', buyCoins:900 },
     ghost: { cond:'nightPlay', n:2, hint:'밤 시간대(22~05시)에 2판 플레이', unit:'판', buyCoins:800 },
-    dino: { cond:'stageFloor', st:1, n:80, hint:'1단계 80층 돌파', unit:'층', buyCoins:800 },
+    dino: { cond:'multi', n:3, hint:'3단계 이상 + 코인 1,000개 + 보석 100개 보유', unit:'가지', buyCoins:800,
+            parts:[ { cond:'stageReach', n:3, hint:'3단계 이상' },
+                    { cond:'coinsHeld', n:1000, hint:'코인 1,000개 보유', unit:'개' },
+                    { cond:'gemsHeld', n:100, hint:'보석 100개 보유', unit:'개' } ] },
     shark: { cond:'fastFloor', n:25, hint:'한 판 60초 안에 25층 오르기', unit:'층', buyCoins:800 },
     ninja: { cond:'charEvo', who:'cat', n:2, hint:'고양이로 Lv.2 진화', unit:'단계', buyCoins:900 },
     pirate: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:700 },
@@ -21625,6 +21634,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (d.unit) return d.unit;
     switch (d.cond){
       case 'charEvo': case 'clear': return '단계';
+      case 'multi': return '가지';
       case 'stageFloor': case 'charFloor': case 'noReviveFloor': case 'fastFloor': return '층';
       case 'warKills': return '마리';
       case 'masterClears': return '회';
@@ -21724,8 +21734,39 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (typeof sfx === 'function') sfx('best');
     return true;
   }
+  // v103 — 복합 조건(multi) 항목별 진행값: stageReach(n)=지금 n단계 이상 · coinsHeld(n)=보유 코인 n개 이상 · gemsHeld(n)=보유 보석 n개 이상 · clear(n)=n단계 클리어(열쇠 n개)
+  function charCondPartGot(p){
+    if (!p) return 0;
+    var es = (window.ESC && window.ESC.state) ? window.ESC.state : null;
+    if (p.cond === 'stageReach') return es ? Math.min(p.n, Math.max(1, parseInt(es.stage, 10) || 1)) : 0;
+    if (p.cond === 'coinsHeld') return Math.min(p.n, Math.max(0, Math.floor(coinTotal || 0)));
+    if (p.cond === 'gemsHeld') return Math.min(p.n, Math.max(0, Math.floor((typeof jellyTotal === 'number') ? jellyTotal : 0)));
+    if (p.cond === 'clear'){ if (!es || !es.keys) return 0; var cn = 0; for (var ci = 1; ci <= p.n; ci++) if (es.keys[ci]) cn++; return cn; }
+    return 0;
+  }
+  // v103 — 복합 조건 진행 현황 줄(도감 시트): 항목마다 ✅ / ⬜ + 지금 수치
+  function charCondPartLines(C){
+    var d = C && CHAR_COND[C.id]; if (!d || d.cond !== 'multi' || !d.parts) return [];
+    var es = (window.ESC && window.ESC.state) ? window.ESC.state : null, out = [];
+    for (var i = 0; i < d.parts.length; i++){
+      var p = d.parts[i], got = Math.min(charCondPartGot(p), p.n), ok = got >= p.n, line;
+      if (p.cond === 'stageReach'){
+        var nowSt = Math.max(1, parseInt(es && es.stage, 10) || 1);
+        line = p.hint + (ok ? '' : ' (지금 ' + nowSt + '단계)');
+      } else if (p.cond === 'coinsHeld') line = '코인 ' + fmtNum(got) + '/' + fmtNum(p.n) + '개 보유';
+      else if (p.cond === 'gemsHeld') line = '보석 ' + got + '/' + p.n + '개 보유';
+      else line = p.hint || '';
+      out.push((ok ? '✅ ' : '⬜ ') + line);
+    }
+    return out;
+  }
   function charCondGot(C){
     var d = C && CHAR_COND[C.id]; if (!d) return 0;
+    if (d.cond === 'multi'){   // v103 — 복합 조건: 충족한 항목 수(모두 채우면 d.n)
+      var ps = d.parts || [], okN = 0;
+      for (var pi = 0; pi < ps.length; pi++) if (charCondPartGot(ps[pi]) >= ps[pi].n) okN++;
+      return okN;
+    }
     var es = (window.ESC && window.ESC.state) ? window.ESC.state : null;   // v97 — 1~5단계 방탈출·전쟁터 진행
     if (d.cond === 'stageFloor') return es ? Math.min(d.n, (es.best && es.best[d.st]) || 0) : 0;
     if (d.cond === 'clear'){ if (!es || !es.keys) return 0; var cn = 0; for (var ci = 1; ci <= d.n; ci++) if (es.keys[ci]) cn++; return cn; }
@@ -22884,8 +22925,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (LK.reason === 'cond' && CHAR_COND[C.id]){
           // v57 — 특수 조건 잠금: 진행도 + 코인으로 바로 열기 단추 (v56까지 이 갈래가 '비밀 친구'로 잘못 가 멈추던 것 수정)
           var cdX = CHAR_COND[C.id], gotX = Math.min(charCondGot(C), cdX.n), unitX = charCondUnit(cdX);
+          var condLinesX = '';
+          if (cdX.cond === 'multi'){   // v103 — 복합 조건: 항목별 ✅/⬜ 진행 현황
+            var partsX = charCondPartLines(C);
+            for (var plx = 0; plx < partsX.length; plx++) condLinesX += '<span class="bn">' + partsX[plx] + '</span>';
+            condLinesX += '<span class="bn">지금 ' + gotX + '/' + cdX.n + unitX + ' 충족 · 모두 채우면 활성화돼요</span>';
+          } else {
+            condLinesX = '<span class="bn">지금 ' + gotX + '/' + cdX.n + unitX + ' · 채우면 활성화돼요</span>';
+          }
           csLock.innerHTML = '<span class="bt">🔒 특수 조건</span><span class="bl">' + cdX.hint + '</span>'
-            + '<span class="bn">지금 ' + gotX + '/' + cdX.n + unitX + ' · 채우면 활성화돼요</span>'
+            + condLinesX
             + coinBuyBtnHtml(C, 'cs-buy-coin');
           bindCoinBuyButton('cs-buy-coin', C);
         } else if (LK.reason === 'paid'){   // v97 — 출시 유료 전용(PAID_SECRET_LOCK=true)
@@ -28442,7 +28491,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                mover: S.mover ? { coin: S.mover.coin || 0, taken: !!S.mover.coinTaken } : null,
                gap: S.coinGap || 0, saved: (function(){ try { return localStorage.getItem(COIN_KEY2); } catch(e){ return null; } })() };
     },
-    coinSet: function(n){ coinTotal = Math.max(0, n | 0); coinSave(); return coinTotal; },
+    coinSet: function(n){ coinTotal = Math.max(0, n | 0); coinSave(); try { if (typeof checkCharConds === 'function') checkCharConds(); } catch(e){} return coinTotal; },   // v103 — 보유 코인 조건(공룡·유니콘) 확인
     coinBuyShield: coinBuyShield,
     duel: function(){
       var B = S.boss;

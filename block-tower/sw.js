@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v103';   // 2026-12-21 v103 — 드래곤 라이더 해금 조건을 3단계 클리어(중간키 획득)로 변경
+var CACHE = 'block-tower-v103';   // 2026-12-21 v103 — 드래곤 라이더 해금 조건 3단계 클리어(중간키 획득) · 공룡·유니콘 해금 조건 3단계 이상 + 코인 1,000개 + 보석 100개 보유
 // v100 — 미리 받기 없음(지연 로딩). 필요한 그림만 그때 받는다
 var PRECACHE = [];
 self.addEventListener('install', function(e){

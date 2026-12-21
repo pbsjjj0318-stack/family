@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v90';   // 2026-12-20 v90 — manifest 앱 이름 '블록타워 게임'→'톡톡타워'
+var CACHE = 'block-tower-v91';   // 2026-12-21 v91 — 5단계 방탈출·RPG 공성전·비밀 캐릭터 40종 병합
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

@@ -2827,6 +2827,38 @@
   .cap-intro{display:block;margin-top:2px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--ink-soft);opacity:.86}
   @media (prefers-color-scheme: dark){ .cap-intro{color:#d8ccec} }
 
+
+/* ===== v94 전 캐릭터 진화 장식 ===== */
+  /* ===== v94 — 전 캐릭터 진화 단계 배지 · 다음 진화 안내 ===== */
+  .evo-badge .eb-st{
+    display:inline-block;padding:1px 6px;border-radius:999px;
+    font-size:11.5px;font-weight:800;letter-spacing:-.2px;line-height:1.3;
+    color:#8a5a26;background:linear-gradient(180deg,#fff6dc,#ffe6b8);
+    box-shadow:inset 0 0 0 1px rgba(180,130,60,.28);
+  }
+  @media (prefers-color-scheme: dark){
+    .evo-badge .eb-st{color:#ffe0a8;background:linear-gradient(180deg,#5a4526,#47351c);box-shadow:inset 0 0 0 1px rgba(255,220,150,.22)}
+  }
+  #panel-start .char-bar .cb-evo-line{
+    grid-column:1 / -1;justify-self:center;max-width:100%;
+    margin:1px 0 0;padding:0 4px;
+    font-size:12.5px;font-weight:700;line-height:1.35;letter-spacing:-.2px;
+    color:#8a5a9e;text-align:center;word-break:keep-all;
+  }
+  .cb-evo-line{font-size:12px;font-weight:700;line-height:1.35;color:#8a5a9e;text-align:center;word-break:keep-all}
+  .cb-evo-line.done{color:#a8642a}
+  .cs-next{
+    margin:0 0 8px;text-align:center;font-size:13px;font-weight:800;letter-spacing:-.2px;
+    color:#7a5aa8;line-height:1.35;word-break:keep-all;
+  }
+  .cs-next.done{color:#a86428}
+  .cs-next small{display:block;font-size:11.5px;font-weight:600;color:var(--ink-soft);margin-top:1px;letter-spacing:-.1px}
+  #lv-chip .lv-st{font-size:12px;font-weight:800;color:#8a5a9e;margin-left:2px;letter-spacing:-.2px}
+  @media (prefers-color-scheme: dark){
+    .cb-evo-line{color:#d6c0f0} .cs-next{color:#d6c0f0} #lv-chip .lv-st{color:#d6c0f0}
+    .cb-evo-line.done{color:#ffcf8a} .cs-next.done{color:#ffcf8a}
+  }
+
 </style>
 </head>
 <body>
@@ -2884,7 +2916,7 @@
   <div class="hud" id="hud">
     <div class="hud-left">
       <span class="block-chip"><span class="ico">🧱</span><b id="block-num">0</b><span class="bc-u">층</span></span>
-      <span class="lv-chip" id="lv-chip">🥟 <span class="lv-word">레벨 </span><b id="lv-num">1</b></span>
+      <span class="lv-chip" id="lv-chip">🥟 <span class="lv-word">레벨 </span><b id="lv-num">1</b><span class="lv-st" id="lv-stage"></span></span>
       <span class="block-chip esc-stage-chip" id="esc-stage-chip">🗝 1단계 · 목표 100층</span>
       <span class="block-chip" id="shield-chip" hidden>🛡 보호막 <b id="shield-num">0</b></span>
     </div>
@@ -2983,6 +3015,7 @@
           <canvas class="cb-cv" id="char-bar-cv" width="88" height="88" role="button" tabindex="0" aria-label="함께 뛰는 친구 쓰다듬기"></canvas>
           <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
           <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 변경 <em>›</em></button>
+          <div class="cb-evo-line" id="char-bar-evo" aria-live="polite"></div>
           <details class="who-mini-fold" id="fold-who">
             <summary class="who-mini-btn" aria-label="별명 정하기">🙂 <b id="who-dock-label">별명</b> <span>바꾸기</span></summary>
             <div class="dock-panel">
@@ -3062,7 +3095,7 @@
       <div class="over-emoji" id="over-emoji">🌤️</div>
       <h2 class="title title--sm" id="over-title">앗, 탑이 흔들렸어요</h2>
       <p class="over-score"><b id="over-score">0</b>층 쌓았어요</p>
-      <div class="over-evo"><button class="evo-badge" id="over-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="over-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="over-lv-num">1</span></span> <span class="eb-go">도감 ›</span></button></div>
+      <div class="over-evo"><button class="evo-badge" id="over-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="over-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="over-lv-num">1</span></span> <span class="eb-st" id="over-lv-stage">초기형</span> <span class="eb-go">도감 ›</span></button></div>
       <p class="record-banner" id="record-banner" hidden>🎉 신기록! <b id="record-num">0</b>층</p>
       <p class="best-line" id="over-cheer"></p>
       <p class="best-line" id="over-best">내 최고 기록 0층</p>
@@ -3098,7 +3131,7 @@
       <div class="over-emoji">🏆</div>
       <h2 class="title title--sm">완주!</h2>
       <p class="over-score"><b id="clear-score">1000</b>층 · 10레벨 끝판 마왕까지 물리쳤어요</p>
-      <div class="over-evo"><button class="evo-badge" id="clear-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="clear-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="clear-lv-num">10</span></span> <span class="eb-go">도감 ›</span></button></div>
+      <div class="over-evo"><button class="evo-badge" id="clear-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-nm" id="clear-lv-char">찐빵</span> <span class="eb-lv">Lv.<span class="eb-n" id="clear-lv-num">10</span></span> <span class="eb-st" id="clear-lv-stage">초기형</span> <span class="eb-go">도감 ›</span></button></div>
       <p class="best-line" id="clear-best">전체 최고 기록 0층</p>
       <p class="best-line" id="clear-loot">보상 · <span class="gcoin" aria-hidden="true"></span> 코인 0 · 🎁 선물 상자 0</p>
       <div class="over-actions">
@@ -3403,6 +3436,7 @@
       <h3 class="cs-name" id="cs-name">찐빵</h3>
       <p class="cs-evo" id="cs-evo"></p>
       <p class="cs-sub" id="cs-sub"></p>
+      <p class="cs-next" id="cs-evo-next"></p>
       <div class="cs-scroll">
         <div class="cs-wear" id="cs-wear" hidden></div>
         <div class="cs-chips" id="cs-chips"></div>
@@ -17115,7 +17149,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var t = Math.max(1, Math.min(W.stg.length || 9, Math.floor(tier || 1)));
     return W.stg[t - 1] || W.stg[0];
   }
-  function wearName(C, tier){ if (C && C.sec40) return '비밀 전용 아트'; return wearOf(C, tier).n || ''; }
+  function wearName(C, tier){ if (C && C.sec40) return evoName(C, tier); if (isEvoChar(C)) return evoName(C, tier); return wearOf(C, tier).n || ''; }   // v94
   function wearW(C){ return WEAR[(C && C.id) || ''] || WEAR.bun; }
   // 단계 색 — 파스텔(2) → 짙은 색(6) → 금실·보석(8~9)
   var WEAR_TONE = [
@@ -17742,7 +17776,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function evoMotif(C, tier){ return wearOf(C, tier).cut; }
 
   function evoName(C, tier){
-    if (C && C.sec40) return C.name + ' Lv.' + Math.max(1, tier || 1);   // 비밀 40종 — 단계 이름 대신 이름+Lv.
+    if (C && C.sec40) return C.name + ' · ' + univStageLabel(tier || 1);   // v94 — 비밀 40종도 공통 단계 이름(1단계 초기형 …)
     var E = evoDef(C);
     return E.names[Math.min(E.names.length - 1, Math.max(0, (tier || 1) - 1))] || '';
   }
@@ -17852,7 +17886,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     else if (tier >= 9) rings = 2;
     var sparks = (tier >= 8 ? 2 : 0) + (tier >= 9 ? 2 : 0) + Math.min(4, shift);
     return { level: level, tier: tier, shift: shift, name: name, note: '',
-             color: color, rings: rings, sparks: Math.min(8, sparks) };
+             color: color, rings: rings, sparks: Math.min(8, sparks),
+             stage: univStageIdx(level) + 1, stageName: univStageName(level), stageLabel: univStageLabel(level) };   // v94
   }
   /* v73 — 캐릭터 레벨은 캐릭터마다 따로 키운다.
      · 저장: charStatObj.charLevel[id] (별명별 charstats 안). 예전 charBestLevel 기록이 있으면 그 값을 물려받는다.
@@ -21942,7 +21977,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       from: from, to: to, level: level, name: U.name, color: U.color,
       wear: isEvoChar(charDef()) ? evoName(charDef(), to) : wearName(charDef(), to),
       wearFrom: isEvoChar(charDef()) ? evoName(charDef(), from) : wearName(charDef(), from),
-      evoArt: isEvoChar(charDef()),
+      evoArt: isEvoChar(charDef()) || !!charDef().sec40,
       note: opts.note || '', duel: duel, ch: charDef().id
     };
     S.upFx = null;
@@ -21980,7 +22015,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   // 변신 중 캐릭터 — 옛 옷이 빛에 녹고, 새 옷이 망토 → 몸통 → 왕관·무기 순으로 입혀진다
   function drawEvoCutPet(g, C, tierFrom, tierTo, aOld, aBack, aFront){
-    if (evoArtAt(C, tierFrom) && evoArtAt(C, tierTo)){
+    if ((evoArtAt(C, tierFrom) && evoArtAt(C, tierTo)) || C.sec40 || C.secret){   // v94 — 비밀 40종도 옛 모습 → 새 모습 크로스페이드
       // 찐빵 — 그림 자체가 단계마다 바뀐다: 옛 그림이 빛에 녹고 새 그림이 떠오른다
       if (aOld > 0.01){ g.save(); g.globalAlpha = aOld; paintPet(g, C, 0, 1, tierFrom); g.restore(); }
       if (aBack > 0.01){ g.save(); g.globalAlpha = aBack; paintPet(g, C, 0, 1, tierTo); g.restore(); }
@@ -22209,7 +22244,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       ctx.fillStyle = '#fff6d8';
       ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8;
       // 10레벨(별빛)은 옷 단계가 9로 같아도 레벨 숫자는 10으로 적는다(v92)
-      ctx.fillText('✨ Lv.' + (e.level || e.to) + (e.evoArt ? ' 진화 완료!' : ' 변신 완료!'), cx, by);
+      ctx.fillText('✨ Lv.' + (e.level || e.to) + ' ' + univStageName(e.level || e.to) + (e.evoArt ? ' 진화 완료!' : ' 변신 완료!'), cx, by);
       ctx.shadowBlur = 0;
       var wtag = boss && e.wearFrom && e.wearFrom !== e.wear
         ? ('Lv.' + e.from + ' ' + e.wearFrom + '  →  Lv.' + e.to + ' ' + (e.wear || e.name))
@@ -22452,15 +22487,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (csCanvas) paintEvoCell(csCanvas, C, showLv, sheetCanvasSize(), true);
     if (csName) csName.textContent = C.name;
     if (csEvo){
-      var evoLine = evoName(C, showTier) + ((pv === 10 && starAt10) ? ' · 별빛' : (U.shift > 0 && !pv ? ' · 별빛 +' + U.shift : ''));
+      var evoLine = univFullName(C, showTier) + ((pv === 10 && starAt10) ? ' · 별빛' : (U.shift > 0 && !pv ? ' · 별빛 +' + U.shift : ''));
       csEvo.textContent = (pv ? 'Lv.' + pv + ' 미리보기 · ' : '') + evoLine;
     }
     if (csWear){
       csWear.hidden = false;
-      var evoC = isEvoChar(C);
+      var evoC = isEvoChar(C) || !!C.sec40;   // v94 — 비밀 40종도 진화 모습 안내
+      var _evoNm = C.sec40 ? univStageLabel(showTier) : evoName(C, showTier);
       csWear.innerHTML = (evoC
         ? '<i>✨</i>' + (pv ? ('Lv.' + pv + ' 모습 · ') : '지금 모습 · ')
-          + '<b>' + evoName(C, showTier) + '</b>'
+          + '<b>' + _evoNm + '</b>'
         : '<i>👕</i>' + (pv ? ('Lv.' + pv + ' 옷 · ') : '지금 옷 · ')
           + '<b>' + (wearName(C, showTier) || '민무늬') + '</b>')
         + (pv ? '<button class="reset" id="cs-wear-reset" type="button">지금 단계</button>' : '')
@@ -22472,14 +22508,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     var bestF = (charStatObj.charBestFloor && charStatObj.charBestFloor[C.id]) || 0;   // v73 — 이 캐릭터 기록만
     var bestLv = Math.max(lvNow, charLevelOf(C));
-    if (csSub) csSub.textContent = '지금 Lv.' + lvNow + ' · 최고 Lv.' + bestLv + ' (' + bestF + '층)';
+    if (csSub) csSub.textContent = '지금 Lv.' + lvNow + ' ' + univStageName(lvNow) + ' · 최고 Lv.' + bestLv + ' (' + bestF + '층)';
+    var _evNext = document.getElementById('cs-evo-next');
+    if (_evNext){
+      var _nx = univNextEvo(lvNow);
+      _evNext.classList.toggle('done', !!_nx.done);
+      _evNext.innerHTML = _nx.done
+        ? ('✨ ' + univStageLabel(lvNow) + ' · ' + _nx.text)
+        : ('✨ 다음 진화: ' + _nx.text) + '<small>Lv.1 오를 때마다 보스전 HP +25 · 공격력↑ · 전쟁터 HP +10 · 공격 +5%</small>';
+    }
     // 진화 칩 1~10 — 누르면 그 단계 모습을 미리 본다
     if (csChips){
       var h = '', i;
       for (i = 1; i <= 10; i++){
         var cls = 'cs-chip' + (i <= tier ? ' have' : '') + (i === (pv || tier) ? ' pick' : '') + (i === tier ? ' now' : '');
         h += '<button class="' + cls + '" type="button" data-t="' + i + '">Lv.' + i
-          + '<em>' + ((i === 10 && starAt10) ? '별빛' : (i <= tier ? (isEvoChar(C) ? '열림' : '입음') : '잠김')) + '</em></button>';
+          + '<em>' + univStageName(i) + '</em></button>';   // v94 — 칩에도 공통 진화 단계 이름
       }
       csChips.innerHTML = h;
       csChips.className = 'cs-chips' + (locked ? ' lock' : '');
@@ -23332,7 +23376,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.globalAlpha = 0.32 * tk2 * tk2;
         ctx.translate((tp.x - (cx + swayX)) / Math.max(0.0001, s * scx), (tp.y - fy) / Math.max(0.0001, s * scy));
         ctx.scale(((tp.face || 1) / scx) * 0.94, (1 / scy) * 0.94);
-        paintPet(ctx, Ctr, 0, 1, upgTier(upgLevelNow(), Ctr));
+        UNIV_SKIP = true; try { paintPet(ctx, Ctr, 0, 1, upgTier(upgLevelNow(), Ctr)); } finally { UNIV_SKIP = false; }
         ctx.restore();
       }
     }
@@ -23348,7 +23392,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         ctx.globalAlpha = 0.20 * tk * tk;
         ctx.translate((tr.x - (cx + swayX)) / Math.max(0.0001, s * scx), (tr.y - fy) / Math.max(0.0001, s * scy));
         ctx.scale(((tr.face || 1) / scx) * 0.94, (1 / scy) * 0.94);
-        paintPet(ctx, Cg, 0, 1, upgTier(upgLevelNow(), Cg));
+        UNIV_SKIP = true; try { paintPet(ctx, Cg, 0, 1, upgTier(upgLevelNow(), Cg)); } finally { UNIV_SKIP = false; }
         ctx.restore();
       }
     }
@@ -24747,7 +24791,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.translate(w / 2, h - 3);
     g.scale(s, s);
     liveMode = 'card';
-    try { paintPet(g, C, 0, 1, upgTier((C.id === charDef().id && S.state === 'playing') ? upgLevelNow() : charLevelOf(C), C)); } finally { liveMode = 'idle'; }   // v73 — 카드마다 자기 레벨 그림
+    var _univLv = (C.id === charDef().id) ? upgLevelNow() : charLevelOf(C);   // v94 — 첫 화면·시트도 지금 캐릭터 레벨(ESC.charLv) 그림
+    var _univS = h / (C.secret ? 288 : Math.max(hatTopUnit(C), 142));
+    var _univReach = (C.secret ? 238 * (C.sprScale || 1) : 130) * 0.47 + 10;
+    UNIV_FIT = Math.max(0.55, Math.min(1, ((w / 2) / _univS) / _univReach));
+    try { paintPet(g, C, 0, 1, upgTier(_univLv, C)); } finally { liveMode = 'idle'; UNIV_FIT = 1; }   // v73 · v94
     if (!C.secret) drawHat(g, 0, C);
     g.restore();
     if (charSecretHidden(C) || (!C.secret && CHAR_COND[C.id] && !charCondOpen(C) && !isAllCharsOpen())){   // v25 비밀 실루엣 · v40 조건 미달성 친구도 실루엣
@@ -29028,6 +29076,498 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     migrateSave: function(){ return migrateSaveSchema(); },
     forceClear: function(){ if (S.state === 'playing') clearRun(); return S.state; }
   };
+/* ===== v94 전 캐릭터 진화 모듈 (메인 스크립트와 같은 스코프) ===== */
+  /* ============================================================================
+     v94 — 전 캐릭터(125명: 일반 85 + 비밀 40종) 공통 진화 단계 · 칭호 · 외형 장식
+     ----------------------------------------------------------------------------
+     · 공통 단계: 1단계 초기형 Lv.1 → 2단계 각성형 Lv.2 → 3단계 정예형 Lv.3
+                  → 4단계 초월형 Lv.4 → 5단계 완성형 Lv.5 → 6단계+ 신화형
+     · 캐릭터마다 이미 있는 고유 진화 이름(EVO.names)·진화 그림(secret/<id>_lvN.png)은
+       그대로 존중하고, 모든 캐릭터 위에 같은 단계 배지와 단계별 빛 장식을 겹쳐 그린다.
+         Lv.2 각성형   — 은은한 발광 오라 (그라데이션·미세 맥박)
+         Lv.3 정예형   — 오라 + 빛나는 무기(검·스태프·긴창) + 발밑 빛 고리
+         Lv.4 초월형   — + 금속 서클릿 + 떠오르는 빛 입자
+         Lv.5+ 완성형/신화형 — + 금속 왕관 + 반투명 빛날개 + 도는 신화 오라
+     · 판정·스탯·확률은 건드리지 않는다 — 겉모습과 안내만.
+     ============================================================================ */
+  var UNIV_STAGE_NM = ['초기형', '각성형', '정예형', '초월형', '완성형', '신화형'];
+  function univStageIdx(level){          // 0..5 — 5 = Lv.6+ 신화형
+    var lv = Math.max(1, Math.floor(level || 1));
+    return Math.min(5, lv - 1);
+  }
+  function univStageName(level){ return UNIV_STAGE_NM[univStageIdx(level)]; }
+  function univStageLabel(level){        // '2단계 각성형'
+    var lv = Math.max(1, Math.floor(level || 1));
+    if (lv >= 6) return lv + '단계 ' + UNIV_STAGE_NM[5];
+    return lv + '단계 ' + UNIV_STAGE_NM[lv - 1];
+  }
+  // 다음 진화 조건 — v93 레벨업 규칙(100층 배수 보스 승리)과 같다
+  function univNextEvo(level){
+    var lv = Math.max(1, Math.floor(level || 1));
+    if (lv >= MAX_LV) return { done: true, text: '최고 단계 달성 — ' + lv + '단계 신화형' };
+    if (lv >= 5) return { done: true, text: '지금 누릴 수 있는 최고 단계' };
+    var target = lv + 1;
+    var how = target === 2 ? '1단계 100층 보스 승리'
+            : target === 3 ? '2단계 100층 보스 승리'
+            : target === 4 ? '3단계 100층 보스 승리'
+            : '3단계 200층 보스 승리';
+    return { done: false, text: how + ' → Lv.' + target + ' ' + UNIV_STAGE_NM[target - 1] };
+  }
+  function univNextLine(level){
+    var nx = univNextEvo(level);
+    if (nx.done) return '✨ ' + univStageLabel(level) + ' · ' + nx.text;
+    return '✨ ' + univStageLabel(level) + ' · 다음 진화: ' + nx.text;
+  }
+  // 캐릭터 하나의 전체 진화 이름 — 공통 단계 + 고유 이름 (기존 고유 이름은 그대로)
+  function univFullName(C, tier){
+    var nm = evoName(C, tier);
+    if (C && C.sec40) return nm;                       // 비밀 40종 — 이름 자체가 '이름 · 2단계 각성형'
+    return univStageLabel(tier) + ' · ' + nm;
+  }
+
+  /* ---------------- 색 — 형광 원색을 눅인 금속·보석 톤 ---------------- */
+  var UNIV_PALS = [
+    { main: '#d9b56c', light: '#fff1c8', deep: '#7c5a22' },   // 앤티크 골드
+    { main: '#b59cd9', light: '#f0e4ff', deep: '#5b4886' },   // 소프트 바이올렛
+    { main: '#86b6dd', light: '#ddefff', deep: '#3b6289' },   // 스카이 스틸
+    { main: '#84ccb4', light: '#dcfff0', deep: '#397868' },   // 제이드 민트
+    { main: '#dfa2ba', light: '#ffe2ed', deep: '#84506a' },   // 로즈 쿼츠
+    { main: '#dfb079', light: '#ffeecf', deep: '#84582b' },   // 웜 앰버
+    { main: '#a9b1dd', light: '#eef1ff', deep: '#4a5489' }    // 문 실버
+  ];
+  function univHash(s){ var h = 2166136261; s = String(s || ''); for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h >>> 0; }
+  function univTone(hex, satMax, lightVal){
+    try {
+      var c = hexRgb(hex), r = c[0] / 255, g2 = c[1] / 255, b = c[2] / 255;
+      var mx = Math.max(r, g2, b), mn = Math.min(r, g2, b), h = 0, s = 0, l = (mx + mn) / 2, d = mx - mn;
+      if (d > 0.0001){
+        s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+        if (mx === r) h = ((g2 - b) / d + (g2 < b ? 6 : 0));
+        else if (mx === g2) h = (b - r) / d + 2;
+        else h = (r - g2) / d + 4;
+        h *= 60;
+      }
+      s = Math.min(satMax, s);
+      return hslHex(h, s, lightVal);
+    } catch (e){ return hex; }
+  }
+  var _univPalCache = {};
+  function univPal(C){
+    var id = (C && C.id) || 'bun';
+    if (_univPalCache[id]) return _univPalCache[id];
+    var P = null;
+    if (C && !C.sec40){
+      try {
+        var E = evoDef(C);
+        if (E && E.pal && E.pal.main){
+          P = { main: univTone(E.pal.main, 0.50, 0.64), light: univTone(E.pal.ace || '#fff3d0', 0.36, 0.90), deep: univTone(E.pal.deep || '#6a4a8a', 0.45, 0.36) };
+        }
+      } catch (e){ P = null; }
+    }
+    if (!P) P = UNIV_PALS[univHash(id) % UNIV_PALS.length];
+    _univPalCache[id] = P;
+    return P;
+  }
+
+  /* ---------------- 그리기 도우미 ---------------- */
+  var UNIV_FIT = 1;       // 작은 썸네일에서 장식 폭을 줄이는 계수
+  var UNIV_SKIP = false;  // 잔상 같은 보조 그림에서는 장식을 건너뛴다
+  function univClock(){
+    try { if (typeof liveClock === 'number' && liveClock > 0) return liveClock; } catch (e){}
+    try { if (typeof S !== 'undefined' && S && S.time > 0) return S.time; } catch (e){}
+    return 0;
+  }
+  function univBase(C){
+    var secret = !!(C && C.secret);
+    var H = secret ? 238 * ((C && C.sprScale) || 1) : 130;
+    var top = secret ? (-H * 0.955) : -122;
+    if (!secret){ try { if (typeof evoHeadTop === 'function') top = evoHeadTop(C); } catch (e){} }
+    return { H: H, top: top, cy: -H * 0.50, secret: secret };
+  }
+
+  // 몸 뒤 — Lv.2 은은한 오라 → Lv.3+ 발밑 빛 고리 → Lv.5+ 빛날개·신화 오라
+  function drawUnivBack(g, C, tier){
+    if (UNIV_SKIP || !C || !(tier >= 2)) return;
+    var lv = Math.max(1, Math.floor(tier));
+    var B = univBase(C), H = B.H, cy = B.cy, P = univPal(C), fit = UNIV_FIT, t = univClock();
+    var GA = g.globalAlpha || 1;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 1.9);
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    // 1) 부드러운 발광 오라 — 중심이 밝고 가장자리로 사라지는 타원 그라데이션
+    var rx = H * (lv >= 5 ? 0.74 : (lv >= 3 ? 0.64 : 0.56));
+    var ry = rx * 1.16;
+    var a0 = (lv >= 5 ? 0.30 : (lv >= 4 ? 0.24 : (lv >= 3 ? 0.19 : 0.15))) + 0.04 * pulse;
+    g.save();
+    g.translate(0, cy);
+    g.scale(1, ry / rx);
+    var gr = g.createRadialGradient(0, 0, rx * 0.10, 0, 0, rx);
+    gr.addColorStop(0, upgRgba(P.light, GA * a0 * 0.95));
+    gr.addColorStop(0.42, upgRgba(P.main, GA * a0 * 0.62));
+    gr.addColorStop(0.78, upgRgba(P.deep, GA * a0 * 0.24));
+    gr.addColorStop(1, upgRgba(P.main, 0));
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill();
+    g.restore();
+
+    if (lv >= 5){
+      // 2) 반투명 빛날개 — 깃털 5장씩, 천천히 여닫힌다
+      var open = 0.66 + 0.34 * Math.sin(t * 1.3);
+      var extra = Math.min(3, lv - 5);
+      for (var s = -1; s <= 1; s += 2){
+        for (var i = 0; i < 5; i++){
+          var ang = (-0.60 + i * 0.25) * (0.72 + 0.28 * open);
+          var len = H * (0.38 + 0.20 * open) * (1 - i * 0.075) * (1 + 0.03 * extra);
+          var bx = s * H * (0.075 * fit), by = -H * 0.60;
+          g.save();
+          g.translate(bx, by);
+          g.rotate(s * (0.78 + ang) * 0.50);
+          var lg = g.createLinearGradient(0, 0, s * len * 0.16, -len);
+          lg.addColorStop(0, upgRgba(P.light, 0));
+          lg.addColorStop(0.28, upgRgba(P.light, Math.min(1, GA * 0.42)));
+          lg.addColorStop(0.66, upgRgba(P.main, Math.min(1, GA * 0.34)));
+          lg.addColorStop(1, upgRgba(P.light, 0));
+          g.fillStyle = lg;
+          g.beginPath();
+          g.moveTo(0, 0);
+          g.quadraticCurveTo(s * len * 0.22, -len * 0.40, 0, -len);
+          g.quadraticCurveTo(-s * len * 0.08, -len * 0.44, 0, 0);
+          g.closePath(); g.fill();
+          g.strokeStyle = upgRgba('#ffffff', Math.min(1, GA * 0.34));
+          g.lineWidth = Math.max(0.45, H * 0.0065);
+          g.beginPath();
+          g.moveTo(s * len * 0.02, -len * 0.08);
+          g.quadraticCurveTo(s * len * 0.10, -len * 0.5, s * len * 0.025, -len * 0.93);
+          g.stroke();
+          g.restore();
+        }
+      }
+      // 3) 신화 오라 — 발밑에서 도는 빛 고리 두 겹
+      g.save();
+      g.translate(0, 2.4);
+      for (var r = 0; r < 2; r++){
+        var rr = H * (0.30 + r * 0.09) * (1 + 0.03 * extra);
+        g.save();
+        g.rotate(t * (r ? -0.42 : 0.55));
+        g.strokeStyle = upgRgba(r ? P.light : P.main, Math.min(1, GA * (r ? 0.55 : 0.75)));
+        g.lineWidth = Math.max(0.6, H * 0.012);
+        g.setLineDash([rr * 0.55, rr * 0.30, rr * 0.16, rr * 0.30]);
+        g.beginPath(); g.ellipse(0, 0, rr, rr * 0.30, 0, 0, 6.2832); g.stroke();
+        g.restore();
+      }
+      g.setLineDash([]);
+      g.restore();
+    } else if (lv >= 3){
+      // Lv.3·4 — 발밑에 은은한 빛 고리 하나가 천천히 숨 쉰다
+      g.save();
+      g.translate(0, 2.4);
+      var rr2 = H * 0.31;
+      var lg2 = g.createLinearGradient(-rr2, 0, rr2, 0);
+      lg2.addColorStop(0, upgRgba(P.main, 0));
+      lg2.addColorStop(0.5, upgRgba(P.light, Math.min(1, GA * (0.62 + 0.22 * pulse))));
+      lg2.addColorStop(1, upgRgba(P.main, 0));
+      g.strokeStyle = lg2; g.lineWidth = Math.max(0.6, H * 0.012);
+      g.beginPath(); g.ellipse(0, 0, rr2, rr2 * 0.30, 0, 0, 6.2832); g.stroke();
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // 금속 무기 — 원점(0,0)은 손잡이, 위(-y)로 뻗는다
+  function univWeapon(g, kind, H, P, t, lv, GA){
+    var L = H * 0.74, w = H * 0.070;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    var gl = g.createRadialGradient(0, -L * 0.52, 1, 0, -L * 0.52, L * 0.60);
+    gl.addColorStop(0, upgRgba(P.light, Math.min(1, GA * 0.30)));
+    gl.addColorStop(0.5, upgRgba(P.main, Math.min(1, GA * 0.16)));
+    gl.addColorStop(1, upgRgba(P.main, 0));
+    g.fillStyle = gl;
+    g.beginPath(); g.ellipse(0, -L * 0.52, L * 0.30, L * 0.60, 0, 0, 6.2832); g.fill();
+    g.restore();
+    var mg = g.createLinearGradient(-w, 0, w, 0);
+    mg.addColorStop(0, P.deep);
+    mg.addColorStop(0.26, P.main);
+    mg.addColorStop(0.5, P.light);
+    mg.addColorStop(0.74, P.main);
+    mg.addColorStop(1, P.deep);
+    g.save();
+    g.globalAlpha = Math.min(1, GA);
+    if (kind === 'staff'){
+      g.fillStyle = mg;
+      roundRect(g, -w * 0.16, -L * 0.80, w * 0.32, L * 0.94, w * 0.16); g.fill();
+      var gy = -L * 0.86, gr = w * 0.92;
+      var rg = g.createRadialGradient(-gr * 0.30, gy - gr * 0.30, gr * 0.1, 0, gy, gr);
+      rg.addColorStop(0, '#ffffff'); rg.addColorStop(0.45, P.light); rg.addColorStop(1, P.main);
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(0, gy, gr, 0, 6.2832); g.fill();
+      g.strokeStyle = upgRgba('#ffffff', 0.72); g.lineWidth = Math.max(0.45, H * 0.008); g.stroke();
+      g.strokeStyle = mg; g.lineWidth = w * 0.24; g.lineCap = 'round';
+      g.beginPath(); g.arc(0, gy, gr * 1.62, Math.PI * 0.20, Math.PI * 0.80); g.stroke();
+      g.strokeStyle = upgRgba(P.light, 0.78); g.lineWidth = Math.max(0.4, H * 0.0065);
+      g.beginPath(); g.arc(0, gy, gr * 1.62, Math.PI * 0.24, Math.PI * 0.76); g.stroke();
+      g.fillStyle = P.light;
+      g.beginPath(); g.arc(0, -L * 0.66, w * 0.22, 0, 6.2832); g.fill();
+    } else if (kind === 'spear'){
+      g.fillStyle = mg;
+      roundRect(g, -w * 0.14, -L * 0.74, w * 0.28, L * 0.88, w * 0.14); g.fill();
+      var ty = -L * 0.74;
+      var tg = g.createLinearGradient(-w, ty, w, ty - L * 0.2);
+      tg.addColorStop(0, P.deep); tg.addColorStop(0.5, P.light); tg.addColorStop(1, P.main);
+      g.fillStyle = tg;
+      g.beginPath();
+      g.moveTo(0, ty - L * 0.25);
+      g.quadraticCurveTo(w * 0.92, ty - L * 0.08, 0, ty + L * 0.03);
+      g.quadraticCurveTo(-w * 0.92, ty - L * 0.08, 0, ty - L * 0.25);
+      g.closePath(); g.fill();
+      g.strokeStyle = upgRgba('#ffffff', 0.55); g.lineWidth = Math.max(0.35, H * 0.0045);
+      g.beginPath(); g.moveTo(0, ty - L * 0.22); g.lineTo(0, ty + L * 0.005); g.stroke();
+      g.fillStyle = mg;
+      g.beginPath(); g.arc(0, ty, w * 0.40, 0, 6.2832); g.fill();
+      g.fillStyle = P.light;
+      g.beginPath(); g.arc(0, ty, w * 0.18, 0, 6.2832); g.fill();
+    } else {
+      // 검 — 길게 뻗은 칼날(끝이 뾰족) · 가드 · 손잡이 · 보석
+      var by = -L * 0.14;
+      var bg2 = g.createLinearGradient(-w * 0.5, 0, w * 0.5, 0);
+      bg2.addColorStop(0, P.light);
+      bg2.addColorStop(0.35, P.main);
+      bg2.addColorStop(0.72, P.deep);
+      bg2.addColorStop(1, P.main);
+      g.fillStyle = bg2;
+      g.beginPath();
+      g.moveTo(0, -L * 1.00);
+      g.lineTo(w * 0.52, -L * 0.72);
+      g.lineTo(w * 0.46, by);
+      g.lineTo(-w * 0.46, by);
+      g.lineTo(-w * 0.52, -L * 0.72);
+      g.closePath(); g.fill();
+      // 날 밝은 결 — 왼쪽 가장자리와 가운데 홈
+      g.strokeStyle = upgRgba('#ffffff', 0.80); g.lineWidth = Math.max(0.40, w * 0.10);
+      g.beginPath(); g.moveTo(-w * 0.30, -L * 0.68); g.lineTo(-w * 0.26, by + L * 0.03); g.stroke();
+      g.strokeStyle = upgRgba('#ffffff', 0.50); g.lineWidth = Math.max(0.30, w * 0.07);
+      g.beginPath(); g.moveTo(0, -L * 0.90); g.lineTo(0, by + L * 0.03); g.stroke();
+      // 가드 — 좌우로 활처럼 휘어 오르는 금속 날
+      g.fillStyle = mg;
+      g.beginPath();
+      g.moveTo(-w * 1.65, by - L * 0.035);
+      g.quadraticCurveTo(-w * 0.7, by - L * 0.012, 0, by - L * 0.020);
+      g.quadraticCurveTo(w * 0.7, by - L * 0.012, w * 1.65, by - L * 0.035);
+      g.quadraticCurveTo(w * 0.9, by + L * 0.030, 0, by + L * 0.022);
+      g.quadraticCurveTo(-w * 0.9, by + L * 0.030, -w * 1.65, by - L * 0.035);
+      g.closePath(); g.fill();
+      g.strokeStyle = upgRgba('#ffffff', 0.55); g.lineWidth = Math.max(0.30, w * 0.07);
+      g.beginPath(); g.moveTo(-w * 1.45, by - L * 0.028); g.quadraticCurveTo(-w * 0.6, by - L * 0.008, 0, by - L * 0.014); g.stroke();
+      // 손잡이 + 물고기 꼬리 장식 + 보석
+      g.fillStyle = mg;
+      roundRect(g, -w * 0.22, by, w * 0.44, L * 0.15, w * 0.16); g.fill();
+      g.strokeStyle = upgRgba(P.deep, 0.75); g.lineWidth = Math.max(0.25, w * 0.06);
+      for (var hw = 1; hw <= 3; hw++){
+        var hy = by + L * 0.15 * hw / 4;
+        g.beginPath(); g.moveTo(-w * 0.20, hy); g.lineTo(w * 0.20, hy + w * 0.10); g.stroke();
+      }
+      var pom = g.createRadialGradient(-w * 0.08, by + L * 0.165, 0.3, 0, by + L * 0.17, w * 0.42);
+      pom.addColorStop(0, '#ffffff'); pom.addColorStop(0.5, P.light); pom.addColorStop(1, P.main);
+      g.fillStyle = pom;
+      g.beginPath(); g.arc(0, by + L * 0.17, w * 0.42, 0, 6.2832); g.fill();
+      var gemg = g.createRadialGradient(-w * 0.08, by - L * 0.006, 0.4, 0, by, w * 0.34);
+      gemg.addColorStop(0, '#ffffff'); gemg.addColorStop(0.5, P.light); gemg.addColorStop(1, P.deep);
+      g.fillStyle = gemg;
+      g.beginPath(); g.moveTo(0, by - L * 0.026); g.lineTo(w * 0.34, by); g.lineTo(0, by + L * 0.026); g.lineTo(-w * 0.34, by); g.closePath(); g.fill();
+    }
+    // Lv.5+ — 무기 끝의 반짝임
+    if (lv >= 5){
+      var tw = 0.55 + 0.45 * Math.sin(t * 4.6);
+      var tyy = kind === 'staff' ? -L * 0.88 : (kind === 'spear' ? -L * 0.94 : -L * 0.93);
+      upgStar(g, (kind === 'staff' ? 1 : 0) * w * 0.9, tyy, H * (0.022 + 0.010 * tw), '#ffffff', 0.55 + 0.35 * tw);
+    }
+    g.restore();
+  }
+
+  // 머리 위 금속 장식 — Lv.4 서클릿 · Lv.5+ 왕관
+  function univHeadpiece(g, lv, H, cw, P, GA, t){
+    var metal = g.createLinearGradient(0, -H * 0.085, 0, H * 0.015);
+    metal.addColorStop(0, P.light);
+    metal.addColorStop(0.42, P.main);
+    metal.addColorStop(1, P.deep);
+    g.save();
+    g.globalAlpha = Math.min(1, GA);
+    if (lv >= 5){
+      var bandY = -H * 0.030, bandH = H * 0.030;
+      g.fillStyle = metal;
+      roundRect(g, -cw * 0.50, bandY, cw, bandH, H * 0.011); g.fill();
+      g.strokeStyle = upgRgba('#ffffff', 0.52); g.lineWidth = Math.max(0.35, H * 0.0045);
+      g.beginPath(); g.moveTo(-cw * 0.42, bandY + bandH * 0.26); g.lineTo(cw * 0.42, bandY + bandH * 0.26); g.stroke();
+      var xs = [-0.44, -0.23, 0, 0.23, 0.44], hs = [0.52, 0.78, 1.0, 0.78, 0.52];
+      var ch = H * 0.070;
+      for (var ci = 0; ci < 5; ci++){
+        var px = cw * xs[ci], ph = ch * hs[ci], bw = cw * 0.085;
+        g.fillStyle = metal;
+        g.beginPath();
+        g.moveTo(px - bw, bandY + 1);
+        g.lineTo(px, bandY - ph);
+        g.lineTo(px + bw, bandY + 1);
+        g.closePath(); g.fill();
+        var pg = g.createRadialGradient(px - H * 0.004, bandY - ph - H * 0.004, 0.3, px, bandY - ph, H * 0.012);
+        pg.addColorStop(0, '#ffffff'); pg.addColorStop(1, P.light);
+        g.fillStyle = pg;
+        g.beginPath(); g.arc(px, bandY - ph, H * 0.0115, 0, 6.2832); g.fill();
+      }
+      var gx = 0, gy = bandY + bandH * 0.5;
+      var dg = g.createRadialGradient(gx - H * 0.005, gy - H * 0.005, 0.4, gx, gy, H * 0.020);
+      dg.addColorStop(0, '#ffffff'); dg.addColorStop(0.5, P.light); dg.addColorStop(1, P.main);
+      g.fillStyle = dg;
+      g.beginPath();
+      g.moveTo(gx, gy - H * 0.017); g.lineTo(gx + H * 0.013, gy); g.lineTo(gx, gy + H * 0.017); g.lineTo(gx - H * 0.013, gy);
+      g.closePath(); g.fill();
+      g.strokeStyle = upgRgba('#ffffff', 0.70); g.lineWidth = Math.max(0.3, H * 0.004); g.stroke();
+    } else {
+      var cy = -H * 0.012;
+      g.strokeStyle = metal; g.lineWidth = Math.max(0.8, H * 0.017); g.lineCap = 'round';
+      g.beginPath(); g.ellipse(0, cy, cw * 0.46, H * 0.030, 0, Math.PI * 0.06, Math.PI * 0.94); g.stroke();
+      g.strokeStyle = upgRgba('#ffffff', 0.48); g.lineWidth = Math.max(0.3, H * 0.004);
+      g.beginPath(); g.ellipse(0, cy - H * 0.006, cw * 0.42, H * 0.024, 0, Math.PI * 0.1, Math.PI * 0.9); g.stroke();
+      var dg2 = g.createLinearGradient(0, cy - H * 0.03, 0, cy + H * 0.02);
+      dg2.addColorStop(0, '#ffffff'); dg2.addColorStop(0.5, P.light); dg2.addColorStop(1, P.main);
+      g.fillStyle = dg2;
+      g.beginPath();
+      g.moveTo(0, cy - H * 0.040); g.lineTo(H * 0.013, cy - H * 0.012); g.lineTo(0, cy + H * 0.014); g.lineTo(-H * 0.013, cy - H * 0.012);
+      g.closePath(); g.fill();
+      g.strokeStyle = upgRgba(P.deep, 0.55); g.lineWidth = Math.max(0.25, H * 0.004); g.stroke();
+    }
+    g.restore();
+  }
+
+  // 몸 앞 — Lv.3+ 무기 → Lv.4+ 서클릿·빛 입자 → Lv.5+ 왕관
+  function drawUnivFront(g, C, tier){
+    if (UNIV_SKIP || !C || !(tier >= 2)) return;
+    var lv = Math.max(1, Math.floor(tier));
+    var B = univBase(C), H = B.H, top = B.top, P = univPal(C), fit = UNIV_FIT, t = univClock();
+    var GA = g.globalAlpha || 1;
+    var hash = univHash((C && C.id) || 'x');
+    g.save();
+    // 4) Lv.3+ — 빛나는 무기 (검·스태프·긴창 중 캐릭터마다 하나)
+    if (lv >= 3){
+      var kind = ['sword', 'staff', 'spear'][hash % 3];
+      var wx = H * 0.45 * fit;
+      var wy = -H * 0.20 + Math.sin(t * 1.6 + (hash % 7)) * H * 0.012;
+      g.save();
+      g.translate(wx, wy);
+      g.rotate(-0.20 + Math.sin(t * 1.1 + (hash % 5)) * 0.03);
+      univWeapon(g, kind, H * (lv >= 5 ? 1.06 : 1), P, t, lv, GA);
+      g.restore();
+    }
+    // 5) Lv.4+ — 금속 서클릿(Lv.4) · 왕관(Lv.5+)
+    if (lv >= 4){
+      g.save();
+      g.translate(0, top + H * 0.018);
+      var cw = H * (lv >= 5 ? 0.38 : 0.33) * Math.max(0.78, Math.min(1, fit + 0.06));
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var hg = g.createLinearGradient(-cw, 0, cw, 0);
+      hg.addColorStop(0, upgRgba(P.main, 0));
+      hg.addColorStop(0.5, upgRgba(P.light, Math.min(1, GA * (0.42 + 0.14 * Math.sin(t * 2.1)))));
+      hg.addColorStop(1, upgRgba(P.main, 0));
+      g.strokeStyle = hg; g.lineWidth = Math.max(0.7, H * 0.012);
+      g.beginPath(); g.ellipse(0, -H * 0.06, cw * 0.9, H * 0.022, 0, 0, 6.2832); g.stroke();
+      g.restore();
+      univHeadpiece(g, lv, H, cw, P, GA, t);
+      g.restore();
+    }
+    // 6) Lv.4+ — 떠오르는 빛 입자
+    if (lv >= 4){
+      var n = lv >= 5 ? 10 : 6;
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (var pi = 0; pi < n; pi++){
+        var ph = pi * 1.7 + (hash % 13);
+        var life = ((t * 0.22 + pi * 0.137) % 1);
+        var px = Math.sin(t * 0.7 + ph) * H * 0.36 * fit + Math.sin(life * 6.283 + ph) * H * 0.03;
+        var py = -H * 0.06 - life * H * (lv >= 5 ? 1.0 : 0.84);
+        var tw = 0.55 + 0.45 * Math.sin(t * 4.2 + pi * 2.1);
+        var pa = Math.sin(Math.PI * life) * (0.45 + 0.35 * tw) * GA;
+        if (pa <= 0.02) continue;
+        var sz = H * (0.011 + 0.006 * ((pi * 7) % 5) / 5) * (0.8 + 0.5 * tw);
+        upgStar(g, px, py, sz, (pi % 3 === 0) ? '#ffffff' : P.light, pa);
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
+  /* ---------------- 모든 캐릭터 그리기 경로에 장식 겹치기 ---------------- */
+  var _paintPetPlain = paintPet;
+  paintPet = function(g, C, wig, eh, tier){
+    if (!C || UNIV_SKIP) return _paintPetPlain(g, C, wig, eh, tier);
+    var lo = (tier == null) ? upgTier(upgLevelNow(), C) : tier;
+    if (typeof lo !== 'number' || lo < 2) return _paintPetPlain(g, C, wig, eh, tier);
+    drawUnivBack(g, C, lo);
+    _paintPetPlain(g, C, wig, eh, tier);
+    drawUnivFront(g, C, lo);
+  };
+
+  /* ---------------- 메인·시트·HUD 진화 안내 글자 ---------------- */
+  function univUpdBits(){
+    var lv = 1, C = null;
+    try { lv = Math.max(1, Math.min(MAX_LV, upgLevelNow() || 1)); } catch (e){ lv = 1; }
+    try { C = charDef(); } catch (e){ C = null; }
+    var stn = univStageName(lv), lab = univStageLabel(lv);
+    var a = document.getElementById('over-lv-stage'); if (a) a.textContent = stn;
+    var b = document.getElementById('clear-lv-stage'); if (b) b.textContent = stn;
+    var line = document.getElementById('char-bar-evo');
+    if (line){
+      var nx = univNextEvo(lv);
+      line.textContent = nx.done ? ('✨ ' + lab + ' · ' + nx.text) : ('✨ ' + lab + ' · 다음 진화: ' + nx.text);
+      line.classList.toggle('done', !!nx.done);
+    }
+    var chipSt = document.getElementById('lv-stage');
+    if (chipSt) chipSt.textContent = stn;
+    var badge = document.getElementById('lobby-lv-badge');
+    if (badge && C) badge.setAttribute('aria-label', C.name + ' ' + lab + ' 진화 도감 보기');
+  }
+  var _origUpdateEvoBadges = updateEvoBadges;
+  updateEvoBadges = function(){
+    try { _origUpdateEvoBadges.apply(null, arguments); } catch (e){}
+    try { univUpdBits(); } catch (e){}
+  };
+  try { setTimeout(function(){ try { univUpdBits(); } catch (e){} }, 0); } catch (e){}
+
+  /* ---------------- 검사용 도우미 (window.__tower.test) ---------------- */
+  try {
+    if (window.__tower && window.__tower.test){
+      window.__tower.test.univInfo = function(){
+        var C = charDef(), lv = upgLevelNow();
+        var nx = univNextEvo(lv);
+        return { id: C.id, name: C.name, lv: lv, stage: univStageIdx(lv) + 1, stageName: univStageName(lv), stageLabel: univStageLabel(lv),
+                 evoName: evoName(C, lv), fullName: univFullName(C, lv), next: nx, pal: univPal(C), maxLv: MAX_LV,
+                 hasAura: lv >= 2, hasWeapon: lv >= 3, hasHeadpiece: lv >= 4, hasWings: lv >= 5, secret: !!C.secret, sec40: !!C.sec40,
+                 lobbyStage: ((document.getElementById('lobby-lv-stage') || {}).textContent) || '',
+                 lobbyLine: ((document.getElementById('char-bar-evo') || {}).textContent) || '',
+                 chipStage: ((document.getElementById('lv-stage') || {}).textContent) || '' };
+      };
+      window.__tower.test.univShot = function(id, level, size, pad){
+        var C = charById(id || charDef().id) || charDef();
+        return evoShotAt(C, level == null ? upgLevelNow() : level, size || 160, pad || 0);
+      };
+      window.__tower.test.univNext = function(level){
+        var C = charDef();
+        var nx = univNextEvo(level == null ? upgLevelNow() : level);
+        return { done: nx.done, text: nx.text, line: univNextLine(level == null ? upgLevelNow() : level) };
+      };
+      window.__tower.test.univCanvas = function(id, level, size){
+        var C = charById(id || charDef().id) || charDef();
+        var c = document.createElement('canvas');
+        paintEvoCell(c, C, level == null ? upgLevelNow() : level, size || 180, true);
+        return c.toDataURL('image/png');
+      };
+      window.__tower.test.univShotAt = function(id, level, size){
+        var C = charById(id || charDef().id) || charDef();
+        return { name: evoName(C, level == null ? upgLevelNow() : level), full: univFullName(C, level == null ? upgLevelNow() : level),
+                 stage: univStageLabel(level == null ? upgLevelNow() : level) };
+      };
+    }
+  } catch (e){}
+
 /* ===== 5단계 방탈출 본게임 모듈 (메인 스크립트와 같은 스코프) ===== */
 /* ============================================================================
    톡톡타워 · 5단계 방탈출 + 공성전 (본게임 v91 모듈)
@@ -29226,6 +29766,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (lvChip && lvChip.firstChild && lvChip.firstChild.nodeType === 3) lvChip.firstChild.nodeValue = '⭐ ';
     if (lvWord) lvWord.textContent = 'Lv.';
     if (lvNum) lvNum.textContent = String(escLvNow());
+    var _lvSt = el('lv-stage'); if (_lvSt) _lvSt.textContent = univStageName(escLvNow());   // v94
     if (!chip) return;
     if (st.mode !== 'tower'){ chip.hidden = true; return; }
     chip.hidden = false;
@@ -29345,9 +29886,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var lvl = el('esc-clear-lv');
     if (lvl){
       if (opts.lvUp && opts.lvUp.to > opts.lvUp.from && opts.lvUp.to >= 2){
-        lvl.hidden = false; lvl.textContent = '⭐ 캐릭터 레벨 업! Lv.' + opts.lvUp.from + ' → Lv.' + opts.lvUp.to;
+        lvl.hidden = false; lvl.textContent = '⭐ 캐릭터 레벨 업! Lv.' + opts.lvUp.from + ' → Lv.' + opts.lvUp.to + ' · ' + univStageLabel(opts.lvUp.to);   // v94
       } else if (opts.lvUp && opts.lvUp.to === opts.lvUp.from){
-        lvl.hidden = false; lvl.textContent = '⭐ 캐릭터 최고 레벨 유지 — Lv.' + opts.lvUp.to;
+        lvl.hidden = false; lvl.textContent = '⭐ 캐릭터 최고 레벨 유지 — Lv.' + opts.lvUp.to + ' ' + univStageName(opts.lvUp.to);   // v94
       } else { lvl.hidden = true; lvl.textContent = ''; }
     }
     if (sb){
@@ -29382,7 +29923,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var cx = (typeof sx === 'function') ? sx(pet.u) : (S.W * 0.5);
     var topY = (typeof blockTopY === 'function') ? blockTopY(pet.k) : (S.H * 0.5);
     try {
-      addText(cx, topY - S.BH * 5.4, to > prev ? ('🎉 레벨 업! Lv.' + to) : ('⭐ 최고 레벨! Lv.' + to), '#d2762f');
+      addText(cx, topY - S.BH * 5.4, to > prev ? ('🎉 레벨 업! Lv.' + to + ' ' + univStageName(to)) : ('⭐ 최고 레벨! Lv.' + to + ' ' + univStageName(to)), '#d2762f');   // v94
       if (to > prev){ var U = upgInfo(to); addText(cx, topY - S.BH * 7.0, '✨ ' + U.name, shadeColor(U.color, 0.82)); }
     } catch (e) {}
     S.flash = Math.max(S.flash || 0, 0.7);
@@ -29680,20 +30221,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function charSprite(C, px){
       try {
         var c = document.createElement('canvas');
-        var k = 2;
-        c.width = Math.round(px * k); c.height = Math.round(px * k);
+        var k = 2, pad = 1.42;                     // v94 — 머리 위 왕관·빛날개까지 캔버스에 들어오게 여유
+        c.width = Math.round(px * k * pad); c.height = Math.round(px * k * pad);
         var cx2 = c.getContext('2d');
         cx2.setTransform(k, 0, 0, k, 0, 0);
         var unitH = (C && C.secret) ? Math.max(250, 250 * (C.sprScale || 1)) : 142;   // 비밀 캐릭터(키 238)도 캔버스 안에 온전히 들어오게
         var s = px / Math.max(hatTopUnit(C), unitH);
-        cx2.translate(px / 2, px - 3);
+        cx2.translate(px * pad / 2, px * pad - 3);
         cx2.scale(s, s);
         var prev = liveMode;
         liveMode = 'card';
         try { paintPet(cx2, C, 0, 1, upgTier((C.id === charDef().id) ? upgLevelNow() : charLevelOf(C), C)); }
         finally { liveMode = prev; }
         if (!C.secret) drawHat(cx2, 0, C);
-        return finishSprite(c, px);
+        var outSpr = finishSprite(c, px);
+        if (outSpr) outSpr._pad = pad;
+        return outSpr;
       } catch (e){ return null; }
     }
     function pickAllies(){
@@ -31534,7 +32077,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         g.beginPath(); g.ellipse(0, -h * 0.5, h * 0.48, h * 0.62, 0, 0, 6.283); g.stroke();
         g.restore();
       }
-      if (spr) g.drawImage(spr, -h / 2, -h, h, h);
+      if (spr){ var pd1 = spr._pad || 1; g.drawImage(spr, -h * pd1 / 2, -h * pd1, h * pd1, h * pd1); }   // v94 — 여유 캔버스(왕관·날개)
       g.restore();
       // 공격 베기 궤적 + 주인공 검
       if (e.atkAnim > 0 && strike > 0){
@@ -31591,7 +32134,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.globalAlpha = 0.58;
       g.translate(a.x, groundY + 2);
       g.rotate(Math.PI * 0.46);
-      g.drawImage(a.spr, -34, -68, 68, 68);
+      var pd2 = a.spr._pad || 1; g.drawImage(a.spr, -34 * pd2, -68 * pd2, 68 * pd2, 68 * pd2);
       g.restore();
       g.save(); g.font = '800 11px Pretendard, system-ui, sans-serif'; g.textAlign = 'center';
       g.fillStyle = '#cfb8be'; g.fillText('💤 ' + Math.ceil(a.reviveT) + '초', a.x, a.y - 8); g.restore();
@@ -31603,7 +32146,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.globalAlpha = 0.55 * (1 - Math.max(0, rq - 0.86) / 0.14 * 0.65);
       g.translate(player.x, groundY + 2);
       g.rotate(Math.PI * 0.46);
-      g.drawImage(heroSpr, -45, -90, 90, 90);
+      var pd3 = heroSpr._pad || 1; g.drawImage(heroSpr, -45 * pd3, -90 * pd3, 90 * pd3, 90 * pd3);
       g.restore();
     }
 
@@ -31796,7 +32339,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var wlv = $('war-lv');
       if (wl) wl.textContent = '웨이브 ' + Math.max(1, Math.min(6, wave)) + '/6';
       if (kl) kl.textContent = String(Math.min(30, kills));
-      if (wlv) wlv.textContent = '⭐ Lv.' + heroLv();
+      if (wlv) wlv.textContent = '⭐ Lv.' + heroLv() + ' ' + univStageName(heroLv());   // v94
       if (lv) lv.textContent = '❤'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - Math.max(0, lives)));
       var hp = player ? Math.max(0, Math.round(player.hp)) : 100, hpm = player ? player.hpMax : 100;
       if (hf) hf.style.width = Math.round(hp / hpm * 100) + '%';

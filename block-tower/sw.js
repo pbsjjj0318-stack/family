@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v93';   // 2026-12-21 v93 — 리얼 전투 사운드·100층 보스 승리 캐릭터 레벨업
+var CACHE = 'block-tower-v94';   // 2026-12-21 v94 — 전 캐릭터(125명) 진화 단계·칭호·외형(오라·무기·서클릿·왕관·빛날개)
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

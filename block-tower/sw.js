@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v91';   // 2026-12-21 v91 — 5단계 방탈출·RPG 공성전·비밀 캐릭터 40종 병합
+var CACHE = 'block-tower-v92';   // 2026-12-21 v92 — 보스 승리 후 중앙 복귀·단계 전환 진행 오류 수정
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

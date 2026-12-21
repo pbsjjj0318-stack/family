@@ -7626,7 +7626,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     uxHintHide();
     duelDomOff();
     CINE.end();
-    if (window.ESC0 && ESC0.afterDuelEnd && ESC0.afterDuelEnd(lv)) return;   // 5단계 방탈출 v91
+    if (window.ESC0 && ESC0.afterDuelEnd && ESC0.afterDuelEnd(lv, A)) return;   // 5단계 방탈출 v91 · v92 무대(A)를 넘긴다
     if (lv >= FINE_LEVELS){ clearRun(); return; }
     if (A){
       pet.uTarget = A.cx;
@@ -10411,6 +10411,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           S.runRevives = (S.runRevives || 0) + 1;   // v57 — 코인으로 이어하기도 부활로 센다
           p.m.x = below.x + below.w / 2 - p.m.w / 2;
           landBlock(p.m);
+          coinRejoin = false;   // v92 — 이어하기 성공 뒤 표식을 지운다(다음 실수는 다시 물어보게)
         } else {
           coinHitRescue(p.m);
         }
@@ -13272,6 +13273,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (overLvNote){
         var nextLv = loadStartLevel();
         overLvNote.textContent = '다음 판은 ' + (nextLv > 1 ? (nextLv + '단계(' + lvFloorLabel(nextLv) + ')') : '1단계(0층)') + '부터 시작해요';
+        if (window.ESC && window.ESC.state){   // v92 — 방탈출은 단계(st) 안에서 1층부터 다시 시작한다
+          overLvNote.textContent = '다음 판은 ' + (window.ESC.state.stage || 1) + '단계(0층)부터 시작해요';
+        }
       }
       if (overLvFirst) overLvFirst.hidden = !(loadStartLevel() > 1);
       if (S.overDuel){
@@ -28976,7 +28980,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         refreshUI();
       }
     },
-    afterDuelEnd: function(lv){
+    afterDuelEnd: function(lv, A){
       document.body.classList.remove('esc-s2-boss');
       if (pendingClear){
         var st = pendingClear; pendingClear = 0;
@@ -28984,7 +28988,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         return true;
       }
       // 목표 전 보스 격파 — 다음 계층으로 이어 오른다
-      var A = (S.boss && S.boss.arena) || null;
+      // v92 — duelEnd 가 S.boss 를 비운 *뒤에* 이 함수를 부르므로 무대(A)는 인자로 받는다.
+      //       예전에는 S.boss.arena 를 읽었는데 늘 null 이라 캐릭터가 결투하던 왼쪽(0.155)에 남아
+      //       다음 계단이 바로 몸을 들이받았다(무료 부활 소진 · 코인 질문 · 게임오버).
+      if (!A && S.blocks && S.blocks[S.level]) A = { cx: S.blocks[S.level].x + S.blocks[S.level].w / 2 };
       S.boss = null;
       if (A){ pet.uTarget = A.cx; S.camXTarget = A.cx - 0.5; }
       S.camTarget = S.level;
@@ -29035,6 +29042,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       else nx.textContent = '🎖️ 5단계 공성전 다시 도전 ▶';
     }
     document.body.classList.remove('esc-s2-boss');
+    if (S.blocks && S.blocks[S.level]){ var _cb = S.blocks[S.level]; pet.uTarget = _cb.x + _cb.w / 2; S.camXTarget = pet.uTarget - 0.5; }   // v92 — 클리어 창 뒤에서도 캐릭터를 계단 한가운데로
     hideAllPanels();
     S.state = 'ready'; S.paused = false;
     try { if (typeof bgmHush === 'function') bgmHush(); } catch (e) {}
@@ -29043,6 +29051,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function goHome(){
     WAR.close(true);
+    pendingClear = 0;
     hideAllPanels();
     try { if (S.paused){ S.paused = false; } } catch (e) {}
     var ps = el('panel-start'); if (ps) ps.hidden = false;
@@ -29055,12 +29064,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function playTower(stage, floor){
     WAR.close(true);
+    pendingClear = 0;
     ESC.stage = stage; saveState();
     hideAllPanels();
     if (stage > 3){ startWar(stage); return; }
     try {
       reset(null, Math.max(0, floor | 0));
       S.state = 'playing'; S.paused = false; S.time = 0;
+      S.freeRevives = 3;             // v92 — 다음 단계·리셋 진입도 startGame 처럼 한 판 무료 부활 3번을 새로 준다
       petHome();
       S.cam = S.level; S.camTarget = S.level;
       S.camX = pet.u - 0.5; S.camXTarget = S.camX;
@@ -29074,6 +29085,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function resetRun(startNow){
     WAR.close(true);
+    pendingClear = 0;
     ESC.keys = { 1: false, 2: false, 3: false, 4: false, 5: false };
     ESC.best = { 1: 0, 2: 0, 3: 0 };
     ESC.warBest = { 4: 0, 5: 0 };
@@ -29088,6 +29100,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function startWar(stage){
     if (stage < 4) return;
+    pendingClear = 0;
     if (!myName() && !(S && S.guest)){
       // 별명이 없으면 whoWarn 흐름과 같게 — 손님으로도 출전 가능하게 안내만 하고 진행
     }
@@ -29100,6 +29113,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 메인 스크립트 함수 덮어쓰기(테스트판 저장소·표기) ---------------- */
   function installPatches(){
     loadStartLevel = function(){ return 1; };
+    // v92 — 새 판(reset)이 시작되면 미뤄 둔 '단계 클리어' 표시를 지운다.
+    //       승리 연출(2.45초) 도중 화면이 꺼져 일시정지 → 처음으로 를 누르면 예전 pendingClear 가 남아,
+    //       다음 보스(목표 층이 아닌)를 이겼을 때 엉뚱한 단계 클리어 창이 뜰 수 있었다.
+    var _origReset = reset;
+    reset = function(scene, fromFloor){ pendingClear = 0; return _origReset.apply(null, arguments); };
     // 2단계 — 50·100·150층 신규 강력 보스(심연의 수호룡 · 혹한의 심판자 · 태초의 별빛 패왕)
     var _origDuelForLevel = duelForLevel;
     duelForLevel = function(lv){

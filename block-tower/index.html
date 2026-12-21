@@ -2722,6 +2722,7 @@
   #lv-pick-rail, #start-unlock, #btn-first-top, #btn-levels, #over-lvpick, #seq-season, #clear-lv-first,
   #season-start, #season-over{display:none !important}
   .esc-stage-chip{background:rgba(255,247,220,.9);box-shadow:inset 0 0 0 1.3px rgba(220,160,50,.45);color:#7a5410}
+  #lv-chip .lv-word{display:inline}   /* v93 — HUD 레벨 칩에 'Lv.' 를 보여 준다 */
   @media (prefers-color-scheme: dark){ .esc-stage-chip{background:rgba(70,52,20,.8);color:#ffe08a} }
 
   /* ===== 단계 클리어 · 리셋 확인 창 ===== */
@@ -2741,6 +2742,10 @@
   @media (prefers-color-scheme: dark){ .esc-card .esc-keyline{background:#4a3814;color:#ffe08a} }
   .esc-card .esc-keys{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:4px 0 10px}
   .esc-card .esc-key{min-height:56px}
+  .esc-card .esc-lvline{margin:0 0 9px;padding:5px 10px;border-radius:999px;display:inline-block;font-size:13.5px;font-weight:800;
+    color:#9a5200;background:#fff0cf;box-shadow:inset 0 0 0 1.3px rgba(220,160,50,.5)}
+  .esc-card .esc-lvline[hidden]{display:none}
+  @media (prefers-color-scheme: dark){ .esc-card .esc-lvline{color:#ffe08a;background:#4a3814} }
   .esc-card .esc-rec{font-size:12.5px;font-weight:800;color:#8a5a9a}
   .esc-card .esc-btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
   .esc-card .esc-btns .btn{width:100%;min-height:46px;font-size:16px;padding:8px 10px;line-height:1.2}
@@ -2760,6 +2765,8 @@
   #war-top .wt-row2{display:flex;align-items:center;gap:8px}
   #war-top .wt-kills{padding:3px 9px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(20,10,40,.66);white-space:nowrap}
   #war-top .wt-kills b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;color:#ffd166}
+  #war-top .wt-lv{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;color:#ffe08a;
+    background:rgba(70,30,120,.72);box-shadow:inset 0 0 0 1.1px rgba(255,210,120,.5)}
   #war-top .wt-hpbar{position:relative;flex:1;height:20px;border-radius:999px;background:rgba(10,6,20,.72);overflow:hidden;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.22)}
   #war-top .wt-hpbar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff5d73,#ff9f5d);transition:width .12s linear}
   #war-top .wt-hpbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff}
@@ -3495,6 +3502,7 @@
       <div class="esc-big" id="esc-clear-ico">🗝️</div>
       <h2 id="esc-clear-title">2단계 클리어!</h2>
       <span class="esc-keyline" id="esc-clear-keyline">일반키 획득!</span>
+      <p class="esc-lvline" id="esc-clear-lv" hidden>⭐ 캐릭터 레벨 업! Lv.1 → Lv.2</p>
       <p id="esc-clear-sub">3단계 해금 — 200층에 도전해요</p>
       <div class="esc-keys" id="esc-clear-keys"></div>
       <p class="esc-rec" id="esc-clear-rec">완주 기록 · 마스터키 ×0 · 리셋 ×0</p>
@@ -3529,6 +3537,7 @@
       </div>
       <div class="wt-row2">
         <span class="wt-kills">처치 <b id="war-kills">0</b>/30</span>
+        <span class="wt-lv" id="war-lv">⭐ Lv.1</span>
         <div class="wt-hpbar"><i id="war-hp-fill"></i><b id="war-hp-txt">100/100</b></div>
       </div>
       <div class="wt-row3">
@@ -4337,8 +4346,263 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       osc.start(t0); osc.stop(t0 + dur + 0.02);
     } catch(e){}
   }
+  /* ---------------- v93 리얼 전투 사운드 엔진 ----------------
+     무료·오프라인 Web Audio 다층 합성. 파일 없이 기기에서 바로 만든다.
+       · 필터 노이즈(바람·타격 파편) + 서브베이스 어택 + 웨이브셰이퍼 디스토션 + 짧은 리버브(임펄스 응답)
+       · sfxOn()(전체 소리 · 효과음 설정)을 그대로 따르고, 첫 터치·클릭에서 AudioContext 를 깨운다. */
+  var BSFX = { n: 0, kinds: {}, last: '', errors: 0 };
+  var _bsRig = null, _bsNoise = null, _bsCurve = null;
+  function bsRig(a){
+    if (_bsRig) return _bsRig;
+    try {
+      var master = a.createGain(); master.gain.value = 0.85;
+      var comp = a.createDynamicsCompressor();
+      try { comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.14; } catch(e){}
+      master.connect(comp); comp.connect(a.destination);
+      // 방·동굴 잔향 — 감쇄하는 노이즈를 임펄스 응답(0.7초)으로 한 번만 만든다
+      var rev = null;
+      try {
+        var len = Math.floor(a.sampleRate * 0.7), buf = a.createBuffer(2, len, a.sampleRate);
+        for (var ch = 0; ch < 2; ch++){
+          var d = buf.getChannelData(ch);
+          for (var i = 0; i < len; i++){
+            var kk = i / len;
+            d[i] = (Math.random() * 2 - 1) * Math.pow(1 - kk, 2.8) * (i < 60 ? i / 60 : 1) * (ch ? 0.92 : 1);
+          }
+        }
+        rev = a.createConvolver(); rev.buffer = buf;
+        var rvG = a.createGain(); rvG.gain.value = 0.55;
+        rev.connect(rvG); rvG.connect(master);
+      } catch(e){ rev = null; }
+      _bsRig = { master: master, comp: comp, rev: rev };
+    } catch(e){ BSFX.errors++; _bsRig = null; }
+    return _bsRig;
+  }
+  function bsNoiseBuf(a){
+    if (_bsNoise) return _bsNoise;
+    var n = Math.floor(a.sampleRate * 1.5), buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+    for (var i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    _bsNoise = buf;
+    return buf;
+  }
+  function bsCurve(a){
+    if (_bsCurve) return _bsCurve;
+    var n = 512, c = new Float32Array(n), k = 22;
+    for (var i = 0; i < n; i++){ var x = (i * 2) / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+    _bsCurve = c;
+    return c;
+  }
+  function bsDest(a, wet){
+    var R = bsRig(a); if (!R) return null;
+    var dry = a.createGain(); dry.gain.value = 1; dry.connect(R.master);
+    if (wet > 0 && R.rev){ var s = a.createGain(); s.gain.value = wet; dry.connect(s); s.connect(R.rev); }
+    return dry;
+  }
+  function bsOsc(a, dest, o){
+    try {
+      var t0 = a.currentTime + (o.at || 0);
+      var osc = a.createOscillator(); osc.type = o.type || 'sine';
+      osc.frequency.setValueAtTime(Math.max(12, o.f0), t0);
+      if (o.f1 && o.f1 !== o.f0) osc.frequency.exponentialRampToValueAtTime(Math.max(12, o.f1), t0 + (o.dur || 0.15));
+      var g = a.createGain();
+      var vol = Math.max(0.0002, o.vol == null ? 0.2 : o.vol), atk = Math.max(0.002, o.atk == null ? 0.006 : o.atk), dur = o.dur || 0.15;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var node = osc;
+      if (o.drive){ var ws = a.createWaveShaper(); ws.curve = bsCurve(a); try { ws.oversample = '2x'; } catch(e){} node.connect(ws); node = ws; }
+      node.connect(g); g.connect(dest);
+      osc.start(t0); osc.stop(t0 + dur + 0.06);
+    } catch(e){ BSFX.errors++; }
+  }
+  function bsNoise(a, dest, o){
+    try {
+      var t0 = a.currentTime + (o.at || 0);
+      var src = a.createBufferSource(); src.buffer = bsNoiseBuf(a); src.loop = true;
+      var f = a.createBiquadFilter(); f.type = o.type || 'lowpass';
+      f.frequency.setValueAtTime(Math.max(24, o.f0 || 800), t0);
+      if (o.f1 && o.f1 !== o.f0) f.frequency.exponentialRampToValueAtTime(Math.max(24, o.f1), t0 + (o.dur || 0.12));
+      try { f.Q.setValueAtTime(o.q == null ? 0.8 : o.q, t0); } catch(e){}
+      var g = a.createGain();
+      var vol = Math.max(0.0002, o.vol == null ? 0.2 : o.vol), atk = Math.max(0.001, o.atk == null ? 0.003 : o.atk), dur = o.dur || 0.12;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      var node = src; node.connect(f); node = f;
+      if (o.drive){ var ws = a.createWaveShaper(); ws.curve = bsCurve(a); try { ws.oversample = '2x'; } catch(e){} node.connect(ws); node = ws; }
+      node.connect(g); g.connect(dest);
+      src.start(t0, Math.random() * 0.9); src.stop(t0 + dur + 0.06);
+    } catch(e){ BSFX.errors++; }
+  }
+  // 금속성 링 — 비정수 배음(1 · 2.76 · 5.40 · 8.93)으로 쇠붙이 소리를 만든다
+  function bsMetal(a, dest, at, base, vol, dur){
+    var R = [1, 2.76, 5.40, 8.93], V = [1, 0.56, 0.34, 0.2];
+    for (var i = 0; i < R.length; i++){
+      bsOsc(a, dest, { at: at + i * 0.004, f0: base * R[i], type: 'triangle', vol: vol * V[i], atk: 0.002, dur: dur * (1 - i * 0.14) });
+    }
+  }
+  function bsfxPlay(kind){
+    var a = audio(); if (!a) return true;
+    if (!bsRig(a)) return true;
+    try { if (a.state === 'suspended'){ var pr = a.resume(); if (pr && pr.catch) pr.catch(function(){}); } } catch(e){}
+    var D = null;
+    try {
+      if (kind === 'slash'){                         // 검·주먹 휘두르기 — 바람 가르는 스윙 + 옅은 쇳소리
+        D = bsDest(a, 0.16); if (!D) return true;
+        bsNoise(a, D, { type:'bandpass', f0:420, f1:2600, dur:0.16, q:1.3, vol:0.36, atk:0.03 });
+        bsNoise(a, D, { type:'highpass', f0:3200, f1:5200, dur:0.09, q:0.8, vol:0.10, atk:0.02, at:0.06 });
+        bsMetal(a, D, 0.05, 1650, 0.045, 0.18);
+        bsOsc(a, D, { f0:150, f1:70, dur:0.12, vol:0.12, atk:0.02, type:'sine' });
+      } else if (kind === 'hit'){                   // 일반 타격 — 서브베이스 어택 + 묵직한 펀치 노이즈 + 크런치
+        D = bsDest(a, 0.22); if (!D) return true;
+        bsOsc(a, D, { at:0.035, f0:170, f1:44, dur:0.17, vol:0.55, atk:0.004, drive:true });
+        bsNoise(a, D, { at:0.035, type:'lowpass', f0:1600, f1:180, dur:0.10, q:0.9, vol:0.5, atk:0.002, drive:true });
+        bsNoise(a, D, { at:0.04, type:'bandpass', f0:2400, f1:900, dur:0.07, q:1.1, vol:0.24 });
+        bsNoise(a, D, { at:0.10, type:'highpass', f0:900, f1:400, dur:0.07, vol:0.09, atk:0.01 });
+      } else if (kind === 'crit'){                  // 치명타 — 무거운 타격 + 쇳소리 + 메아리
+        D = bsDest(a, 0.4); if (!D) return true;
+        bsNoise(a, D, { type:'bandpass', f0:520, f1:3800, dur:0.14, q:1.3, vol:0.34, atk:0.02 });
+        bsOsc(a, D, { at:0.03, f0:210, f1:36, dur:0.24, vol:0.65, atk:0.003, drive:true });
+        bsNoise(a, D, { at:0.03, type:'lowpass', f0:2400, f1:160, dur:0.16, q:0.9, vol:0.58, atk:0.002, drive:true });
+        bsNoise(a, D, { at:0.04, type:'highpass', f0:3600, f1:1400, dur:0.09, vol:0.22 });
+        bsMetal(a, D, 0.05, 2250, 0.11, 0.32);
+      } else if (kind === 'counter'){               // 완벽 방어 반격 — 스윕 + 강타 + 금속 링
+        D = bsDest(a, 0.34); if (!D) return true;
+        bsNoise(a, D, { type:'bandpass', f0:520, f1:3200, dur:0.12, q:1.3, vol:0.3, atk:0.015 });
+        bsOsc(a, D, { at:0.05, f0:200, f1:40, dur:0.2, vol:0.6, atk:0.003, drive:true });
+        bsNoise(a, D, { at:0.05, type:'lowpass', f0:2200, f1:200, dur:0.13, q:0.9, vol:0.5, atk:0.002, drive:true });
+        bsMetal(a, D, 0.055, 1950, 0.12, 0.3);
+      } else if (kind === 'guard'){                 // 방어·막기 — 금속 방패가 부딪히는 소리
+        D = bsDest(a, 0.3); if (!D) return true;
+        bsOsc(a, D, { f0:120, f1:62, dur:0.12, vol:0.32, atk:0.003, drive:true });
+        bsNoise(a, D, { type:'bandpass', f0:2800, f1:1200, dur:0.07, q:1.4, vol:0.3 });
+        bsMetal(a, D, 0, 540, 0.11, 0.34);
+      } else if (kind === 'bossRoar'){              // 보스 등장 포효 — 낮은 울림 + 거친 포효 + 잔향
+        D = bsDest(a, 0.5); if (!D) return true;
+        bsOsc(a, D, { f0:74, f1:40, dur:0.85, vol:0.4, atk:0.09, type:'sawtooth', drive:true });
+        bsOsc(a, D, { f0:112, f1:58, dur:0.7, vol:0.2, atk:0.07, type:'sawtooth' });
+        bsNoise(a, D, { f0:760, f1:220, dur:0.8, q:0.9, vol:0.28, atk:0.1, drive:true });
+        bsOsc(a, D, { at:0.02, f0:58, f1:28, dur:1.0, vol:0.5, atk:0.05, type:'sine' });
+        bsNoise(a, D, { at:0.55, type:'highpass', f0:2200, f1:900, dur:0.5, vol:0.1, atk:0.05 });
+      } else if (kind === 'bossWarn'){              // 보스 공격 예고 — 두 번 울리는 경고 뿔
+        D = bsDest(a, 0.26); if (!D) return true;
+        for (var bw = 0; bw < 2; bw++){
+          bsOsc(a, D, { at: bw * 0.11, f0: bw ? 233 : 174, f1: bw ? 220 : 165, dur:0.1, vol:0.16, atk:0.008, type:'square' });
+          bsOsc(a, D, { at: bw * 0.11, f0: bw ? 116 : 87, dur:0.12, vol:0.16, atk:0.006, type:'sine' });
+        }
+        bsOsc(a, D, { f0:96, f1:52, dur:0.28, vol:0.2, atk:0.01, drive:true });
+      } else if (kind === 'bossSwing'){             // 보스의 큰 스윙·돌진 — 무거운 바람
+        D = bsDest(a, 0.18); if (!D) return true;
+        bsNoise(a, D, { type:'bandpass', f0:220, f1:1100, dur:0.2, q:1.0, vol:0.34, atk:0.05 });
+        bsOsc(a, D, { f0:110, f1:44, dur:0.2, vol:0.22, atk:0.03, drive:true });
+      } else if (kind === 'bossHit'){               // 보스 몸통 타격 — 더 깊고 둔탁한 충격
+        D = bsDest(a, 0.34); if (!D) return true;
+        bsOsc(a, D, { f0:130, f1:31, dur:0.26, vol:0.66, atk:0.003, drive:true });
+        bsNoise(a, D, { type:'lowpass', f0:1200, f1:140, dur:0.18, q:0.9, vol:0.54, atk:0.002, drive:true });
+        bsNoise(a, D, { type:'bandpass', f0:1700, f1:500, dur:0.1, q:1.0, vol:0.22 });
+        bsOsc(a, D, { at:0.02, f0:82, f1:44, dur:0.28, vol:0.22, atk:0.02, type:'sawtooth', drive:true });
+      } else if (kind === 'bossDown'){              // 보스 처치 — 파열음 + 쓰러지는 포효
+        D = bsDest(a, 0.5); if (!D) return true;
+        bsOsc(a, D, { f0:130, f1:27, dur:0.7, vol:0.62, atk:0.004, drive:true });
+        bsNoise(a, D, { f0:4200, f1:130, dur:0.7, q:0.8, vol:0.55, atk:0.004, drive:true });
+        bsNoise(a, D, { at:0.04, type:'highpass', f0:3000, f1:900, dur:0.28, vol:0.16, atk:0.01 });
+        bsOsc(a, D, { f0:118, f1:40, dur:0.55, vol:0.26, atk:0.03, type:'sawtooth', drive:true });
+      } else if (kind === 'hurt'){                  // 내 캐릭터 피격 — 날카롭고 아픈 충격
+        D = bsDest(a, 0.2); if (!D) return true;
+        bsNoise(a, D, { type:'bandpass', f0:1500, f1:480, dur:0.12, q:1.2, vol:0.45, atk:0.002, drive:true });
+        bsOsc(a, D, { f0:185, f1:62, dur:0.18, vol:0.4, atk:0.003, type:'triangle', drive:true });
+      } else if (kind === 'lose'){                  // 결투 패배 — 무너지는 저음
+        D = bsDest(a, 0.38); if (!D) return true;
+        bsOsc(a, D, { f0:210, f1:52, dur:0.75, vol:0.34, atk:0.02, type:'sawtooth', drive:true });
+        bsOsc(a, D, { at:0.06, f0:98, f1:34, dur:0.85, vol:0.45, atk:0.02 });
+        bsNoise(a, D, { f0:900, f1:120, dur:0.7, q:0.8, vol:0.26, atk:0.05 });
+      } else if (kind === 'skill'){                 // 스킬 발동 — 모이는 저음 + 파열 충격파 + 반짝임
+        D = bsDest(a, 0.45); if (!D) return true;
+        bsOsc(a, D, { f0:70, f1:360, dur:0.34, vol:0.24, atk:0.16, type:'sawtooth', drive:true });
+        bsOsc(a, D, { at:0.32, f0:104, f1:26, dur:0.6, vol:0.68, atk:0.003, drive:true });
+        bsNoise(a, D, { at:0.32, f0:3800, f1:140, dur:0.52, q:0.8, vol:0.55, atk:0.003, drive:true });
+        bsMetal(a, D, 0.36, 1320, 0.055, 0.36);
+        bsOsc(a, D, { at:0.38, f0:1568, dur:0.28, vol:0.06, atk:0.01, type:'triangle' });
+        bsOsc(a, D, { at:0.46, f0:2093, dur:0.3, vol:0.05, atk:0.01, type:'sine' });
+      } else if (kind === 'gateHit'){               // 아군 성문 피격 — 나무·석재가 크게 부딪히는 둔탁함
+        D = bsDest(a, 0.3); if (!D) return true;
+        bsOsc(a, D, { f0:112, f1:43, dur:0.24, vol:0.58, atk:0.003, drive:true });
+        bsNoise(a, D, { type:'bandpass', f0:460, f1:130, dur:0.2, q:0.9, vol:0.5, atk:0.002, drive:true });
+        bsNoise(a, D, { at:0.015, type:'highpass', f0:2100, f1:900, dur:0.09, vol:0.16 });
+        bsMetal(a, D, 0.01, 300, 0.05, 0.22);
+      } else if (kind === 'castleHit'){             // 적 마왕성 타격 — 돌·쇠가 부서지는 충격
+        D = bsDest(a, 0.32); if (!D) return true;
+        bsOsc(a, D, { f0:134, f1:48, dur:0.2, vol:0.5, atk:0.003, drive:true });
+        bsNoise(a, D, { type:'bandpass', f0:980, f1:230, dur:0.17, q:1.0, vol:0.42, atk:0.002, drive:true });
+        bsMetal(a, D, 0.008, 410, 0.07, 0.24);
+        bsNoise(a, D, { at:0.02, type:'highpass', f0:2600, f1:1100, dur:0.1, vol:0.12 });
+      } else if (kind === 'arrow'){                 // 동료의 화살 — 짧은 팽
+        D = bsDest(a, 0.14); if (!D) return true;
+        bsNoise(a, D, { type:'bandpass', f0:1900, f1:640, dur:0.08, q:1.6, vol:0.16, atk:0.004 });
+        bsOsc(a, D, { f0:620, f1:300, dur:0.07, vol:0.1, atk:0.003, type:'triangle' });
+      } else if (kind === 'enemyHit'){              // 전쟁터 보스 타격 — 단단한 충격
+        D = bsDest(a, 0.22); if (!D) return true;
+        bsOsc(a, D, { f0:155, f1:46, dur:0.16, vol:0.46, atk:0.003, drive:true });
+        bsNoise(a, D, { type:'lowpass', f0:1450, f1:190, dur:0.1, q:0.9, vol:0.42, atk:0.002, drive:true });
+        bsNoise(a, D, { type:'bandpass', f0:2100, f1:800, dur:0.06, q:1.1, vol:0.14 });
+      } else if (kind === 'enemyDown'){             // 전쟁터 보스 처치 — 터지는 충격 + 잔해
+        D = bsDest(a, 0.34); if (!D) return true;
+        bsOsc(a, D, { f0:140, f1:36, dur:0.36, vol:0.58, atk:0.003, drive:true });
+        bsNoise(a, D, { f0:2800, f1:160, dur:0.32, q:0.8, vol:0.46, atk:0.003, drive:true });
+        bsNoise(a, D, { at:0.03, type:'highpass', f0:2400, f1:800, dur:0.22, vol:0.14, atk:0.01 });
+        bsMetal(a, D, 0.02, 1240, 0.05, 0.26);
+      } else if (kind === 'warStart'){              // 전쟁 시작 — 낮은 뿔나팔과 북
+        D = bsDest(a, 0.45); if (!D) return true;
+        bsOsc(a, D, { f0:98, dur:0.7, vol:0.3, atk:0.12, type:'sawtooth' });
+        bsOsc(a, D, { f0:147, dur:0.62, vol:0.16, atk:0.1, type:'sawtooth' });
+        bsOsc(a, D, { at:0.02, f0:64, f1:40, dur:0.5, vol:0.4, atk:0.01, drive:true });
+        bsNoise(a, D, { at:0.36, f0:240, f1:80, dur:0.3, vol:0.4, atk:0.004, drive:true });
+      } else if (kind === 'warWin'){                // 승리 팡파레 — 장엄한 화음 + 북 + 잔향
+        D = bsDest(a, 0.5); if (!D) return true;
+        var chords = [[261.6, 329.6, 392.0], [349.2, 440.0, 523.3], [392.0, 493.9, 587.3], [523.3, 659.3, 784.0]];
+        for (var ci = 0; ci < chords.length; ci++){
+          for (var cj = 0; cj < chords[ci].length; cj++){
+            bsOsc(a, D, { at: ci * 0.16, f0: chords[ci][cj], dur: ci === 3 ? 0.8 : 0.3, vol: ci === 3 ? 0.14 : 0.1, atk: 0.02, type:'sawtooth' });
+          }
+        }
+        bsOsc(a, D, { at:0.02, f0:88, f1:42, dur:0.5, vol:0.45, atk:0.005, drive:true });
+        bsNoise(a, D, { at:0.48, type:'highpass', f0:4200, f1:2600, dur:0.6, vol:0.1, atk:0.01 });
+      } else if (kind === 'bossWin'){               // 보스 결투 승리 — 짧고 묵직한 승리음
+        D = bsDest(a, 0.4); if (!D) return true;
+        bsOsc(a, D, { f0:130, f1:40, dur:0.5, vol:0.5, atk:0.004, drive:true });
+        bsNoise(a, D, { f0:3200, f1:180, dur:0.4, vol:0.36, atk:0.004, drive:true });
+        var bn = [392.0, 523.3, 659.3, 784.0];
+        for (var bi = 0; bi < bn.length; bi++) bsOsc(a, D, { at: 0.08 + bi * 0.09, f0: bn[bi], dur: 0.34, vol: 0.13, atk:0.015, type:'sawtooth' });
+      } else if (kind === 'levelup'){               // 레벨업 — 상승 아르페지오 + 반짝임 + 낮은 울림
+        D = bsDest(a, 0.45); if (!D) return true;
+        var ln = [523.3, 659.3, 784.0, 1046.5, 1318.5, 1568.0];
+        for (var li = 0; li < ln.length; li++){
+          bsOsc(a, D, { at: li * 0.075, f0: ln[li], dur: 0.3, vol: 0.16, atk:0.008, type:'triangle' });
+          bsOsc(a, D, { at: li * 0.075, f0: ln[li] * 2, dur: 0.22, vol: 0.05, atk:0.008, type:'sine' });
+        }
+        bsOsc(a, D, { f0:96, f1:42, dur:0.42, vol:0.4, atk:0.006, drive:true });
+        bsNoise(a, D, { at:0.42, type:'highpass', f0:5200, f1:3400, dur:0.55, vol:0.09, atk:0.02 });
+        bsMetal(a, D, 0.44, 1568, 0.05, 0.5);
+      } else {
+        return false;                                // 전투음이 아니면 기존 sfx 로
+      }
+    } catch(e){ BSFX.errors++; }
+    BSFX.n++; BSFX.kinds[kind] = (BSFX.kinds[kind] || 0) + 1; BSFX.last = kind;
+    return true;
+  }
+  // 첫 터치·클릭에서 오디오 컨텍스트를 깨운다(모바일 자동재생 정책 대응)
+  function audioUnlock(){
+    try { var a = audio(); if (a && a.state === 'suspended'){ var pr = a.resume(); if (pr && pr.catch) pr.catch(function(){}); } } catch(e){}
+  }
+  try {
+    window.addEventListener('pointerdown', audioUnlock, { capture: true, passive: true });
+    window.addEventListener('touchstart', audioUnlock, { capture: true, passive: true });
+    window.addEventListener('keydown', audioUnlock, { capture: true, passive: true });
+  } catch(e){}
+
   function sfx(kind){
     if (!sfxOn()) return;
+    if (bsfxPlay(kind)) return;
     var st = Math.min(8, S.streak || 0);
     if (kind === 'jump'){
       tone(520, 0.10, 'sine', 0.10, 0, 880);
@@ -7146,6 +7410,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      ========================================================================= */
 
   var DUEL_PHP   = 500;      // v23 — 본 캐릭터 체력(1칸=100). 보스 HP와 같은 단위로 표기한다
+  var DUEL_LV_HP = 25;       // v93 — 캐릭터 Lv.1 오를 때마다 보스전 최대 체력 +25
+  function duelPhpForLevel(){
+    var lv = 1;
+    try { lv = Math.max(1, upgLevelNow() || 1); } catch(e){ lv = 1; }
+    return DUEL_PHP + (hasChar('firefighter') ? 100 : 0) + (lv - 1) * DUEL_LV_HP;
+  }
   var DUEL_HIT   = 50;       // v70 — 일반 공격에 잃는 체력(최대 HP 500의 10%)
   var DUEL_HEAVY = 100;      // v70 — 강공격에 잃는 체력(최대 HP 500의 20%)
   var DUEL_HEAL  = 100;      // 회복 하트로 채우는 체력(1칸)
@@ -7306,7 +7576,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var hpMax = Math.max(60, Math.round(d.hp * dMul * grow.hp * (hasChar('elephant') ? 0.85 : 1)));   // v53 아기 코끼리 — 코끼리 돌진: 보스 HP -15%
     S.boss = {
       lv: lv, def: d, hp: hpMax, hpMax: hpMax, grow: grow, evo: evo,
-      php: DUEL_PHP + (hasChar('firefighter') ? 100 : 0), phpMax: DUEL_PHP + (hasChar('firefighter') ? 100 : 0), heal: null, healUsed: 0, comboBroken: 0,   // v53 소방관 — 소방 헬멧: 체력 +1칸
+      php: duelPhpForLevel(), phpMax: duelPhpForLevel(), heal: null, healUsed: 0, comboBroken: 0,   // v53 소방관 +1칸 · v93 캐릭터 레벨 보너스
       phase: 'intro', t: 0,
       atkCd: 0, dash: 0, dashPeak: 0, combo: 0, comboT: 0, hits: 0,
       monHurt: 0, monLunge: 0, kd: 0, hurtFlash: 0,
@@ -7336,7 +7606,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     hazHud();
     uxHzCardsSync();
     uxDuelHintShow(d);                    // ④ 속성 상성 힌트(1~2초)
-    sfx('level');
+    sfx('bossRoar');                      // v93 — 보스 등장 포효
     S.flash = Math.max(S.flash || 0, 0.5);
     document.body.classList.add('duel-on');
     duelDomOn();
@@ -7390,7 +7660,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             heavy ? '#d98a00' : '#e8446a');
     if (tag) addText(m.cx, m.gy - m.h * 1.02, tag, tagCol);
     S.shake = Math.max(S.shake || 0, heavy ? 9.5 : 5.2);
-    if (heavy) sfx('perfect'); else sfx('grab');
+    if (B.counter > 0) sfx('counter'); else if (crit) sfx('crit'); else { sfx('slash'); sfx('hit'); }   // v93 리얼 전투 사운드
     haptic(heavy ? [16, 24, 12] : 8);          // 맞힌 순간의 손맛
     // 입체 연출 — 히트스톱·카메라 흔들림·공간 균열·충격파
     if (B.cam){ B.cam.hit = heavy ? 1.15 : 0.72; B.cam.rot += (heavy ? 0.034 : 0.015) * (Math.random() < 0.5 ? -1 : 1); }
@@ -7425,7 +7695,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                color: perfect ? '#ffe9a8' : '#bdf1ff' });
       if (B.cam) B.cam.hit = Math.max(B.cam.hit || 0, perfect ? 0.8 : 0.45);
       addText(p.cx, p.gy - S.BH * 2.7, perfect ? '완벽 방어!' : '막았다!', perfect ? '#d99a00' : '#2f9d8a');
-      sfx('perfect');
+      sfx('guard');                       // v93 — 금속 방패가 막는 소리
       document.body.classList.remove('tele-on');
       B.monAtkT = Math.max(0.82, 1.82 - B.lv * 0.07);   // v80 — 보스 강화: 막은 뒤 다음 공격이 더 빨리 온다
       CINE.guard(perfect);
@@ -7459,7 +7729,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.shake = Math.max(S.shake || 0, 8.5);
     S.flash = Math.max(S.flash || 0, 0.28);
     CINE.counter();
-    sfx('perfect');
+    sfx('counter');                     // v93 — 완벽 방어 반격타
     haptic([18, 26, 14]);
     if (B.hp <= 0) duelWin();
     duelHudTick();
@@ -7473,8 +7743,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.tele = { t: 0, dur: dur, done: false, atk: B.def.atk };
     B.monLunge = 0;
     document.body.classList.add('tele-on');
-    tone ? tone(392, 0.09, 'square', 0.05) : 0;
-    tone ? tone(587, 0.09, 'square', 0.045, 0.10) : 0;
+    sfx('bossWarn');                    // v93 — 보스 공격 예고 경고 뿔
   }
   function duelMonStrike(){
     var B = S.boss;
@@ -7484,6 +7753,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     B.tele = null;
     B.monLunge = 0.5;
     document.body.classList.remove('tele-on');
+    sfx('bossSwing');                   // v93 — 보스의 큰 스윙
     S.shake = Math.max(S.shake || 0, B.lv >= FINE_LEVELS ? 18 : 10);
     // 몬스터의 입체 공격 — 무대를 밀어붙이고 착지 충격파가 퍼진다
     if (B.cam){ B.cam.hit = 1.35; B.cam.rot += (Math.random() < 0.5 ? -1 : 1) * 0.024; }
@@ -7508,6 +7778,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       B.blockT = 0.4;
       CINE.foeHit(false);
       goldShieldBurst(p.cx + S.BH * 0.24, p.gy - S.BH * 1.05);   // v22 — 태양 방패 발동 연출
+      sfx('guard');                                               // v93 — 방패가 막아 내는 금속음
     } else {
       // v80 보스 강화 — 강공격 구간 확대: 2레벨+ HP 60% 아래, 5레벨+ 70% 아래, 8레벨+ 80% 아래부터 HP -100(20%)
       var rageAt = (B.lv >= 8) ? 0.80 : (B.lv >= 5 ? 0.70 : (B.lv >= 2 ? 0.60 : 0));
@@ -7519,7 +7790,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       duelFx({ kind:'impact', x: p.cx, y: p.gy - S.BH * 1.05, max: 0.4, color: '#ff8fa3' });
       addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, (monDmg > DUEL_HIT ? '강공격! HP -' : '앗! HP -') + monDmg + ' (' + Math.round(monDmg / B.phpMax * 100) + '%)', '#e8446a');
       burst(p.cx, p.gy - S.BH * 1.05, false, false);
-      sfx('fail');
+      sfx('hurt');                      // v93 — 내 캐릭터 피격음
       haptic([30, 46, 40]);
       CINE.foeHit(true);
       if (B.php <= 0){ duelLose(); return; }
@@ -7558,7 +7829,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     S.flash = Math.max(S.flash || 0, 0.6);
     pet.dance = Math.max(pet.dance || 0, 1.6); pet.danceT = 0;
-    sfx('level');
+    sfx('levelup');                       // v93 — 레벨업 팡파레
     return true;
   }
   function duelWin(){
@@ -7568,7 +7839,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var _wcid = charDef().id;
     if (!charStatObj.charDuelWins) charStatObj.charDuelWins = {};
     charStatObj.charDuelWins[_wcid] = (charStatObj.charDuelWins[_wcid] || 0) + 1;       // v57 — 캐릭터별 보스 결투 승리
-    if (!B.tookDamage && B.php >= DUEL_PHP && B.phpMax === DUEL_PHP){                     // v57 — HP 500/500 무피해 승리
+    var _phpFull = duelPhpForLevel();
+    if (!B.tookDamage && B.php >= _phpFull && B.phpMax === _phpFull){                    // v57 — HP 가득 무피해 승리 (v93 — 레벨 보너스 포함)
       charStatObj.perfectDuels = (charStatObj.perfectDuels || 0) + 1;
     }
     saveCharStats(); checkCharConds();
@@ -7609,7 +7881,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.flash = 1;
     S.shake = Math.max(S.shake || 0, 4);
     pet.dance = 1.8; pet.danceT = 0;
-    sfx('best');
+    sfx('bossWin');                        // v93 — 보스 결투 승리 음
     CINE.win(B.lv, d);                     // v93 — 보스 격파 폭발 → VICTORY 컷
     if (window.ESC0 && ESC0.onDuelWin){ ESC0.onDuelWin(B); } else { duelLevelUp(B.lv); }   // 5단계 방탈출 v91
     uxDuelWinReward(d, B.lv);              // ⑤ 결투 승리 — 스킬 해금 · 스킨 조각
@@ -7659,7 +7931,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     pet.dance = 3.0; pet.danceT = 0;
     S.flash = 1;
     S.shake = Math.max(S.shake || 0, 7);
-    sfx('best');
+    sfx('warWin');                         // v93 — 완주 승리 팡파레
     for (var i = 0; i < 11; i++){
       burst(S.W * (0.05 + i * 0.09), S.H * (0.16 + (i % 4) * 0.13), true, i === 5);
     }
@@ -7688,7 +7960,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     uxHintHide();
     S.shake = Math.max(S.shake || 0, 8);
     S.flash = Math.max(S.flash || 0, 0.45);
-    sfx('fail');
+    sfx('lose');                           // v93 — 결투 패배음
     CINE.lose();
     banner('😵 본 캐릭터가 쓰러졌어요', '#d9435e', 2.0);
     duelActOn(false);
@@ -12509,7 +12781,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 레벨 표시 + 한 단계 올라가면 칩이 톡 튀어 오른다
     // (결투에서 이기면 다음 계단을 쌓기 전에도 S.lvBump 로 새 레벨 숫자를 바로 보여 준다 — v92)
-    var lv = Math.max(levelOf(Math.max(0, S.blocks.length - 1)), S.lvBump || 0);
+    var lv = (window.ESC0 && ESC0.active) ? Math.max(1, upgLevelNow() || 1) : Math.max(levelOf(Math.max(0, S.blocks.length - 1)), S.lvBump || 0);   // v93 — 방탈출 HUD 레벨 칩은 캐릭터 Lv.
     elLvNum.textContent = String(lv);
     if (LIVE.on && LIVE.phase === 'play') liveSendState();      // 실시간 대결 — 내 층수를 방에 남긴다
     if (S._lvShown == null) S._lvShown = lv;
@@ -12945,6 +13217,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     // 레벨이 오른 순간을 짧게 알려 주고 다음부터 그 레벨부터 시작할 수 있게 저장한다
     var lvNow = levelOf(S.level), lvPrev = levelOf(S.level - 1);
+    if (window.ESC0 && ESC0.active){ lvNow = lvPrev; }   // v93 — 방탈출 레벨업은 100층 보스 승리에서만(101층 자동 진화 방지)
     // 결투 승리로 이미 새 레벨을 알리고 저장한 단계 — 이 계단에서는 또 알리지 않는다(v92)
     if (lvNow !== lvPrev && S.lvDone === lvNow){ S.lvDone = 0; S.lvBump = 0; }
     else if (lvNow !== lvPrev){
@@ -28013,6 +28286,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                evo: S.evoShow ? { from: S.evoShow.from, to: S.evoShow.to, t: +S.evoShow.t.toFixed(2),
                                   max: S.evoShow.max, name: S.evoShow.name, wear: S.evoShow.wear } : null };
     },
+    // v93 검사용 — 리얼 전투 사운드 엔진(AudioContext·재생 횟수·오류) 상태
+    battleAudio: function(){
+      return { sound: !!(S && S.sound), sfxOn: sfxOn(), aud: { bgm: AUD.bgm, sfx: AUD.sfx, haptic: AUD.haptic },
+               actx: !!actx, state: actx ? actx.state : 'none', rig: !!_bsRig,
+               n: BSFX.n || 0, last: BSFX.last || '', kinds: JSON.parse(JSON.stringify(BSFX.kinds || {})), errors: BSFX.errors || 0 };
+    },
+    playSfx: function(k){ try { sfx(k); return true; } catch(e){ return false; } },
     // 원하는 층에서 바로 시작(검사용) — reset 뒤 놀이 상태로 만든다
     toFloor: function(n){
       if (startBar) startBar.hidden = true;
@@ -28785,10 +29065,23 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function freshState(){
     return { stage: 1, keys: { 1: false, 2: false, 3: false, 4: false, 5: false },
              best: { 1: 0, 2: 0, 3: 0 }, warBest: { 4: 0, 5: 0 },
-             masterClears: 0, resets: 0, cleared5: false };
+             masterClears: 0, resets: 0, cleared5: false, charLv: 1 };
   }
   var ESC = freshState();
   var pendingClear = 0;          // 방금 이긴 보스가 단계 목표층일 때 단계 번호
+  var pendingLvUp = 0;           // v93 — 단계 목표 보스 승리와 함께 오른 레벨(클리어 창 표시용)
+
+  // v93 — 캐릭터 레벨(1~10). 1단계 100층 → Lv.2, 2단계 100층 → Lv.3, 3단계 100층 → Lv.4, 3단계 200층 → Lv.5
+  function escLvNow(){ return Math.max(1, Math.min(MAX_LV, ESC.charLv | 0 || 1)); }
+  // v92 이하 저장에는 charLv 가 없다 — 남은 기록(100층 배수 보스 승리)에서 레벨을 되살린다
+  function escLvFromProgress(){
+    var lv = 1;
+    if ((ESC.best[1] || 0) >= 100) lv++;
+    if ((ESC.best[2] || 0) >= 100) lv++;
+    if ((ESC.best[3] || 0) >= 100) lv++;
+    if ((ESC.best[3] || 0) >= 200) lv++;
+    return Math.max(1, Math.min(MAX_LV, lv));
+  }
 
   function loadState(){
     var o = null;
@@ -28801,6 +29094,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ESC.masterClears = Math.max(0, parseInt(o.masterClears, 10) || 0);
     ESC.resets = Math.max(0, parseInt(o.resets, 10) || 0);
     ESC.cleared5 = !!o.cleared5;
+    if (o.charLv != null) ESC.charLv = Math.max(1, Math.min(MAX_LV, parseInt(o.charLv, 10) || 1));
+    else ESC.charLv = escLvFromProgress();   // v93 — 예전 저장은 기록에서 캐릭터 레벨을 되살린다
   }
   function saveState(){
     try { localStorage.setItem(KEY, JSON.stringify(ESC)); } catch (e) {}
@@ -28911,6 +29206,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (rl) rl.hidden = !(keyCount() > 0 || ESC.stage > 1 || ESC.masterClears > 0);
     paintStartBtn();
     paintPlayChip();
+    try { if (typeof updateEvoBadges === 'function') updateEvoBadges(); } catch (e) {}   // v93 — 로비·결과창 Lv. 배지도 캐릭터 레벨로
   }
   function paintStartBtn(){
     var st = STAGE[ESC.stage];
@@ -28922,17 +29218,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintPlayChip(){
     var chip = el('esc-stage-chip');
-    if (!chip) return;
     var st = STAGE[ESC.stage];
-    if (st.mode !== 'tower'){ chip.hidden = true; return; }
-    chip.hidden = false;
-    chip.textContent = '🗝 ' + st.nm + ' · 목표 ' + st.goal + '층';
+    // v93 — HUD 레벨 칩은 '캐릭터 레벨(Lv.N)' 자리로 돌려주고, 단계는 esc-stage-chip 이 보여 준다
     var lvWord = document.querySelector('#lv-chip .lv-word');
     var lvNum = el('lv-num');
     var lvChip = el('lv-chip');
-    if (lvChip && lvChip.firstChild && lvChip.firstChild.nodeType === 3) lvChip.firstChild.nodeValue = '🗝 ';
-    if (lvWord) lvWord.textContent = '단계 ';
-    if (lvNum) lvNum.textContent = String(ESC.stage);
+    if (lvChip && lvChip.firstChild && lvChip.firstChild.nodeType === 3) lvChip.firstChild.nodeValue = '⭐ ';
+    if (lvWord) lvWord.textContent = 'Lv.';
+    if (lvNum) lvNum.textContent = String(escLvNow());
+    if (!chip) return;
+    if (st.mode !== 'tower'){ chip.hidden = true; return; }
+    chip.hidden = false;
+    chip.textContent = '🗝 ' + st.nm + ' · 목표 ' + st.goal + '층';
   }
 
   /* ---------------- 메인 스크립트 훅(ESC0) ---------------- */
@@ -28975,6 +29272,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (st <= 3){
         if (S.level > (ESC.best[st] || 0)) ESC.best[st] = S.level;
         if (S.level >= STAGE[st].goal){ pendingClear = st; }
+        if (S.level > 0 && S.level % 100 === 0) escLevelUp(B);   // v93 — 100층마다 보스 승리 → 캐릭터 Lv.+1
         saveState();
         recordBoard(false, true);
         refreshUI();
@@ -28984,9 +29282,22 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       document.body.classList.remove('esc-s2-boss');
       if (pendingClear){
         var st = pendingClear; pendingClear = 0;
-        showStageClear(st, { from: 'tower' });
+        var lvUp = pendingLvUp; pendingLvUp = 0;
+        if (S.evoShow){   // v93 — 레벨업 변신 컷씬을 다 본 뒤에 단계 클리어 창을 띄운다
+          S.celebrate = Math.max(S.celebrate || 0, 4.6);
+          if (A){ pet.uTarget = A.cx; S.camXTarget = A.cx - 0.5; }
+          var waited = 0;
+          (function waitEvo(){
+            if (S.evoShow && waited < 9000){ waited += 150; setTimeout(waitEvo, 150); return; }
+            S.evoShow = null;
+            showStageClear(st, { from: 'tower', lvUp: lvUp });
+          })();
+          return true;
+        }
+        showStageClear(st, { from: 'tower', lvUp: lvUp });
         return true;
       }
+      pendingLvUp = 0;
       // 목표 전 보스 격파 — 다음 계층으로 이어 오른다
       // v92 — duelEnd 가 S.boss 를 비운 *뒤에* 이 함수를 부르므로 무대(A)는 인자로 받는다.
       //       예전에는 S.boss.arena 를 읽었는데 늘 null 이라 캐릭터가 결투하던 왼쪽(0.155)에 남아
@@ -28998,6 +29309,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       banner('⚔️ 보스 격파! 계속 오르기 — 목표 ' + STAGE[ESC.stage].goal + '층', '#3aa07a', 2.0);
       S.levelPop = 1;
       S.mover = null;
+      if (S.evoShow) S.celebrate = Math.max(S.celebrate || 0, 1.8);   // v93 — 변신 컷씬을 보는 동안 다음 계단이 부딪히지 않게
       spawnMover();
       updateHud();
       return true;
@@ -29025,11 +29337,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (st <= 3) ESC.best[st] = Math.max(ESC.best[st] || 0, def.goal);
     saveState();
     recordBoard(false, true);
-    try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
+    try { if (typeof sfx === 'function') sfx(opts.from === 'war' ? 'warWin' : 'best'); } catch (e) {}
     var ico = el('esc-clear-ico'), tt = el('esc-clear-title'), kl = el('esc-clear-keyline'), sb = el('esc-clear-sub');
     if (ico) ico.textContent = def.ico;
     if (tt) tt.textContent = def.nm + ' 클리어!';
     if (kl) kl.textContent = '🗝️ ' + def.key + ' 획득!';
+    var lvl = el('esc-clear-lv');
+    if (lvl){
+      if (opts.lvUp && opts.lvUp.to > opts.lvUp.from && opts.lvUp.to >= 2){
+        lvl.hidden = false; lvl.textContent = '⭐ 캐릭터 레벨 업! Lv.' + opts.lvUp.from + ' → Lv.' + opts.lvUp.to;
+      } else if (opts.lvUp && opts.lvUp.to === opts.lvUp.from){
+        lvl.hidden = false; lvl.textContent = '⭐ 캐릭터 최고 레벨 유지 — Lv.' + opts.lvUp.to;
+      } else { lvl.hidden = true; lvl.textContent = ''; }
+    }
     if (sb){
       if (st < 5) sb.textContent = STAGE[st + 1].nm + ' 해금 — ' + STAGE[st + 1].sub;
       else sb.textContent = '5단계까지 모두 완주! 마스터키를 손에 넣었어요 🎖️';
@@ -29049,9 +29369,36 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var p = el('esc-clear-panel'); if (p) p.hidden = false;
     refreshUI();
   }
+  /* v93 — 100층 배수 보스 격파 → 캐릭터 레벨업 (Lv.+1)
+     · 1단계 100층 → Lv.2 · 2단계 100층 → Lv.3 · 3단계 100층 → Lv.4 · 3단계 200층 → Lv.5 (누적)
+     · Lv. 오르면 캐릭터 모습(진화)·능력치(보스전 공격력·체력, 전쟁터 HP·공격력)가 함께 오르고 저장된다. */
+  function escLevelUp(B){
+    var prev = escLvNow();
+    var to = Math.min(MAX_LV, prev + 1);
+    if (to > prev) ESC.charLv = to;
+    try { if (ESC.stage <= 3 && S.level >= STAGE[ESC.stage].goal) pendingLvUp = { from: prev, to: to }; } catch (e) {}
+    saveState();
+    try { if (typeof noteFloorProgress === 'function') noteFloorProgress(S.level); } catch (e) {}
+    var cx = (typeof sx === 'function') ? sx(pet.u) : (S.W * 0.5);
+    var topY = (typeof blockTopY === 'function') ? blockTopY(pet.k) : (S.H * 0.5);
+    try {
+      addText(cx, topY - S.BH * 5.4, to > prev ? ('🎉 레벨 업! Lv.' + to) : ('⭐ 최고 레벨! Lv.' + to), '#d2762f');
+      if (to > prev){ var U = upgInfo(to); addText(cx, topY - S.BH * 7.0, '✨ ' + U.name, shadeColor(U.color, 0.82)); }
+    } catch (e) {}
+    S.flash = Math.max(S.flash || 0, 0.7);
+    S.shake = Math.max(S.shake || 0, 5);
+    try { pet.dance = Math.max(pet.dance || 0, 1.8); pet.danceT = 0; } catch (e) {}
+    try { haptic([22, 28, 22, 28, 30]); } catch (e) {}
+    try { if (typeof sfx === 'function') sfx('levelup'); } catch (e) {}
+    try {
+      if (to > prev) CINE.evoAfter(1250, function(){ evoShow(to, prev, { duel: true, boss: true }); });
+      else upgFxStart(to);
+    } catch (e) {}
+    try { updateHud(); paintPlayChip(); updateEvoBadges(); } catch (e) {}
+  }
   function goHome(){
     WAR.close(true);
-    pendingClear = 0;
+    pendingClear = 0; pendingLvUp = 0;
     hideAllPanels();
     try { if (S.paused){ S.paused = false; } } catch (e) {}
     var ps = el('panel-start'); if (ps) ps.hidden = false;
@@ -29064,7 +29411,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function playTower(stage, floor){
     WAR.close(true);
-    pendingClear = 0;
+    pendingClear = 0; pendingLvUp = 0;
     ESC.stage = stage; saveState();
     hideAllPanels();
     if (stage > 3){ startWar(stage); return; }
@@ -29085,12 +29432,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function resetRun(startNow){
     WAR.close(true);
-    pendingClear = 0;
+    pendingClear = 0; pendingLvUp = 0;
     ESC.keys = { 1: false, 2: false, 3: false, 4: false, 5: false };
     ESC.best = { 1: 0, 2: 0, 3: 0 };
     ESC.warBest = { 4: 0, 5: 0 };
     ESC.stage = 1;
     ESC.cleared5 = false;
+    ESC.charLv = 1;                 // v93 — 리셋하면 캐릭터 레벨도 Lv.1 부터 다시
     ESC.resets = (ESC.resets || 0) + 1;
     saveState();
     recordBoard(true);
@@ -29100,7 +29448,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function startWar(stage){
     if (stage < 4) return;
-    pendingClear = 0;
+    pendingClear = 0; pendingLvUp = 0;
     if (!myName() && !(S && S.guest)){
       // 별명이 없으면 whoWarn 흐름과 같게 — 손님으로도 출전 가능하게 안내만 하고 진행
     }
@@ -29200,6 +29548,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     };
 
     // 본게임(v91): 실시간 친구 대결(liveBoot)은 그대로 쓴다 — 막지 않는다
+    // 본게임(v93) — 방탈출 캐릭터 레벨: 100층 배수 보스 승리로만 오른다(ESC.charLv)
+    upgLevelNow = function(){ return escLvNow(); };
   }
   var _goalSigEsc = '';
 
@@ -29423,7 +29773,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       kills = 0; wave = 0; lives = 3; interT = 0; winT = 0; winDone = false; loseDone = false;
       bosses = []; fx = []; floats = []; sparks = []; puffs = []; debris = [];
       initCastles();
-      player = { x: gateFront() + 68, y: groundY, vy: 0, vx: 0, dir: 1, hp: 100, hpMax: 100, alive: true, inv: 1.2,
+      player = { x: gateFront() + 68, y: groundY, vy: 0, vx: 0, dir: 1, hp: warHpMax(), hpMax: warHpMax(), alive: true, inv: 1.2,   // v93 — 캐릭터 Lv. 만큼 HP·공격력 상승
                  atkCd: 0, atkAnim: 0, skillCd: 0, skillAnim: 0, hitT: 0, combo: 0, comboT: 0, respawnT: 0 };
       allies = [];
       if (!solo){
@@ -29438,7 +29788,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       api.phase = 'play';
       spawnWave(1);
       updateHud();
-      try { if (typeof sfx === 'function') sfx('level'); } catch (e) {}
+      try { if (typeof sfx === 'function') sfx('warStart'); } catch (e) {}
     }
     function styleInit(){
       var s = $('war-stage-title');
@@ -29460,13 +29810,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                       bob: Math.random() * 6.28, stunned: 0 });
       }
       setBanner(solo ? ('웨이브 ' + n + '/6 — 적 보스 5명 출현!') : ('웨이브 ' + n + '/6 — 보스 5명이 성문으로 몰려온다!'), '#d2b06c', 1.5);
+      try { if (typeof sfx === 'function') sfx('bossWarn'); } catch (e) {}
       updateHud();
     }
     function aliveBosses(){ var o = []; for (var i = 0; i < bosses.length; i++) if (!bosses[i].dead) o.push(bosses[i]); return o; }
     function setBanner(txt, col, dur){ bannerMsg = { txt: txt, col: col || '#fff', t: 0, max: dur || 1.6 }; }
 
     /* ---------------- 입력 ---------------- */
-    function atkDmg(crit){ return Math.round(17 * (crit ? 1.65 : 1) * (1 + Math.min(5, player.combo / 6) * 0.06)); }
+    // v93 — 캐릭터 레벨(Lv.)이 전쟁터 능력치까지 이어진다: HP +10/Lv · 공격력 +5%/Lv
+    function heroLv(){ try { return Math.max(1, Math.min(MAX_LV, (upgLevelNow() | 0) || 1)); } catch (e) { return 1; } }
+    function lvMul(){ return 1 + (heroLv() - 1) * 0.05; }
+    function warHpMax(){ return 100 + (heroLv() - 1) * 10; }
+    function atkDmg(crit){ return Math.round(17 * lvMul() * (crit ? 1.65 : 1) * (1 + Math.min(5, player.combo / 6) * 0.06)); }
     function attack(){
       if (api.phase !== 'play' || !player || !player.alive || player.atkCd > 0) return;
       if (!inp.l && !inp.r){
@@ -29480,7 +29835,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       player.atkCd = 0.30; player.atkAnim = 0.22;
       player.combo++; player.comboT = 1.2;
-      var didHit = false, list = aliveBosses();
+      var didHit = false, didCrit = false, didCastle = false, list = aliveBosses();
       for (var i = 0; i < list.length; i++){
         var b = list[i]; if (b.spawnT > 0) continue;
         var dx = b.x - player.x;
@@ -29488,7 +29843,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (Math.abs(b.y - player.y) > 66) continue;
         var crit = Math.random() < 0.16;
         damageBoss(b, atkDmg(crit), crit, player.dir, 9);
-        didHit = true;
+        didHit = true; if (crit) didCrit = true;
       }
       // 5단계 공성전 — 적 마왕성 직접 타격
       if (enemyCastle && enemyCastle.hp > 0 && player.dir > 0){
@@ -29496,10 +29851,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (dc >= -12 && dc <= 70){
           var critC = Math.random() < 0.16;
           damageEnemyCastle(atkDmg(critC), critC, false);
-          didHit = true;
+          didHit = true; didCastle = true;
         }
       }
-      try { if (typeof sfx === 'function') sfx(didHit ? 'grab' : 'place'); } catch (e) {}
+      // v93 리얼 전투 사운드 — 스윙 + 명중(보스/성채)
+      try {
+        if (typeof sfx === 'function'){
+          sfx('slash');
+          if (!didCastle && didHit) sfx(didCrit ? 'crit' : 'enemyHit');
+        }
+      } catch (e) {}
       sparks.push({ x: player.x + player.dir * 44, y: player.y - 44, vx: player.dir * 60, vy: -30, t: 0, max: 0.18, col: '#e2d6b8', r: 2.5 });
       if (didHit){
         addBurst(player.x + player.dir * 48, player.y - 48, '#fff0b8', 0.8);
@@ -29509,6 +29870,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function skill(){
       if (api.phase !== 'play' || !player || !player.alive || player.skillCd > 0) return;
       player.skillCd = COOL; player.skillAnim = 0.55;
+      try { if (typeof sfx === 'function') sfx('skill'); } catch (e) {}   // v93 — 스킬 충격파
       fx.push({ kind: 'ring', x: player.x, y: player.y - 40, t: 0, max: 0.5, r0: 20, r1: 132, col: '#e0c684' });
       fx.push({ kind: 'ring', x: player.x, y: player.y - 40, t: 0, max: 0.62, r0: 10, r1: 160, col: '#8fb8d4' });
       // RPG 스킬 연출 — 빛기둥·십자 섬광·먼지·파편
@@ -29522,19 +29884,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var b = list[i]; if (b.spawnT > 0) continue;
         if (Math.abs(b.x - player.x) <= 128 && Math.abs(b.y - player.y) < 90){
           var dir = b.x >= player.x ? 1 : -1;
-          damageBoss(b, 42, true, dir, 46);
+          damageBoss(b, Math.round(42 * lvMul()), true, dir, 46, true);
           b.stun = 0.65;
           n++;
         }
       }
       if (api.phase === 'play' && enemyCastle && enemyCastle.hp > 0){
         var dc = foeFront() - player.x;
-        if (dc >= -24 && dc <= 152){ damageEnemyCastle(64, true, true); hitCastle = true; }
+        if (dc >= -24 && dc <= 152){ damageEnemyCastle(Math.round(64 * lvMul()), true, true); hitCastle = true; }
       }
       shake = Math.max(shake, 8); flash = 0.35;
       if (api.phase === 'play'){
         setBanner('✨ 스킬 발동!' + (n || hitCastle ? ' 보스 ' + n + '명 타격!' + (hitCastle ? ' 적 마왕성 강타!' : '') : ''), '#8fb8d4', 0.9);
-        try { if (typeof sfx === 'function') sfx('perfect'); } catch (e) {}
       }
     }
     function jump(){
@@ -29556,7 +29917,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       for (var ad = 0; ad < 4; ad++) addDebris(gateFront() - rnd(2, 26), groundY - rnd(60, 140), rnd(-130, 30), rnd(-190, -70), ad % 2 ? '#9aa4bc' : '#b88a5a', rnd(2, 4));
       addPuff(gateFront() - 6, groundY - 58, -16, -22, 9, 28, 0.8, '#e0d0c0');
       shake = Math.max(shake, 5);
-      try { if (typeof sfx === 'function') sfx('fail'); } catch (e) {}
+      try { if (typeof sfx === 'function') sfx('gateHit'); } catch (e) {}
       updateHud();
       if (allyCastle.hp <= 0){ defeat('castle'); return; }
       if (allyCastle.hp <= allyCastle.hpMax * 0.3 && !allyCastle.warned){
@@ -29582,6 +29943,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       for (var ef = 0; ef < (crit ? 5 : 2); ef++) addPuff(hx - rnd(0, 24), hy - rnd(10, 60), rnd(-50, 10), rnd(-46, -16), 5, 16, 0.55, '#bd8a5e');
       shake = Math.max(shake, crit ? 7 : 3.5);
       if (crit) flash = Math.max(flash, 0.14);
+      try { if (typeof sfx === 'function') sfx('castleHit'); } catch (e) {}   // v93 — 돌·쇠가 부서지는 충격
       updateHud();
       if (enemyCastle.hp <= 0){ castleDown(); return; }
       if (enemyCastle.hp <= enemyCastle.hpMax * 0.34 && !enemyCastle.warned){
@@ -29612,16 +29974,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       api.phase = 'win'; winT = 1.35; winDone = false;
       shake = 16; flash = 0.8;
       setBanner('💥 적 마왕성 함락! 공성전 승리!', '#d8c08a', 1.9);
-      try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
+      try { if (typeof sfx === 'function') sfx('bossDown'); } catch (e) {}
       updateHud();
     }
 
     /* ---------------- 피해·처치 ---------------- */
-    function damageBoss(b, dmg, crit, dir, kb){
+    function damageBoss(b, dmg, crit, dir, kb, silent){
       if (b.dead) return;
       b.hp = Math.max(0, b.hp - dmg);
       b.hitT = 0.16;
       b.hitDir = dir || 1;   // RPG 피격 밀림 연출용 방향(그림 전용)
+      if (!silent) { try { if (typeof sfx === 'function') sfx(crit ? 'crit' : 'enemyHit'); } catch (e) {} }   // v93 — 타격음
       if (kb){ b.x = clamp(b.x + (dir || 1) * kb * 0.45, minBX() - 4, W + 110); }
       floats.push({ x: b.x + rnd(-12, 12), y: b.y - 84, txt: (crit ? '★-' : '-') + dmg, col: crit ? '#d8bc74' : '#ffffff', t: 0, max: 0.62, big: crit });
       for (var i = 0; i < (crit ? 8 : 4); i++){
@@ -29651,7 +30014,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (stage <= 5 && kills > (ESC.warBest[stage] || 0)) ESC.warBest[stage] = Math.min(30, kills);
       if (kills < 30) saveState();
       recordBoard(false);
-      try { if (typeof sfx === 'function') sfx('grab'); } catch (e) {}
+      try { if (typeof sfx === 'function') sfx('enemyDown'); } catch (e) {}   // v93 — 보스 처치음
       // 5단계 공성전 — 쓰러뜨린 충격파가 적 마왕성도 흔든다
       if (stage === 5 && enemyCastle && enemyCastle.hp > 0){
         var sh = Math.min(enemyCastle.hp, 45);
@@ -29665,14 +30028,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           // 보스 30명을 모두 격퇴해도 아직 적 마왕성이 남아 있으면 성채를 부숴야 승리
           setBanner('🔥 보스 30명 격퇴! 이제 적 마왕성을 부숴요!', '#d8c08a', 1.8);
           flash = 0.5; shake = 8;
-          try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
+          try { if (typeof sfx === 'function') sfx('warWin'); } catch (e) {}
           updateHud();
           return;
         }
         api.phase = 'win'; winT = 1.0; winDone = false;
         setBanner('🏆 수성전 승리! 보스 30명 모두 격퇴!', '#d8c08a', 1.6);
         flash = 0.7; shake = 10;
-        try { if (typeof sfx === 'function') sfx('best'); } catch (e) {}
+        try { if (typeof sfx === 'function') sfx('warWin'); } catch (e) {}
       } else if (aliveBosses().length === 0){
         interT = 1.3;
         setBanner('웨이브 ' + wave + ' 클리어! 다음 웨이브 준비…', '#8fb8c8', 1.2);
@@ -29687,7 +30050,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       floats.push({ x: player.x, y: player.y - 88, txt: '-' + dmg, col: '#b87482', t: 0, max: 0.6, big: false });
       addBurst(player.x, player.y - 46, '#b87482', 0.9);
       addPuff(player.x, player.y - 36, 0, -20, 5, 16, 0.45, '#c890a0');
-      try { if (typeof sfx === 'function') sfx('fail'); } catch (e) {}
+      try { if (typeof sfx === 'function') sfx('hurt'); } catch (e) {}
       updateHud();
       if (player.hp <= 0) playerDown();
     }
@@ -29709,7 +30072,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           var b = bosses[i]; if (b.dead) continue;
           var dx = b.x - player.x; b.x = clamp(b.x + (dx >= 0 ? 1 : -1) * 70, minBX(), W + 110); b.stun = 0.8; b.wind = 0;
         }
-        try { if (typeof sfx === 'function') sfx('gameover'); } catch (e) {}
+        try { if (typeof sfx === 'function') sfx('lose'); } catch (e) {}
       } else {
         defeat('lives');
       }
@@ -29738,7 +30101,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (sb) sb.innerHTML = STAGE[stage].nm + ' ' + modeNm + ' · 처치 <b>' + kills + ' / 30</b> · 웨이브 ' + Math.max(1, wave) + '/6' +
             ((stage === 5 && enemyCastle) ? '<br>적 마왕성 HP <b>' + Math.max(0, Math.round(enemyCastle.hp)) + ' / ' + enemyCastle.hpMax + '</b>' : '') +
             '<br>기록은 명단에 「' + escapeLabel(currentEntry()) + '」로 남았어요';
-      try { if (typeof sfx === 'function') sfx('gameover'); } catch (e) {}
+      try { if (typeof sfx === 'function') sfx('lose'); } catch (e) {}
     }
     function finishWin(){
       if (winDone) return;
@@ -29807,8 +30170,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         else a.dir = side;
         if (Math.abs(tg.x - a.x) <= 56 && Math.abs(tg.y - a.y) < 50 && tg.spawnT <= 0 && a.atkCd <= 0){
           a.atkCd = 0.62; a.atkAnim = 0.2;
-          damageBoss(tg, 9, false, a.dir, 5);
+          damageBoss(tg, 9, false, a.dir, 5, true);
           addArrow(a.x + a.dir * 16, a.y - 52, tg.x, tg.y - 46, '#8fb8c8');
+          try { if (typeof sfx === 'function') sfx('arrow'); } catch (e) {}
         }
         if (api.phase !== 'play') return;
       }
@@ -29839,16 +30203,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
               if (tgt === P) hitPlayer(Math.round(b.dmg)); else hitAlly(tgt, Math.round(b.dmg));
               if (api.phase !== 'play') return;
             }
-            try { if (typeof sfx === 'function') sfx('place'); } catch (e) {}
+            try { if (typeof sfx === 'function') sfx('bossSwing'); } catch (e) {}
           }
           continue;
         }
         b.dir = dx > 0 ? 1 : -1;
         if (isCastle){
-          if (b.x - tgt.x <= 68 && b.atkCd <= 0){ b.wind = (b.windT || 0.32) + 0.12; b.atkCd = rnd(b.cdMin, b.cdMax) * 1.1; }
+          if (b.x - tgt.x <= 68 && b.atkCd <= 0){ b.wind = (b.windT || 0.32) + 0.12; b.atkCd = rnd(b.cdMin, b.cdMax) * 1.1; try { if (typeof sfx === 'function') sfx('bossWarn'); } catch (e) {} }
           else if (b.x - tgt.x > 58){ b.x = clamp(b.x - b.spd * dt, minBX(), W + 110); }
         } else if (Math.abs(dx) <= 56 && Math.abs((tgt.y || groundY) - b.y) < 34 && b.atkCd <= 0){
           b.wind = b.windT || 0.32; b.atkCd = rnd(b.cdMin, b.cdMax);
+          try { if (typeof sfx === 'function') sfx('bossWarn'); } catch (e) {}
         } else if (Math.abs(dx) > 42){
           b.x = clamp(b.x + b.dir * b.spd * dt, minBX(), W + 110);
         }
@@ -31428,8 +31793,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function updateHud(){
       var wl = $('war-wave'), kl = $('war-kills'), lv = $('war-lives'), hf = $('war-hp-fill'), ht = $('war-hp-txt');
       var al = $('war-allies'), sc = $('war-skill'), scc = $('war-skill-cd');
+      var wlv = $('war-lv');
       if (wl) wl.textContent = '웨이브 ' + Math.max(1, Math.min(6, wave)) + '/6';
       if (kl) kl.textContent = String(Math.min(30, kills));
+      if (wlv) wlv.textContent = '⭐ Lv.' + heroLv();
       if (lv) lv.textContent = '❤'.repeat(Math.max(0, lives)) + '🖤'.repeat(Math.max(0, 3 - Math.max(0, lives)));
       var hp = player ? Math.max(0, Math.round(player.hp)) : 100, hpm = player ? player.hpMax : 100;
       if (hf) hf.style.width = Math.round(hp / hpm * 100) + '%';
@@ -31523,6 +31890,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var bs = [];
         for (var i = 0; i < bosses.length; i++){ var b = bosses[i]; if (!b.dead) bs.push({ id: b.id, x: Math.round(b.x), hp: Math.round(b.hp), hpMax: b.hpMax, wind: +b.wind.toFixed(2), spawnT: +b.spawnT.toFixed(2) }); }
         return { active: api.active, phase: api.phase, stage: stage, solo: solo, mode: mode, wave: wave, kills: kills, lives: lives,
+                 lv: heroLv(), atk: atkDmg(false), skillDmg: Math.round(42 * lvMul()), lvMul: +lvMul().toFixed(2),
                  hp: player ? Math.round(player.hp) : 0, hpMax: player ? player.hpMax : 0, px: player ? Math.round(player.x) : 0,
                  py: player ? Math.round(player.y) : 0, alive: !!(player && player.alive), skillCd: player ? +player.skillCd.toFixed(2) : 0,
                  interT: +interT.toFixed(2), allies: allies.map(function(a){ return { id: a.C.id, name: a.C.name, hp: Math.round(a.hp), down: !!a.down, x: Math.round(a.x) }; }),
@@ -31570,7 +31938,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     board: boardList,
     info: function(){
       return { stage: ESC.stage, keys: keyStr(), keyCount: keyCount(), best: ESC.best, warBest: ESC.warBest,
-               masterClears: ESC.masterClears, resets: ESC.resets, cleared5: ESC.cleared5,
+               masterClears: ESC.masterClears, resets: ESC.resets, cleared5: ESC.cleared5, charLv: escLvNow(),
                startBtn: (el('btn-start-top') || {}).textContent || '', board: boardList() };
     }
   };

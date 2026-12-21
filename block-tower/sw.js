@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v92';   // 2026-12-21 v92 — 보스 승리 후 중앙 복귀·단계 전환 진행 오류 수정
+var CACHE = 'block-tower-v93';   // 2026-12-21 v93 — 리얼 전투 사운드·100층 보스 승리 캐릭터 레벨업
 self.addEventListener('install', function(e){ self.skipWaiting(); });
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){

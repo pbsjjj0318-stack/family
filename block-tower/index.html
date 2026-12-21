@@ -1418,19 +1418,32 @@
   body.duel-on #hud{opacity:0 !important;pointer-events:none}
   body.duel-on #wx-strip{opacity:0 !important;pointer-events:none}
   .duel-hud[hidden]{display:none}
-  /* v104 — 보스전 일시정지 버튼: 결투 HUD 바로 아래 왼쪽 (🪙 코인 배지는 오른쪽) */
-  #duel-pause-btn{
+  /* v106 — 일시정지 버튼(보스전·전쟁터 공용): 다크 슬레이트 + 골드 테두리 · 미니멀 SVG ⏸/▶ 아이콘 */
+  #duel-pause-btn, #war-pause-btn{
     position:absolute;z-index:14;left:16px;top:calc(80px + env(safe-area-inset-top));
-    width:40px;height:40px;border-radius:14px;border:1.5px solid rgba(120,80,160,.45);
+    width:40px;height:40px;border:0;border-radius:13px;
     display:flex;align-items:center;justify-content:center;padding:0;
-    font-size:20px;line-height:1;cursor:pointer;touch-action:manipulation;
-    background:linear-gradient(180deg,#fff6fb,#ffe0ee);color:#6a3d8a;
-    box-shadow:0 4px 12px rgba(110,70,150,.28), inset 0 1.5px 0 rgba(255,255,255,.9);
+    line-height:1;cursor:pointer;touch-action:manipulation;color:#f3e6c4;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,0) 46%),
+      linear-gradient(180deg, #3a3648 0%, #232033 55%, #15121e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.22),
+      inset 0 0 0 1.5px rgba(206,178,112,.6),
+      inset 0 -6px 10px rgba(0,0,0,.4),
+      0 5px 12px rgba(0,0,0,.45);
+    -webkit-tap-highlight-color:transparent;
   }
-  #duel-pause-btn:active{transform:translateY(2px)}
-  #duel-pause-btn[hidden]{display:none}
+  #duel-pause-btn:active, #war-pause-btn:active{transform:translateY(1.5px) scale(.97);filter:brightness(1.15)}
+  #duel-pause-btn[hidden], #war-pause-btn[hidden]{display:none}
+  #duel-pause-btn svg, #war-pause-btn svg{width:18px;height:18px;display:block}
+  #war-pause-btn .wp-ico{display:flex;align-items:center;justify-content:center}
+  #war-pause-btn .wp-ico.play{display:none}
+  #war-pause-btn.is-paused .wp-ico.pause{display:none}
+  #war-pause-btn.is-paused .wp-ico.play{display:flex}
+  #war-pause-btn{left:10px;top:calc(8px + env(safe-area-inset-top));z-index:8}
   @media (prefers-color-scheme: dark){
-    #duel-pause-btn{background:rgba(70,52,80,.92);color:#ffe6fb;border-color:rgba(210,170,240,.45)}
+    #duel-pause-btn, #war-pause-btn{color:#ffe9b8}
   }
   .dh-row{display:flex;align-items:center;gap:7px}
   .dh-side{flex:1 1 0;min-width:0}
@@ -1470,23 +1483,53 @@
   }
   .duel-actions[hidden]{display:none}
   .dbtn{
-    flex:1 1 0;border:0;border-radius:20px;padding:9px 6px 8px;cursor:pointer;
-    font-family:Jua,Pretendard,sans-serif;color:#fff;
-    display:flex;flex-direction:column;align-items:center;gap:1px;
-    box-shadow:0 5px 0 rgba(0,0,0,.18), 0 8px 18px rgba(80,50,120,.22);
-    transition:transform .06s ease, box-shadow .06s ease, filter .2s ease, opacity .2s ease;
+    position:relative;overflow:hidden;flex:1 1 0;border:0;border-radius:18px;padding:10px 6px 9px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;color:#f4eee2;
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    background:
+      linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,0) 44%),
+      linear-gradient(180deg, #3d3a4e 0%, #272438 52%, #16131f 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,.24),
+      inset 0 0 0 1.6px rgba(190,184,196,.52),
+      inset 0 -8px 12px rgba(0,0,0,.42),
+      0 6px 16px rgba(0,0,0,.42), 0 2px 0 rgba(0,0,0,.55);
+    transition:transform .07s ease, box-shadow .09s ease, filter .2s ease, opacity .2s ease;
+    -webkit-tap-highlight-color:transparent;
+    text-shadow:0 1px 2px rgba(0,0,0,.7);
   }
-  .dbtn .db-ico{font-size:19px;line-height:1}
-  .dbtn b{font-size:18px;line-height:1.05}
-  .dbtn i{font-style:normal;font-size:11.5px;font-weight:700;opacity:.9}
-  .dbtn-atk{flex:1.35 1 0;background:linear-gradient(180deg,#ff9d6e,#e8563e)}
-  .dbtn-def{background:linear-gradient(180deg,#7fc4ff,#2f6fd0)}
-  .dbtn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.18)}
-  .duel-actions:not(.ready) .dbtn{filter:grayscale(.6) brightness(.96);opacity:.55}
+  .dbtn .db-ico{display:flex;align-items:center;justify-content:center;width:26px;height:26px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+  .dbtn .db-ico svg{width:24px;height:24px;display:block}
+  .dbtn b{font-size:18px;line-height:1.05;letter-spacing:.3px}
+  .dbtn i{font-style:normal;font-size:11px;font-weight:700;opacity:.8;letter-spacing:.1px}
+  .dbtn-atk{
+    flex:1.35 1 0;color:#ffe9dc;
+    background:
+      radial-gradient(120% 85% at 50% 0%, rgba(255,120,96,.30), rgba(255,120,96,0) 58%),
+      linear-gradient(180deg, #4a2b33 0%, #33202a 52%, #1b1118 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255,214,196,.28),
+      inset 0 0 0 1.6px rgba(232,156,116,.66),
+      inset 0 -8px 12px rgba(0,0,0,.44),
+      0 6px 16px rgba(0,0,0,.42), 0 2px 0 rgba(0,0,0,.55);
+  }
+  .dbtn-def{
+    color:#eaf1ff;
+    background:
+      radial-gradient(120% 85% at 50% 0%, rgba(110,170,255,.28), rgba(110,170,255,0) 58%),
+      linear-gradient(180deg, #2a344c 0%, #1f273a 52%, #121622 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(214,230,255,.26),
+      inset 0 0 0 1.6px rgba(142,180,236,.64),
+      inset 0 -8px 12px rgba(0,0,0,.44),
+      0 6px 16px rgba(0,0,0,.42), 0 2px 0 rgba(0,0,0,.55);
+  }
+  .dbtn:active{transform:translateY(2px) scale(.985);filter:brightness(1.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.2), inset 0 0 0 1.6px rgba(214,196,140,.7), inset 0 -4px 8px rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.42), 0 0 0 rgba(0,0,0,0)}
+  .duel-actions:not(.ready) .dbtn{filter:grayscale(.55) brightness(.72);opacity:.7}
   body.tele-on .dbtn-def{animation:defPulse .40s ease-in-out infinite alternate}
   @keyframes defPulse{
-    from{box-shadow:0 5px 0 rgba(0,0,0,.18), 0 0 0 0 rgba(255,90,110,.0)}
-    to{box-shadow:0 5px 0 rgba(0,0,0,.18), 0 0 0 7px rgba(255,90,110,.38)}
+    from{box-shadow:inset 0 1px 0 rgba(214,230,255,.26), inset 0 0 0 1.6px rgba(142,180,236,.64), inset 0 -8px 12px rgba(0,0,0,.44), 0 6px 16px rgba(0,0,0,.42), 0 0 0 0 rgba(255,90,110,0)}
+    to{box-shadow:inset 0 1px 0 rgba(214,230,255,.3), inset 0 0 0 1.6px rgba(142,180,236,.75), inset 0 -8px 12px rgba(0,0,0,.44), 0 6px 16px rgba(0,0,0,.42), 0 0 0 7px rgba(255,90,110,.42)}
   }
   body.duel-on .hint{opacity:0 !important}
   body.duel-on .ab-strip{display:none}
@@ -1498,8 +1541,9 @@
   }
   @media (max-height:660px){
     .dbtn b{font-size:17px}
-    .dbtn .db-ico{font-size:19px}
-    .dbtn{padding:7px 6px 6px;border-radius:17px}
+    .dbtn .db-ico{width:22px;height:22px}
+    .dbtn .db-ico svg{width:21px;height:21px}
+    .dbtn{padding:8px 6px 7px;border-radius:17px}
   }
 
   .dl-btns{display:flex;flex-direction:column;gap:9px;margin-top:14px}
@@ -2770,7 +2814,7 @@
   #war-layer{position:fixed;inset:0;z-index:8000;background:#120a22;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
   #war-layer[hidden]{display:none}
   #war-layer canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-  #war-top{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;
+  #war-top{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 8px 58px;
     display:flex;flex-direction:column;gap:5px;pointer-events:none;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7)}
   #war-top .wt-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
   #war-top .wt-stage{font-family:Jua,Pretendard,sans-serif;font-size:20px;letter-spacing:-.3px;color:#ffe08a}
@@ -2801,17 +2845,80 @@
   #war-ctrl{position:absolute;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
     display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
   #war-ctrl .wc-move,#war-ctrl .wc-act{display:flex;gap:8px;pointer-events:auto}
-  #war-ctrl button{width:62px;height:62px;border:0;border-radius:50%;font-family:inherit;font-size:24px;font-weight:900;color:#fff;
-    background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.28), rgba(255,255,255,0) 55%), rgba(40,24,72,.82);
-    box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.30), 0 5px 12px rgba(0,0,0,.4);touch-action:none}
-  #war-ctrl button:active,#war-ctrl button.held{transform:scale(.93);background-color:rgba(120,70,190,.9)}
-  #war-ctrl #war-atk{width:76px;height:76px;font-size:28px;background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.34), rgba(255,255,255,0) 55%), rgba(200,60,70,.88)}
-  #war-ctrl #war-skill{position:relative;background:radial-gradient(circle at 35% 28%, rgba(255,255,255,.34), rgba(255,255,255,0) 55%), rgba(60,110,210,.88)}
-  #war-ctrl #war-skill.cool{opacity:.55}
-  #war-ctrl #war-skill i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:16px;font-weight:900}
+  /* v106 — 전쟁터 조작 버튼: 다크 슬레이트·스틸 질감 + 은은한 금·호박·루비·사파이어 테두리 · 미니멀 SVG 아이콘 */
+  #war-ctrl button{
+    position:relative;width:62px;height:62px;border:0;border-radius:50%;font-family:inherit;color:#f1ead8;padding:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:
+      radial-gradient(120% 100% at 34% 24%, rgba(255,255,255,.22), rgba(255,255,255,0) 56%),
+      linear-gradient(180deg, #3b3849 0%, #242133 52%, #14111d 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255,255,255,.26),
+      inset 0 0 0 1.6px rgba(184,178,196,.52),
+      inset 0 -8px 12px rgba(0,0,0,.45),
+      0 6px 14px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.55);
+    touch-action:none;-webkit-tap-highlight-color:transparent;
+    transition:transform .06s ease, filter .08s ease;
+  }
+  #war-ctrl button .wc-ico{display:flex;align-items:center;justify-content:center;width:26px;height:26px;margin-bottom:10px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+  #war-ctrl button .wc-ico svg{width:24px;height:24px;display:block}
+  #war-ctrl button em{position:absolute;left:0;right:0;bottom:7px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.1px;opacity:.86;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+  #war-ctrl button:active,#war-ctrl button.held{transform:scale(.94);filter:brightness(1.2)}
+  #war-ctrl #war-atk{
+    width:76px;height:76px;color:#ffe6da;
+    background:
+      radial-gradient(120% 100% at 34% 24%, rgba(255,190,160,.26), rgba(255,160,130,0) 56%),
+      linear-gradient(180deg, #4d2b33 0%, #341e28 52%, #1a0f15 100%);
+    box-shadow:inset 0 1.5px 0 rgba(255,216,198,.3), inset 0 0 0 1.8px rgba(236,158,110,.7), inset 0 -9px 14px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.55);
+  }
+  #war-ctrl #war-atk .wc-ico{width:32px;height:32px;margin-bottom:11px}
+  #war-ctrl #war-atk .wc-ico svg{width:30px;height:30px}
+  #war-ctrl #war-skill{
+    color:#e4ecff;
+    background:
+      radial-gradient(120% 100% at 34% 24%, rgba(150,190,255,.28), rgba(120,170,255,0) 56%),
+      linear-gradient(180deg, #27324c 0%, #1c2539 52%, #101420 100%);
+    box-shadow:inset 0 1.5px 0 rgba(214,228,255,.26), inset 0 0 0 1.6px rgba(130,170,238,.66), inset 0 -8px 12px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.55);
+  }
+  #war-ctrl #war-skill::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(rgba(6,8,16,.66) calc(var(--left,0) * 1turn), rgba(0,0,0,0) 0);opacity:0;transition:opacity .12s ease}
+  #war-ctrl #war-skill.cool::after{opacity:1}
+  #war-ctrl #war-skill.cool{filter:saturate(.72) brightness(.9)}
+  #war-ctrl #war-skill i{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:17px;font-weight:900;color:#fff;text-shadow:0 1px 3px #000;z-index:1}
   #war-ctrl .wc-lab{position:absolute;left:0;right:0;bottom:-2px;font-size:10px;font-weight:800;text-align:center;color:#fff;text-shadow:0 1px 3px #000}
-  #war-ctrl button{position:relative}
-  #war-ctrl button em{position:absolute;left:0;right:0;bottom:6px;font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:-.2px;opacity:.9}
+  #war-pause{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,6,22,.62);backdrop-filter:blur(2px)}
+  #war-pause[hidden]{display:none}
+  #war-pause .esc-card{background:linear-gradient(180deg,#2a1c48,#1b1233);color:#f4effc;box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(255,210,120,.35)}
+  #war-pause .esc-card p{color:#d6c8f2}
+  #war-pause .esc-card .btn-ghost{background:rgba(255,255,255,.1);color:#efe6ff;box-shadow:inset 0 0 0 1.4px rgba(255,255,255,.25)}
+  /* v106 — 전쟁터 원거리 무기(활) 발사 버튼: 왼쪽 아래 이동 버튼 바로 위(엄지 자리) · 에메랄드·금 테두리 */
+  #war-bow{
+    position:absolute;z-index:2;left:12px;bottom:calc(84px + env(safe-area-inset-bottom));
+    width:64px;height:64px;border:0;border-radius:50%;font-family:inherit;color:#ecf5e4;padding:0;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    background:
+      radial-gradient(120% 100% at 34% 24%, rgba(190,236,200,.24), rgba(120,200,150,0) 56%),
+      linear-gradient(180deg, #263b34 0%, #182a25 52%, #0d1714 100%);
+    box-shadow:inset 0 1.5px 0 rgba(226,244,214,.26), inset 0 0 0 1.7px rgba(180,206,138,.62), inset 0 -8px 12px rgba(0,0,0,.45), 0 6px 14px rgba(0,0,0,.5), 0 2px 0 rgba(0,0,0,.55);
+    touch-action:none;-webkit-tap-highlight-color:transparent;
+    transition:transform .06s ease, filter .08s ease;
+  }
+  #war-bow .wb-ico{display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-bottom:9px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.65))}
+  #war-bow .wb-ico svg{width:26px;height:26px;display:block}
+  #war-bow em{font-style:normal;font-size:9.5px;font-weight:800;letter-spacing:.1px;opacity:.88;text-shadow:0 1px 2px rgba(0,0,0,.8)}
+  #war-bow:active{transform:scale(.94);filter:brightness(1.2)}
+  #war-bow::after{content:'';position:absolute;inset:0;border-radius:50%;pointer-events:none;
+    background:conic-gradient(rgba(6,8,16,.62) calc(var(--left,0) * 1turn), rgba(0,0,0,0) 0);opacity:0;transition:opacity .12s ease}
+  #war-bow.cool::after{opacity:1}
+  #war-bow.cool{filter:saturate(.72) brightness(.9)}
+  #war-bow i{position:absolute;right:3px;top:2px;min-width:19px;height:19px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;z-index:2;
+    font-style:normal;font-size:11px;font-weight:900;color:#2a1d06;background:linear-gradient(180deg,#ffe9b0,#d9a94a);box-shadow:0 1px 3px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.7)}
+  @media (max-width:380px){
+    #war-top{padding-left:52px}
+    #war-top .wt-stage{font-size:16px}
+    #war-top .wt-wave{font-size:11.5px;padding:2px 8px;white-space:nowrap}
+    #war-top .wt-lives{font-size:15px;letter-spacing:0;white-space:nowrap}
+  }
   #war-brief{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(10,6,22,.55);backdrop-filter:blur(2px)}
   #war-brief[hidden]{display:none}
   #war-brief .esc-card{background:linear-gradient(180deg,#2a1c48,#1b1233);color:#f4effc;box-shadow:0 18px 50px rgba(0,0,0,.55), inset 0 0 0 1.5px rgba(255,210,120,.35)}
@@ -2832,7 +2939,7 @@
   body.esc-s2-boss #duel-hud .dh-side.dh-r .dh-bar i{background:linear-gradient(270deg,#d6a4ff,#ffd76e)}
   body.esc-s2-boss #duel-hud .dh-mid b{color:#c08bff;text-shadow:0 0 10px rgba(255,210,120,.8)}
 
-  /* ===== 순위표 — 방탈출 진행 표기('2단계 120층'·'4단계 수성전중 · 12/30') ===== */
+  /* ===== 순위표 — 방탈출 진행 표기('2단계 120층'·'4단계 공성전중 · 12/30') ===== */
   .board-row .esc-board-sc{font-family:Jua,Pretendard,sans-serif;font-size:13.5px;letter-spacing:-.3px;color:var(--ink)}
   #panel-start .board-row .esc-board-sc{font-size:13px}
   .board-row .board-tag{font-size:10.5px;padding:2px 5px}
@@ -3211,8 +3318,8 @@
           <div class="esc-key" data-k="1"><i class="ek-ico">🔒</i><b class="ek-nm">초보키</b><span class="ek-sub">1단계·100층</span></div>
           <div class="esc-key" data-k="2"><i class="ek-ico">🔒</i><b class="ek-nm">일반키</b><span class="ek-sub">2단계·150층</span></div>
           <div class="esc-key" data-k="3"><i class="ek-ico">🔒</i><b class="ek-nm">중간키</b><span class="ek-sub">3단계·200층</span></div>
-          <div class="esc-key" data-k="4"><i class="ek-ico">🔒</i><b class="ek-nm">고난키</b><span class="ek-sub">4단계·수성전</span></div>
-          <div class="esc-key" data-k="5"><i class="ek-ico">🔒</i><b class="ek-nm">마스터키</b><span class="ek-sub">5단계·공성전</span></div>
+          <div class="esc-key" data-k="4"><i class="ek-ico">🔒</i><b class="ek-nm">고난키</b><span class="ek-sub">4단계·공성전</span></div>
+          <div class="esc-key" data-k="5"><i class="ek-ico">🔒</i><b class="ek-nm">마스터키</b><span class="ek-sub">5단계·수성전</span></div>
         </div>
         <button class="esc-reset-link" id="esc-reset-link" type="button" hidden>🔄 완주 기록 남기고 1단계부터 다시 도전</button>
       </section>
@@ -3556,14 +3663,14 @@
     </div>
     <div class="dh-combo" id="dh-combo" hidden>연속 x2</div>
   </div>
-  <button id="duel-pause-btn" class="duel-pause" type="button" aria-label="보스전 일시정지" hidden>⏸</button>
+  <button id="duel-pause-btn" class="duel-pause" type="button" aria-label="보스전 일시정지" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.4" y="5.2" width="4" height="13.6" rx="1.3" fill="currentColor"/><rect x="13.6" y="5.2" width="4" height="13.6" rx="1.3" fill="currentColor"/></svg></button>
 
   <div id="duel-actions" class="duel-actions" hidden>
     <button id="duel-def" class="dbtn dbtn-def" type="button">
-      <span class="db-ico">🛡️</span><b>방어</b><i>예고가 뜨면!</i>
+      <span class="db-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3.2 L19 5.8 V12 C19 16.2 16.3 19.4 12 20.8 C7.7 19.4 5 16.2 5 12 V5.8 Z"/><path d="M12 6.6 V17.2" stroke-width="1.3" opacity=".55"/></svg></span><b>방어</b><i>예고가 뜨면!</i>
     </button>
     <button id="duel-atk" class="dbtn dbtn-atk" type="button">
-      <span class="db-ico">⚔️</span><b>공격</b><i>톡톡 눌러요</i>
+      <span class="db-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 L19.7 8.4 L11.4 16.7 L7.3 12.6 L15.6 4.3 Z" fill="currentColor"/><path d="M5.4 11.8 L12.2 18.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M3.6 20.4 L7.7 16.3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><b>공격</b><i>톡톡 눌러요</i>
     </button>
   </div>
 
@@ -3779,6 +3886,7 @@
   <!-- ===== 4·5단계 전쟁터 레이어 ===== -->
   <div id="war-layer" hidden>
     <canvas id="war-cv" aria-label="전쟁터 전투 화면"></canvas>
+    <button id="war-pause-btn" type="button" aria-label="전쟁터 일시정지" hidden><span class="wp-ico pause" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6.4" y="5.2" width="4" height="13.6" rx="1.3" fill="currentColor"/><rect x="13.6" y="5.2" width="4" height="13.6" rx="1.3" fill="currentColor"/></svg></span><span class="wp-ico play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.8 5.6 L19.2 12 L8.8 18.4 Z" fill="currentColor"/></svg></span></button>
     <div id="war-top">
       <div class="wt-row">
         <span class="wt-stage" id="war-stage-title">4단계 전쟁터</span>
@@ -3809,15 +3917,27 @@
       </div>
       <div class="wt-allies" id="war-allies"></div>
     </div>
+    <button id="war-bow" type="button" aria-label="활 발사"><span class="wb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.8 A 11.6 11.6 0 0 1 6.6 20.2"/><path d="M6.6 3.8 V 20.2" stroke-width="1.3" opacity=".55"/><path d="M2.8 12 H 19.6"/><path d="M16 8.4 L19.6 12 L16 15.6"/></svg></span><em>활</em><i id="war-bow-cd">3</i></button>
     <div id="war-ctrl">
       <div class="wc-move">
-        <button id="war-left" type="button" aria-label="왼쪽으로 이동">◀<em>이동</em></button>
-        <button id="war-right" type="button" aria-label="오른쪽으로 이동">▶<em>이동</em></button>
+        <button id="war-left" type="button" aria-label="왼쪽으로 이동"><span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.6 6.2 L8.6 12 L14.6 17.8"/></svg></span><em>이동</em></button>
+        <button id="war-right" type="button" aria-label="오른쪽으로 이동"><span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.4 6.2 L15.4 12 L9.4 17.8"/></svg></span><em>이동</em></button>
       </div>
       <div class="wc-act">
-        <button id="war-jump" type="button" aria-label="점프">⤒<em>점프</em></button>
-        <button id="war-atk" type="button" aria-label="공격">⚔<em>공격</em></button>
-        <button id="war-skill" type="button" aria-label="스킬">✨<em>스킬</em><i id="war-skill-cd"></i></button>
+        <button id="war-jump" type="button" aria-label="점프"><span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.6 V5.8"/><path d="M7 10.4 L12 5.4 L17 10.4"/><path d="M6.4 20 H17.6" opacity=".6"/></svg></span><em>점프</em></button>
+        <button id="war-atk" type="button" aria-label="공격"><span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 3.5 L19.7 8.4 L11.4 16.7 L7.3 12.6 L15.6 4.3 Z" fill="currentColor"/><path d="M5.4 11.8 L12.2 18.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/><path d="M3.6 20.4 L7.7 16.3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></span><em>공격</em></button>
+        <button id="war-skill" type="button" aria-label="스킬"><span class="wc-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.8 L13.9 9.4 L20.6 12 L13.9 14.6 L12 21.2 L10.1 14.6 L3.4 12 L10.1 9.4 Z" fill="currentColor"/><circle cx="19" cy="5" r="1.5" fill="currentColor" opacity=".8"/><circle cx="5" cy="19" r="1.2" fill="currentColor" opacity=".7"/></svg></span><em>스킬</em><i id="war-skill-cd"></i></button>
+      </div>
+    </div>
+    <div id="war-pause" hidden>
+      <div class="esc-card" role="dialog" aria-modal="true" aria-labelledby="war-pause-title">
+        <div class="esc-big">⏸</div>
+        <h2 id="war-pause-title">일시정지</h2>
+        <p id="war-pause-sub">잠깐 멈췄어요.<br>이어서 하거나 그만두고 홈으로 갈 수 있어요.</p>
+        <div class="esc-btns">
+          <button id="war-resume" class="btn btn-primary" type="button">▶ 이어서 하기</button>
+          <button id="war-pause-home" class="btn btn-ghost" type="button">🏠 그만두고 홈으로</button>
+        </div>
       </div>
     </div>
     <div id="war-brief" hidden>
@@ -4750,43 +4870,69 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bsNoise(a, dest, { at: t + 0.001, type: 'bandpass', f0: 3000, f1: 5600, dur: 0.055, q: 2.4, vol: 0.34 * vol, atk: 0.003 });
     bsNoise(a, dest, { at: t + 0.010, type: 'highpass', f0: 6200, f1: 2800, dur: 0.10, q: 0.8, vol: 0.16 * vol, atk: 0.004 });
   }
+  /* v106 — 챙챙 금속 타격음 재료 (실기기에서 '텅텅' 둔탁하게 들리던 것을 갈아엎음)
+     · 얇은 강철의 맑은 고역 공명: 비정수 배음 1 · 2.37 · 3.86 · 5.47 · 7.13 · 9.02
+     · 1~2ms 초고속 어택 + 빠른 감쇠(고역 배음일수록 더 빨리 사그라짐) + 5~11kHz 하이패스 '칵' 트랜지언트
+     · 매타 피치를 ±6% 안에서 조금씩 틀어 반복해서 쳐도 같은 소리가 안 난다 */
+  var BS_CHING = [1, 2.37, 3.86, 5.47, 7.13, 9.02];
+  var BS_CHING_V = [1, 0.80, 0.62, 0.46, 0.30, 0.18];
+  function bsVar(sp){ var k = (sp == null ? 0.06 : sp); return 1 + (Math.random() * 2 - 1) * k; }
+  function bsChing(a, dest, at, vol, dur, pitch, bright){
+    var br = bright == null ? 1 : bright, t0 = at || 0;
+    for (var i = 0; i < BS_CHING.length; i++){
+      var f = Math.min(14500, pitch * BS_CHING[i] * (1 + (i >= 3 ? (br - 1) * 0.05 : 0)));
+      var v = vol * BS_CHING_V[i] * (i >= 3 ? br : 1);
+      var d = dur * (1 - i * 0.13);
+      bsOsc(a, dest, { at: t0 + i * 0.0012, f0: f, type: 'sine', vol: v, atk: 0.0016, dur: d });
+      bsOsc(a, dest, { at: t0 + 0.0016 + i * 0.0012, f0: f * 1.011, type: 'triangle', vol: v * 0.32, atk: 0.002, dur: d * 0.7 });
+    }
+  }
+  function bsChingTick(a, dest, at, vol, bright){
+    var br = bright == null ? 1 : bright, t0 = at || 0;
+    bsNoise(a, dest, { at: t0, type: 'highpass', f0: 5200, f1: 11000, dur: 0.018, q: 0.7, vol: 0.34 * vol * br, atk: 0.0012 });
+    bsNoise(a, dest, { at: t0 + 0.001, type: 'bandpass', f0: 3600, f1: 6800, dur: 0.032, q: 2.2, vol: 0.26 * vol, atk: 0.0016 });
+  }
   function bsfxPlay(kind){
     var a = audio(); if (!a) return true;
     if (!bsRig(a)) return true;
     try { if (a.state === 'suspended'){ var pr = a.resume(); if (pr && pr.catch) pr.catch(function(){}); } } catch(e){}
     var D = null;
     try {
-      if (kind === 'slash'){                         // v104 강철 검 휘두르기 — 날카로운 칼날 바람 + 짧은 쇳소리
-        D = bsDest(a, 0.14); if (!D) return true;
-        bsNoise(a, D, { type:'highpass', f0: 2800, f1: 7200, dur:0.105, q:1.1, vol:0.34, atk:0.008 });
-        bsNoise(a, D, { at:0.012, type:'bandpass', f0: 5200, f1: 2600, dur:0.085, q:2.0, vol:0.24, atk:0.010 });
-        bsSteelRing(a, D, 0.018, 0.045, 0.16, 1.1);
-        bsClick(a, D, 0.004, 0.14, 4600, 7200);
-      } else if (kind === 'hit'){                   // v104 강철 검이 부딪히는 '챙!'
-        D = bsDest(a, 0.24); if (!D) return true;
-        bsSteelClash(a, D, 0, 1.0, 1.0);
-        bsSteelRing(a, D, 0.004, 0.20, 0.26, 1.0);
-        bsNoise(a, D, { at:0.010, type:'highpass', f0: 5200, f1: 2400, dur:0.11, q:0.9, vol:0.16, atk:0.004 });
-        bsOsc(a, D, { at:0.004, f0: 1550, f1: 620, dur:0.09, vol:0.09, atk:0.003, type:'triangle' });
-      } else if (kind === 'crit'){                  // v104 치명타 — 두 겹으로 '스챙!' 울리는 긴 강철 공명
+      if (kind === 'slash'){                         // v106 강철 검 휘두르기 — 날카로운 칼날 바람(고역 위주) + 맑은 쇳소리 한 올
+        D = bsDest(a, 0.16); if (!D) return true;
+        bsNoise(a, D, { type:'highpass', f0: 3200, f1: 8200, dur:0.095, q:1.2, vol:0.30, atk:0.008 });
+        bsNoise(a, D, { at:0.010, type:'bandpass', f0: 6200 * bsVar(0.10), f1: 3000, dur:0.08, q:2.2, vol:0.20, atk:0.010 });
+        bsChing(a, D, 0.014, 0.035, 0.14, 2600 * bsVar(0.08), 1.0);
+      } else if (kind === 'hit'){                   // v106 강철 검 일반 타격 — 짧고 맑은 '챙!'
+        D = bsDest(a, 0.26); if (!D) return true;
+        var p_hit = 2350 * bsVar();
+        bsChingTick(a, D, 0, 1.0, 1.1);
+        bsChing(a, D, 0.004, 0.24, 0.24, p_hit, 1.1);
+        bsChing(a, D, 0.030, 0.09, 0.18, p_hit * 1.52, 1.2);
+        bsNoise(a, D, { at:0.008, type:'highpass', f0: 6200, f1: 3000, dur:0.09, q:0.9, vol:0.14, atk:0.004 });
+      } else if (kind === 'crit'){                  // v106 강타·치명타 — 길게 울리는 두 겹 '스챙—'
         D = bsDest(a, 0.42); if (!D) return true;
-        bsSteelClash(a, D, 0, 1.15, 1.25);
-        bsSteelRing(a, D, 0.003, 0.24, 0.46, 1.25);
-        bsSteelRing(a, D, 0.024, 0.13, 0.34, 1.4);
-        bsNoise(a, D, { at:0.020, type:'bandpass', f0: 5400, f1: 7800, dur:0.14, q:1.8, vol:0.18, atk:0.006 });
-        bsSteelRing(a, D, 0.075, 0.06, 0.30, 1.5);
-      } else if (kind === 'counter'){               // v104 완벽 방어 반격 — 맑고 쨍한 '스챙!' 두 번
+        var p_crit = 2550 * bsVar();
+        bsChingTick(a, D, 0, 1.15, 1.3);
+        bsChing(a, D, 0.003, 0.28, 0.46, p_crit, 1.3);
+        bsChing(a, D, 0.020, 0.14, 0.36, p_crit * 1.335, 1.35);
+        bsChing(a, D, 0.058, 0.12, 0.26, p_crit * 1.19, 1.4);
+        bsChingTick(a, D, 0.058, 0.55, 1.35);
+        bsNoise(a, D, { at:0.012, type:'bandpass', f0: 5600, f1: 8200, dur:0.12, q:1.8, vol:0.16, atk:0.006 });
+      } else if (kind === 'counter'){               // v106 완벽 방어 반격 — 더 높고 쨍한 '스챙!' 두 번
+        D = bsDest(a, 0.38); if (!D) return true;
+        var p_cnt = 3050 * bsVar();
+        bsChingTick(a, D, 0, 1.05, 1.3);
+        bsChing(a, D, 0, 0.24, 0.40, p_cnt, 1.35);
+        bsChingTick(a, D, 0.052, 0.60, 1.4);
+        bsChing(a, D, 0.052, 0.13, 0.26, p_cnt * 1.26, 1.45);
+      } else if (kind === 'guard' || kind === 'parry'){   // v106 방어·패링 — 맑고 쨍한 '깡!' 강철 공명
         D = bsDest(a, 0.36); if (!D) return true;
-        bsSteelClash(a, D, 0, 1.1, 1.25);
-        bsSteelRing(a, D, 0, 0.22, 0.40, 1.3);
-        bsSteelClash(a, D, 0.052, 0.55, 1.35);
-        bsSteelRing(a, D, 0.052, 0.12, 0.28, 1.45);
-      } else if (kind === 'guard' || kind === 'parry'){   // v104 방어·패링 — 더 맑고 쨍한 '깡!' 강철 공명
-        D = bsDest(a, 0.34); if (!D) return true;
-        bsSteelClash(a, D, 0, 0.85, 1.15);
-        bsSteelRing(a, D, 0, 0.20, 0.42, 1.35);
-        bsOsc(a, D, { at:0, f0: 2150, f1: 2050, dur:0.34, vol:0.10, atk:0.0022, type:'sine' });
-        bsNoise(a, D, { at:0.006, type:'highpass', f0: 6400, f1: 3200, dur:0.13, q:0.9, vol:0.14, atk:0.004 });
+        var p_gd = 2900 * bsVar();
+        bsChingTick(a, D, 0, 0.95, 1.25);
+        bsChing(a, D, 0, 0.22, 0.42, p_gd, 1.4);
+        bsChing(a, D, 0.006, 0.08, 0.30, p_gd * 1.5, 1.5);
+        bsNoise(a, D, { at:0.006, type:'highpass', f0: 6800, f1: 3400, dur:0.12, q:0.9, vol:0.12, atk:0.004 });
       } else if (kind === 'bossRoar'){              // 보스 등장 포효 — 낮은 울림 + 거친 포효 + 잔향
         D = bsDest(a, 0.5); if (!D) return true;
         bsOsc(a, D, { f0:74, f1:40, dur:0.85, vol:0.4, atk:0.09, type:'sawtooth', drive:true });
@@ -4801,24 +4947,28 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           bsOsc(a, D, { at: bw * 0.11, f0: bw ? 116 : 87, dur:0.12, vol:0.16, atk:0.006, type:'sine' });
         }
         bsOsc(a, D, { f0:96, f1:52, dur:0.28, vol:0.2, atk:0.01, drive:true });
-      } else if (kind === 'bossSwing'){             // v104 보스의 큰 스윙 — 날카로운 칼날 바람(고역 위주)
+      } else if (kind === 'bossSwing'){             // v106 보스의 큰 스윙 — 날카로운 칼날 바람(고역 위주, 둔탁한 저역 없음)
         D = bsDest(a, 0.18); if (!D) return true;
-        bsNoise(a, D, { type:'bandpass', f0: 1800, f1: 5200, dur:0.17, q:1.4, vol:0.34, atk:0.022 });
-        bsNoise(a, D, { at:0.03, type:'highpass', f0: 4600, f1: 2200, dur:0.11, q:0.9, vol:0.16, atk:0.018 });
-        bsSteelRing(a, D, 0.04, 0.025, 0.14, 1.2);
-      } else if (kind === 'bossHit'){               // v104 보스 몸통에 칼이 박히는 '챙—'
+        bsNoise(a, D, { type:'bandpass', f0: 2200, f1: 6000, dur:0.17, q:1.3, vol:0.32, atk:0.024 });
+        bsNoise(a, D, { at:0.03, type:'highpass', f0: 5000, f1: 2600, dur:0.11, q:0.9, vol:0.14, atk:0.018 });
+        bsChing(a, D, 0.045, 0.025, 0.13, 2300 * bsVar(0.08), 1.2);
+      } else if (kind === 'bossHit'){               // v106 보스 몸통에 칼이 박히는 무거운 '챙—'
         D = bsDest(a, 0.32); if (!D) return true;
-        bsSteelClash(a, D, 0, 1.0, 1.0);
-        bsSteelRing(a, D, 0.006, 0.17, 0.30, 1.05);
-        bsNoise(a, D, { at:0.006, type:'bandpass', f0: 900, f1: 340, dur:0.10, q:1.0, vol:0.10, atk:0.004 });
-      } else if (kind === 'bossDown'){              // v95 보스 처치 — 파열음 + 찰진 금속 파편 + 쓰러지는 포효
+        var p_bh = 1550 * bsVar();
+        bsChingTick(a, D, 0, 0.85, 1.05);
+        bsChing(a, D, 0.004, 0.26, 0.34, p_bh, 1.05);
+        bsChing(a, D, 0.014, 0.10, 0.24, p_bh * 2.02, 1.2);
+        bsNoise(a, D, { at:0.004, type:'bandpass', f0: 1500, f1: 700, dur:0.07, q:1.2, vol:0.14, atk:0.003 });
+      } else if (kind === 'bossDown'){              // v106 보스 처치 — 터지는 쇳소리 + 흩어지는 파편
         D = bsDest(a, 0.5); if (!D) return true;
-        bsClick(a, D, 0, 0.42, 3400, 6000);
-        bsNoise(a, D, { type:'bandpass', f0:3200, f1:900, dur:0.40, q:1.1, vol:0.42, atk:0.004 });
-        bsNoise(a, D, { at:0.02, type:'highpass', f0:4200, f1:1800, dur:0.28, vol:0.24, atk:0.008 });
-        bsMetal(a, D, 0.03, 980, 0.08, 0.42);
-        bsOsc(a, D, { f0:150, f1:40, dur:0.55, vol:0.42, atk:0.004, type:'triangle', drive:true });
-        bsOsc(a, D, { f0:118, f1:40, dur:0.50, vol:0.20, atk:0.03, type:'sawtooth', drive:true });
+        var p_bd = 1750 * bsVar();
+        bsChingTick(a, D, 0, 0.9, 1.2);
+        bsChing(a, D, 0, 0.26, 0.42, p_bd, 1.2);
+        bsChing(a, D, 0.035, 0.16, 0.34, p_bd * 1.43, 1.25);
+        bsNoise(a, D, { at:0.02, type:'highpass', f0: 4600, f1: 1900, dur:0.26, vol:0.20, atk:0.008 });
+        bsNoise(a, D, { type:'bandpass', f0:3200, f1:900, dur:0.34, q:1.1, vol:0.30, atk:0.004 });
+        bsOsc(a, D, { f0:150, f1:48, dur:0.42, vol:0.26, atk:0.004, type:'triangle', drive:true });
+        bsMetal(a, D, 0.05, 980, 0.06, 0.38);
       } else if (kind === 'hurt'){                  // 내 캐릭터 피격 — 날카롭고 아픈 충격
         D = bsDest(a, 0.2); if (!D) return true;
         bsNoise(a, D, { type:'bandpass', f0:1500, f1:480, dur:0.12, q:1.2, vol:0.45, atk:0.002, drive:true });
@@ -4839,38 +4989,57 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         bsOsc(a, D, { at:0.34, f0:1568, dur:0.28, vol:0.07, atk:0.01, type:'triangle' });
         bsOsc(a, D, { at:0.42, f0:2093, dur:0.30, vol:0.06, atk:0.01, type:'sine' });
         bsOsc(a, D, { at:0.50, f0:2637, dur:0.28, vol:0.045, atk:0.01, type:'sine' });
-      } else if (kind === 'gateHit'){               // v95 아군 성문 피격 — 찰진 나무·석재 타격 + 단단한 충격
-        D = bsDest(a, 0.3); if (!D) return true;
-        bsClick(a, D, 0, 0.32, 3000, 5200);
-        bsNoise(a, D, { type:'bandpass', f0:900, f1:2600, dur:0.16, q:1.2, vol:0.40, atk:0.003, drive:true });
-        bsNoise(a, D, { at:0.01, type:'highpass', f0:2600, f1:1200, dur:0.10, vol:0.20 });
-        bsMetal(a, D, 0.01, 460, 0.075, 0.22);
-        bsOsc(a, D, { f0:150, f1:56, dur:0.20, vol:0.34, atk:0.003, type:'triangle', drive:true });
-      } else if (kind === 'castleHit'){             // v95 적 마왕성 타격 — 돌·쇠가 부서지는 선명한 충격
+      } else if (kind === 'gateHit'){               // v106 아군 성문 타격 — 내려찍힌 나무가 갈라지는 짧고 선명한 파열 + 쇠고리 울림
+        D = bsDest(a, 0.30); if (!D) return true;
+        bsChingTick(a, D, 0, 0.80, 0.9);
+        bsNoise(a, D, { type:'bandpass', f0: 1900 * bsVar(0.05), f1: 4200, dur:0.075, q:1.6, vol:0.34, atk:0.0025 });
+        bsNoise(a, D, { at:0.01, type:'highpass', f0: 3000, f1: 1400, dur:0.10, vol:0.18 });
+        bsChing(a, D, 0.006, 0.10, 0.16, 1100 * bsVar(0.06), 1.05);
+        bsOsc(a, D, { f0: 520, f1: 240, dur: 0.07, vol: 0.16, atk: 0.002, type:'triangle' });
+      } else if (kind === 'castleHit'){             // v106 적 마왕성 타격 — 돌·쇠가 깨지는 맑은 충돌 + 유리한 쇳소리
         D = bsDest(a, 0.32); if (!D) return true;
-        bsClick(a, D, 0, 0.34, 3200, 5600);
-        bsNoise(a, D, { type:'bandpass', f0:1500, f1:3600, dur:0.14, q:1.3, vol:0.36, atk:0.003, drive:true });
-        bsMetal(a, D, 0.008, 560, 0.10, 0.26);
-        bsNoise(a, D, { at:0.02, type:'highpass', f0:3400, f1:1600, dur:0.11, vol:0.20 });
-        bsOsc(a, D, { f0:165, f1:58, dur:0.16, vol:0.30, atk:0.003, type:'triangle', drive:true });
+        var p_ch = 1250 * bsVar();
+        bsChingTick(a, D, 0, 0.95, 1.15);
+        bsChing(a, D, 0.002, 0.22, 0.28, p_ch, 1.15);
+        bsChing(a, D, 0.012, 0.09, 0.20, p_ch * 1.62, 1.2);
+        bsNoise(a, D, { type:'bandpass', f0: 2400, f1: 5200, dur:0.09, q:1.5, vol:0.30, atk:0.0025 });
+        bsNoise(a, D, { at:0.02, type:'highpass', f0: 3800, f1: 1800, dur:0.12, vol:0.18 });
       } else if (kind === 'arrow'){                 // 동료의 화살 — 짧은 팽
         D = bsDest(a, 0.14); if (!D) return true;
         bsNoise(a, D, { type:'bandpass', f0:1900, f1:640, dur:0.08, q:1.6, vol:0.16, atk:0.004 });
         bsOsc(a, D, { f0:620, f1:300, dur:0.07, vol:0.1, atk:0.003, type:'triangle' });
-      } else if (kind === 'enemyHit'){              // v95 전쟁터 보스 타격 — 찰진 충격
-        D = bsDest(a, 0.22); if (!D) return true;
-        bsClick(a, D, 0, 0.34, 3300, 5800);
-        bsNoise(a, D, { type:'bandpass', f0:1900, f1:4400, dur:0.08, q:1.5, vol:0.34, atk:0.003 });
-        bsMetal(a, D, 0.008, 1520, 0.07, 0.17);
-        bsNoise(a, D, { at:0.006, type:'lowpass', f0:2400, f1:700, dur:0.08, q:0.9, vol:0.22, atk:0.002 });
-        bsOsc(a, D, { at:0.006, f0:190, f1:66, dur:0.12, vol:0.26, atk:0.003, type:'triangle', drive:true });
-      } else if (kind === 'enemyDown'){             // v95 전쟁터 보스 처치 — 터지는 충격 + 잔해
-        D = bsDest(a, 0.34); if (!D) return true;
-        bsClick(a, D, 0, 0.36, 3400, 6000);
-        bsNoise(a, D, { type:'bandpass', f0:2600, f1:900, dur:0.26, q:1.1, vol:0.40, atk:0.004 });
-        bsNoise(a, D, { at:0.03, type:'highpass', f0:3600, f1:1400, dur:0.20, vol:0.22, atk:0.01 });
-        bsMetal(a, D, 0.02, 1240, 0.07, 0.26);
-        bsOsc(a, D, { f0:165, f1:46, dur:0.30, vol:0.40, atk:0.003, type:'triangle', drive:true });
+      } else if (kind === 'bowShoot'){              // v106 내 활 발사 — 시위가 튕기는 맑은 팽 + 날아가는 화살 바람
+        D = bsDest(a, 0.18); if (!D) return true;
+        var p_bs = 760 * bsVar(0.05);
+        bsOsc(a, D, { at: 0, f0: p_bs, f1: p_bs * 0.32, dur: 0.085, vol: 0.20, atk: 0.002, type:'triangle' });
+        bsOsc(a, D, { at: 0.002, f0: p_bs * 2.02, f1: p_bs * 0.9, dur: 0.06, vol: 0.09, atk: 0.002, type:'sawtooth' });
+        bsNoise(a, D, { at: 0.012, type:'bandpass', f0: 2600, f1: 6200, dur: 0.095, q: 1.6, vol: 0.22, atk: 0.008 });
+        bsNoise(a, D, { at: 0, type:'highpass', f0: 4200, f1: 7000, dur: 0.022, q: 0.8, vol: 0.16, atk: 0.002 });
+      } else if (kind === 'bowHit'){                // v106 화살이 보스·성에 꽂히는 관통 금속음 — 높고 짧은 '챙'
+        D = bsDest(a, 0.28); if (!D) return true;
+        var p_bi = 3100 * bsVar();
+        bsChingTick(a, D, 0, 1.05, 1.35);
+        bsChing(a, D, 0.002, 0.24, 0.20, p_bi, 1.3);
+        bsChing(a, D, 0.016, 0.08, 0.15, p_bi * 1.41, 1.35);
+        bsNoise(a, D, { at: 0.004, type:'bandpass', f0: 4600, f1: 2600, dur: 0.055, q: 2.2, vol: 0.18, atk: 0.002 });
+        bsOsc(a, D, { at: 0.004, f0: p_bi * 0.42, f1: p_bi * 0.30, dur: 0.09, vol: 0.07, atk: 0.002, type:'triangle' });
+      } else if (kind === 'enemyHit'){              // v106 전쟁터 보스 타격 — 짧고 맑은 강철 '챙' (둔탁한 저역 없음)
+        D = bsDest(a, 0.24); if (!D) return true;
+        var p_eh = 2300 * bsVar();
+        bsChingTick(a, D, 0, 1.0, 1.15);
+        bsChing(a, D, 0.003, 0.25, 0.26, p_eh, 1.15);
+        bsChing(a, D, 0.024, 0.09, 0.18, p_eh * 1.52, 1.2);
+        bsNoise(a, D, { at: 0.006, type:'highpass', f0: 6000, f1: 2800, dur: 0.09, q: 0.9, vol: 0.13, atk: 0.003 });
+      } else if (kind === 'enemyDown'){             // v106 전쟁터 보스 처치 — 쇳소리 두 갈래 + 흩어지는 파편
+        D = bsDest(a, 0.36); if (!D) return true;
+        var p_ed = 1950 * bsVar();
+        bsChingTick(a, D, 0, 0.9, 1.2);
+        bsChing(a, D, 0, 0.26, 0.32, p_ed, 1.2);
+        bsChing(a, D, 0.028, 0.14, 0.26, p_ed * 1.37, 1.25);
+        bsNoise(a, D, { type:'bandpass', f0: 3000, f1: 1100, dur: 0.22, q: 1.1, vol: 0.32, atk: 0.004 });
+        bsNoise(a, D, { at: 0.03, type:'highpass', f0: 4200, f1: 1800, dur: 0.18, vol: 0.20, atk: 0.01 });
+        bsMetal(a, D, 0.03, 1500, 0.06, 0.26);
+        bsOsc(a, D, { f0: 165, f1: 52, dur: 0.26, vol: 0.28, atk: 0.003, type:'triangle', drive:true });
       } else if (kind === 'warStart'){              // 전쟁 시작 — 낮은 뿔나팔과 북
         D = bsDest(a, 0.45); if (!D) return true;
         bsOsc(a, D, { f0:98, dur:0.7, vol:0.3, atk:0.12, type:'sawtooth' });
@@ -5222,6 +5391,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!WB.unlocked) return '';
     if (!bgmAllowed()) return '';
     if (S.paused || document.hidden) return '';
+    if (window.WAR && WAR.active && WAR.isPaused && WAR.isPaused()) return '';   // v106 — 전쟁터 일시정지 중에는 배경음악도 멈춘다
     if (openingEl || document.getElementById('opening')) return '';  // 오프닝 영상 동안은 조용히(v61: 처음 올린 오프닝도 포함)
     if ((charSheet && !charSheet.hidden) || (cpModal && !cpModal.hidden) ||
         (lvModal && !lvModal.hidden) || (tutModal && !tutModal.hidden)) return 'lobby';   // 진화 도감·안내
@@ -5412,12 +5582,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (st === 4){
       if (keys.charAt(3) === '1') base = '4단계 완료 · 고난키';
-      else base = '4단계 수성전중' + (w > 0 ? ' · ' + w + '/30' : '');
+      else base = '4단계 공성전중' + (w > 0 ? ' · ' + w + '/30' : '');
       if (mc > 0) base += ' · 마스터키 ×' + mc;
       return base;
     }
     if (keys.charAt(4) === '1' || r.cleared5) return '5단계 완주 · 마스터키 ×' + (mc || 1);
-    return '5단계 공성전중' + (w > 0 ? ' · ' + w + '/30' : '');
+    return '5단계 수성전중' + (w > 0 ? ' · ' + w + '/30' : '');
   }
   function escRecNorm(o){
     o = o || {};
@@ -6053,7 +6223,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
 
   // 내 기록을 서버에도 올린다 — 서버의 지금 값을 먼저 확인하고, 더 높을 때만 쓴다.
-  // 방탈출 진행(st·w·keys·mc)을 함께 올려 순위표에 '2단계 48층'·'4단계 수성전중 · 12/30'으로 보이게 한다.
+  // 방탈출 진행(st·w·keys·mc)을 함께 올려 순위표에 '2단계 48층'·'4단계 공성전중 · 12/30'으로 보이게 한다.
   // (목록을 못 받아온 상태에서 낮은 기록으로 남의 기록을 덮어쓰지 않게)
   function srvSave(name, floors, diffTag, force){
     if (srvMode === 'off' || typeof fetch !== 'function') return;
@@ -10799,10 +10969,121 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     ctx.restore();
   }
 
+  /* v106 — 다크 판타지 강철 검(결투·전쟁터 공용) — 납작한 도형 느낌을 걷어내고 날·가드·자루·반사광을 그린다
+     c: 캔버스 컨텍스트 · (ax,ay): 손 위치 · ang: 검 방향(0=+x) · r0~r1: 가드~검끝 거리 · w: 날 폭 · glint: 0~1 스윙 반사광 */
+  function drawSteelSword(c, ax, ay, ang, r0, r1, w, alpha, glint){
+    if (!c) return;
+    c.save(); c.globalAlpha = (alpha == null ? 1 : alpha);
+    c.translate(ax, ay); c.rotate(ang);
+    var L = Math.max(4, r1 - r0), edge = w * 0.5;
+    c.lineJoin = 'round';
+    // --- 자루 (감긴 가죽) ---
+    var gripL = Math.max(6, L * 0.17), gx0 = r0 - gripL - 2.4, gx1 = r0 - 1.6;
+    var gg = c.createLinearGradient(0, -w * 0.42, 0, w * 0.42);
+    gg.addColorStop(0, '#5d4a3a'); gg.addColorStop(0.5, '#2c2019'); gg.addColorStop(1, '#4a382c');
+    c.fillStyle = gg; c.fillRect(gx0, -w * 0.36, Math.max(1, gx1 - gx0), w * 0.72);
+    c.strokeStyle = 'rgba(10,8,16,.85)'; c.lineWidth = 0.8; c.strokeRect(gx0, -w * 0.36, Math.max(1, gx1 - gx0), w * 0.72);
+    c.strokeStyle = 'rgba(214,186,128,.5)'; c.lineWidth = 0.7;
+    for (var wi = 0; wi < 3; wi++){ var wx0 = gx0 + 1.6 + wi * Math.max(1, (gx1 - gx0 - 3)) / 3; c.beginPath(); c.moveTo(wx0, -w * 0.34); c.lineTo(wx0 - 1.4, w * 0.34); c.stroke(); }
+    // --- 자루 끝 장식(폼멜) ---
+    var pg = c.createRadialGradient(gx0 - w * 0.12, -w * 0.16, 0.3, gx0, 0, Math.max(1.2, w * 0.56));
+    pg.addColorStop(0, '#f3e0a6'); pg.addColorStop(0.55, '#c69b4e'); pg.addColorStop(1, '#6e5020');
+    c.fillStyle = pg; c.beginPath(); c.arc(gx0, 0, Math.max(1, w * 0.46), 0, 6.283); c.fill();
+    c.strokeStyle = 'rgba(40,26,8,.8)'; c.lineWidth = 0.7; c.stroke();
+    // --- 날 (검신) — 가드에서 완만하게 좁아지다 끝 12%에서 뾰족한 검끝 ---
+    var gb = c.createLinearGradient(0, -edge, 0, edge);
+    gb.addColorStop(0, '#f6f9ff'); gb.addColorStop(0.16, '#c6d4e8');
+    gb.addColorStop(0.44, '#8b9db8'); gb.addColorStop(0.53, '#667792');
+    gb.addColorStop(0.84, '#aebdd3'); gb.addColorStop(1, '#e8eef8');
+    c.fillStyle = gb;
+    c.beginPath();
+    c.moveTo(r0 + 3, -edge * 0.86);
+    c.lineTo(r0 + L * 0.58, -edge * 0.80);
+    c.lineTo(r1 - L * 0.10, -edge * 0.56);
+    c.lineTo(r1, 0);
+    c.lineTo(r1 - L * 0.10, edge * 0.56);
+    c.lineTo(r0 + L * 0.58, edge * 0.80);
+    c.lineTo(r0 + 3, edge * 0.86);
+    c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(14,18,34,.85)'; c.lineWidth = 1.0; c.stroke();
+    // 홈(풀러) — 가드에서 검끝 앞까지 가는 가는 어두운 선
+    c.strokeStyle = 'rgba(34,46,74,.55)'; c.lineWidth = Math.max(0.8, w * 0.14);
+    c.beginPath(); c.moveTo(r0 + L * 0.12, 0); c.lineTo(r1 - L * 0.22, 0); c.stroke();
+    // 위 베벨 — 밝은 강철 반사 라인
+    c.strokeStyle = 'rgba(255,255,255,.78)'; c.lineWidth = Math.max(0.7, w * 0.10);
+    c.beginPath(); c.moveTo(r0 + 4, -edge * 0.74); c.lineTo(r1 - L * 0.12, -edge * 0.46); c.stroke();
+    // --- 가드(십자 코등이) + 가운데 보석 ---
+    var gd = c.createLinearGradient(r0, -w * 1.28, r0 + 6, w * 1.28);
+    gd.addColorStop(0, '#f2dfa4'); gd.addColorStop(0.45, '#c39a52'); gd.addColorStop(1, '#7a5a24');
+    c.fillStyle = gd;
+    c.beginPath();
+    c.moveTo(r0 - 0.5, -w * 1.25); c.lineTo(r0 + 5.2, -w * 0.95); c.lineTo(r0 + 5.2, w * 0.95);
+    c.lineTo(r0 - 0.5, w * 1.25); c.lineTo(r0 - 2.4, w * 0.95); c.lineTo(r0 - 2.4, -w * 0.95);
+    c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(40,26,8,.85)'; c.lineWidth = 0.8; c.stroke();
+    c.fillStyle = '#9fd8ff'; c.beginPath(); c.arc(r0 + 1.4, 0, Math.max(1, w * 0.20), 0, 6.283); c.fill();
+    // --- 스윙 중 검날을 훑고 지나가는 반사광 ---
+    if (glint && glint > 0.02){
+      c.save(); c.globalCompositeOperation = 'lighter';
+      var sx1 = r0 + L * (0.16 + 0.58 * glint);
+      var gl = c.createLinearGradient(sx1 - w * 1.3, -edge, sx1 + w * 1.3, edge);
+      gl.addColorStop(0, 'rgba(255,255,255,0)');
+      gl.addColorStop(0.5, 'rgba(240,248,255,' + (0.55 * glint).toFixed(3) + ')');
+      gl.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = gl;
+      c.beginPath(); c.moveTo(sx1 - w * 1.15, -edge * 0.8); c.lineTo(sx1 + w * 1.15, -edge * 0.55);
+      c.lineTo(sx1 + w * 1.15, edge * 0.55); c.lineTo(sx1 - w * 1.15, edge * 0.8); c.closePath(); c.fill();
+      c.restore();
+    }
+    c.restore();
+  }
+
   /* ---------- 결투 이펙트 (캐릭터 위) ---------- */
   function drawDuelFx(th){
     var B = S.boss;
     if (!B) return;
+    // v106 — 보스 결투 근접 스윙: 돌진하는 내 캐릭터의 강철 검이 위-뒤에서 앞-아래로 빠르게 베고 지나간다
+    if (B.phase === 'fight' && B.dash > 0 && !(LIVE.on && LIVE.phase === 'play')){
+      var mq = 1 - B.dash / DUEL_DASH;
+      var hcx = sx(pet.u) + (S.dashPx || 0);
+      var hgy = blockTopY(S.level) + sinkAtLevel(S.level) - (pet.arc || 0) - (S.dashArc || 0);
+      var hInfo = duelHeroInk(charDef());
+      var hh = Math.max(56, hInfo.h * (B.heroK == null ? 1 : B.heroK)) * 0.92;
+      var sw = mq > 0.20 ? Math.min(1, (mq - 0.20) / 0.44) : 0;
+      var se = 1 - Math.pow(1 - sw, 3);
+      var swK = Math.sin(Math.PI * Math.min(1, sw));
+      var fadeD = (mq < 0.20 ? 0.35 + mq * 3 : 1) * Math.max(0, 1 - Math.max(0, (mq - 0.64) / 0.36));
+      if (sw > 0 && fadeD > 0.02){
+        var axD = hcx + hh * (0.08 + 0.10 * se), ayD = hgy - hh * 0.50;
+        var RD = hh * 0.86 * (0.84 + 0.20 * swK);
+        var stA = -2.30, enA = 0.76;
+        var swA = stA + (enA - stA) * se;
+        var backA = stA + (enA - stA) * Math.max(0, se - 0.52);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = fadeD * 0.50;
+        var grD = ctx.createRadialGradient(axD, ayD, RD * 0.52, axD, ayD, RD * 1.20);
+        grD.addColorStop(0, 'rgba(160,190,230,0)');
+        grD.addColorStop(0.55, 'rgba(170,200,235,.55)');
+        grD.addColorStop(0.86, 'rgba(228,238,248,.85)');
+        grD.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = grD;
+        ctx.beginPath();
+        ctx.arc(axD, ayD, RD * 1.16, backA, swA);
+        ctx.arc(axD, ayD, RD * 0.66, swA, backA, true);
+        ctx.closePath(); ctx.fill();
+        ctx.globalAlpha = fadeD * 0.72;
+        ctx.strokeStyle = '#eef4fb'; ctx.lineWidth = Math.max(1.2, RD * 0.028); ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(axD, ayD, RD * 1.02, backA, swA); ctx.stroke();
+        ctx.restore();
+        // 잔상 검 두 겹 + 지금 검(금속 반사광)
+        for (var ghD = 1; ghD <= 2; ghD++){
+          var gkD = Math.max(0, se - ghD * 0.13);
+          drawSteelSword(ctx, axD - ghD * 2, ayD, stA + (enA - stA) * gkD, RD * 0.16, RD * 1.06, hh * 0.060, fadeD * (0.16 - ghD * 0.05), 0);
+        }
+        drawSteelSword(ctx, axD, ayD, swA, RD * 0.16, RD * 1.10, hh * 0.058, Math.max(0.25, fadeD), Math.max(0, swK));
+      }
+    }
     // 막는 자세 — 캐릭터 앞쪽으로 육각 에너지 실드가 살짝 떠 있다
     if (B.blockT > 0){
       var gp = { cx: sx(pet.u), gy: blockTopY(S.level) + sinkAtLevel(S.level) };
@@ -10831,32 +11112,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var f = B.fx[i];
       var q = f.t / f.max, a = Math.max(0, 1 - q);
       if (f.kind === 'slash'){
-        // v16 — 빛나는 슬래시 호선: 바깥 광채 + 흰 심, 그린 호가 부채꼴로 쓸고 지나간다
+        // v106 — 세련된 초승달 검기: 가운데가 두껍고 양끝이 가느다란 칼자국이 훑고 지나간다 + 가는 금속 심선
         ctx.save();
-        ctx.lineCap = 'round';
-        var rad = Math.max(22, f.r ? f.r * (0.82 + q * 0.34) : S.BH * (f.size || 0.55) * (0.62 + q * 0.5));
+        var baseR = Math.max(22, f.r ? f.r : S.BH * (f.size || 0.55));
+        var srad = baseR * (0.86 + q * 0.22);
         var a0 = (f.dir > 0) ? -1.15 : Math.PI - 1.15;
         var a1 = (f.dir > 0) ? 1.15 : Math.PI + 1.15;
-        var gg = ctx.createLinearGradient(f.x - rad, f.y, f.x + rad, f.y);
-        gg.addColorStop(0, 'rgba(255,255,255,0)');
-        gg.addColorStop(0.5, f.color);
-        gg.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.globalAlpha = a * 0.92;
-        ctx.strokeStyle = gg;
-        ctx.shadowColor = f.color; ctx.shadowBlur = 16;
-        ctx.lineWidth = Math.max(3, (f.r ? f.r * 0.20 : S.BH * 0.17)) * (1 - q * 0.45);
+        var head = Math.min(1, q * 1.75), tail = Math.max(0, q * 1.75 - 0.78);
+        var A0 = a0 + (a1 - a0) * tail, A1 = a0 + (a1 - a0) * head;
+        var thick = baseR * (0.15 + 0.10 * (1 - q));
+        var N = 9, i2, kk, an, prof;
         ctx.beginPath();
-        ctx.arc(f.x, f.y, rad, a0, a1);
-        ctx.stroke();
-        // 흰 심 — 가운데만 짧게 더 밝게
-        var am = (a0 + a1) / 2;
+        for (i2 = 0; i2 <= N; i2++){ kk = i2 / N; an = A0 + (A1 - A0) * kk; var ox = f.x + Math.cos(an) * srad, oy = f.y + Math.sin(an) * srad; if (i2 === 0) ctx.moveTo(ox, oy); else ctx.lineTo(ox, oy); }
+        for (i2 = N; i2 >= 0; i2--){ kk = i2 / N; an = A0 + (A1 - A0) * kk; prof = Math.pow(Math.sin(Math.PI * kk), 0.75); var ir = srad - thick * prof; ctx.lineTo(f.x + Math.cos(an) * ir, f.y + Math.sin(an) * ir); }
+        ctx.closePath();
+        var gg = ctx.createLinearGradient(f.x - srad, f.y, f.x + srad, f.y);
+        gg.addColorStop(0, 'rgba(255,255,255,0)'); gg.addColorStop(0.35, f.color); gg.addColorStop(0.6, '#ffffff'); gg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = a * 0.86;
+        ctx.fillStyle = gg;
+        ctx.shadowColor = f.color; ctx.shadowBlur = 10;
+        ctx.fill();
+        // 칼끝의 금속 반사선 — 가늘고 밝게, 칼날 앞쪽에만
+        ctx.shadowBlur = 6;
         ctx.globalAlpha = a * 0.95;
-        ctx.shadowBlur = 8;
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = Math.max(1.5, (f.r ? f.r * 0.075 : S.BH * 0.065)) * (1 - q * 0.5);
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, rad * 0.99, am - 0.62, am + 0.62);
-        ctx.stroke();
+        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = Math.max(1.3, baseR * 0.028); ctx.lineCap = 'round';
+        var G0 = A0 + (A1 - A0) * 0.42;
+        ctx.beginPath(); ctx.arc(f.x, f.y, srad - thick * 0.3, G0, A1); ctx.stroke();
         ctx.restore();
       } else if (f.kind === 'flash'){
         // v16 — 피격 플래시: 닿은 자리가 순간 환하게 번쩍인다(가산 혼합)
@@ -21852,7 +22133,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 나머지 일반 82종은 아래 1~5단계 미션을 채우거나 🪙 N코인으로 바로 열 수 있다.
        - stageFloor(st, n)   : st단계에서 n층 돌파 (1단계 100층 · 2단계 150층 · 3단계 200층)
        - clear(n)            : n단계 클리어(열쇠 획득) — 1 초보키 · 2 일반키 · 3 중간키 · 4 고난키 · 5 마스터키
-       - warKills(st, n)     : st단계 전쟁터 보스 n마리 처치 (4 수성전 · 5 공성전 · 최대 30)
+       - warKills(st, n)     : st단계 전쟁터 보스 n마리 처치 (4 공성전 · 5 수성전 · 최대 30)
        - masterClears(n)     : 5단계 마스터키 n회 완주
        - duel / charDuel      : 보스 결투 n승 / who 캐릭터로 n승
        - charEvo / charFloor  : who 캐릭터 Lv.n 진화 / who 캐릭터 n층 도달 (최대 200층)
@@ -21936,15 +22217,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     baduk: { cond:'charDuel', who:'mochi', n:1, hint:'솜뭉치 정령으로 보스 결투 1승', unit:'승', buyCoins:1000 },
     trot: { cond:'stageFloor', st:3, n:150, hint:'3단계 150층 돌파', unit:'층', buyCoins:2600 },
     hanbokmaster: { cond:'noReviveFloor', n:70, hint:'부활 없이 한 판에 70층 도달', unit:'층', buyCoins:2500 },
-    cleanbot: { cond:'warKills', st:4, n:10, hint:'4단계 수성전 보스 10마리 처치', unit:'마리', buyCoins:2600 },
-    cookbot: { cond:'warKills', st:4, n:20, hint:'4단계 수성전 보스 20마리 처치', unit:'마리', buyCoins:2800 },
-    spacebot: { cond:'warKills', st:4, n:30, hint:'4단계 수성전 보스 30마리 처치', unit:'마리', buyCoins:3000 },
-    carbot: { cond:'clear', n:4, hint:'4단계 수성전 클리어 (고난키 획득)', unit:'단계', buyCoins:3100 },
-    medibot: { cond:'warKills', st:5, n:10, hint:'5단계 공성전 보스 10마리 처치', unit:'마리', buyCoins:3200 },
-    elephant: { cond:'warKills', st:5, n:20, hint:'5단계 공성전 보스 20마리 처치', unit:'마리', buyCoins:3400 },
+    cleanbot: { cond:'warKills', st:4, n:10, hint:'4단계 공성전 보스 10마리 처치', unit:'마리', buyCoins:2600 },
+    cookbot: { cond:'warKills', st:4, n:20, hint:'4단계 공성전 보스 20마리 처치', unit:'마리', buyCoins:2800 },
+    spacebot: { cond:'warKills', st:4, n:30, hint:'4단계 공성전 보스 30마리 처치', unit:'마리', buyCoins:3000 },
+    carbot: { cond:'clear', n:4, hint:'4단계 공성전 클리어 (고난키 획득)', unit:'단계', buyCoins:3100 },
+    medibot: { cond:'warKills', st:5, n:10, hint:'5단계 수성전 보스 10마리 처치', unit:'마리', buyCoins:3200 },
+    elephant: { cond:'warKills', st:5, n:20, hint:'5단계 수성전 보스 20마리 처치', unit:'마리', buyCoins:3400 },
     lion: { cond:'charDuel', who:'cat', n:2, hint:'고양이로 보스 결투 2승', unit:'승', buyCoins:1300 },
-    panda: { cond:'warKills', st:5, n:30, hint:'5단계 공성전 보스 30마리 처치', unit:'마리', buyCoins:3600 },
-    giraffe: { cond:'clear', n:5, hint:'5단계 공성전 클리어 (마스터키 획득)', unit:'단계', buyCoins:3800 },
+    panda: { cond:'warKills', st:5, n:30, hint:'5단계 수성전 보스 30마리 처치', unit:'마리', buyCoins:3600 },
+    giraffe: { cond:'clear', n:5, hint:'5단계 수성전 클리어 (마스터키 획득)', unit:'단계', buyCoins:3800 },
     hippo: { cond:'masterClears', n:2, hint:'5단계 마스터키 2회 완주', unit:'회', buyCoins:4000 },
     capybara: { cond:'unlockedCount', n:10, hint:'열린 친구 10명 모으기', unit:'명', buyCoins:2000 },
     doctor: { cond:'charFloor', who:'owl', n:50, hint:'부엉이로 50층 도달', unit:'층', buyCoins:1100 },
@@ -26311,6 +26592,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     // 화면을 벗어나면 게임을 멈춰 두고, 돌아오면 [계속하기]로 이어 간다(혼자 놀 때만)
     if (document.hidden && S.state === 'playing' && !LIVE.on) pauseGame();
+    if (document.hidden && window.WAR && WAR.active && WAR.pauseWar) WAR.pauseWar();   // v106 — 전쟁터도 화면을 벗어나면 멈춘다
     // 화면을 벗어나면 배경음악을 멈추고, 돌아오면 이어서 흐르게 한다
     if (document.hidden) bgmPause(); else bgmPlay();
     // 다시 화면으로 돌아오면 친구 기록을 새로 받아 둔다(1분에 한 번까지만)
@@ -29103,7 +29385,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     bossSfxSpec: function(){
       return { steelPartials: BS_STEEL_PARTIALS.slice(), steelGain: BS_STEEL_GAIN.slice(),
                steelRing: typeof bsSteelRing === 'function', steelClash: typeof bsSteelClash === 'function',
-               attackMs: 2.2, kinds: JSON.parse(JSON.stringify(BSFX.kinds || {})), errors: BSFX.errors || 0 };
+               chingPartials: BS_CHING.slice(), ching: typeof bsChing === 'function', chingTick: typeof bsChingTick === 'function',
+               attackMs: 1.6, kinds: JSON.parse(JSON.stringify(BSFX.kinds || {})), errors: BSFX.errors || 0 };
     },
     // 원하는 층에서 바로 시작(검사용) — reset 뒤 놀이 상태로 만든다
     toFloor: function(n){
@@ -30946,12 +31229,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
 /* ===== 5단계 방탈출 본게임 모듈 (메인 스크립트와 같은 스코프) ===== */
 /* ============================================================================
-   톡톡타워 · 5단계 방탈출 + 공성전 (본게임 v91 모듈)
+   톡톡타워 · 5단계 방탈출 + 4·5단계 전쟁터 (본게임 v91 모듈)
    - 1단계 초보키(100층): 10층마다 보스(1~10레벨) · 100층 10레벨 최종보스 격파 → 1단계 완료
    - 2단계 일반키(150층): 50·100·150층 신규 강력 보스(심연의 수호룡·혹한의 심판자·태초의 별빛 패왕)
    - 3단계 중간키(200층, 보스 HP 100/100 · 내 HP 100/100)
-   - 4단계 고난키(🛡️ 수성전: 아군 성문을 지켜라 · AI 동료 3명 · 보스 30명 · 목숨 3개)
-   - 5단계 마스터키(⚔️ 공성전: 아군 성을 지키고 적 마왕성을 부숴라 · 혼자 · 보스 30명 · 목숨 3개)
+   - v106 순서 교체 — 4단계 고난키(⚔️ 공성전: 아군 성을 지키고 적 마왕성을 부숴라 · 혼자 · 보스 30명 · 목숨 3개)
+   - v106 순서 교체 — 5단계 마스터키(🛡️ 수성전: 아군 성문을 지켜라 · AI 동료 3명 · 보스 30명 · 목숨 3개)
    - 기록은 본게임 기록 저장소(blockTower.rec.*)와 Firebase Firestore scores 순위표에 남긴다.
    - 실시간 1대1 대결(liveBoot)도 그대로 살린다.
    ========================================================================= */
@@ -30964,8 +31247,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     1: { nm: '1단계', key: '초보키',   goal: 100, mode: 'tower', ico: '🥉', sub: '100층 돌파 · 10층마다 보스(1~10레벨) · 100층 10레벨 최종보스' },
     2: { nm: '2단계', key: '일반키',   goal: 150, mode: 'tower', ico: '🔑', sub: '150층 돌파 · 50·100·150층 신규 강력 보스' },
     3: { nm: '3단계', key: '중간키',   goal: 200, mode: 'tower', ico: '🗝️', sub: '200층 돌파 · 50층마다 보스 · 보스 HP 100 / 내 HP 100' },
-    4: { nm: '4단계', key: '고난키',   goal: 30,  mode: 'war',   ico: '🛡️', sub: '수성전 · 아군 성문을 지켜라! AI 동료 3명과 보스 30명' },
-    5: { nm: '5단계', key: '마스터키', goal: 30,  mode: 'war',   ico: '👑', sub: '공성전 · 아군 성을 지키고 적 마왕성을 부숴라! 보스 30명' }
+    4: { nm: '4단계', key: '고난키',   goal: 30,  mode: 'war',   ico: '👑', sub: '공성전 · 아군 성을 지키고 적 마왕성을 부숴라! 보스 30명' },
+    5: { nm: '5단계', key: '마스터키', goal: 30,  mode: 'war',   ico: '🛡️', sub: '수성전 · 아군 성문을 지켜라! AI 동료 3명과 보스 30명' }
   };
   var KEY_ORDER = [1, 2, 3, 4, 5];
   // v95 — 2단계(일반키) 50·100·150층 전용 3D 다크 판타지 보스 3종
@@ -31096,12 +31379,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (st === 4){
       if (keys.charAt(3) === '1') base = '4단계 완료 · 고난키';
-      else base = '4단계 수성전중' + (w > 0 ? ' · ' + w + '/30' : '');
+      else base = '4단계 공성전중' + (w > 0 ? ' · ' + w + '/30' : '');
       if (mc > 0) base += ' · 마스터키 ×' + mc;
       return base;
     }
     if (keys.charAt(4) === '1' || r.cleared5) return '5단계 완주 · 마스터키 ×' + (mc || 1);
-    return '5단계 공성전중' + (w > 0 ? ' · ' + w + '/30' : '');
+    return '5단계 수성전중' + (w > 0 ? ' · ' + w + '/30' : '');
   }
   function currentEntry(){
     var st = ESC.stage;
@@ -31151,7 +31434,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var k = KEY_ORDER[i], st = STAGE[k], owned = !!ESC.keys[k], now = (ESC.stage === k);
       var cls = 'esc-key' + (owned ? ' is-owned' : (fam ? ' is-open' : '')) + (now ? ' is-now' : '');
       var ico = owned ? '🗝️' : ((now || fam) ? '🔓' : '🔒');
-      var sub = owned ? '획득!' : (st.mode === 'war' ? (st.nm + '·' + (k === 4 ? '수성전' : '공성전')) : (st.nm + '·' + st.goal + '층'));
+      var sub = owned ? '획득!' : (st.mode === 'war' ? (st.nm + '·' + (k === 4 ? '공성전' : '수성전')) : (st.nm + '·' + st.goal + '층'));
       h += '<div class="' + cls + '" data-k="' + k + '"><i class="ek-ico">' + ico + '</i><b class="ek-nm">' + st.key + '</b><span class="ek-sub">' + sub + '</span></div>';
     }
     return h;
@@ -31196,7 +31479,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintStartBtn(){
     var st = STAGE[ESC.stage];
-    var wn = (ESC.stage === 5) ? '공성전' : '수성전';
+    var wn = (ESC.stage === 4) ? '공성전' : '수성전';
     var txt = st.mode === 'war' ? ('▶ ' + st.nm + ' ' + wn + ' 출전') : ('▶ ' + st.nm + ' 도전 시작 (' + st.key + ')');
     var top = el('btn-start-top'); if (top) top.textContent = txt;
     var b = el('btn-start'); if (b) b.textContent = st.mode === 'war' ? (st.nm + ' ' + wn) : (st.nm + ' 도전 시작');
@@ -31348,8 +31631,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var rc = el('esc-clear-rec'); if (rc) rc.textContent = '완주 기록 · 마스터키 ×' + ESC.masterClears + ' · 리셋 ×' + ESC.resets;
     var nx = el('esc-clear-next');
     if (nx){
-      if (st < 5) nx.textContent = STAGE[st + 1].nm + ' ' + (STAGE[st + 1].mode === 'war' ? ((st + 1 === 4 ? '수성전' : '공성전') + ' 도전 ▶') : '도전 ▶');
-      else nx.textContent = '🎖️ 5단계 공성전 다시 도전 ▶';
+      if (st < 5) nx.textContent = STAGE[st + 1].nm + ' ' + (STAGE[st + 1].mode === 'war' ? ((st + 1 === 4 ? '공성전' : '수성전') + ' 도전 ▶') : '도전 ▶');
+      else nx.textContent = '🎖️ 5단계 수성전 다시 도전 ▶';
     }
     document.body.classList.remove('esc-s2-boss');
     if (S.blocks && S.blocks[S.level]){ var _cb = S.blocks[S.level]; pet.uTarget = _cb.x + _cb.w / 2; S.camXTarget = pet.uTarget - 0.5; }   // v92 — 클리어 창 뒤에서도 캐릭터를 계단 한가운데로
@@ -31609,10 +31892,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var layer = null, cv = null, g = null;
     var W = 390, H = 844, groundY = 556, dpr = 1;
     var api = { active: false, phase: 'idle', t: 0 };
-    var stage = 4, solo = false, mode = 'defend';     // defend = 4단계 수성전 · siege = 5단계 공성전
+    var stage = 4, solo = true, mode = 'siege';       // v106 순서 교체 — 4단계 = 공성전(solo · siege, 혼자) · 5단계 = 수성전(동료 3명 · defend)
     var player = null, allies = [], bosses = [], fx = [], floats = [], sparks = [];
     var puffs = [], debris = [];   // RPG 연기·파편 (그림 전용)
     var kills = 0, wave = 0, lives = 3, interT = 0, winT = 0, loseDone = false, winDone = false;
+    var paused = false, hitStop = 0;                 // v106 — 전쟁터 일시정지 · 스윙 타격 순간의 짧은 정지감
+    var BOW_MAX = 3, BOW_CD = 0.62, BOW_RELOAD = 1.5, BOW_DMG_K = 0.5;   // v106 원거리 무기(활): 화살 3발 · 발사 간격 · 재장전 · 근접의 절반 피해
+    var arrows = BOW_MAX, bowCd = 0, bowReload = 0, bolts = [];
     var shake = 0, flash = 0, bannerMsg = null, last = 0, raf = 0, started = false;
     var inp = { l: false, r: false, atk: false };
     var heroSpr = null, allySprs = [], bossImgs = {};
@@ -31636,20 +31922,20 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function gateFront(){ return GATE_W; }            // 아군 성이 무너지는 경계선(전투면)
     function foeFront(){ return W - FOE_W; }          // 적 마왕성 앞면
     function minPX(){ return gateFront() + 22; }
-    function maxPX(){ return (stage === 5) ? (foeFront() - 18) : (W - 22); }
+    function maxPX(){ return solo ? (foeFront() - 18) : (W - 22); }
     function minBX(){ return gateFront() + 24; }
 
     function initCastles(){
-      allyCastle = { hp: (stage === 4 ? ALLY_HP : ALLY_HP5), hpMax: (stage === 4 ? ALLY_HP : ALLY_HP5), hitT: 0, shake: 0, warned: false };
-      enemyCastle = (stage === 5) ? { hp: FOE_HP, hpMax: FOE_HP, hitT: 0, shake: 0, warned: false, dead: false } : null;
+      allyCastle = { hp: (solo ? ALLY_HP5 : ALLY_HP), hpMax: (solo ? ALLY_HP5 : ALLY_HP), hitT: 0, shake: 0, warned: false };
+      enemyCastle = solo ? { hp: FOE_HP, hpMax: FOE_HP, hitT: 0, shake: 0, warned: false, dead: false } : null;
       castleSig = '';
     }
 
     /* 전쟁터 난이도 — 웨이브(1~6)가 올라갈수록 보스 체력·공격력이 점진적으로 오른다.
-       4단계(수성전·동료 3명): 체력 160(1웨이브) → 250(6웨이브), 공격 13~19(+웨이브 보정), 쿨 1.1~1.6초, 이동 52~78, 선딜 0.32초
-       5단계(공성전·혼자):     체력 130(1웨이브) → 205(6웨이브), 공격 15~22(+웨이브 보정), 쿨 0.95~1.45초, 이동 58~86, 선딜 0.30초 */
+       v106 순서 교체 — 4단계(공성전·혼자): 체력 130(1웨이브) → 205(6웨이브), 공격 15~22(+웨이브 보정), 쿨 0.95~1.45초, 이동 58~86, 선딜 0.30초
+       5단계(수성전·동료 3명): 체력 160(1웨이브) → 250(6웨이브), 공격 13~19(+웨이브 보정), 쿨 1.1~1.6초, 이동 52~78, 선딜 0.32초 */
     function tune(w){
-      solo = (stage === 5);
+      solo = (stage === 4);
       var wv = clamp(w || wave || 1, 1, 6);
       var k = (wv - 1) / 5;                 // 0(1웨이브) → 1(6웨이브)
       var dg = 1 + 0.04 * (wv - 1);         // 웨이브마다 공격력 +4%
@@ -31730,7 +32016,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     /* ---------------- 열기/닫기 ---------------- */
     function open(st){
-      stage = st; solo = (st === 5); mode = solo ? 'siege' : 'defend';
+      stage = st; solo = (st === 4); mode = solo ? 'siege' : 'defend';
       layer = $('war-layer'); cv = $('war-cv'); g = cv.getContext('2d');
       if (!layer) return;
       layer.hidden = false;
@@ -31739,8 +32025,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       kills = 0; wave = 0; lives = 3; interT = 0; winT = 0; winDone = false; loseDone = false;
       shake = 0; flash = 0; bannerMsg = null; bosses = []; allies = []; fx = []; floats = []; sparks = []; puffs = []; debris = [];
       inp.l = inp.r = inp.atk = false;
+      paused = false; hitStop = 0; arrows = BOW_MAX; bowCd = 0; bowReload = 0; bolts = [];
       heroSpr = null; hudSig = '';
       initCastles();
+      var pw0 = $('war-pause'); if (pw0) pw0.hidden = true;
+      refreshPauseBtn(); updateBowHud();
       try { var C = charDef(); heroSpr = charSprite(C, 150); } catch (e) { heroSpr = null; }
       allySprs = solo ? [] : pickAllies().map(function(C){ return { C: C, spr: charSprite(C, 120) }; });
       var def = STAGE[st];
@@ -31764,6 +32053,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       bosses = []; allies = []; player = null; puffs = []; debris = []; fx = []; floats = []; sparks = [];
       allyCastle = null; enemyCastle = null; castleSig = '';
       inp.l = inp.r = inp.atk = false;
+      paused = false; hitStop = 0; bolts = [];
+      var pw1 = $('war-pause'); if (pw1) pw1.hidden = true;
+      var pb1 = $('war-pause-btn'); if (pb1) pb1.hidden = true;
     }
     function sizeCanvas(){
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -31784,9 +32076,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var en = $('war-end'); if (en) en.hidden = true;
       kills = 0; wave = 0; lives = 3; interT = 0; winT = 0; winDone = false; loseDone = false;
       bosses = []; fx = []; floats = []; sparks = []; puffs = []; debris = [];
+      paused = false; hitStop = 0; arrows = BOW_MAX; bowCd = 0; bowReload = 0; bolts = [];
+      var pw2 = $('war-pause'); if (pw2) pw2.hidden = true;
       initCastles();
       player = { x: gateFront() + 68, y: groundY, vy: 0, vx: 0, dir: 1, hp: warHpMax(), hpMax: warHpMax(), alive: true, inv: 1.2,   // v93 — 캐릭터 Lv. 만큼 HP·공격력 상승
-                 atkCd: 0, atkAnim: 0, skillCd: 0, skillAnim: 0, hitT: 0, combo: 0, comboT: 0, respawnT: 0 };
+                 atkCd: 0, atkAnim: 0, skillCd: 0, skillAnim: 0, hitT: 0, combo: 0, comboT: 0, respawnT: 0, hsQueued: 0 };
       allies = [];
       if (!solo){
         var offs = [-44, 42, 88];
@@ -31799,6 +32093,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       api.phase = 'play';
       spawnWave(1);
+      refreshPauseBtn(); updateBowHud();
       updateHud();
       try { if (typeof sfx === 'function') sfx('warStart'); } catch (e) {}
     }
@@ -31835,7 +32130,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     function warHpMax(){ return 100 + (heroLv() - 1) * 10; }
     function atkDmg(crit){ return Math.round(17 * lvMul() * (crit ? 1.65 : 1) * (1 + Math.min(5, player.combo / 6) * 0.06) * secPowMul()); }   // v104 비밀 40종 스킬 위력
     function attack(){
-      if (api.phase !== 'play' || !player || !player.alive || player.atkCd > 0) return;
+      if (paused || api.phase !== 'play' || !player || !player.alive || player.atkCd > 0) return;
       if (!inp.l && !inp.r){
         var nb0 = nearestBoss(player.x), bestD = 1e9, wantDir = 0;
         if (nb0){ var d0 = Math.abs(nb0.x - player.x); if (d0 < 96){ bestD = d0; wantDir = nb0.x >= player.x ? 1 : -1; } }
@@ -31845,7 +32140,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         }
         if (wantDir) player.dir = wantDir;
       }
-      player.atkCd = 0.30; player.atkAnim = 0.22;
+      player.atkCd = 0.30; player.atkAnim = 0.34; player.hsQueued = 0;   // v106 — 스윙 모션 길이만 늘림(판정·간격 그대로)
       player.combo++; player.comboT = 1.2;
       var didHit = false, didCrit = false, didCastle = false, list = aliveBosses();
       for (var i = 0; i < list.length; i++){
@@ -31854,10 +32149,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (dx * player.dir < -22 || Math.abs(dx) > 74) continue;
         if (Math.abs(b.y - player.y) > 66) continue;
         var crit = Math.random() < 0.16;
-        damageBoss(b, atkDmg(crit), crit, player.dir, 9);
+        damageBoss(b, atkDmg(crit), crit, player.dir, 9, true);
         didHit = true; if (crit) didCrit = true;
       }
-      // 5단계 공성전 — 적 마왕성 직접 타격
+      // 공성전 — 적 마왕성 직접 타격
       if (enemyCastle && enemyCastle.hp > 0 && player.dir > 0){
         var dc = foeFront() - player.x;
         if (dc >= -12 && dc <= 70){
@@ -31866,11 +32161,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           didHit = true; didCastle = true;
         }
       }
-      // v93 리얼 전투 사운드 — 스윙 + 명중(보스/성채)
+      // v106 — 타격음: 맞았을 때는 단 한 번, 종류별로 다른 금속음(일반 타격·강타·성문/마왕성) · 빗나갈 때만 칼바람
+      if (didHit && !didCastle) player.hsQueued = didCrit ? 0.062 : 0.036;   // 베기가 닿는 순간 아주 짧은 정지감
+      else if (didCastle) player.hsQueued = 0.030;
       try {
         if (typeof sfx === 'function'){
-          sfx('slash');
-          if (!didCastle && didHit) sfx(didCrit ? 'crit' : 'enemyHit');
+          if (didCastle){ /* damageEnemyCastle 이 castleHit 소리를 이미 냈다 */ }
+          else if (didHit) sfx(didCrit ? 'crit' : 'enemyHit');
+          else sfx('slash');
         }
       } catch (e) {}
       sparks.push({ x: player.x + player.dir * 44, y: player.y - 44, vx: player.dir * 60, vy: -30, t: 0, max: 0.18, col: '#e2d6b8', r: 2.5 });
@@ -31880,7 +32178,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
     }
     function skill(){
-      if (api.phase !== 'play' || !player || !player.alive || player.skillCd > 0) return;
+      if (paused || api.phase !== 'play' || !player || !player.alive || player.skillCd > 0) return;
       player.skillCd = COOL; player.skillAnim = 0.55;
       try { if (typeof sfx === 'function') sfx('skill'); } catch (e) {}   // v93 — 스킬 충격파
       fx.push({ kind: 'ring', x: player.x, y: player.y - 40, t: 0, max: 0.5, r0: 20, r1: 132, col: '#e0c684' });
@@ -31910,8 +32208,76 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         setBanner('✨ 스킬 발동!' + (n || hitCastle ? ' 보스 ' + n + '명 타격!' + (hitCastle ? ' 적 마왕성 강타!' : '') : ''), '#8fb8d4', 0.9);
       }
     }
+    /* ---------------- v106 원거리 무기 — 활(화살) ----------------
+       가장 가까운 적(보스 → 없으면 공성전의 적 마왕성)으로 자동 조준해 날아간다.
+       다크 판타지 RPG 톤에 자연스럽고, 동료 AI가 이미 쓰는 화살 연출(addArrow)과 결이 맞는다.
+       화살은 3발 · 발사 간격 0.62초 · 1.5초마다 1발 재장전 · 피해는 근접의 절반 · 코인·보석 소모 없음 */
+    function nearestBowTarget(){
+      if (!player || !player.alive) return null;
+      var best = null, bd = 1e9, list = aliveBosses(), rng = W * 1.02;
+      for (var i = 0; i < list.length; i++){
+        var b = list[i]; if (b.spawnT > 0) continue;
+        var d = Math.abs(b.x - player.x);
+        if (d <= rng && d < bd){ bd = d; best = { kind: 'boss', ref: b, x: b.x, y: b.y - 58 }; }
+      }
+      if (!best && enemyCastle && enemyCastle.hp > 0){
+        var dc = Math.abs(foeFront() - player.x);
+        if (dc <= rng) best = { kind: 'castle', ref: null, x: foeFront() - 22, y: groundY - 78 };
+      }
+      return best;
+    }
+    function fireBow(){
+      if (paused || api.phase !== 'play' || !player || !player.alive) return false;
+      if (bowCd > 0 || arrows <= 0) return false;
+      var tg = nearestBowTarget();
+      if (!tg) return false;
+      player.dir = (tg.x >= player.x) ? 1 : -1;
+      arrows--;
+      if (bowReload <= 0) bowReload = BOW_RELOAD;
+      bowCd = BOW_CD;
+      var sx0 = player.x + player.dir * 22, sy0 = player.y - 62;
+      var dist = Math.abs(tg.x - sx0);
+      bolts.push({ x0: sx0, y0: sy0, tx: tg.x, ty: tg.y, x: sx0, y: sy0, t: 0,
+                   dur: Math.max(0.07, Math.min(0.42, Math.max(24, dist) / 980)),
+                   dmg: Math.max(1, Math.round(atkDmg(false) * BOW_DMG_K)),
+                   kind: tg.kind, ref: tg.ref || null, dir: player.dir });
+      try { if (typeof sfx === 'function') sfx('bowShoot'); } catch (e) {}
+      try { if (typeof haptic === 'function') haptic(6); } catch (e) {}
+      sparks.push({ x: sx0, y: sy0, vx: player.dir * 90, vy: -20, t: 0, max: 0.16, col: '#e6d6a8', r: 2 });
+      updateBowHud();
+      return true;
+    }
+    function updateBowHud(){
+      var bb = $('war-bow'), bc = $('war-bow-cd');
+      if (!bb) return;
+      var cooling = bowCd > 0 || arrows <= 0;
+      if (bb.classList.contains('cool') !== cooling) bb.classList.toggle('cool', cooling);
+      bb.style.setProperty('--left', bowCd > 0 ? Math.min(1, bowCd / BOW_CD).toFixed(3) : '0');   // v106 — 발사 쿨다운 라디얼
+      var txt = arrows > 0 ? String(arrows) : '…';
+      if (bc && bc.textContent !== txt) bc.textContent = txt;
+    }
+    /* ---------------- v106 전쟁터 일시정지 ---------------- */
+    function refreshPauseBtn(){
+      var pb = $('war-pause-btn'); if (!pb) return;
+      var show = !!(api.active && api.phase === 'play');
+      if (pb.hidden === show) pb.hidden = !show;
+      if (show) pb.classList.toggle('is-paused', paused);
+    }
+    function setPaused(on){
+      if (!api.active || api.phase !== 'play') return false;
+      on = !!on;
+      if (paused === on) return paused;
+      paused = on;
+      var pw = $('war-pause'); if (pw) pw.hidden = !paused;
+      inp.l = inp.r = inp.atk = false;          // 멈출 때 누르고 있던 이동·공격도 풀어 둔다
+      last = 0;
+      var pb = $('war-pause-btn'); if (pb){ pb.classList.toggle('is-paused', paused); pb.setAttribute('aria-label', paused ? '전쟁터 계속하기' : '전쟁터 일시정지'); }
+      try { if (paused){ if (typeof bgmPause === 'function') bgmPause(); } else { if (typeof bgmPlay === 'function') bgmPlay(); } } catch (e) {}
+      updateHud();
+      return paused;
+    }
     function jump(){
-      if (api.phase !== 'play' || !player || !player.alive) return;
+      if (paused || api.phase !== 'play' || !player || !player.alive) return;
       if (player.y >= groundY - 0.5){ player.vy = -470; try { if (typeof sfx === 'function') sfx('place'); } catch (e) {} }
     }
 
@@ -31934,7 +32300,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (allyCastle.hp <= 0){ defeat('castle'); return; }
       if (allyCastle.hp <= allyCastle.hpMax * 0.3 && !allyCastle.warned){
         allyCastle.warned = true;
-        setBanner('🚨 ' + (stage === 4 ? '성문이' : '아군 성이') + ' 위험해요!', '#b47c88', 1.5);
+        setBanner('🚨 ' + (!solo ? '성문이' : '아군 성이') + ' 위험해요!', '#b47c88', 1.5);
       }
     }
     function damageEnemyCastle(dmg, crit, fromSkill){
@@ -32028,8 +32394,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       try { if (typeof checkCharConds === 'function') checkCharConds(); } catch (e) {}   // v97 — 전쟁터 처치 조건 확인
       recordBoard(false);
       try { if (typeof sfx === 'function') sfx('enemyDown'); } catch (e) {}   // v93 — 보스 처치음
-      // 5단계 공성전 — 쓰러뜨린 충격파가 적 마왕성도 흔든다
-      if (stage === 5 && enemyCastle && enemyCastle.hp > 0){
+      // 공성전 — 쓰러뜨린 충격파가 적 마왕성도 흔든다
+      if (solo && enemyCastle && enemyCastle.hp > 0){
         var sh = Math.min(enemyCastle.hp, 45);
         enemyCastle.hp -= sh; enemyCastle.hitT = 0.2; enemyCastle.shake = 7;
         floats.push({ x: foeFront() - 26, y: groundY - 132, txt: '성채 충격 -' + sh, col: '#d2b06c', t: 0, max: 0.8, big: false });
@@ -32037,7 +32403,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       updateHud();
       if (kills >= 30){
-        if (stage === 5){
+        if (solo){
           // 보스 30명을 모두 격퇴해도 아직 적 마왕성이 남아 있으면 성채를 부숴야 승리
           setBanner('🔥 보스 30명 격퇴! 이제 적 마왕성을 부숴요!', '#d8c08a', 1.8);
           flash = 0.5; shake = 8;
@@ -32103,16 +32469,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       saveState(); recordBoard(false, true);
       var en = $('war-end'); if (en) en.hidden = false;
       var tt = $('war-end-title'), sb = $('war-end-sub'), ic = $('war-end-ico');
-      var modeNm = stage === 4 ? '수성전' : '공성전';
+      var modeNm = !solo ? '수성전' : '공성전';
       if (reason === 'castle'){
-        if (ic) ic.textContent = stage === 4 ? '🏚️' : '🏳️';
-        if (tt) tt.textContent = stage === 4 ? '아군 성문이 무너졌어요' : '아군 성이 함락되었어요';
+        if (ic) ic.textContent = !solo ? '🏚️' : '🏳️';
+        if (tt) tt.textContent = !solo ? '아군 성문이 무너졌어요' : '아군 성이 함락되었어요';
       } else {
         if (ic) ic.textContent = '😵';
         if (tt) tt.textContent = '목숨을 모두 잃었어요';
       }
       if (sb) sb.innerHTML = STAGE[stage].nm + ' ' + modeNm + ' · 처치 <b>' + kills + ' / 30</b> · 웨이브 ' + Math.max(1, wave) + '/6' +
-            ((stage === 5 && enemyCastle) ? '<br>적 마왕성 HP <b>' + Math.max(0, Math.round(enemyCastle.hp)) + ' / ' + enemyCastle.hpMax + '</b>' : '') +
+            ((solo && enemyCastle) ? '<br>적 마왕성 HP <b>' + Math.max(0, Math.round(enemyCastle.hp)) + ' / ' + enemyCastle.hpMax + '</b>' : '') +
             '<br>기록은 명단에 「' + escapeLabel(currentEntry()) + '」로 남았어요';
       try { if (typeof sfx === 'function') sfx('lose'); } catch (e) {}
     }
@@ -32129,6 +32495,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     /* ---------------- 업데이트 ---------------- */
     function update(dt){
+      if (hitStop > 0){ hitStop -= dt; return; }   // v106 — 타격 순간의 짧은 정지감(보이는 모션만)
       api.t += dt;
       if (shake > 0) shake = Math.max(0, shake - dt * 22);
       if (flash > 0) flash = Math.max(0, flash - dt * 2.4);
@@ -32144,6 +32511,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (api.phase === 'win'){ winT -= dt; if (winT <= 0) finishWin(); return; }
       if (api.phase !== 'play') return;
 
+      // v106 — 활: 발사 간격 · 화살 재장전 · 날아가는 화살
+      if (bowCd > 0) bowCd -= dt;
+      if (arrows < BOW_MAX){
+        bowReload -= dt;
+        if (bowReload <= 0){ arrows++; bowReload = arrows < BOW_MAX ? BOW_RELOAD : 0; }
+      }
+      for (var qi = bolts.length - 1; qi >= 0; qi--){
+        var bq = bolts[qi]; bq.t += dt;
+        var qk = Math.min(1, bq.t / bq.dur);
+        bq.x = bq.x0 + (bq.tx - bq.x0) * qk;
+        bq.y = bq.y0 + (bq.ty - bq.y0) * qk - Math.sin(Math.PI * qk) * Math.min(20, Math.abs(bq.tx - bq.x0) * 0.05);
+        if (bq.t < bq.dur) continue;
+        bolts.splice(qi, 1);
+        if (api.phase !== 'play') continue;
+        if (bq.kind === 'castle'){
+          if (enemyCastle && enemyCastle.hp > 0) damageEnemyCastle(bq.dmg, false, false);
+        } else {
+          var tb = bq.ref;
+          if (tb && !tb.dead){
+            damageBoss(tb, bq.dmg, false, bq.dir || 1, 8, true);
+            try { if (typeof sfx === 'function') sfx('bowHit'); } catch (e) {}
+            addBurst(tb.x, tb.y - 58, '#cfe6ff', 0.9);
+            addPuff(tb.x, tb.y - 52, 0, -18, 4, 14, 0.4, '#c8d4e8');
+            if (api.phase !== 'play') return;
+          }
+        }
+        updateHud();
+      }
+
       // ---- 플레이어 ----
       var P = player;
       if (!P.alive){
@@ -32154,6 +32550,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (P.atkCd > 0) P.atkCd -= dt;
         if (P.skillCd > 0) P.skillCd -= dt;
         if (P.atkAnim > 0) P.atkAnim -= dt;
+        if (P.atkAnim > 0 && P.hsQueued > 0 && P.atkAnim <= 0.204){ hitStop = Math.max(hitStop, P.hsQueued); P.hsQueued = 0; }   // v106 — 베기가 닿는 순간의 짧은 정지감
         if (P.skillAnim > 0) P.skillAnim -= dt;
         if (P.comboT > 0){ P.comboT -= dt; if (P.comboT <= 0) P.combo = 0; }
         var mv = (inp.r ? 1 : 0) - (inp.l ? 1 : 0);
@@ -32164,7 +32561,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         if (api.phase !== 'play') return;
       }
 
-      // ---- 동료 AI (4단계 수성전 — 성문 앞 사선을 지킨다) ----
+      // ---- 동료 AI (5단계 수성전 — 성문 앞 사선을 지킨다) ----
       for (var ai = 0; ai < allies.length; ai++){
         var a = allies[ai]; a.bob += dt * 3;
         if (a.hitT > 0) a.hitT -= dt;
@@ -32209,7 +32606,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             b.lungeT = 0.18;
             if (isCastle){
               if (Math.abs(tgt.x - b.x) <= 84){
-                damageAllyCastle(Math.max(3, Math.round(b.dmg * (stage === 4 ? 0.55 : 0.5))));
+                damageAllyCastle(Math.max(3, Math.round(b.dmg * (!solo ? 0.55 : 0.5))));
                 if (api.phase !== 'play') return;
               }
             } else if (Math.abs(tgt.x - b.x) <= 70 && Math.abs((tgt.y || groundY) - b.y) < 34){
@@ -32344,7 +32741,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       c.width = Math.round(W * dpr); c.height = Math.round((groundY + 2) * dpr);
       var x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0);
       var sky = x.createLinearGradient(0, 0, 0, groundY);
-      if (stage === 5){
+      if (solo){
         sky.addColorStop(0, '#060818'); sky.addColorStop(0.32, '#12133a'); sky.addColorStop(0.62, '#2a1644'); sky.addColorStop(0.86, '#472040'); sky.addColorStop(1, '#5c2638');
       } else {
         sky.addColorStop(0, '#050a1e'); sky.addColorStop(0.34, '#0f1a40'); sky.addColorStop(0.66, '#262248'); sky.addColorStop(0.88, '#4d2c46'); sky.addColorStop(1, '#6c353a');
@@ -32355,7 +32752,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         gr.addColorStop(0, hexA(col, a)); gr.addColorStop(1, hexA(col, 0));
         x.fillStyle = gr; x.fillRect(0, 0, W, groundY + 2);
       }
-      if (stage === 5){
+      if (solo){
         wash(W * 0.04, groundY * 0.42, W * 0.66, '#3d5f94', 0.34);
         wash(W * 0.10, groundY * 0.70, W * 0.42, '#bf9e62', 0.16);
         wash(W * 0.98, groundY * 0.46, W * 0.68, '#6a4c8f', 0.30);
@@ -32368,7 +32765,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       var hz = x.createLinearGradient(0, groundY - 130, 0, groundY);
       hz.addColorStop(0, 'rgba(190,180,255,0)');
-      hz.addColorStop(1, stage === 5 ? 'rgba(255,150,180,.16)' : 'rgba(255,170,120,.18)');
+      hz.addColorStop(1, solo ? 'rgba(255,150,180,.16)' : 'rgba(255,170,120,.18)');
       x.fillStyle = hz; x.fillRect(0, groundY - 130, W, 130);
       skyCv = c;
     }
@@ -32392,19 +32789,19 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         }
         c.lineTo(W + 4, groundY + 4); c.closePath(); c.fillStyle = col; c.fill();
       }
-      ridge(groundY - 30, 178, 3.7, stage === 5 ? 'rgba(46,40,98,.70)' : 'rgba(38,52,100,.70)');
-      ridge(groundY - 8, 120, 9.2, stage === 5 ? 'rgba(28,20,58,.90)' : 'rgba(20,24,58,.90)');
-      ridge(groundY + 2, 46, 17.4, stage === 5 ? '#120a22' : '#0f0c22');
+      ridge(groundY - 30, 178, 3.7, solo ? 'rgba(46,40,98,.70)' : 'rgba(38,52,100,.70)');
+      ridge(groundY - 8, 120, 9.2, solo ? 'rgba(28,20,58,.90)' : 'rgba(20,24,58,.90)');
+      ridge(groundY + 2, 46, 17.4, solo ? '#120a22' : '#0f0c22');
 
       // 먼 소나무 숲 실루엣
-      c.fillStyle = stage === 5 ? '#0e0a1e' : '#0b0a1c';
+      c.fillStyle = solo ? '#0e0a1e' : '#0b0a1c';
       for (var ti = 0; ti < 20; ti++){
         var tx = pr(ti * 13.7 + 2) * W, th = 14 + pr(ti * 5.1) * 22, tb = groundY - 4 - pr(ti * 3.3) * 24;
         if (tx > W * 0.10 && tx < W * 0.30) continue;
         c.beginPath(); c.moveTo(tx, tb - th); c.lineTo(tx + th * 0.28, tb); c.lineTo(tx - th * 0.28, tb); c.closePath(); c.fill();
       }
-      if (stage === 4){
-        // 4단계 — 오른쪽 적군 진영 실루엣 (부서진 망루·천막·창)
+      if (!solo){
+        // 수성전 — 오른쪽 적군 진영 실루엣 (부서진 망루·천막·창)
         c.fillStyle = '#0d0918';
         c.fillRect(W - 58, groundY - 96, 18, 98);
         c.beginPath(); c.moveTo(W - 61, groundY - 96); c.lineTo(W - 49, groundY - 120); c.lineTo(W - 37, groundY - 96); c.closePath(); c.fill();
@@ -32416,14 +32813,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         c.strokeStyle = '#0d0918'; c.lineWidth = 1.2;
         for (var pi2 = 0; pi2 < 5; pi2++){ var spx = W * 0.78 + pi2 * 12; c.beginPath(); c.moveTo(spx, groundY - 2); c.lineTo(spx + 1, groundY - 26 - (pi2 % 3) * 8); c.stroke(); }
       } else {
-        // 5단계 — 오른쪽 멀리 마왕성 봉우리
+        // 공성전 — 오른쪽 멀리 마왕성 봉우리
         c.fillStyle = 'rgba(24,12,44,.85)';
         c.beginPath(); c.moveTo(W * 0.60, groundY); c.lineTo(W * 0.68, groundY - 56); c.lineTo(W * 0.74, groundY - 34); c.lineTo(W * 0.82, groundY - 86); c.lineTo(W * 0.88, groundY - 52); c.lineTo(W * 0.94, groundY - 98); c.lineTo(W, groundY - 60); c.lineTo(W, groundY); c.closePath(); c.fill();
       }
 
       // ---- 땅 ----
       var gb = c.createLinearGradient(0, groundY, 0, H);
-      if (stage === 5){ gb.addColorStop(0, '#3a2440'); gb.addColorStop(0.16, '#241631'); gb.addColorStop(0.5, '#140d20'); gb.addColorStop(1, '#07040e'); }
+      if (solo){ gb.addColorStop(0, '#3a2440'); gb.addColorStop(0.16, '#241631'); gb.addColorStop(0.5, '#140d20'); gb.addColorStop(1, '#07040e'); }
       else { gb.addColorStop(0, '#40293c'); gb.addColorStop(0.18, '#28192f'); gb.addColorStop(0.55, '#150e1e'); gb.addColorStop(1, '#08050e'); }
       c.fillStyle = gb; c.fillRect(0, groundY, W, H - groundY);
 
@@ -32435,7 +32832,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       // 지평선 빛 (달빛·횃불·용암)
       var rim = c.createLinearGradient(0, 0, W, 0);
-      if (stage === 5){ rim.addColorStop(0, 'rgba(150,205,255,.65)'); rim.addColorStop(0.30, 'rgba(255,220,140,.35)'); rim.addColorStop(0.60, 'rgba(255,150,90,.25)'); rim.addColorStop(1, 'rgba(255,110,110,.7)'); }
+      if (solo){ rim.addColorStop(0, 'rgba(150,205,255,.65)'); rim.addColorStop(0.30, 'rgba(255,220,140,.35)'); rim.addColorStop(0.60, 'rgba(255,150,90,.25)'); rim.addColorStop(1, 'rgba(255,110,110,.7)'); }
       else { rim.addColorStop(0, 'rgba(150,205,255,.55)'); rim.addColorStop(0.45, 'rgba(255,190,140,.3)'); rim.addColorStop(0.8, 'rgba(255,130,80,.5)'); rim.addColorStop(1, 'rgba(255,120,80,.7)'); }
       c.fillStyle = rim; c.fillRect(0, groundY - 1.2, W, 2.4);
 
@@ -32661,7 +33058,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
     /* ---------------- 아군 성 (청·금) ---------------- */
     function allyGeom(){
-      var big = (stage === 4), gy = groundY;
+      var big = (!solo), gy = groundY;
       var gx0 = big ? 19 : 22, gx1 = big ? 57 : 54;
       return { big: big, gy: gy, wallW: 62,
         wallTop: gy - (big ? 222 : 206),
@@ -33124,14 +33521,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       g.globalAlpha = 1;
       // 달·핏빛 달
-      if (stage === 5){
+      if (solo){
         drawMoon(W * 0.31, groundY * 0.215, 26, 'cool', t);
         drawMoon(W * 0.80, groundY * 0.195, 31, 'blood', t);
       } else {
         drawMoon(W * 0.63, groundY * 0.23, 40, 'cool', t);
       }
       // 구름 (범위 밖으로 나가지 않게 잘라 그린다)
-      var clouds = stage === 5
+      var clouds = solo
         ? [ { c: '#7c86d8', x: 0.10, y: 0.27, s: 1.15, a: 0.34, v: 5 }, { c: '#5b3a86', x: 0.55, y: 0.21, s: 1.0, a: 0.32, v: 7 }, { c: '#8a4a5a', x: 0.82, y: 0.30, s: 1.25, a: 0.30, v: 6 }, { c: '#3a2a66', x: 0.36, y: 0.40, s: 0.85, a: 0.30, v: 4 }, { c: '#a05a6a', x: 0.96, y: 0.44, s: 0.9, a: 0.24, v: 8 } ]
         : [ { c: '#7c86d8', x: 0.12, y: 0.29, s: 1.2, a: 0.34, v: 5 }, { c: '#6a4a86', x: 0.44, y: 0.21, s: 0.95, a: 0.30, v: 6 }, { c: '#9a6a5a', x: 0.74, y: 0.33, s: 1.25, a: 0.30, v: 7 }, { c: '#3e3666', x: 0.30, y: 0.43, s: 0.8, a: 0.28, v: 4 }, { c: '#a0665a', x: 0.92, y: 0.47, s: 0.85, a: 0.24, v: 8 } ];
       var span = W + 280;
@@ -33149,10 +33546,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       // 낮게 깔린 안개
       g.save();
       g.globalAlpha = 0.30; g.drawImage(mkCloud('#b8b0e8'), ((-20 + t * 4) % (W + 200)) - 120, groundY - 86, 230, 70);
-      g.globalAlpha = 0.24; g.drawImage(mkCloud(stage === 5 ? '#b07090' : '#d8b090'), ((W * 0.55 - t * 6 + 400) % (W + 240)) - 120, groundY - 66, 250, 74);
+      g.globalAlpha = 0.24; g.drawImage(mkCloud(solo ? '#b07090' : '#d8b090'), ((W * 0.55 - t * 6 + 400) % (W + 240)) - 120, groundY - 66, 250, 74);
       g.restore();
-      // 4단계 — 오른쪽 적군 진영 불빛
-      if (stage === 4){
+      // 수성전 — 오른쪽 적군 진영 불빛
+      if (!solo){
         var camp = [[W * 0.80, 78, 26], [W * 0.88, 92, 34], [W * 0.96, 70, 22]];
         g.save(); g.globalCompositeOperation = 'lighter';
         for (var c2 = 0; c2 < camp.length; c2++){
@@ -33166,7 +33563,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       for (var e = 0; e < 14; e++){
         var ex = ((e * 97 + t * (18 + e * 4)) % (W + 40)) - 20;
         var ey = groundY - ((t * (26 + e * 3) + e * 63) % (groundY * 0.8));
-        var ecol = (stage === 5 && ex < W * 0.45) ? '159,208,255' : '255,170,90';
+        var ecol = (solo && ex < W * 0.45) ? '159,208,255' : '255,170,90';
         g.fillStyle = 'rgba(' + ecol + ',' + (0.25 + 0.25 * Math.sin(t * 3 + e)).toFixed(2) + ')';
         g.beginPath(); g.arc(ex, ey, 1.6 + (e % 3) * 0.6, 0, 6.283); g.fill();
       }
@@ -33263,7 +33660,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.restore();
       // 성 위 HP 바 + 이름표
       var bw = 58, bx = 30, by = G.roofApex - 34;
-      namePlate((stage === 4) ? '아군 성문' : '아군 성', bx, by - 7, 'rgba(255,245,225,.95)', 9.5);
+      namePlate((!solo) ? '아군 성문' : '아군 성', bx, by - 7, 'rgba(255,245,225,.95)', 9.5);
       hpBar(bx, by, bw, ratio, ratio < 0.34 ? '#b85864' : '#58b0a0', ratio < 0.34 ? '#bd8f5e' : '#8fb8d4');
     }
 
@@ -33477,21 +33874,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         g.restore();
       }
     }
-    function drawSword(ax, ay, ang, r0, r1, w, alpha){
-      g.save(); g.globalAlpha = alpha == null ? 1 : alpha;
-      g.translate(ax, ay); g.rotate(ang);
-      var bg = g.createLinearGradient(r0, 0, r1, 0);
-      bg.addColorStop(0, '#c8d6ee'); bg.addColorStop(0.45, '#ffffff'); bg.addColorStop(1, '#9fc0f0');
-      g.fillStyle = bg;
-      g.beginPath(); g.moveTo(r0 + 4, -w * 0.5); g.lineTo(r1 - 8, -w * 0.38); g.lineTo(r1, 0); g.lineTo(r1 - 8, w * 0.38); g.lineTo(r0 + 4, w * 0.5); g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(30,40,70,.7)'; g.lineWidth = 0.8; g.stroke();
-      g.strokeStyle = 'rgba(120,150,210,.8)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(r0 + 6, 0); g.lineTo(r1 - 10, 0); g.stroke();
-      g.fillStyle = '#bf9e62';
-      g.fillRect(r0 + 1.5, -w * 1.15, 4, w * 2.3);
-      g.strokeStyle = 'rgba(90,60,10,.7)'; g.lineWidth = 0.7; g.strokeRect(r0 + 1.5, -w * 1.15, 4, w * 2.3);
-      g.fillStyle = '#5a3418'; g.fillRect(r0 - 7, -w * 0.42, 8, w * 0.84);
-      g.fillStyle = '#bf9e62'; g.beginPath(); g.arc(r0 - 8, 0, w * 0.62, 0, 6.283); g.fill();
-      g.restore();
+    function drawSword(ax, ay, ang, r0, r1, w, alpha, glint){
+      drawSteelSword(g, ax, ay, ang, r0, r1, w, alpha, glint);   // v106 — 결투와 같은 강철 검 그림
     }
     function hashStr(s){ var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) & 0xffff; return h; }
     function drawCharEnt(e, spr, h, isHero){
@@ -33510,11 +33894,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var bob = isHero ? 0 : Math.sin(nowT * 3 + (e.bob || 0)) * 1.0;
       var lift = groundY - e.y;
       var shS = 1 - Math.min(0.55, lift / 230);
-      // 공격 단계: 예비(뒤로 기움) → 내려치기(앞으로) → 재정비(제자리)
-      var dur = isHero ? 0.22 : 0.2;
+      // v106 — 공격 단계: 예비동작(칼을 뒤로 당기며 몸을 웅크림) → 빠른 스윙 → 회수
+      var dur = isHero ? 0.34 : 0.2;
       var tq = e.atkAnim > 0 ? 1 - Math.min(1, e.atkAnim / dur) : 0;
-      var windUp = e.atkAnim > 0 && tq < 0.22 ? Math.sin((tq / 0.22) * Math.PI) : 0;
-      var strike = e.atkAnim > 0 && tq > 0.18 ? Math.min(1, (tq - 0.18) / 0.34) : 0;
+      var windUp = 0;
+      if (e.atkAnim > 0){
+        if (tq < 0.24) windUp = Math.sin((tq / 0.24) * Math.PI / 2);
+        else if (tq < 0.42) windUp = 1 - Math.min(1, (tq - 0.24) / 0.18);
+      }
+      var strike = e.atkAnim > 0 && tq > 0.24 ? Math.min(1, (tq - 0.24) / 0.30) : 0;
       var eStrike = 1 - Math.pow(1 - strike, 3);
       var rec = e.atkAnim > 0 && tq > 0.62 ? (tq - 0.62) / 0.38 : 0;
       var hitK = e.hitT > 0 ? Math.min(1, e.hitT / 0.22) : 0;
@@ -33536,9 +33924,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var face = e.dir < 0 ? -1 : 1;
       g.scale(face, 1);
       // 호흡 + 걷기 흔들림 + 예비/내려치기/재정비 + 피격 밀림 (과장하지 않고 작게)
-      g.translate(0, -Math.abs(wk) * 1.2);
-      g.rotate(wk * 0.018 - windUp * 0.07 + eStrike * 0.11 - rec * 0.03 - hitK * 0.07);
-      g.translate(-windUp * 5 + eStrike * 11 * (1 - rec * 0.55) - hitK * 4, 0);
+      g.translate(0, -Math.abs(wk) * 1.2 + eStrike * 1.6 * (1 - rec));
+      g.rotate(wk * 0.018 - windUp * 0.085 + eStrike * 0.125 - rec * 0.035 - hitK * 0.07);
+      g.translate(-windUp * 6 + eStrike * 12 * (1 - rec * 0.55) - hitK * 4, 0);
       g.scale(1 - breath * 0.012, 1 + breath * 0.025);
       if (e.hitT > 0){ try { g.filter = 'brightness(1.9) saturate(.55)'; } catch (err) {} }
       if (isHero && e.inv > 0.35){
@@ -33549,34 +33937,46 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       if (spr){ var pd1 = spr._pad || 1; g.drawImage(spr, -h * pd1 / 2, -h * pd1, h * pd1, h * pd1); }   // v94 — 여유 캔버스(왕관·날개)
       g.restore();
-      // 공격 베기 궤적 + 주인공 검
+      // v106 — 근접 스윙 궤적 + 주인공 검: 예비(위-뒤) → 대각선 빠른 베기(앞-아래) → 회수. 잔상·칼날 반사광
       if (e.atkAnim > 0 && strike > 0){
-        var ease = eStrike;
-        var ax = e.x + e.dir * h * (0.10 + 0.04 * ease), ay = e.y - h * 0.52;
-        var R = h * (isHero ? 0.64 : 0.5);
-        var st = e.dir > 0 ? -2.0 : Math.PI + 2.0, en = e.dir > 0 ? 0.45 : Math.PI - 0.45;
-        var cur = st + (en - st) * ease;
-        var back = e.dir > 0 ? cur - 0.95 : cur + 0.95;
-        var fade = Math.max(0, 1 - tq * 0.85);
-        g.save();
-        g.globalCompositeOperation = 'lighter';
-        g.globalAlpha = fade * (isHero ? 0.78 : 0.62);
-        g.lineCap = 'round';
-        g.strokeStyle = isHero ? '#a8c4dc' : '#8fb8c8';
-        g.lineWidth = R * (isHero ? 0.22 : 0.17) * (1 - tq * 0.4);
-        g.beginPath(); g.arc(ax, ay, R, back, cur, e.dir < 0); g.stroke();
-        g.strokeStyle = '#e4ecf2'; g.lineWidth = R * 0.055;
-        g.beginPath(); g.arc(ax, ay, R, back, cur, e.dir < 0); g.stroke();
-        g.globalAlpha *= 0.45; g.lineWidth = 1; g.strokeStyle = '#d2c09c';
-        for (var sl = 0; sl < 2; sl++){
-          var sa = cur - (e.dir > 0 ? (0.2 + sl * 0.22) : -(0.2 + sl * 0.22));
+        var ax = e.x + e.dir * h * (0.06 + 0.10 * eStrike), ay = e.y - h * 0.50;
+        var swK = Math.sin(Math.PI * Math.min(1, strike));
+        var R = h * (isHero ? 0.74 : 0.52) * (0.84 + 0.20 * swK);
+        var stA = -2.28, enA = 0.74;
+        var swA = stA + (enA - stA) * eStrike;
+        var cur = e.dir > 0 ? swA : Math.PI - swA;
+        var backA = stA + (enA - stA) * Math.max(0, eStrike - 0.52);
+        var backC = e.dir > 0 ? backA : Math.PI - backA;
+        var fade = Math.max(0, 1 - Math.max(0, rec) * 0.9) * Math.max(0, 1 - Math.max(0, tq - 0.62) * 1.6);
+        if (!isHero) fade *= 0.7;
+        // 잔상 궤적 — 가운데가 두껍고 양끝이 가는 초승달 자국
+        if (fade > 0.02){
+          g.save();
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = fade * (isHero ? 0.50 : 0.42);
+          var gr = g.createRadialGradient(ax, ay, R * 0.52, ax, ay, R * 1.20);
+          gr.addColorStop(0, 'rgba(160,190,230,0)');
+          gr.addColorStop(0.55, isHero ? 'rgba(170,200,235,.55)' : 'rgba(150,200,210,.5)');
+          gr.addColorStop(0.86, isHero ? 'rgba(228,238,248,.85)' : 'rgba(190,230,235,.8)');
+          gr.addColorStop(1, 'rgba(255,255,255,0)');
+          g.fillStyle = gr;
           g.beginPath();
-          g.moveTo(ax + Math.cos(sa) * R * 0.45, ay + Math.sin(sa) * R * 0.45);
-          g.lineTo(ax + Math.cos(sa) * R * 1.1, ay + Math.sin(sa) * R * 1.1);
-          g.stroke();
+          g.arc(ax, ay, R * 1.16, backC, cur, e.dir < 0);
+          g.arc(ax, ay, R * 0.66, cur, backC, e.dir > 0);
+          g.closePath(); g.fill();
+          g.globalAlpha = fade * (isHero ? 0.70 : 0.55);
+          g.strokeStyle = '#eef4fb'; g.lineWidth = Math.max(1, R * 0.03); g.lineCap = 'round';
+          g.beginPath(); g.arc(ax, ay, R * 1.02, backC, cur, e.dir < 0); g.stroke();
+          g.restore();
         }
-        g.restore();
-        if (isHero) drawSword(ax, ay, cur, R * 0.18, R * 1.12, h * 0.085, Math.max(0.3, 1 - tq * 0.8));
+        if (isHero && fade > 0.05){
+          for (var gh = 1; gh <= 2; gh++){
+            var gk = Math.max(0, eStrike - gh * 0.13);
+            var ga = stA + (enA - stA) * gk;
+            drawSword(ax - e.dir * gh * 2, ay, e.dir > 0 ? ga : Math.PI - ga, R * 0.16, R * 1.05, h * 0.062, fade * (0.16 - gh * 0.05), 0);
+          }
+          drawSword(ax, ay, cur, R * 0.16, R * 1.10, h * 0.060, Math.max(0.25, fade), Math.max(0, swK));
+        }
       }
       // 스킬 — 몸 주변 광채
       if (isHero && e.skillAnim > 0){
@@ -33621,6 +34021,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
 
     /* ---------------- 이펙트·연기·파편·숫자 ---------------- */
+    function drawBolts(){
+      for (var i = 0; i < bolts.length; i++){
+        var b = bolts[i];
+        var ang = Math.atan2(b.ty - b.y0, b.tx - b.x0);
+        g.save();
+        g.translate(b.x, b.y); g.rotate(ang);
+        g.globalAlpha = 0.30; g.strokeStyle = '#cfe6ff'; g.lineWidth = 2.4; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(-30, 0); g.lineTo(-6, 0); g.stroke();
+        g.globalAlpha = 0.95;
+        g.strokeStyle = '#e8e2cf'; g.lineWidth = 2.2;
+        g.beginPath(); g.moveTo(-16, 0); g.lineTo(10, 0); g.stroke();
+        g.fillStyle = '#dfe9f7';
+        g.beginPath(); g.moveTo(14, 0); g.lineTo(6, -3.4); g.lineTo(8, 0); g.lineTo(6, 3.4); g.closePath(); g.fill();
+        g.strokeStyle = '#8fa3c0'; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(-16, 0); g.lineTo(-11, -3); g.moveTo(-16, 0); g.lineTo(-11, 3); g.stroke();
+        g.restore();
+      }
+    }
     function drawFx(){
       // 충격파·폭발·화살·빛기둥
       for (var i = 0; i < fx.length; i++){
@@ -33754,6 +34172,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       // 주인공 (쓰러지면 누운 모습)
       if (player && player.alive) drawCharEnt(player, heroSpr, 90, true);
       else if (player && !player.alive && player.respawnT > 0) drawFallenHero();
+      drawBolts();
       drawFx();
       // 스킬 광채 (화면 전체 번짐)
       if (player && player.skillAnim > 0){
@@ -33795,7 +34214,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (!last) last = now;
       var dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (api.phase !== 'brief') update(dt);
+      if (api.phase !== 'brief' && !paused) update(dt);
       draw();
       updateHud();
       raf = requestAnimationFrame(loop);
@@ -33821,6 +34240,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (sc){
         var cd = player ? Math.max(0, player.skillCd) : 0;
         sc.classList.toggle('cool', cd > 0);
+        sc.style.setProperty('--left', cd > 0 ? Math.min(1, cd / COOL).toFixed(3) : '0');   // v106 — 쿨다운 라디얼 오버레이
         if (scc) scc.textContent = cd > 0 ? Math.ceil(cd) : '';
       }
       if (al){
@@ -33842,7 +34262,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         castleSig = cSigNow;
         var aw = $('war-ally-wrap'), an = $('war-ally-nm'), af = $('war-ally-fill'), at = $('war-ally-txt');
         if (aw) aw.classList.toggle('low', !!allyCastle && allyCastle.hp <= allyCastle.hpMax * 0.34);
-        if (an) an.textContent = (stage === 4) ? '🛡 아군 성문' : '🏰 아군 성';
+        if (an) an.textContent = (!solo) ? '🛡 아군 성문' : '🏰 아군 성';
         if (af && allyCastle) af.style.width = Math.max(0, Math.min(100, allyCastle.hp / allyCastle.hpMax * 100)).toFixed(1) + '%';
         if (at && allyCastle) at.textContent = Math.max(0, Math.round(allyCastle.hp)) + '/' + allyCastle.hpMax;
         var fw = $('war-foe-wrap');
@@ -33854,6 +34274,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           if (ft) ft.textContent = Math.max(0, Math.round(enemyCastle.hp)) + '/' + enemyCastle.hpMax;
         }
       }
+      refreshPauseBtn(); updateBowHud();   // v106 — 일시정지 버튼 · 활 화살 표시
     }
 
     /* ---------------- 입력 연결(한 번) ---------------- */
@@ -33874,12 +34295,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       hold($('war-atk'), function(){ inp.atk = true; attack(); }, function(){ inp.atk = false; });
       var jb = $('war-jump'); if (jb) jb.addEventListener('pointerdown', function(e){ e.preventDefault(); jump(); });
       var sb = $('war-skill'); if (sb) sb.addEventListener('pointerdown', function(e){ e.preventDefault(); skill(); });
+      var wbow2 = $('war-bow'); if (wbow2) wbow2.addEventListener('pointerdown', function(e){ e.preventDefault(); e.stopPropagation(); fireBow(); });
+      var wpb2 = $('war-pause-btn'); if (wpb2) wpb2.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); setPaused(!paused); });
+      var wpr2 = $('war-resume'); if (wpr2) wpr2.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); setPaused(false); });
+      var wph2 = $('war-pause-home'); if (wph2) wph2.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); setPaused(false); close(true); goHome(); });
       var go = $('war-go'); if (go) go.addEventListener('click', function(e){ e.preventDefault(); begin(); });
       var q1 = $('war-quit'); if (q1) q1.addEventListener('click', function(e){ e.preventDefault(); close(true); goHome(); });
       var rt = $('war-retry'); if (rt) rt.addEventListener('click', function(e){ e.preventDefault(); begin(); });
       var eh = $('war-end-home'); if (eh) eh.addEventListener('click', function(e){ e.preventDefault(); close(true); goHome(); });
       document.addEventListener('keydown', function(e){
-        if (!api.active || api.phase !== 'play') return;
+        if (!api.active || api.phase !== 'play' || paused) return;
         var tg2 = e.target;
         if (tg2 && (tg2.tagName === 'INPUT' || tg2.tagName === 'TEXTAREA')) return;
         if (e.code === 'ArrowLeft' || e.code === 'KeyA'){ inp.l = true; e.preventDefault(); }
@@ -33887,6 +34312,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         else if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW'){ if (!e.repeat) jump(); e.preventDefault(); }
         else if (e.code === 'KeyJ' || e.code === 'KeyZ'){ if (!e.repeat) attack(); e.preventDefault(); }
         else if (e.code === 'KeyK' || e.code === 'KeyX'){ if (!e.repeat) skill(); e.preventDefault(); }
+        else if (e.code === 'KeyL' || e.code === 'KeyC'){ if (!e.repeat) fireBow(); e.preventDefault(); }
       });
       document.addEventListener('keyup', function(e){
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') inp.l = false;
@@ -33897,17 +34323,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     /* ---------------- 공개 API ---------------- */
     var out = {
       get active(){ return api.active; },
+      get paused(){ return paused; },
+      isPaused: function(){ return paused; },
       open: function(st){ bind(); open(st); },
       close: close,
       begin: begin,
       attack: attack,
       skill: skill,
       jump: jump,
+      fireBow: fireBow,
+      setPaused: function(on){ return setPaused(on); },
+      pauseWar: function(){ return setPaused(true); },
       info: function(){
         var bs = [];
         for (var i = 0; i < bosses.length; i++){ var b = bosses[i]; if (!b.dead) bs.push({ id: b.id, x: Math.round(b.x), hp: Math.round(b.hp), hpMax: b.hpMax, wind: +b.wind.toFixed(2), spawnT: +b.spawnT.toFixed(2) }); }
+        var atkNow = 0; if (player){ try { atkNow = atkDmg(false); } catch (e) { atkNow = 0; } }
         return { active: api.active, phase: api.phase, stage: stage, solo: solo, mode: mode, wave: wave, kills: kills, lives: lives,
-                 lv: heroLv(), atk: atkDmg(false), skillDmg: Math.round(42 * lvMul()), lvMul: +lvMul().toFixed(2),
+                 paused: paused, hitStop: +hitStop.toFixed(3),
+                 bow: { arrows: arrows, max: BOW_MAX, cd: +bowCd.toFixed(2), reload: +bowReload.toFixed(2), range: Math.round(W * 1.02), dmg: atkNow ? Math.max(1, Math.round(atkNow * BOW_DMG_K)) : 0, bolts: bolts.length },
+                 lv: heroLv(), atk: atkNow, skillDmg: Math.round(42 * lvMul()), lvMul: +lvMul().toFixed(2),
                  hp: player ? Math.round(player.hp) : 0, hpMax: player ? player.hpMax : 0, px: player ? Math.round(player.x) : 0,
                  py: player ? Math.round(player.y) : 0, alive: !!(player && player.alive), skillCd: player ? +player.skillCd.toFixed(2) : 0,
                  interT: +interT.toFixed(2), allies: allies.map(function(a){ return { id: a.C.id, name: a.C.name, hp: Math.round(a.hp), down: !!a.down, x: Math.round(a.x) }; }),
@@ -33917,6 +34351,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                  foeFront: foeFront(), gateFront: gateFront(), W: W, groundY: groundY };
       },
       _test: {
+        fireBow: function(){ return fireBow(); },
+        setArrows: function(n){ arrows = Math.max(0, Math.min(BOW_MAX, n | 0)); updateBowHud(); return arrows; },
+        setBowCd: function(n){ bowCd = Math.max(0, +n || 0); return bowCd; },
         killWave: function(){ var l = aliveBosses(); for (var i = 0; i < l.length; i++){ l[i].spawnT = 0; damageBoss(l[i], 9999, true, 1, 0); } return kills; },
         killOne: function(){ var l = aliveBosses(); if (l.length){ l[0].spawnT = 0; damageBoss(l[0], 9999, true, 1, 0); } return kills; },
         hurt: function(n){ if (player) { player.inv = 0; hitPlayer(n | 0); } return lives; },

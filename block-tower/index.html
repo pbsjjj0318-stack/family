@@ -2858,6 +2858,53 @@
     .cb-evo-line{color:#d6c0f0} .cs-next{color:#d6c0f0} #lv-chip .lv-st{color:#d6c0f0}
     .cb-evo-line.done{color:#ffcf8a} .cs-next.done{color:#ffcf8a}
   }
+  /* ===== v96 — Lv.5 이상 직접 진화 버튼(🪙 코인 · 💎 보석) · Lv.10 최고 단계 배지 ===== */
+  #panel-start .char-bar .cb-evo-btn{
+    flex:0 0 auto;align-self:center;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    min-height:44px;margin:3px 0 0;padding:8px 18px 7px;border:0;border-radius:999px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16.5px;letter-spacing:-.2px;line-height:1.15;color:#fff;
+    background:linear-gradient(180deg,#b28fe8,#7c56c4);
+    box-shadow:0 3px 0 #5b3d97, 0 8px 16px rgba(100,60,170,.28), inset 0 0 0 1.2px rgba(255,255,255,.34);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  #panel-start .char-bar .cb-evo-btn:not(.lack){
+    background:linear-gradient(180deg,#e6c06e,#c08a2c);
+    box-shadow:0 3px 0 #8a5f1b, 0 8px 16px rgba(180,130,30,.30), inset 0 0 0 1.2px rgba(255,255,255,.38);
+  }
+  #panel-start .char-bar .cb-evo-btn:active{transform:translateY(2px)}
+  #panel-start .char-bar .cb-evo-btn small.ceb-lack,
+  .cs-evo-btn small.ceb-lack{display:block;font-family:Pretendard,sans-serif;font-weight:800;font-size:11.5px;letter-spacing:-.1px;opacity:.96}
+  #panel-start .char-bar .cb-evo-top{
+    flex:0 0 auto;align-self:center;display:inline-flex;align-items:center;gap:4px;
+    margin:3px 0 0;padding:7px 15px;border-radius:999px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:#7a5410;
+    background:linear-gradient(180deg,#fff6dc,#ffe6b8);
+    box-shadow:inset 0 0 0 1.3px rgba(190,140,60,.45), 0 4px 10px rgba(190,140,40,.18);
+  }
+  .cs-evo-btn{
+    display:block;width:100%;min-height:46px;margin:2px 0 6px;padding:8px 12px;border:0;border-radius:16px;cursor:pointer;
+    font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:16.5px;letter-spacing:-.2px;line-height:1.15;color:#fff;
+    background:linear-gradient(180deg,#b28fe8,#7c56c4);
+    box-shadow:0 3px 0 #5b3d97, 0 7px 14px rgba(100,60,170,.26), inset 0 0 0 1.2px rgba(255,255,255,.34);
+    transition:transform .1s ease;
+  }
+  .cs-evo-btn:not(.lack){
+    background:linear-gradient(180deg,#e6c06e,#c08a2c);
+    box-shadow:0 3px 0 #8a5f1b, 0 7px 14px rgba(180,130,30,.28), inset 0 0 0 1.2px rgba(255,255,255,.38);
+  }
+  .cs-evo-btn:active{transform:translateY(2px)}
+  .cs-evo-top{
+    display:inline-block;margin:0 0 9px;padding:6px 15px;border-radius:999px;
+    font-size:13.5px;font-weight:800;letter-spacing:-.2px;color:#7a5410;
+    background:linear-gradient(180deg,#fff6dc,#ffe6b8);box-shadow:inset 0 0 0 1.3px rgba(190,140,60,.45);
+  }
+  .cb-evo-btn[hidden], .cb-evo-top[hidden], .cs-evo-btn[hidden], .cs-evo-top[hidden]{display:none !important}
+  @keyframes cebShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+  .cb-evo-btn.shake, .cs-evo-btn.shake{animation:cebShake .34s ease}
+  @media (prefers-color-scheme: dark){
+    #panel-start .char-bar .cb-evo-top{color:#ffe0a8;background:linear-gradient(180deg,#5a4526,#47351c);box-shadow:inset 0 0 0 1px rgba(255,220,150,.22)}
+    .cs-evo-top{color:#ffe0a8;background:linear-gradient(180deg,#5a4526,#47351c);box-shadow:inset 0 0 0 1px rgba(255,220,150,.22)}
+  }
 
 </style>
 </head>
@@ -3016,6 +3063,8 @@
           <span class="cb-tx"><span class="cb-nmline"><b id="char-bar-nm">함께 뛸 친구</b><button class="evo-badge evo-badge--mini" id="lobby-lv-badge" type="button" aria-label="진화 도감 보기"><span class="eb-lv">Lv.<span class="eb-n" id="lobby-lv-num">1</span></span></button></span><i id="char-bar-ab">특기</i></span>
           <button class="cb-btn" id="char-bar-btn" type="button" aria-label="함께 뛸 친구 바꾸기">캐릭터 변경 <em>›</em></button>
           <div class="cb-evo-line" id="char-bar-evo" aria-live="polite"></div>
+          <button class="cb-evo-btn" id="char-bar-evo-btn" type="button" hidden></button>
+          <div class="cb-evo-top" id="char-bar-evo-top" hidden></div>
           <details class="who-mini-fold" id="fold-who">
             <summary class="who-mini-btn" aria-label="별명 정하기">🙂 <b id="who-dock-label">별명</b> <span>바꾸기</span></summary>
             <div class="dock-panel">
@@ -3437,6 +3486,10 @@
       <p class="cs-evo" id="cs-evo"></p>
       <p class="cs-sub" id="cs-sub"></p>
       <p class="cs-next" id="cs-evo-next"></p>
+      <div class="cs-evo-btnrow">
+        <button class="cs-evo-btn" id="cs-evo-btn" type="button" hidden></button>
+        <span class="cs-evo-top" id="cs-evo-top" hidden></span>
+      </div>
       <div class="cs-scroll">
         <div class="cs-wear" id="cs-wear" hidden></div>
         <div class="cs-chips" id="cs-chips"></div>
@@ -14791,7 +14844,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.camX += (S.camXTarget - S.camX) * (1 - Math.exp(-dt * 6.5));
     if (Math.abs(S.camXTarget - S.camX) < 0.0005) S.camX = S.camXTarget;
     // 결투 무대는 화면 가운데로 살짝 올린다(끝나면 제자리로)
-    var liftTo = S.boss ? S.H * 0.075 : 0;
+    var liftTo = S.boss ? S.H * 0.012 : 0;   // v96 — 결투 무대를 아래로(~53px) 내려 보스 머리 위 여유 확보
     S.duelLift = (S.duelLift || 0) + (liftTo - (S.duelLift || 0)) * (1 - Math.exp(-dt * 6));
     if (Math.abs(liftTo - S.duelLift) < 0.4) S.duelLift = liftTo;
     // v22 선행 시야 — 플레이 중 캐릭터 기준선을 화면 중앙보다 살짝 아래(약 66%)로 내려 위쪽 1~2칸을 미리 보게 한다 (결투·하늘 발판에서는 0)
@@ -22552,11 +22605,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var _evNext = document.getElementById('cs-evo-next');
     if (_evNext){
       var _nx = univNextEvo(lvNow);
-      _evNext.classList.toggle('done', !!_nx.done);
-      _evNext.innerHTML = _nx.done
-        ? ('✨ ' + univStageLabel(lvNow) + ' · ' + _nx.text)
-        : ('✨ 다음 진화: ' + _nx.text) + '<small>Lv.1 오를 때마다 보스전 HP +25 · 공격력↑ · 전쟁터 HP +10 · 공격 +5%</small>';
+      _evNext.classList.toggle('done', !!_nx.done || lvNow === 5);
+      _evNext.innerHTML = univNextHtml(lvNow);
     }
+    try { univSheetEvoBits(); } catch (e) {}   // v96 — 도감 시트의 직접 진화 버튼
     // 진화 칩 1~10 — 누르면 그 단계 모습을 미리 본다
     if (csChips){
       var h = '', i;
@@ -26169,7 +26221,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var tier = 1, sk = 0;
     try { tier = upgInfo(upgLevelNow()).tier; } catch(e){ tier = 1; }
     try { sk = uxSkillCount(); } catch(e){ sk = 0; }
-    tier = Math.max(1, Math.min(9, tier));
+    tier = Math.max(1, Math.min(10, tier));   // v96 — Lv.10 태초형까지 기존 레벨당 성장 이어짐
     var hpM   = 1 + 0.060 * (tier - 1) + 0.050 * Math.max(0, sk);
     var dmgM  = 1 + 0.030 * (tier - 1) + 0.025 * Math.max(0, sk);
     var coinM = 1 + 0.050 * (tier - 1) + 0.040 * Math.max(0, sk);
@@ -29118,45 +29170,83 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   };
 /* ===== v94 전 캐릭터 진화 모듈 (메인 스크립트와 같은 스코프) ===== */
   /* ============================================================================
-     v94 — 전 캐릭터(125명: 일반 85 + 비밀 40종) 공통 진화 단계 · 칭호 · 외형 장식
+     v94 · v96 — 전 캐릭터(125명: 일반 85 + 비밀 40종) 공통 진화 단계 · 칭호 · 외형 장식
      ----------------------------------------------------------------------------
-     · 공통 단계: 1단계 초기형 Lv.1 → 2단계 각성형 Lv.2 → 3단계 정예형 Lv.3
-                  → 4단계 초월형 Lv.4 → 5단계 완성형 Lv.5 → 6단계+ 신화형
+     · 10단계 칭호: Lv.1 초기형 · Lv.2 각성형 · Lv.3 정예형 · Lv.4 초월형 · Lv.5 완성형
+                    · Lv.6 신화형 · Lv.7 전설형 · Lv.8 성좌형 · Lv.9 차원형 · Lv.10 태초형
+     · Lv.1→Lv.5 — 100층 배수 보스 승리로 자동 레벨업 (기존 v93 규칙 그대로)
+     · Lv.5→Lv.10 — 모은 코인(🪙) + 보석(💎)으로 직접 진화 (UNIV_EVO_COST · 첫 화면·도감 버튼)
      · 캐릭터마다 이미 있는 고유 진화 이름(EVO.names)·진화 그림(secret/<id>_lvN.png)은
        그대로 존중하고, 모든 캐릭터 위에 같은 단계 배지와 단계별 빛 장식을 겹쳐 그린다.
          Lv.2 각성형   — 은은한 발광 오라 (그라데이션·미세 맥박)
          Lv.3 정예형   — 오라 + 빛나는 무기(검·스태프·긴창) + 발밑 빛 고리
          Lv.4 초월형   — + 금속 서클릿 + 떠오르는 빛 입자
-         Lv.5+ 완성형/신화형 — + 금속 왕관 + 반투명 빛날개 + 도는 신화 오라
-     · 판정·스탯·확률은 건드리지 않는다 — 겉모습과 안내만.
+         Lv.5 완성형   — + 금속 왕관 + 반투명 빛날개 + 도는 신화 오라
+         Lv.6 신화형   — + 성좌 고리·별빛 궤도
+         Lv.7 전설형   — + 무기·오라 이중 광휘
+         Lv.8 성좌형   — + 천상 후광 아치
+         Lv.9 차원형   — + 차원 룬 문양 링
+         Lv.10 태초형  — + 태초의 황금·보라 이중 빛날개 + 성좌 아우라 완성
+     · 판정·스탯 공식·확률은 건드리지 않는다 — 겉모습과 안내·직접 진화 버튼만.
      ============================================================================ */
-  var UNIV_STAGE_NM = ['초기형', '각성형', '정예형', '초월형', '완성형', '신화형'];
-  function univStageIdx(level){          // 0..5 — 5 = Lv.6+ 신화형
-    var lv = Math.max(1, Math.floor(level || 1));
-    return Math.min(5, lv - 1);
+  var UNIV_STAGE_NM = ['초기형', '각성형', '정예형', '초월형', '완성형', '신화형', '전설형', '성좌형', '차원형', '태초형'];
+  function univClampLv(level){
+    var mx = (typeof MAX_LV === 'number' && MAX_LV > 0) ? MAX_LV : 10;
+    return Math.max(1, Math.min(mx, Math.floor(level || 1)));
   }
+  function univStageIdx(level){ return univClampLv(level) - 1; }          // 0..9 — 9 = Lv.10 태초형
   function univStageName(level){ return UNIV_STAGE_NM[univStageIdx(level)]; }
-  function univStageLabel(level){        // '2단계 각성형'
-    var lv = Math.max(1, Math.floor(level || 1));
-    if (lv >= 6) return lv + '단계 ' + UNIV_STAGE_NM[5];
-    return lv + '단계 ' + UNIV_STAGE_NM[lv - 1];
+  function univStageLabel(level){ return univClampLv(level) + '단계 ' + univStageName(level); }
+
+  /* v96 — Lv.5→Lv.10 직접 진화 비용 (모은 코인 🪙 + 보석 💎을 써서 한 단계씩 올린다)
+     · 코인: 보스 결투·계단 코인·보스 보상 등으로 한 판에 수십~수백 개씩 모인다
+     · 보석: 기념일 선물(10층마다)·방해 완벽 착지 보상으로 모인다
+     · 합계 🪙460 · 💎19 — Lv.5 완성형을 만든 뒤에도 차근차근 모아 성취감 있게 Lv.10까지 */
+  var UNIV_EVO_COST = {
+    6:  { coin: 30,  gem: 1 },
+    7:  { coin: 50,  gem: 2 },
+    8:  { coin: 80,  gem: 3 },
+    9:  { coin: 120, gem: 5 },
+    10: { coin: 180, gem: 8 }
+  };
+  function univEvoCost(toLv){
+    var c = UNIV_EVO_COST[toLv];
+    return c ? { coin: c.coin, gem: c.gem } : null;
   }
-  // 다음 진화 조건 — v93 레벨업 규칙(100층 배수 보스 승리)과 같다
+  // 다음 진화 조건 — Lv.1~4는 100층 배수 보스 승리, Lv.5~9는 코인·보석 직접 진화
   function univNextEvo(level){
-    var lv = Math.max(1, Math.floor(level || 1));
-    if (lv >= MAX_LV) return { done: true, text: '최고 단계 달성 — ' + lv + '단계 신화형' };
-    if (lv >= 5) return { done: true, text: '지금 누릴 수 있는 최고 단계' };
+    var lv = univClampLv(level), mx = univClampLv(MAX_LV);
+    if (lv >= mx) return { done: true, top: true, text: '최고 단계 달성 — ' + lv + '단계 ' + univStageName(lv) };
+    if (lv >= 5){
+      var c = univEvoCost(lv + 1);
+      if (c) return { done: false, direct: true, toLv: lv + 1, coin: c.coin, gem: c.gem,
+                      text: '🪙 ' + c.coin + ' · 💎 ' + c.gem + ' → Lv.' + (lv + 1) + ' ' + univStageName(lv + 1) };
+    }
     var target = lv + 1;
     var how = target === 2 ? '1단계 100층 보스 승리'
             : target === 3 ? '2단계 100층 보스 승리'
             : target === 4 ? '3단계 100층 보스 승리'
             : '3단계 200층 보스 승리';
-    return { done: false, text: how + ' → Lv.' + target + ' ' + UNIV_STAGE_NM[target - 1] };
+    return { done: false, text: how + ' → Lv.' + target + ' ' + univStageName(target) };
   }
   function univNextLine(level){
-    var nx = univNextEvo(level);
-    if (nx.done) return '✨ ' + univStageLabel(level) + ' · ' + nx.text;
-    return '✨ ' + univStageLabel(level) + ' · 다음 진화: ' + nx.text;
+    var lv = univClampLv(level);
+    if (lv >= univClampLv(MAX_LV)) return '🏆 ' + univStageLabel(lv) + ' · 최고 단계 달성!';
+    if (lv === 5) return '✨ ' + univStageLabel(lv) + ' · 이제 코인·보석으로 Lv.10까지 직접 진화할 수 있어!';
+    if (lv > 5){
+      var c = univEvoCost(lv + 1);
+      if (c) return '✨ ' + univStageLabel(lv) + ' · 다음 진화: 🪙 ' + c.coin + ' · 💎 ' + c.gem + ' → Lv.' + (lv + 1) + ' ' + univStageName(lv + 1);
+    }
+    var nx = univNextEvo(lv);
+    return '✨ ' + univStageLabel(lv) + ' · 다음 진화: ' + nx.text;
+  }
+  // 도감 시트의 다음 진화 줄
+  function univNextHtml(level){
+    var lv = univClampLv(level), nx = univNextEvo(lv), lab = univStageLabel(lv);
+    var note = '<small>Lv.1 오를 때마다 보스전 HP +25 · 공격력↑ · 전쟁터 HP +10 · 공격 +5%</small>';
+    if (nx.done) return '🏆 ' + nx.text;
+    if (lv === 5) return '✨ ' + lab + ' · 이제 코인·보석으로 Lv.10까지 직접 진화할 수 있어!' + note;
+    return '✨ 다음 진화: ' + nx.text + note;
   }
   // 캐릭터 하나의 전체 진화 이름 — 공통 단계 + 고유 이름 (기존 고유 이름은 그대로)
   function univFullName(C, tier){
@@ -29175,6 +29265,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     { main: '#dfb079', light: '#ffeecf', deep: '#84582b' },   // 웜 앰버
     { main: '#a9b1dd', light: '#eef1ff', deep: '#4a5489' }    // 문 실버
   ];
+  // v96 — Lv.7+ 이중 광휘 · Lv.10 태초형: 눅은 황금과 깊은 보라 (다크 판타지 톤)
+  var UNIV_GOLD   = { main: '#d9b56c', light: '#fff1c8', deep: '#7c5a22' };
+  var UNIV_VIOLET = { main: '#9175c9', light: '#efe4ff', deep: '#4b3775' };
+
   function univHash(s){ var h = 2166136261; s = String(s || ''); for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = (h * 16777619) >>> 0; } return h >>> 0; }
   function univTone(hex, satMax, lightVal){
     try {
@@ -29225,11 +29319,176 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     return { H: H, top: top, cy: -H * 0.50, secret: secret };
   }
 
+  // v96 Lv.5+ 빛날개 한 겹 — 깃털 n장이 천천히 여닫힌다
+  function univWings(g, H, fit, GA, open, P, lenK, n, baseLen, ampLen, dirA, aK){
+    for (var s = -1; s <= 1; s += 2){
+      for (var i = 0; i < n; i++){
+        var ang = (-0.60 + i * 0.25) * (0.72 + 0.28 * open);
+        var len = H * (baseLen + ampLen * open) * (1 - i * 0.075) * lenK;
+        var bx = s * H * (0.075 * fit), by = -H * 0.60;
+        g.save();
+        g.translate(bx, by);
+        g.rotate(s * (dirA + ang) * 0.50);
+        var lg = g.createLinearGradient(0, 0, s * len * 0.16, -len);
+        lg.addColorStop(0, upgRgba(P.light, 0));
+        lg.addColorStop(0.28, upgRgba(P.light, Math.min(1, GA * 0.42 * aK)));
+        lg.addColorStop(0.66, upgRgba(P.main, Math.min(1, GA * 0.34 * aK)));
+        lg.addColorStop(1, upgRgba(P.light, 0));
+        g.fillStyle = lg;
+        g.beginPath();
+        g.moveTo(0, 0);
+        g.quadraticCurveTo(s * len * 0.22, -len * 0.40, 0, -len);
+        g.quadraticCurveTo(-s * len * 0.08, -len * 0.44, 0, 0);
+        g.closePath(); g.fill();
+        g.strokeStyle = upgRgba('#ffffff', Math.min(1, GA * 0.34 * aK));
+        g.lineWidth = Math.max(0.45, H * 0.0065);
+        g.beginPath();
+        g.moveTo(s * len * 0.02, -len * 0.08);
+        g.quadraticCurveTo(s * len * 0.10, -len * 0.5, s * len * 0.025, -len * 0.93);
+        g.stroke();
+        g.restore();
+      }
+    }
+  }
+
+  // v96 Lv.6+ 성좌 고리·별빛 궤도 — 기울어진 타원 궤도 위를 별빛이 천천히 돈다
+  function univOrbit(g, H, cy, P, t, GA, fit, tilt, rxMul, n, pal2, dir, alphaK, frontOnly){
+    var rx = H * rxMul * fit, ry = rx * 0.30;
+    var Q = pal2 || P;
+    g.save();
+    g.translate(0, cy);
+    g.rotate(tilt);
+    var og = g.createLinearGradient(-rx, 0, rx, 0);
+    og.addColorStop(0, upgRgba(P.main, 0));
+    og.addColorStop(0.25, upgRgba(P.light, Math.min(1, GA * 0.46 * alphaK)));
+    og.addColorStop(0.5, upgRgba(Q.light, Math.min(1, GA * 0.60 * alphaK)));
+    og.addColorStop(0.75, upgRgba(P.main, Math.min(1, GA * 0.46 * alphaK)));
+    og.addColorStop(1, upgRgba(P.main, 0));
+    g.strokeStyle = og;
+    g.lineWidth = Math.max(0.7, H * 0.010);
+    g.beginPath();
+    if (frontOnly) g.ellipse(0, 0, rx, ry, 0, 0, Math.PI);
+    else g.ellipse(0, 0, rx, ry, 0, 0, 6.2832);
+    g.stroke();
+    for (var i = 0; i < n; i++){
+      var a = (i / n) * 6.2832 + dir * t * 0.42;
+      var sa = Math.sin(a);
+      if (frontOnly && sa < 0) continue;
+      var px = Math.cos(a) * rx, py = sa * ry;
+      var tw = 0.55 + 0.45 * Math.sin(t * 2.7 + i * 1.9);
+      var sz = H * (0.019 + 0.011 * ((i * 7) % 5) / 5) * (0.8 + 0.35 * tw);
+      upgStar(g, px, py, sz, (i % 3 === 0) ? '#ffffff' : ((i % 3 === 1) ? Q.light : P.light),
+              Math.min(1, GA * (0.50 + 0.42 * tw) * alphaK));
+    }
+    g.restore();
+  }
+
+  // v96 Lv.8+ 천상 후광 아치 — 머리 뒤로 금빛·은빛 아치 두 겹과 빛살
+  function univHaloArch(g, H, top, P, t, GA, fit, pal2){
+    var cyy = top + H * 0.17;
+    var rx = H * 0.38 * Math.max(0.72, Math.min(1, fit)), ry = H * 0.24;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 1.7);
+    var Q = pal2 || P;
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (var k = 0; k < 2; k++){
+      var rk = 1 + k * 0.17;
+      var a0 = (0.40 + 0.14 * pulse) - k * 0.13;
+      var grad = g.createLinearGradient(-rx * rk, cyy, rx * rk, cyy);
+      grad.addColorStop(0, upgRgba(P.main, 0));
+      grad.addColorStop(0.18, upgRgba(k ? Q.main : P.light, Math.min(1, GA * a0)));
+      grad.addColorStop(0.5, upgRgba('#ffffff', Math.min(1, GA * a0 * 1.35)));
+      grad.addColorStop(0.82, upgRgba(k ? Q.main : P.light, Math.min(1, GA * a0)));
+      grad.addColorStop(1, upgRgba(P.main, 0));
+      g.strokeStyle = grad;
+      g.lineWidth = Math.max(1.0, H * (k ? 0.013 : 0.024));
+      g.beginPath(); g.ellipse(0, cyy, rx * rk, ry * rk, 0, Math.PI * 1.04, Math.PI * 1.96); g.stroke();
+    }
+    // 아치 위 빛살 — 바깥으로 부드럽게 퍼지는 빛줄기
+    for (var i = 0; i < 9; i++){
+      var ang = Math.PI * (1.13 + i * 0.092);
+      var x0 = Math.cos(ang) * rx * 1.17, y0 = cyy + Math.sin(ang) * ry * 1.17;
+      var x1 = Math.cos(ang) * rx * 1.42, y1 = cyy + Math.sin(ang) * ry * 1.42;
+      var sa = (0.38 + 0.22 * Math.sin(t * 2.4 + i * 1.3)) * GA;
+      var sg = g.createLinearGradient(x0, y0, x1, y1);
+      sg.addColorStop(0, upgRgba(P.light, Math.min(1, sa)));
+      sg.addColorStop(1, upgRgba(P.light, 0));
+      g.strokeStyle = sg; g.lineWidth = Math.max(0.6, H * 0.011); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    // 아치를 따라 놓인 별빛들
+    for (var s = 0; s < 5; s++){
+      var aa = Math.PI * (1.22 + s * 0.14);
+      var sx0 = Math.cos(aa) * rx * 1.28, sy0 = cyy + Math.sin(aa) * ry * 1.26;
+      var tw = 0.5 + 0.5 * Math.sin(t * 3.1 + s * 2.0);
+      upgStar(g, sx0, sy0, H * (0.015 + 0.008 * tw), (s === 2) ? '#ffffff' : P.light, Math.min(1, GA * (0.50 + 0.35 * tw)));
+    }
+    g.restore();
+  }
+
+  // v96 Lv.9+ 차원 룬 문양 링 — 발밑에서 서로 반대로 도는 룬 고리 두 겹
+  function univRuneRing(g, H, P, t, GA, fit, pal2, frontOnly){
+    var rx = H * 0.50 * Math.min(1, fit), ry = rx * 0.30;
+    var Q = pal2 || P;
+    g.save();
+    g.translate(0, 2.6);
+    g.globalCompositeOperation = 'lighter';
+    for (var k = 0; k < 2; k++){
+      if (frontOnly && k) continue;                // 앞쪽은 바깥 고리 하나만 (발등을 가로질러 도는 앞 반)
+      var rk = k ? 0.80 : 1;
+      g.save();
+      g.rotate(t * (k ? -0.34 : 0.34));
+      g.strokeStyle = upgRgba(k ? Q.main : P.light, Math.min(1, GA * (k ? 0.66 : (frontOnly ? 0.95 : 0.85))));
+      g.lineWidth = Math.max(0.8, H * (frontOnly ? 0.015 : 0.012));
+      g.setLineDash([rx * rk * 0.10, rx * rk * 0.07]);
+      g.beginPath();
+      if (frontOnly) g.ellipse(0, 0, rx * rk, ry * rk, 0, 0, Math.PI);
+      else g.ellipse(0, 0, rx * rk, ry * rk, 0, 0, 6.2832);
+      g.stroke();
+      g.setLineDash([]);
+      var n = k ? 8 : 12;
+      for (var i = 0; i < n; i++){
+        var a = i / n * 6.2832;
+        if (frontOnly && Math.sin(a) < 0) continue;
+        var x0 = Math.cos(a) * rx * rk, y0 = Math.sin(a) * ry * rk;
+        var tx = -Math.sin(a) * ry * rk, ty = Math.cos(a) * rx * rk;   // 타원 접선 방향
+        var tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+        var nx = Math.cos(a), ny = Math.sin(a);
+        var sz = H * 0.032 * (k ? 0.8 : 1);
+        g.strokeStyle = upgRgba((i % 3 === 0) ? '#ffffff' : P.light, Math.min(1, GA * (frontOnly ? 0.95 : 0.85)));
+        g.lineWidth = Math.max(0.6, H * (frontOnly ? 0.010 : 0.008));
+        g.lineCap = 'round';
+        g.beginPath();
+        if (i % 4 === 0){       // 마름모 룬
+          g.moveTo(x0 + tx * sz, y0 + ty * sz);
+          g.lineTo(x0 + nx * sz * 0.8, y0 + ny * sz * 0.8 + sz * 0.35);
+          g.lineTo(x0 - tx * sz, y0 - ty * sz);
+          g.lineTo(x0 - nx * sz * 0.8, y0 - ny * sz * 0.8 + sz * 0.35);
+          g.closePath();
+        } else if (i % 4 === 1){ // 갈래 룬
+          g.moveTo(x0, y0 - sz * 0.8); g.lineTo(x0 + tx * sz * 0.7, y0 + ty * sz * 0.7 + sz * 0.3);
+          g.moveTo(x0, y0 - sz * 0.8); g.lineTo(x0 - tx * sz * 0.7, y0 - ty * sz * 0.7 + sz * 0.3);
+        } else if (i % 4 === 2){ // 고리 룬
+          g.arc(x0, y0, sz * 0.55, 0, 6.2832);
+        } else {                 // 두 획 룬
+          g.moveTo(x0 - nx * sz * 0.5, y0 - ny * sz * 0.5 + sz * 0.2);
+          g.lineTo(x0 + nx * sz * 0.5, y0 + ny * sz * 0.5 + sz * 0.2);
+          g.moveTo(x0 - tx * sz * 0.5, y0 - ty * sz * 0.5 - sz * 0.3);
+          g.lineTo(x0 + tx * sz * 0.5, y0 + ty * sz * 0.5 - sz * 0.3);
+        }
+        g.stroke();
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
   // 몸 뒤 — Lv.2 은은한 오라 → Lv.3+ 발밑 빛 고리 → Lv.5+ 빛날개·신화 오라
+  //        → v96 Lv.6 성좌 궤도 · Lv.7 이중 광휘 · Lv.8 후광 아치 · Lv.9 룬 링 · Lv.10 이중 날개
   function drawUnivBack(g, C, tier){
     if (UNIV_SKIP || !C || !(tier >= 2)) return;
     var lv = Math.max(1, Math.floor(tier));
-    var B = univBase(C), H = B.H, cy = B.cy, P = univPal(C), fit = UNIV_FIT, t = univClock();
+    var B = univBase(C), H = B.H, top = B.top, cy = B.cy, P = univPal(C), fit = UNIV_FIT, t = univClock();
     var GA = g.globalAlpha || 1;
     var pulse = 0.5 + 0.5 * Math.sin(t * 1.9);
     g.save();
@@ -29250,38 +29509,32 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.beginPath(); g.arc(0, 0, rx, 0, 6.2832); g.fill();
     g.restore();
 
+    if (lv >= 7){
+      // v96 Lv.7+ — 무기·오라 이중 광휘: 오라 바깥에 보랏빛·금빛 한 겹 더
+      var rx7 = H * 0.88 * fit, ry7 = rx7 * 1.14;
+      var a7 = 0.13 + 0.05 * pulse;
+      g.save();
+      g.translate(0, cy);
+      g.scale(1, ry7 / rx7);
+      var gr7 = g.createRadialGradient(0, 0, rx7 * 0.46, 0, 0, rx7);
+      gr7.addColorStop(0, upgRgba(UNIV_VIOLET.main, 0));
+      gr7.addColorStop(0.58, upgRgba(UNIV_VIOLET.main, Math.min(1, GA * a7 * 0.55)));
+      gr7.addColorStop(0.84, upgRgba(UNIV_GOLD.main, Math.min(1, GA * a7 * 0.42)));
+      gr7.addColorStop(1, upgRgba(UNIV_GOLD.main, 0));
+      g.fillStyle = gr7;
+      g.beginPath(); g.arc(0, 0, rx7, 0, 6.2832); g.fill();
+      g.restore();
+    }
+
     if (lv >= 5){
-      // 2) 반투명 빛날개 — 깃털 5장씩, 천천히 여닫힌다
       var open = 0.66 + 0.34 * Math.sin(t * 1.3);
       var extra = Math.min(3, lv - 5);
-      for (var s = -1; s <= 1; s += 2){
-        for (var i = 0; i < 5; i++){
-          var ang = (-0.60 + i * 0.25) * (0.72 + 0.28 * open);
-          var len = H * (0.38 + 0.20 * open) * (1 - i * 0.075) * (1 + 0.03 * extra);
-          var bx = s * H * (0.075 * fit), by = -H * 0.60;
-          g.save();
-          g.translate(bx, by);
-          g.rotate(s * (0.78 + ang) * 0.50);
-          var lg = g.createLinearGradient(0, 0, s * len * 0.16, -len);
-          lg.addColorStop(0, upgRgba(P.light, 0));
-          lg.addColorStop(0.28, upgRgba(P.light, Math.min(1, GA * 0.42)));
-          lg.addColorStop(0.66, upgRgba(P.main, Math.min(1, GA * 0.34)));
-          lg.addColorStop(1, upgRgba(P.light, 0));
-          g.fillStyle = lg;
-          g.beginPath();
-          g.moveTo(0, 0);
-          g.quadraticCurveTo(s * len * 0.22, -len * 0.40, 0, -len);
-          g.quadraticCurveTo(-s * len * 0.08, -len * 0.44, 0, 0);
-          g.closePath(); g.fill();
-          g.strokeStyle = upgRgba('#ffffff', Math.min(1, GA * 0.34));
-          g.lineWidth = Math.max(0.45, H * 0.0065);
-          g.beginPath();
-          g.moveTo(s * len * 0.02, -len * 0.08);
-          g.quadraticCurveTo(s * len * 0.10, -len * 0.5, s * len * 0.025, -len * 0.93);
-          g.stroke();
-          g.restore();
-        }
+      if (lv >= 10){
+        // v96 Lv.10 태초형 — 바깥 황금 날개 한 겹 더
+        univWings(g, H, fit, GA, open, UNIV_GOLD, 1.30 + 0.03 * (lv - 5), 6, 0.44, 0.22, 0.86, 0.86);
       }
+      // 안쪽 날개 — Lv.10은 보랏빛, 그 아래 단계는 캐릭터 팔레트
+      univWings(g, H, fit, GA, open, lv >= 10 ? UNIV_VIOLET : P, 1 + 0.03 * extra, 5, 0.38, 0.20, 0.78, 1);
       // 3) 신화 오라 — 발밑에서 도는 빛 고리 두 겹
       g.save();
       g.translate(0, 2.4);
@@ -29289,7 +29542,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var rr = H * (0.30 + r * 0.09) * (1 + 0.03 * extra);
         g.save();
         g.rotate(t * (r ? -0.42 : 0.55));
-        g.strokeStyle = upgRgba(r ? P.light : P.main, Math.min(1, GA * (r ? 0.55 : 0.75)));
+        g.strokeStyle = upgRgba(r ? (lv >= 10 ? UNIV_GOLD.light : P.light) : P.main, Math.min(1, GA * (r ? 0.55 : 0.75)));
         g.lineWidth = Math.max(0.6, H * 0.012);
         g.setLineDash([rr * 0.55, rr * 0.30, rr * 0.16, rr * 0.30]);
         g.beginPath(); g.ellipse(0, 0, rr, rr * 0.30, 0, 0, 6.2832); g.stroke();
@@ -29310,12 +29563,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.beginPath(); g.ellipse(0, 0, rr2, rr2 * 0.30, 0, 0, 6.2832); g.stroke();
       g.restore();
     }
+
+    // v96 Lv.6+ — 성좌 고리·별빛 궤도 (Lv.10은 교차 궤도 두 겹)
+    if (lv >= 6){
+      univOrbit(g, H, cy, P, t, GA, fit, -0.30, 0.54, 9, null, 1, 1, false);
+      if (lv >= 10) univOrbit(g, H, cy, P, t, GA, fit, 0.34, 0.44, 8, UNIV_GOLD, -1, 0.95, false);
+    }
+    // v96 Lv.8+ — 천상 후광 아치
+    if (lv >= 8) univHaloArch(g, H, top, P, t, GA, fit, UNIV_GOLD);
+    // v96 Lv.9+ — 차원 룬 문양 링
+    if (lv >= 9) univRuneRing(g, H, P, t, GA, fit, UNIV_GOLD);
     g.restore();
   }
 
   // 금속 무기 — 원점(0,0)은 손잡이, 위(-y)로 뻗는다
   function univWeapon(g, kind, H, P, t, lv, GA){
     var L = H * 0.74, w = H * 0.070;
+    if (lv >= 7){
+      // v96 Lv.7+ — 이중 광휘: 무기 바깥으로 한 겹 더 큰 보랏빛·금빛 후광
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var g7 = g.createRadialGradient(0, -L * 0.52, 1, 0, -L * 0.52, L * 0.86);
+      g7.addColorStop(0, upgRgba(P.light, Math.min(1, GA * 0.20)));
+      g7.addColorStop(0.42, upgRgba(UNIV_VIOLET.main, Math.min(1, GA * 0.16)));
+      g7.addColorStop(0.78, upgRgba(lv >= 10 ? UNIV_GOLD.main : UNIV_VIOLET.deep, Math.min(1, GA * 0.10)));
+      g7.addColorStop(1, upgRgba(UNIV_VIOLET.main, 0));
+      g.fillStyle = g7;
+      g.beginPath(); g.ellipse(0, -L * 0.52, L * 0.44, L * 0.86, 0, 0, 6.2832); g.fill();
+      g.restore();
+    }
     g.save();
     g.globalCompositeOperation = 'lighter';
     var gl = g.createRadialGradient(0, -L * 0.52, 1, 0, -L * 0.52, L * 0.60);
@@ -29421,10 +29697,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var tyy = kind === 'staff' ? -L * 0.88 : (kind === 'spear' ? -L * 0.94 : -L * 0.93);
       upgStar(g, (kind === 'staff' ? 1 : 0) * w * 0.9, tyy, H * (0.022 + 0.010 * tw), '#ffffff', 0.55 + 0.35 * tw);
     }
+    // v96 Lv.7+ — 이중 광휘: 칼날 가운데로 흐르는 밝은 빛줄기 + 두 번째 반짝임
+    if (lv >= 7){
+      var tw7 = 0.5 + 0.5 * Math.sin(t * 3.4 + 1.2);
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      var bg7 = g.createLinearGradient(0, -L * 0.95, 0, -L * 0.30);
+      bg7.addColorStop(0, upgRgba(lv >= 10 ? UNIV_GOLD.light : '#ffffff', 0.34 + 0.18 * tw7));
+      bg7.addColorStop(1, upgRgba(P.light, 0));
+      g.strokeStyle = bg7; g.lineCap = 'round';
+      g.lineWidth = Math.max(1.2, w * 0.90);
+      g.beginPath(); g.moveTo(0, -L * 0.93); g.lineTo(0, -L * 0.42); g.stroke();
+      g.restore();
+      upgStar(g, (kind === 'staff' ? -1 : 1) * w * 1.35, -L * 0.58, H * (0.014 + 0.008 * tw7),
+              lv >= 10 ? UNIV_GOLD.light : '#ffffff', 0.40 + 0.30 * tw7);
+    }
     g.restore();
   }
 
-  // 머리 위 금속 장식 — Lv.4 서클릿 · Lv.5+ 왕관
+  // 머리 위 금속 장식 — Lv.4 서클릿 · Lv.5+ 왕관 · Lv.10+ 보랏빛 보석 별
   function univHeadpiece(g, lv, H, cw, P, GA, t){
     var metal = g.createLinearGradient(0, -H * 0.085, 0, H * 0.015);
     metal.addColorStop(0, P.light);
@@ -29452,6 +29743,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         pg.addColorStop(0, '#ffffff'); pg.addColorStop(1, P.light);
         g.fillStyle = pg;
         g.beginPath(); g.arc(px, bandY - ph, H * 0.0115, 0, 6.2832); g.fill();
+        if (lv >= 10){
+          // v96 Lv.10 — 작은 보랏빛 보석을 왕관 뾰족마다 하나 더
+          var vg = g.createRadialGradient(px - H * 0.002, bandY - ph * 0.52 - H * 0.002, 0.2, px, bandY - ph * 0.52, H * 0.009);
+          vg.addColorStop(0, '#ffffff'); vg.addColorStop(0.55, UNIV_VIOLET.light); vg.addColorStop(1, UNIV_VIOLET.main);
+          g.fillStyle = vg;
+          g.beginPath(); g.arc(px, bandY - ph * 0.52, H * 0.0065, 0, 6.2832); g.fill();
+        }
       }
       var gx = 0, gy = bandY + bandH * 0.5;
       var dg = g.createRadialGradient(gx - H * 0.005, gy - H * 0.005, 0.4, gx, gy, H * 0.020);
@@ -29461,6 +29759,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       g.moveTo(gx, gy - H * 0.017); g.lineTo(gx + H * 0.013, gy); g.lineTo(gx, gy + H * 0.017); g.lineTo(gx - H * 0.013, gy);
       g.closePath(); g.fill();
       g.strokeStyle = upgRgba('#ffffff', 0.70); g.lineWidth = Math.max(0.3, H * 0.004); g.stroke();
+      if (lv >= 10){
+        // v96 Lv.10 태초형 — 왕관 꼭대기 위에 떠 있는 작은 별빛
+        var t10 = 0.5 + 0.5 * Math.sin(t * 3.0);
+        var gg = g.createRadialGradient(0, bandY - ch - H * 0.014, 0.5, 0, bandY - ch - H * 0.014, H * 0.026);
+        gg.addColorStop(0, 'rgba(255,255,255,.95)'); gg.addColorStop(0.42, upgRgba(UNIV_GOLD.light, 0.70)); gg.addColorStop(1, upgRgba(UNIV_GOLD.main, 0));
+        g.fillStyle = gg;
+        g.beginPath(); g.arc(0, bandY - ch - H * 0.014, H * 0.026, 0, 6.2832); g.fill();
+        upgStar(g, 0, bandY - ch - H * 0.014, H * (0.018 + 0.008 * t10), '#ffffff', 0.80);
+      }
     } else {
       var cy = -H * 0.012;
       g.strokeStyle = metal; g.lineWidth = Math.max(0.8, H * 0.017); g.lineCap = 'round';
@@ -29478,11 +29785,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     g.restore();
   }
 
-  // 몸 앞 — Lv.3+ 무기 → Lv.4+ 서클릿·빛 입자 → Lv.5+ 왕관
+  // 몸 앞 — Lv.3+ 무기 → Lv.4+ 서클릿·빛 입자 → Lv.5+ 왕관 → v96 Lv.6+ 앞쪽 별빛 궤도
   function drawUnivFront(g, C, tier){
     if (UNIV_SKIP || !C || !(tier >= 2)) return;
     var lv = Math.max(1, Math.floor(tier));
-    var B = univBase(C), H = B.H, top = B.top, P = univPal(C), fit = UNIV_FIT, t = univClock();
+    var B = univBase(C), H = B.H, top = B.top, cy = B.cy, P = univPal(C), fit = UNIV_FIT, t = univClock();
     var GA = g.globalAlpha || 1;
     var hash = univHash((C && C.id) || 'x');
     g.save();
@@ -29514,9 +29821,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       univHeadpiece(g, lv, H, cw, P, GA, t);
       g.restore();
     }
-    // 6) Lv.4+ — 떠오르는 빛 입자
+    // 6) Lv.4+ — 떠오르는 빛 입자 (Lv.6+에서 더 많아진다)
     if (lv >= 4){
-      var n = lv >= 5 ? 10 : 6;
+      var n = lv >= 10 ? 18 : (lv >= 8 ? 15 : (lv >= 6 ? 12 : (lv >= 5 ? 10 : 6)));
       g.save();
       g.globalCompositeOperation = 'lighter';
       for (var pi = 0; pi < n; pi++){
@@ -29532,6 +29839,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       }
       g.restore();
     }
+    // v96 Lv.6+ — 앞쪽을 지나는 별빛 궤도 (뒤 궤도와 이어져 입체감)
+    if (lv >= 6){
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      univOrbit(g, H, cy, P, t, GA, fit, -0.30, 0.54, 9, null, 1, 0.85, true);
+      if (lv >= 10) univOrbit(g, H, cy, P, t, GA, fit, 0.34, 0.44, 8, UNIV_GOLD, -1, 0.85, true);
+      g.restore();
+    }
+    // v96 Lv.9+ — 차원 룬 문양 링 앞 반 (발등을 가로질러 보이는 룬)
+    if (lv >= 9) univRuneRing(g, H, P, t, GA, fit, UNIV_GOLD, true);
     g.restore();
   }
 
@@ -29546,6 +29863,174 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     drawUnivFront(g, C, lo);
   };
 
+  /* ============================================================================
+     v96 — Lv.5 이상 직접 진화 (코인 🪙 + 보석 💎)
+     ============================================================================ */
+  function univEvoState(){
+    var lv = 1;
+    try { lv = Math.max(1, Math.min(MAX_LV, Math.floor(upgLevelNow() || 1))); } catch (e){ lv = 1; }
+    var res = { lv: lv, maxLv: MAX_LV, direct: false, top: false, cost: null, toLv: 0,
+                coin: (typeof coinTotal === 'number') ? coinTotal : 0,
+                gem: (typeof jellyTotal === 'number') ? jellyTotal : 0,
+                ok: false, lackCoin: 0, lackGem: 0 };
+    if (lv >= 5 && lv < MAX_LV){
+      var c = univEvoCost(lv + 1);
+      if (c){
+        res.direct = true; res.toLv = lv + 1; res.cost = c;
+        res.lackCoin = Math.max(0, c.coin - res.coin);
+        res.lackGem = Math.max(0, c.gem - res.gem);
+        res.ok = (res.lackCoin === 0 && res.lackGem === 0);
+      }
+    } else if (lv >= MAX_LV){
+      res.top = true;
+    }
+    return res;
+  }
+  function univEvoLabel(st){
+    if (!st || !st.cost) return '';
+    return '✨ Lv.' + st.toLv + ' ' + univStageName(st.toLv) + ' 진화하기 (🪙 ' + st.cost.coin + ' · 💎 ' + st.cost.gem + ')';
+  }
+  function univEvoLackText(st, longText){
+    var p = [];
+    if (st.lackCoin > 0) p.push('🪙 ' + (longText ? '코인 ' : '') + st.lackCoin + (longText ? '개' : ''));
+    if (st.lackGem > 0) p.push('💎 ' + (longText ? '보석 ' : '') + st.lackGem + (longText ? '개' : ''));
+    return p.join(' · ');
+  }
+  function univEvoBtnHtml(st){
+    if (st.ok) return univEvoLabel(st);
+    return univEvoLabel(st) + '<small class="ceb-lack">부족: ' + univEvoLackText(st, false) + ' 더 필요해요</small>';
+  }
+  function univToast(msg, ms){
+    try { if (typeof charToast === 'function'){ charToast(msg, ms || 2200); return true; } } catch (e){}
+    return false;
+  }
+  function univUpdEvoButtons(){
+    var st = univEvoState();
+    var b = document.getElementById('char-bar-evo-btn');
+    var tp = document.getElementById('char-bar-evo-top');
+    if (b && !b._univWired){
+      b._univWired = 1;
+      b.addEventListener('click', function(e){ if (e){ e.preventDefault(); e.stopPropagation(); } try { univOnEvoBtn(); } catch (err){} });
+    }
+    if (b){
+      if (st.direct){
+        b.hidden = false;
+        b.classList.toggle('lack', !st.ok);
+        var html = univEvoBtnHtml(st);
+        if (b._univHtml !== html){ b.innerHTML = html; b._univHtml = html; }
+        b.setAttribute('aria-label', 'Lv.' + st.toLv + ' ' + univStageName(st.toLv) + ' 진화하기 — 코인 ' + st.cost.coin + ' 보석 ' + st.cost.gem);
+      } else { b.hidden = true; }
+    }
+    if (tp){
+      if (st.top){ tp.hidden = false; tp.textContent = '🏆 최고 단계 · ' + univStageLabel(st.lv); }
+      else tp.hidden = true;
+    }
+    // 도감 시트 — 지금 함께 뛰는 친구일 때만 직접 진화 버튼
+    var sb = document.getElementById('cs-evo-btn');
+    var stp = document.getElementById('cs-evo-top');
+    if (sb && !sb._univWired){
+      sb._univWired = 1;
+      sb.addEventListener('click', function(e){ if (e){ e.preventDefault(); e.stopPropagation(); } try { univOnEvoBtn(); } catch (err){} });
+    }
+    var isCur = false;
+    try { isCur = !!(typeof charSheet !== 'undefined' && charSheet && !charSheet.hidden && typeof sheetId !== 'undefined' && sheetId && charDef && sheetId === charDef().id); } catch (e){ isCur = false; }
+    if (sb){
+      if (isCur && st.direct){
+        sb.hidden = false;
+        sb.classList.toggle('lack', !st.ok);
+        var sh = univEvoBtnHtml(st);
+        if (sb._univHtml !== sh){ sb.innerHTML = sh; sb._univHtml = sh; }
+        sb.setAttribute('aria-label', 'Lv.' + st.toLv + ' ' + univStageName(st.toLv) + ' 진화하기 — 코인 ' + st.cost.coin + ' 보석 ' + st.cost.gem);
+      } else { sb.hidden = true; }
+    }
+    if (stp){
+      if (isCur && st.top){ stp.hidden = false; stp.textContent = '🏆 최고 단계 · ' + univStageLabel(st.lv); }
+      else stp.hidden = true;
+    }
+  }
+  function univSheetEvoBits(){ try { univUpdEvoButtons(); } catch (e){} }
+
+  function univOnEvoBtn(){
+    var st = univEvoState();
+    if (!st.direct) return { ok: false, reason: st.top ? 'max' : 'locked' };
+    if (!st.ok){
+      univToast('재화가 부족해요 — ' + univEvoLackText(st, true) + ' 더 필요해요', 2400);
+      try { if (typeof sfx === 'function') sfx('fail'); } catch (e){}
+      try { if (typeof haptic === 'function') haptic(20); } catch (e){}
+      var b = document.getElementById('char-bar-evo-btn');
+      if (b){ b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+      var sb = document.getElementById('cs-evo-btn');
+      if (sb){ sb.classList.remove('shake'); void sb.offsetWidth; sb.classList.add('shake'); }
+      return { ok: false, reason: 'lack', lackCoin: st.lackCoin, lackGem: st.lackGem };
+    }
+    return univDirectEvolve();
+  }
+
+  // 직접 진화 — 재화 차감 → Lv.+1 저장 → 컷씬 + 축하 사운드
+  function univDirectEvolve(){
+    var st = univEvoState();
+    if (!st.direct) return { ok: false, reason: st.top ? 'max' : 'locked' };
+    if (!st.ok) return { ok: false, reason: 'lack', lackCoin: st.lackCoin, lackGem: st.lackGem };
+    var coinBefore = st.coin, gemBefore = st.gem;
+    // 1) 코인·보석 차감
+    try { if (typeof coinTotal === 'number'){ coinTotal = Math.max(0, coinTotal - st.cost.coin); if (typeof coinSave === 'function') coinSave(); } } catch (e){}
+    try { if (typeof jellyTotal === 'number' && typeof saveJelly === 'function') saveJelly(Math.max(0, jellyTotal - st.cost.gem)); } catch (e){}
+    // 2) Lv.+1 영속 저장 (ESC.charLv — blockTower.escape.v1)
+    var saved = false;
+    try {
+      if (window.ESC && window.ESC.state) window.ESC.state.charLv = st.toLv;
+      if (window.ESC && window.ESC.state) localStorage.setItem('blockTower.escape.v1', JSON.stringify(window.ESC.state));
+      saved = true;
+    } catch (e){ saved = false; }
+    // 3) UI 갱신 · 축하 사운드 · 컷씬
+    try { if (window.ESC && window.ESC.refresh) window.ESC.refresh(); } catch (e){}
+    try { updateEvoBadges(); } catch (e){}
+    try { if (typeof sfx === 'function') sfx('levelup'); } catch (e){}
+    try { if (typeof haptic === 'function') haptic([24, 30, 24, 30, 36]); } catch (e){}
+    univPlayDirectCut(st.lv, st.toLv);
+    return { ok: true, from: st.lv, to: st.toLv, coin: st.cost.coin, gem: st.cost.gem,
+             coinBefore: coinBefore, gemBefore: gemBefore,
+             coinLeft: (typeof coinTotal === 'number') ? coinTotal : 0,
+             gemLeft: (typeof jellyTotal === 'number') ? jellyTotal : 0, saved: saved };
+  }
+
+  // 첫 화면·도감에서 직접 진화한 뒤 — 로비 패널을 잠시 걷어 canvas 컷씬을 보여 주고 다시 돌려놓는다
+  var _univCutRestore = null;
+  function univPlayDirectCut(fromLv, toLv){
+    try {
+      var fromSheet = false, sid = null;
+      try { sid = (typeof sheetId !== 'undefined') ? sheetId : null; } catch (e){ sid = null; }
+      var ids = ['panel-start', 'panel-over', 'esc-clear-panel', 'char-sheet'];
+      var shown = [];
+      for (var i = 0; i < ids.length; i++){
+        var e = document.getElementById(ids[i]);
+        if (e && !e.hidden){ if (ids[i] === 'char-sheet') fromSheet = true; e.hidden = true; shown.push(ids[i]); }
+      }
+      // body.panel-open 은 그대로 둔다 — 화면 위 HUD(층수·코인·특기 칩)가 컷씬을 가리지 않게
+      _univCutRestore = { sheet: fromSheet, sheetId: sid, shown: shown };
+      if (typeof evoShow === 'function') evoShow(toLv, fromLv, { boss: true, direct: true });
+    } catch (e){ _univCutRestore = null; }
+  }
+  var _univOrigEvoShowTick = evoShowTick;
+  evoShowTick = function(dt){
+    var had = !!(typeof S !== 'undefined' && S && S.evoShow);
+    _univOrigEvoShowTick(dt);
+    if (had && !(S && S.evoShow) && _univCutRestore){
+      var r = _univCutRestore; _univCutRestore = null;
+      try {
+        for (var i = 0; i < r.shown.length; i++){
+          var e = document.getElementById(r.shown[i]);
+          if (e) e.hidden = false;
+        }
+        if (r.sheet && r.sheetId && typeof openCharSheet === 'function'){ try { openCharSheet(r.sheetId); } catch (er){} }
+        if (r.shown.indexOf('panel-start') >= 0 || r.sheet) try { document.body.classList.add('panel-open'); } catch (er){}
+        try { if (window.ESC && window.ESC.refresh) window.ESC.refresh(); } catch (er){}
+        try { updateEvoBadges(); } catch (er){}
+        try { if (typeof renderCharBar === 'function') renderCharBar(false); } catch (er){}   // 첫 화면 큰 그림을 새 단계로 다시 그린다
+      } catch (er){}
+    }
+  };
+
   /* ---------------- 메인·시트·HUD 진화 안내 글자 ---------------- */
   function univUpdBits(){
     var lv = 1, C = null;
@@ -29557,13 +30042,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var line = document.getElementById('char-bar-evo');
     if (line){
       var nx = univNextEvo(lv);
-      line.textContent = nx.done ? ('✨ ' + lab + ' · ' + nx.text) : ('✨ ' + lab + ' · 다음 진화: ' + nx.text);
-      line.classList.toggle('done', !!nx.done);
+      line.textContent = univNextLine(lv);
+      line.classList.toggle('done', !!nx.done || lv === 5);
     }
     var chipSt = document.getElementById('lv-stage');
     if (chipSt) chipSt.textContent = stn;
     var badge = document.getElementById('lobby-lv-badge');
     if (badge && C) badge.setAttribute('aria-label', C.name + ' ' + lab + ' 진화 도감 보기');
+    try { univUpdEvoButtons(); } catch (e){}
   }
   var _origUpdateEvoBadges = updateEvoBadges;
   updateEvoBadges = function(){
@@ -29578,13 +30064,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       window.__tower.test.univInfo = function(){
         var C = charDef(), lv = upgLevelNow();
         var nx = univNextEvo(lv);
+        var es = univEvoState();
+        var b = document.getElementById('char-bar-evo-btn');
+        var sb = document.getElementById('cs-evo-btn');
         return { id: C.id, name: C.name, lv: lv, stage: univStageIdx(lv) + 1, stageName: univStageName(lv), stageLabel: univStageLabel(lv),
                  evoName: evoName(C, lv), fullName: univFullName(C, lv), next: nx, pal: univPal(C), maxLv: MAX_LV,
-                 hasAura: lv >= 2, hasWeapon: lv >= 3, hasHeadpiece: lv >= 4, hasWings: lv >= 5, secret: !!C.secret, sec40: !!C.sec40,
+                 hasAura: lv >= 2, hasWeapon: lv >= 3, hasHeadpiece: lv >= 4, hasWings: lv >= 5,
+                 hasConstellation: lv >= 6, hasDoubleRadiance: lv >= 7, hasHaloArch: lv >= 8, hasRuneRing: lv >= 9, hasDoubleWings: lv >= 10,
+                 secret: !!C.secret, sec40: !!C.sec40,
                  lobbyStage: ((document.getElementById('lobby-lv-stage') || {}).textContent) || '',
                  lobbyLine: ((document.getElementById('char-bar-evo') || {}).textContent) || '',
+                 lobbyBtn: (b && !b.hidden) ? b.innerText : '',
+                 lobbyBtnLack: !!(b && b.classList.contains('lack')),
+                 lobbyTop: ((document.getElementById('char-bar-evo-top') || {}).hidden ? '' : (document.getElementById('char-bar-evo-top') || {}).textContent || ''),
+                 sheetBtn: (sb && !sb.hidden) ? sb.innerText : '',
+                 sheetBtnLack: !!(sb && sb.classList.contains('lack')),
+                 evo: es,
                  chipStage: ((document.getElementById('lv-stage') || {}).textContent) || '' };
       };
+      window.__tower.test.univEvoState = function(){ return univEvoState(); };
+      window.__tower.test.univEvolve = function(){ return univDirectEvolve(); };
+      window.__tower.test.univClickEvo = function(){ return univOnEvoBtn(); };
+      window.__tower.test.univCosts = function(){ var o = {}; for (var k in UNIV_EVO_COST) if (UNIV_EVO_COST.hasOwnProperty(k)) o[k] = { coin: UNIV_EVO_COST[k].coin, gem: UNIV_EVO_COST[k].gem }; return o; };
+      window.__tower.test.univNextLine = function(level){ return univNextLine(level == null ? upgLevelNow() : level); };
       window.__tower.test.univShot = function(id, level, size, pad){
         var C = charById(id || charDef().id) || charDef();
         return evoShotAt(C, level == null ? upgLevelNow() : level, size || 160, pad || 0);
@@ -29592,7 +30094,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       window.__tower.test.univNext = function(level){
         var C = charDef();
         var nx = univNextEvo(level == null ? upgLevelNow() : level);
-        return { done: nx.done, text: nx.text, line: univNextLine(level == null ? upgLevelNow() : level) };
+        return { done: nx.done, direct: !!nx.direct, text: nx.text, line: univNextLine(level == null ? upgLevelNow() : level) };
       };
       window.__tower.test.univCanvas = function(id, level, size){
         var C = charById(id || charDef().id) || charDef();
@@ -30002,10 +30504,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   /* v93 — 100층 배수 보스 격파 → 캐릭터 레벨업 (Lv.+1)
      · 1단계 100층 → Lv.2 · 2단계 100층 → Lv.3 · 3단계 100층 → Lv.4 · 3단계 200층 → Lv.5 (누적)
+     · v96 — Lv.5 완성형이 되면 보스 승리로는 더 오르지 않는다. Lv.6~10은 첫 화면·도감의
+       '✨ Lv.N 진화하기 (🪙 X · 💎 Y)' 버튼으로 코인·보석을 써서 직접 진화한다.
      · Lv. 오르면 캐릭터 모습(진화)·능력치(보스전 공격력·체력, 전쟁터 HP·공격력)가 함께 오르고 저장된다. */
   function escLevelUp(B){
     var prev = escLvNow();
-    var to = Math.min(MAX_LV, prev + 1);
+    var to = prev < 5 ? Math.min(MAX_LV, prev + 1) : prev;   // v96 — 보스 승리 자동 레벨업은 Lv.1→Lv.5까지만
     if (to > prev) ESC.charLv = to;
     try { if (ESC.stage <= 3 && S.level >= STAGE[ESC.stage].goal) pendingLvUp = { from: prev, to: to }; } catch (e) {}
     saveState();
@@ -30015,6 +30519,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try {
       addText(cx, topY - S.BH * 5.4, to > prev ? ('🎉 레벨 업! Lv.' + to + ' ' + univStageName(to)) : ('⭐ 최고 레벨! Lv.' + to + ' ' + univStageName(to)), '#d2762f');   // v94
       if (to > prev){ var U = upgInfo(to); addText(cx, topY - S.BH * 7.0, '✨ ' + U.name, shadeColor(U.color, 0.82)); }
+      else if (prev >= 5) addText(cx, topY - S.BH * 7.0, '✨ 첫 화면에서 코인·보석으로 직접 진화!', '#8a5a9e');   // v96
     } catch (e) {}
     S.flash = Math.max(S.flash || 0, 0.7);
     S.shake = Math.max(S.shake || 0, 5);

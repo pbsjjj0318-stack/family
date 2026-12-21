@@ -1,5 +1,15 @@
-var CACHE = 'block-tower-v94';   // 2026-12-21 v94 — 전 캐릭터(125명) 진화 단계·칭호·외형(오라·무기·서클릿·왕관·빛날개)
-self.addEventListener('install', function(e){ self.skipWaiting(); });
+var CACHE = 'block-tower-v95';   // 2026-12-21 v95 — 2·3단계 신규 보스 7종 3D 일러스트·보스 방어력·전투 효과음 개선
+// v95 — 2·3단계 신규 보스 7종 미리 받기(오프라인·첫 결투 로딩 대비)
+var PRECACHE = [
+  './_boss3d/boss_s2_50.png', './_boss3d/boss_s2_100.png', './_boss3d/boss_s2_150.png',
+  './_boss3d/boss_s3_50.png', './_boss3d/boss_s3_100.png', './_boss3d/boss_s3_150.png', './_boss3d/boss_s3_200.png'
+];
+self.addEventListener('install', function(e){
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(function(c){
+    return Promise.all(PRECACHE.map(function(u){ return c.add(u).catch(function(){}); }));
+  }).catch(function(){}));
+});
 self.addEventListener('activate', function(e){
   e.waitUntil(caches.keys().then(function(keys){
     return Promise.all(keys.map(function(k){ if (k !== CACHE) return caches.delete(k); }));

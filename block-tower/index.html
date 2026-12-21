@@ -486,15 +486,10 @@
   .gcoin::after{content:'₩';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
     font-size:.62em;font-weight:900;color:#8a5a08;text-shadow:0 1px 0 rgba(255,250,210,.9)}
   .gcoin.big{width:34px;height:34px} .gcoin.big::after{font-size:20px}
-  body.duel-on .coin-hud{opacity:0}
   @media (max-width:360px){
-    .coin-hud{right:14px;padding:5px 11px 5px 8px}
+    .coin-hud{padding:5px 11px 5px 8px}
     .coin-hud .ch-ico{font-size:15.5px}
     .coin-hud b{font-size:19px}
-  }
-  /* 340 이하 좁은 화면 — 위 줄(미션·날씨·단추)이 74px까지 내려오므로 코인 배지를 그 아래로 내린다 */
-  @media (max-width:340px){
-    .coin-hud{top:calc(110px + env(safe-area-inset-top))}
   }
   .start-bar .btn-primary:active{box-shadow:0 2px 0 #e87b9a, 0 5px 10px rgba(232,123,154,.26)}
   @media (max-width:359px){
@@ -2827,6 +2822,24 @@
   .cap-intro{display:block;margin-top:2px;font-size:12.5px;font-weight:600;line-height:1.4;color:var(--ink-soft);opacity:.86}
   @media (prefers-color-scheme: dark){ .cap-intro{color:#d8ccec} }
 
+  /* ===== v99 — 전쟁터(4·5단계) 상단 HUD 보유 재화 배지: 🪙 코인 · 💎 보석 ===== */
+  #war-top .wt-row-wallet{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #war-top .wt-wal{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1;
+    padding:4px 10px 4px 7px;border-radius:999px;font-size:12.5px;font-weight:800;letter-spacing:-.1px;text-shadow:none;
+    box-shadow:0 3px 8px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.85)}
+  #war-top .wt-wal .wtw-ico{font-size:14px;line-height:1}
+  #war-top .wt-wal b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;line-height:1;letter-spacing:.2px}
+  #war-top .wt-wal .wtw-u{font-size:11px;font-weight:800;opacity:.8;margin-left:1px}
+  #war-top .wt-wal.wcoin{color:#5a3606;background:linear-gradient(180deg,#fff8d8 0%,#ffdf85 46%,#f0b52f 100%);border:1.2px solid #7b4c0b}
+  #war-top .wt-wal.wcoin b{color:#42260a}
+  #war-top .wt-wal.wgem{color:#55206b;background:linear-gradient(180deg,#fff3fc 0%,#ffd7f0 46%,#eda6d9 100%);border:1.2px solid #8a3a70}
+  #war-top .wt-wal.wgem b{color:#3f1454}
+  @media (max-width:360px){
+    #war-top .wt-wal{padding:3px 8px 3px 6px;font-size:11.5px}
+    #war-top .wt-wal b{font-size:15.5px}
+    #war-top .wt-wal .wtw-u{font-size:10.5px}
+  }
+
 
 /* ===== v94 전 캐릭터 진화 장식 ===== */
   /* ===== v94 — 전 캐릭터 진화 단계 배지 · 다음 진화 안내 ===== */
@@ -3005,6 +3018,11 @@
   .gem-hud.pop{animation:coinHudPop .46s cubic-bezier(.2,1.5,.4,1)}
   /* v98 — 보스 결투(duel-on) 중에는 보석 보유량 배지를 숨긴다 · 결투가 끝나면 다시 보인다 (메인 화면 보석 줄은 그대로) */
   body.duel-on .gem-hud{display:none !important}
+  /* v99 — 보스 결투(duel-on · cine-on) 중에도 🪙 코인 보유량 배지는 보인다 (보석은 v98대로 숨김)
+     결투 무대 머리(duel-hud, 화면 위 72px) 바로 아래 오른쪽에 띄운다 — HP 줄을 가리지 않게 */
+  body.duel-on .ab-coin-row{position:absolute;left:16px;right:16px;width:auto;top:calc(80px + env(safe-area-inset-top));justify-content:flex-end}
+  body.duel-on #coin-hud:not([hidden]),
+  body.duel-on.cine-on #coin-hud:not([hidden]){display:inline-flex !important;opacity:1 !important}
 
   @media (max-width:359px){
     .lw-pill{padding:2px 8px 2px 6px;font-size:11.5px}
@@ -3088,7 +3106,7 @@
   </div>
 
   <div class="wx-strip" id="wx-strip">
-    <span class="block-chip star jelly-chip" id="jelly-chip" title="작은 보석 · 큰 선물 상자">💎 <b id="jelly-num">0</b><span class="gift-sep">·</span>🎁 <b id="box-num">0</b></span>
+    <span class="block-chip star jelly-chip" id="jelly-chip" title="큰 선물 상자">🎁 <b id="box-num">0</b></span>
     <div class="mission-chip" id="mission-chip" hidden><span class="mc-ico">🎯</span><span class="mc-t" id="mission-text">미션</span><b id="mission-prog"></b></div>
     <span class="block-chip gold-time" id="gold-chip" hidden>✨ <span id="gold-label">황금</span> <b id="gold-num">10</b>s</span>
     <div class="wx-chip" id="wx-chip" hidden><span class="wx-ico" id="wx-ico">❄</span><span id="wx-name">눈</span></div>
@@ -3751,6 +3769,11 @@
         <span class="wt-kills">처치 <b id="war-kills">0</b>/30</span>
         <span class="wt-lv" id="war-lv">⭐ Lv.1</span>
         <div class="wt-hpbar"><i id="war-hp-fill"></i><b id="war-hp-txt">100/100</b></div>
+      </div>
+      <!-- v99 — 보유 재화 배지: 🪙 코인 · 💎 보석 (전쟁터에서도 보유량이 늘 보이게) -->
+      <div class="wt-row-wallet" id="war-wallet" aria-label="보유 재화">
+        <span class="wt-wal wcoin" id="war-coin-pill"><span class="wtw-ico" aria-hidden="true">🪙</span><b id="war-coin-num">0</b><span class="wtw-u">코인</span></span>
+        <span class="wt-wal wgem" id="war-gem-pill"><span class="wtw-ico" aria-hidden="true">💎</span><b id="war-gem-num">0</b><span class="wtw-u">보석</span></span>
       </div>
       <div class="wt-row3">
         <div class="wt-castle ally" id="war-ally-wrap">
@@ -19170,7 +19193,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (elBoxN) elBoxN.textContent = String(boxTotal);
     if (elJelly) elJelly.classList.toggle('near',
       (jellyTotal % JELLY_GOLDEN_EVERY === JELLY_GOLDEN_EVERY - 1) && !goldenOn());
-    hudPeek(elJelly, jellyTotal + ':' + boxTotal, show);   // v65 — 보석·선물 수가 바뀔 때만 잠깐
+    hudPeek(elJelly, 'box:' + boxTotal, show);   // v99 — 🎁 선물 상자 수가 바뀔 때만 잠깐 (💎 보석은 우측 #gem-hud)
     try { if (typeof updateWalletHud === 'function') updateWalletHud(); } catch (e) {}   // v97 — 💎 수량 실시간 갱신
   }
   function goldenOn(){ return !!(S.golden && S.golden.t < S.golden.max); }
@@ -33298,6 +33321,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var wl = $('war-wave'), kl = $('war-kills'), lv = $('war-lives'), hf = $('war-hp-fill'), ht = $('war-hp-txt');
       var al = $('war-allies'), sc = $('war-skill'), scc = $('war-skill-cd');
       var wlv = $('war-lv');
+      // v99 — 전쟁터 상단 HUD 보유 재화(🪙 코인 · 💎 보석) 실시간 표시
+      var wcn = $('war-coin-num'), wgn = $('war-gem-num');
+      if (wcn){ var wcs = String((typeof coinTotal === 'number') ? coinTotal : 0); if (wcn.textContent !== wcs) wcn.textContent = wcs; }
+      if (wgn){ var wgs = String((typeof jellyTotal === 'number') ? jellyTotal : 0); if (wgn.textContent !== wgs) wgn.textContent = wgs; }
       if (wl) wl.textContent = '웨이브 ' + Math.max(1, Math.min(6, wave)) + '/6';
       if (kl) kl.textContent = String(Math.min(30, kills));
       if (wlv) wlv.textContent = '⭐ Lv.' + heroLv() + ' ' + univStageName(heroLv());   // v94

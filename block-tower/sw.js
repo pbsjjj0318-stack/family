@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v101';   // 2026-12-21 v100 — 이미지 WebP 변환 + 지연 로딩(첫 로딩 축소)
+var CACHE = 'block-tower-v102';   // 2026-12-21 v102 — 게임 중(1~5단계) 🪙 코인 · 💎 보석 보유량 표시(전쟁터 HUD 배지 · 보스 결투 중 코인 · 옛 CSS/중복 보석 정리)
 // v100 — 미리 받기 없음(지연 로딩). 필요한 그림만 그때 받는다
 var PRECACHE = [];
 self.addEventListener('install', function(e){

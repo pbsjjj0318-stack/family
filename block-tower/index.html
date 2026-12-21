@@ -2906,6 +2906,119 @@
     .cs-evo-top{color:#ffe0a8;background:linear-gradient(180deg,#5a4526,#47351c);box-shadow:inset 0 0 0 1px rgba(255,220,150,.22)}
   }
 
+
+/* ===== v97 캐릭터 오픈 구조 (프리미엄 배지) ===== */
+/* ===== v97 캐릭터 오픈 구조 — 👑 프리미엄 · 출시 유료 전용 / 🧪 테스트 무료 체험 중 ===== */
+  /* 고르기 창의 비밀 40종 카드 — 카드 아래 두 줄 배지 */
+  #char-pick .char .prem-badge{
+    display:flex;flex-direction:column;align-items:stretch;
+    width:100%;margin:2px 0 0;padding:0;border-radius:6px;
+    font-size:8px;font-weight:800;line-height:1.16;letter-spacing:-.5px;
+    text-align:center;overflow:hidden;
+  }
+  #char-pick .char .prem-badge b{
+    display:block;padding:1px 1px 1px;color:#6b4400;
+    background:linear-gradient(180deg,#fff2bf,#ffd970);
+    box-shadow:inset 0 0 0 1px rgba(190,140,30,.42);
+    border-radius:6px 6px 0 0;word-break:keep-all;
+  }
+  #char-pick .char .prem-badge b span{display:inline-block;white-space:nowrap}
+  #char-pick .char .prem-badge em.prem-trial{
+    display:block;font-style:normal;padding:1px 1px 1px;color:#1c6a60;
+    background:linear-gradient(180deg,#e4fbf4,#bdeee2);
+    box-shadow:inset 0 0 0 1px rgba(50,150,135,.30);
+    border-radius:0 0 6px 6px;word-break:keep-all;
+  }
+  #char-pick .char .prem-badge em.prem-trial[hidden]{display:none}
+  #char-pick .char .prem-badge.is-paid b{border-radius:6px;background:linear-gradient(180deg,#ffe9a8,#f3c857)}
+  #char-pick .char .prem-badge.is-paid em.prem-trial{display:none}
+  @media (prefers-color-scheme: dark){
+    #char-pick .char .prem-badge b{color:#412c00;background:linear-gradient(180deg,#ffe7a4,#edc552)}
+    #char-pick .char .prem-badge em.prem-trial{color:#063d36;background:linear-gradient(180deg,#b8f0e4,#8aded0)}
+  }
+
+  /* 도감 시트 — 이름 아래 한 줄 배지 + 체험 안내 */
+  .cs-prem{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;row-gap:3px;margin:0 0 5px;text-align:center}
+  .cs-prem[hidden]{display:none}
+  .cs-prem b{
+    display:inline-block;padding:3px 11px 4px;border-radius:999px;
+    font-size:13.5px;font-weight:900;line-height:1.15;letter-spacing:-.25px;
+    color:#6b4400;background:linear-gradient(180deg,#fff2bf,#ffd970);
+    box-shadow:inset 0 0 0 1.3px rgba(190,140,30,.5),0 1px 4px rgba(190,150,60,.22);
+  }
+  .cs-prem em{
+    display:block;width:100%;font-style:normal;font-size:12.5px;font-weight:800;
+    line-height:1.3;letter-spacing:-.25px;color:#1c6a60;word-break:keep-all;
+  }
+  .cs-prem.is-paid em{color:#a05a2c}
+  @media (prefers-color-scheme: dark){
+    .cs-prem b{color:#412c00}
+    .cs-prem em{color:#8ff0dc}
+    .cs-prem.is-paid em{color:#ffc48a}
+  }
+
+  /* 고르기 창 안내(lead) — 프리미엄 한 줄 */
+  .cp-lead .prem-line{display:block;margin-top:2px}
+  .cp-lead .prem-line b{color:#8a5a12}
+  @media (prefers-color-scheme: dark){ .cp-lead .prem-line b{color:#ffd777} }
+
+  /* 비밀 구역 머리말 — 긴 안내가 두 줄로 자연스럽게 */
+  .chars-sec.sec-secret{row-gap:1px}
+  .chars-sec.sec-secret i{line-height:1.32;word-break:keep-all;letter-spacing:-.25px}
+
+  /* ===== v97 — 보유 재화 표시: 메인 화면 한 줄(🪙 코인 · 💎 보석) ===== */
+  .lobby-wallet{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:flex-end;flex-wrap:nowrap;
+    gap:6px;margin:4px 2px 0;min-width:0;
+  }
+  .lw-pill{
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;line-height:1;
+    padding:3px 10px 3px 7px;border-radius:999px;
+    font-size:12.5px;font-weight:800;letter-spacing:-.2px;
+    box-shadow:inset 0 0 0 1.2px rgba(140,110,40,.26), 0 2px 6px rgba(120,90,40,.12);
+  }
+  .lw-pill .lw-ico{font-size:13.5px;line-height:1}
+  .lw-pill b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;line-height:1;letter-spacing:.2px}
+  .lw-pill .lw-u{font-size:11px;font-weight:700;opacity:.78;margin-left:1px}
+  .lw-coin{color:#5a3606;background:linear-gradient(180deg,#fff8d8 0%,#ffdf85 46%,#f0b52f 100%);border:1.2px solid #7b4c0b}
+  .lw-coin b{color:#42260a}
+  .lw-gem{color:#5b2670;background:linear-gradient(180deg,#fff0fb 0%,#ffd8f0 46%,#e9a4d8 100%);border:1.2px solid #8a3a70}
+  .lw-gem b{color:#3f1454}
+  .lw-pill.pop{animation:coinHudPop .46s cubic-bezier(.2,1.5,.4,1)}
+
+  /* ===== v97 — 플레이 HUD 보석 배지 (🪙 coin-hud 옆) ===== */
+  .wallet-hud-wrap{display:flex;align-items:center;gap:5px;flex:0 0 auto;min-width:0}
+  .gem-hud{
+    position:relative;z-index:12;flex:0 0 auto;pointer-events:none;
+    display:inline-flex;align-items:center;gap:4px;white-space:nowrap;
+    padding:6px 11px 6px 8px;border-radius:999px;
+    background:linear-gradient(180deg,#fff3fc 0%,#ffd7f0 46%,#eda6d9 100%);
+    border:1.5px solid #8a3a70;
+    box-shadow:0 5px 14px rgba(120,50,100,.26),
+               inset 0 1.5px 0 rgba(255,255,255,.92), inset 0 -2px 0 rgba(120,50,90,.22);
+    color:#55206b;font-weight:800;font-size:14px;letter-spacing:-.2px;
+    text-shadow:0 1px 0 rgba(255,255,255,.72);
+  }
+  .gem-hud[hidden]{display:none}
+  .gem-hud .gh-ico{font-size:15px;line-height:1}
+  .gem-hud b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:19px;line-height:1;color:#3f1454;letter-spacing:.2px}
+  .gem-hud.pop{animation:coinHudPop .46s cubic-bezier(.2,1.5,.4,1)}
+
+  @media (max-width:359px){
+    .lw-pill{padding:2px 8px 2px 6px;font-size:11.5px}
+    .lw-pill b{font-size:15.5px}
+    .gem-hud{padding:5px 8px 5px 6px;font-size:12.5px}
+    .gem-hud b{font-size:17px}
+  }
+  @media (prefers-color-scheme: dark){
+    .lw-coin{color:#ffe8a8;background:linear-gradient(180deg,#5a4413,#3a2c0a);border-color:#a8781e}
+    .lw-coin b{color:#fff0c0}
+    .lw-gem{color:#ffe0f6;background:linear-gradient(180deg,#4a2040,#2e1228);border-color:#a85a90}
+    .lw-gem b{color:#fff0fb}
+    .gem-hud{color:#ffe0f6;background:linear-gradient(180deg,#4a2040,#2e1228);border-color:#a85a90}
+    .gem-hud b{color:#fff0fb}
+  }
+
 </style>
 </head>
 <body>
@@ -2989,8 +3102,11 @@
       <span class="ab-chip" id="ab-chip"><span class="ab-ico" id="ab-ico">✨</span><span id="ab-nm">특기</span><i class="ab-use" id="ab-use" hidden>1</i></span>
       <span class="combo-chip" id="combo-chip" hidden>🔥 <b id="combo-n">2</b> 콤보</span>
     </div>
-    <!-- 코인 수량 — 놀이 중 화면 위쪽에 늘 보이게 (쓰는 단추는 아래 줄에 그대로) -->
-    <div id="coin-hud" class="coin-hud" hidden><span class="ch-ico"><span class="gcoin" aria-hidden="true"></span></span><b id="coin-num">0</b></div>
+    <!-- 코인·보석 수량 — 놀이 중 화면 위쪽에 늘 보이게 (v97: 🪙 코인 옆에 💎 보석) -->
+    <div class="wallet-hud-wrap" id="wallet-hud-wrap">
+      <div id="coin-hud" class="coin-hud" hidden><span class="ch-ico"><span class="gcoin" aria-hidden="true"></span></span><b id="coin-num">0</b></div>
+      <div id="gem-hud" class="gem-hud" hidden><span class="gh-ico" aria-hidden="true">💎</span><b id="gem-num">0</b></div>
+    </div>
   </div>
 
   <!-- 지금 목표 — 다음 결투·다음 방해까지 몇 층 -->
@@ -3039,6 +3155,12 @@
         <h1 class="title">톡톡타워</h1>
         <button id="btn-opening" class="opening-btn" type="button" aria-label="오프닝 영상 다시 보기">🎬</button>
       </header>
+
+      <!-- v97 — 보유 재화 한 줄: 🪙 코인 · 💎 보석 (메인 화면에서 늘 보이고 실시간 갱신) -->
+      <div class="lobby-wallet" id="lobby-wallet" aria-label="보유 재화">
+        <span class="lw-pill lw-coin" id="lobby-coin-pill"><span class="lw-ico" aria-hidden="true">🪙</span><b id="lobby-coin-num">0</b><span class="lw-u">코인</span></span>
+        <span class="lw-pill lw-gem" id="lobby-gem-pill"><span class="lw-ico" aria-hidden="true">💎</span><b id="lobby-gem-num">0</b><span class="lw-u">보석</span></span>
+      </div>
 
       <!-- 5단계 방탈출: 지금 단계 · 열쇠 5칸 -->
       <section id="esc-hud" aria-label="5단계 방탈출 진행 현황">
@@ -3483,6 +3605,7 @@
         <button class="cs-nav" id="cs-next" type="button" aria-label="다음 친구">›</button>
       </div>
       <h3 class="cs-name" id="cs-name">찐빵</h3>
+      <div class="cs-prem" id="cs-prem" hidden></div>
       <p class="cs-evo" id="cs-evo"></p>
       <p class="cs-sub" id="cs-sub"></p>
       <p class="cs-next" id="cs-evo-next"></p>
@@ -3845,6 +3968,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var clearLvChar  = document.getElementById('clear-lv-char');
   var csCanvas   = document.getElementById('cs-canvas');
   var csName     = document.getElementById('cs-name');
+  var csPrem     = document.getElementById('cs-prem');   // v97 — 👑 프리미엄 · 출시 유료 전용 배지
   var csEvo      = document.getElementById('cs-evo');
   var csPerk     = document.getElementById('cs-perk');
   var csUnlock   = document.getElementById('cs-unlock');
@@ -5467,15 +5591,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function updateStartUnlockNote(){
     var el = document.getElementById('start-unlock');
     if (!el) return;
-    var unlock = loadUnlockLevel();
+    // v97 — 옛 무한모드 '시작 Lv. 해금 · N층 도달' 문구 제거: 5단계 방탈출에서는 캐릭터 레벨이 보스 승리·직접 진화로 오른다
     el.hidden = false;
-    if (unlock >= MAX_LV){
-      el.textContent = '🔓 시작 단계 Lv.1~10 모두 열림';
-      return;
-    }
-    var nx = unlock + 1;
-    el.textContent = '다음 시작 단계 Lv.' + nx + ' — ' + ((nx - 1) * LEVEL_STEP + 1) + '층 도달 또는 누적 코인 '
-                   + fmtNum(stageCoinNeed(nx)) + '개 (지금 ' + fmtNum(coinEarned) + '개)';
+    el.textContent = '톡톡타워 5단계 방탈출 — 캐릭터 레벨 Lv.1~10은 보스 승리(Lv.2~5)와 코인·보석 직접 진화(Lv.6~10)로 올라가요';
   }
 
   /* ---------- v98 시작 단계 고르기 — 1단계(0층)부터 열린 단계까지 한눈에 ---------- */
@@ -7336,6 +7454,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       coinHudEl.hidden = !playing;
       coinBadgeW = playing ? (coinHudEl.offsetWidth || 84) : 0;
     }
+    try { if (typeof updateWalletHud === 'function') updateWalletHud(); } catch (e) {}   // v97 — 메인·플레이 HUD 🪙·💎 실시간 갱신
   }
 
   // 별빛 코인 하나 — 살짝 돌아가며 반짝인다
@@ -19037,6 +19156,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (elJelly) elJelly.classList.toggle('near',
       (jellyTotal % JELLY_GOLDEN_EVERY === JELLY_GOLDEN_EVERY - 1) && !goldenOn());
     hudPeek(elJelly, jellyTotal + ':' + boxTotal, show);   // v65 — 보석·선물 수가 바뀔 때만 잠깐
+    try { if (typeof updateWalletHud === 'function') updateWalletHud(); } catch (e) {}   // v97 — 💎 수량 실시간 갱신
   }
   function goldenOn(){ return !!(S.golden && S.golden.t < S.golden.max); }
   function startGolden(cx, cy){
@@ -21169,164 +21289,164 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       nose:'#3f2454', ink:'#3f2454', earIn:'rgba(255,230,240,.85)', tail:'#3f2454' },
     { id:'sec01', name:"메카 피닉스", kind:'round', spr:0, sprScale:1.02, ab:'s40_01', sec40:1, secBox:[12,14,308,306],
       secFile:"sec_01.png", intro:"불꽃 날개를 단 황금 기계 불사조! 하늘을 가르며 계단을 넘어요.", secStats:[{"k": "점프 높이", "v": "1.64층", "n": 0.586, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.41초", "n": 1.044, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "메카 비상 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec02', name:"우주 해적 냥이", kind:'round', spr:0, sprScale:0.98, ab:'s40_02', sec40:1, secBox:[16,13,303,308],
       secFile:"sec_02.png", intro:"은하계 보물을 찾아 떠도는 해적 고양이. 떨어진 선물을 놓치지 않아요.", secStats:[{"k": "점프 높이", "v": "1.66층", "n": 0.593, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "보물 약탈 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "86점", "n": 0.86, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec03', name:"성운 여우", kind:'round', spr:0, sprScale:1.0, ab:'s40_03', sec40:1, secBox:[13,15,308,304],
       secFile:"sec_03.png", intro:"별빛 성운을 감고 있는 우주 여우. 부딪힐 뻔한 계단을 꼬리로 툭 밀어내요.", secStats:[{"k": "점프 높이", "v": "1.64층", "n": 0.586, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+2%", "n": 0.167, "hint": "성운 꼬리치기 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec04', name:"네온 타이거", kind:'round', spr:0, sprScale:1.02, ab:'s40_04', sec40:1, secBox:[14,12,305,308],
       secFile:"sec_04.png", intro:"네온 불빛 줄무늬의 민첩한 호랑이. 공중에서 한 번 더 폴짝! 뛰어올라요.", secStats:[{"k": "점프 높이", "v": "1.70층", "n": 0.607, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "네온 이중 점프 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "86점", "n": 0.86, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec05', name:"황금 포춘 드래곤", kind:'round', spr:0, sprScale:1.0, ab:'s40_05', sec40:1, secBox:[32,12,287,308],
       secFile:"sec_05.png", intro:"황금 구슬을 굴리며 행운을 부르는 용. 별 하나가 방어 두 개로 불어나요.", secStats:[{"k": "점프 높이", "v": "1.60층", "n": 0.571, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "황금 복 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "3개", "n": 0.75, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "96점", "n": 0.96, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec06', name:"발키리 페가수스", kind:'round', spr:0, sprScale:1.04, ab:'s40_06', sec40:1, secBox:[14,12,305,308],
       secFile:"sec_06.png", intro:"전사의 갑옷을 입은 날개 말. 떨어질 때 천천히 활강하며 별을 모아요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.47초", "n": 1.089, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "천마의 활강 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec07', name:"스팀펑크 너구리", kind:'round', spr:0, sprScale:0.98, ab:'s40_07', sec40:1, secBox:[16,12,304,308],
       secFile:"sec_07.png", intro:"톱니와 증기로 무장한 너구리 발명가. 별을 자석처럼 끌어당겨요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.37초", "n": 1.015, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "톱니 자석 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec08', name:"디스코 펭귄", kind:'round', spr:0, sprScale:0.96, ab:'s40_08', sec40:1, secBox:[15,12,304,308],
       secFile:"sec_08.png", intro:"반짝이 헤드폰을 쓴 댄스왕 펭귄. 계단이 코앞에 오면 리듬 타듯 느려져요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "디스코 슬로우 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "86점", "n": 0.86, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec09', name:"마그마 골렘 베어", kind:'round', spr:0, sprScale:1.04, ab:'s40_09', sec40:1, secBox:[14,12,304,308],
       secFile:"sec_09.png", intro:"온몸이 용암으로 타오르는 곰 골렘. 15층마다 계단 세 개가 뜨겁게 넓어져요.", secStats:[{"k": "점프 높이", "v": "1.58층", "n": 0.564, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.37초", "n": 1.015, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+2%", "n": 0.167, "hint": "용암 넓히기 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "3개", "n": 0.75, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "98점", "n": 0.98, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec10', name:"심해 크라켄", kind:'round', spr:0, sprScale:1.04, ab:'s40_10', sec40:1, secBox:[24,12,296,308],
       secFile:"sec_10.png", intro:"심해 깊은 곳의 거대한 문어. 계단을 놓쳐도 촉수가 다음 계단을 놓아 줘요.", secStats:[{"k": "점프 높이", "v": "1.60층", "n": 0.571, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.43초", "n": 1.059, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "심해 촉수 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec11', name:"네온 사이버 구미호", kind:'round', spr:0, sprScale:1.0, ab:'s40_11', sec40:1, secBox:[25,12,294,308],
       secFile:"sec_11.png", intro:"사이버 도시의 아홉 꼬리 여우. 꼬리로 계단을 세 번 밀어내요.", secStats:[{"k": "점프 높이", "v": "1.65층", "n": 0.589, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+2%", "n": 0.167, "hint": "사이버 꼬리 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec12', name:"발키리 냥", kind:'round', spr:0, sprScale:1.0, ab:'s40_12', sec40:1, secBox:[12,13,308,306],
       secFile:"sec_12.png", intro:"천상의 창을 든 전사 고양이. 6초마다 빛의 창이 방해를 베어 없애요.", secStats:[{"k": "점프 높이", "v": "1.64층", "n": 0.586, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "천상의 창 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "94점", "n": 0.94, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec13', name:"스팀펑크 탐험가 햄찌", kind:'round', spr:0, sprScale:0.95, ab:'s40_13', sec40:1, secBox:[16,12,303,308],
       secFile:"sec_13.png", intro:"증기 기관차를 몰고 다니는 모험가 햄찌. 5층마다 선물이 굴러내려와요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "탐험 보급품 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec14', name:"황금 천사 저금통", kind:'round', spr:0, sprScale:0.98, ab:'s40_14', sec40:1, secBox:[12,14,308,305],
       secFile:"sec_14.png", intro:"날개 달린 황금 저금통. 15층마다 동전이 방어 하나를 채워 줘요.", secStats:[{"k": "점프 높이", "v": "1.60층", "n": 0.571, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "저금통 적금 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec15', name:"네온 DJ 판다", kind:'round', spr:0, sprScale:1.0, ab:'s40_15', sec40:1, secBox:[12,15,307,304],
       secFile:"sec_15.png", intro:"네온 무대를 지휘하는 DJ 판다. 6층마다 음악이 멈추듯 세상이 정지해요.", secStats:[{"k": "점프 높이", "v": "1.60층", "n": 0.571, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "비트 드롭 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec16', name:"서리 결정 빙룡", kind:'round', spr:0, sprScale:1.02, ab:'s40_16', sec40:1, secBox:[14,12,305,308],
       secFile:"sec_16.png", intro:"얼음 결정으로 빚어진 하늘 용. 얼음 날개로 활강하며 별을 모아요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.47초", "n": 1.089, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "서리 활강 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec17', name:"은하수 우주 고래", kind:'round', spr:0, sprScale:1.02, ab:'s40_17', sec40:1, secBox:[12,26,308,293],
       secFile:"sec_17.png", intro:"은하수를 헤엄치는 거대한 고래. 허공에 오래 떠서 착지가 여유로워요.", secStats:[{"k": "점프 높이", "v": "1.58층", "n": 0.564, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "2.10초", "n": 1.557, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+2%", "n": 0.167, "hint": "은하 유영 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec18', name:"타락한 밤의 천사", kind:'round', spr:0, sprScale:1.0, ab:'s40_18', sec40:1, secBox:[27,13,293,308],
       secFile:"sec_18.png", intro:"검은 날개를 지닌 밤의 천사. 어둠 속을 솟구치고 한 번은 다시 살아나요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.41초", "n": 1.044, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "어둠의 비상 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "94점", "n": 0.94, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec19', name:"마그마 피닉스", kind:'round', spr:0, sprScale:1.02, ab:'s40_19', sec40:1, secBox:[20,12,299,308],
       secFile:"sec_19.png", intro:"용암처럼 타오르는 불새. 부딪힐 듯하면 불꽃 속에서 한 번 되살아나요.", secStats:[{"k": "점프 높이", "v": "1.63층", "n": 0.582, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "불꽃 부활 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "94점", "n": 0.94, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec20', name:"태엽 기사 곰돌이", kind:'round', spr:0, sprScale:1.0, ab:'s40_20', sec40:1, secBox:[22,12,297,307],
       secFile:"sec_20.png", intro:"태엽과 톱니로 움직이는 기사 곰. 완벽 착지 세 번마다 태엽이 감겨 넓어져요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.37초", "n": 1.015, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+5%", "n": 0.292, "hint": "태엽 장전 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec21', name:"메카 사자 왕", kind:'round', spr:0, sprScale:1.04, ab:'s40_21', sec40:1, secBox:[28,12,292,308],
       secFile:"sec_21.png", intro:"번개 갈기를 단 기계 사자왕. 6초마다 기계 검으로 방해를 베어 없애요.", secStats:[{"k": "점프 높이", "v": "1.63층", "n": 0.582, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "메카 참격 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "96점", "n": 0.96, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec22', name:"은하 성운 사슴", kind:'round', spr:0, sprScale:1.0, ab:'s40_22', sec40:1, secBox:[36,12,283,308],
       secFile:"sec_22.png", intro:"뿔에 별자리를 이고 있는 은하 사슴. 별을 자석처럼 끌어와요.", secStats:[{"k": "점프 높이", "v": "1.64층", "n": 0.586, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "별자리 자석 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec23', name:"황금 의적 다람쥐", kind:'round', spr:0, sprScale:0.98, ab:'s40_23', sec40:1, secBox:[12,14,308,306],
       secFile:"sec_23.png", intro:"부잣집 황금 블록만 노리는 의적 다람쥐. 금빛 계단을 넓게 펼쳐요.", secStats:[{"k": "점프 높이", "v": "1.66층", "n": 0.593, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+2%", "n": 0.167, "hint": "황금 털이 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec24', name:"영혼 인도자 까마귀", kind:'round', spr:0, sprScale:1.0, ab:'s40_24', sec40:1, secBox:[25,12,295,308],
       secFile:"sec_24.png", intro:"등불로 영혼을 이끄는 까마귀. 계단을 놓쳐도 등불이 길을 밝혀 줘요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.41초", "n": 1.044, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "영혼의 등불 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec25', name:"성기사 웰시코기", kind:'round', spr:0, sprScale:0.98, ab:'s40_25', sec40:1, secBox:[12,12,307,308],
       secFile:"sec_25.png", intro:"성스러운 검과 방패를 든 웰시코기 기사. 6초마다 성검이 방해를 베어요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "성검 참격 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "3개", "n": 0.75, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "94점", "n": 0.94, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec26', name:"사이버 펑크 래빗", kind:'round', spr:0, sprScale:1.0, ab:'s40_26', sec40:1, secBox:[57,12,263,308],
       secFile:"sec_26.png", intro:"홀로그램 고글을 쓴 네온 토끼. 공중회전하며 두 번 폴짝! 뛰어요.", secStats:[{"k": "점프 높이", "v": "1.68층", "n": 0.6, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "사이버 회전 도약 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec27', name:"심해 해파리 공주", kind:'round', spr:0, sprScale:0.98, ab:'s40_27', sec40:1, secBox:[44,12,276,308],
       secFile:"sec_27.png", intro:"발광 구슬을 이고 있는 해파리 공주. 계단이 코앞에 오면 물결처럼 느려져요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.43초", "n": 1.059, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "해파리 감속 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec28', name:"장난감 블록 로봇", kind:'round', spr:0, sprScale:1.0, ab:'s40_28', sec40:1, secBox:[20,14,299,307],
       secFile:"sec_28.png", intro:"알록달록 블록으로 만든 장난감 로봇. 밟을 때마다 계단이 점점 넓어져요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.37초", "n": 1.015, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+14%", "n": 0.667, "hint": "블록 쌓기 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec29', name:"눈꽃 요정 고양이", kind:'round', spr:0, sprScale:1.0, ab:'s40_29', sec40:1, secBox:[19,12,301,308],
       secFile:"sec_29.png", intro:"눈꽃 날개를 단 요정 고양이. 살짝 빗나가도 눈꽃처럼 착 달라붙어요.", secStats:[{"k": "점프 높이", "v": "1.63층", "n": 0.582, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+2%", "n": 0.167, "hint": "눈꽃 착지 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec30', name:"보물상자 미믹", kind:'round', spr:0, sprScale:1.0, ab:'s40_30', sec40:1, secBox:[29,12,291,308],
       secFile:"sec_30.png", intro:"보석을 잔뜩 삼킨 장난꾸러기 보물상자. 떨어진 선물을 통째로 빨아들여요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "보물 냠냠 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec31', name:"드림캐처 부엉이", kind:'round', spr:0, sprScale:1.0, ab:'s40_31', sec40:1, secBox:[18,12,302,308],
       secFile:"sec_31.png", intro:"꿈을 모으는 깃털 부엉이. 6층마다 꿈결처럼 세상을 잠깐 멈춰요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.40초", "n": 1.037, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "꿈결 정지 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec32', name:"파라오 토끼", kind:'round', spr:0, sprScale:0.98, ab:'s40_32', sec40:1, secBox:[58,12,261,308],
       secFile:"sec_32.png", intro:"황금 지팡이를 든 사막의 파라오 토끼. 절반은 아주 높이 뛰어올라요.", secStats:[{"k": "점프 높이", "v": "2.07층", "n": 0.739, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.63초", "n": 1.206, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "파라오 도약 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec33', name:"사이버 마녀 냥이", kind:'round', spr:0, sprScale:0.98, ab:'s40_33', sec40:1, secBox:[12,14,308,305],
       secFile:"sec_33.png", intro:"디지털 마법진을 그리는 마녀 고양이. 6층마다 세상을 잠깐 멈춰요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "디지털 정지 마법 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec34', name:"서리 늑대 전사", kind:'round', spr:0, sprScale:1.02, ab:'s40_34', sec40:1, secBox:[19,12,301,308],
       secFile:"sec_34.png", intro:"얼음 검을 든 서리 늑대. 부딪힐 듯하면 얼음 결정이 한 번 되돌려 살려 줘요.", secStats:[{"k": "점프 높이", "v": "1.63층", "n": 0.582, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.39초", "n": 1.03, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "서리 부활 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "94점", "n": 0.94, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec35', name:"초콜릿 요정 다람쥐", kind:'round', spr:0, sprScale:0.98, ab:'s40_35', sec40:1, secBox:[12,27,308,292],
       secFile:"sec_35.png", intro:"초콜릿 마법봉을 든 요정 다람쥐. 15층마다 달콤함이 방어를 채워 줘요.", secStats:[{"k": "점프 높이", "v": "1.63층", "n": 0.582, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "달콤 충전 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "86점", "n": 0.86, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec36', name:"네온 스케이터 시바", kind:'round', spr:0, sprScale:1.0, ab:'s40_36', sec40:1, secBox:[36,12,283,308],
       secFile:"sec_36.png", intro:"네온 보드를 탄 스케이터 시바. 보드를 타고 천천히 내려오며 별을 모아요.", secStats:[{"k": "점프 높이", "v": "1.66층", "n": 0.593, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.41초", "n": 1.044, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "스케이트 활강 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec37', name:"태엽 백조 발레리나", kind:'round', spr:0, sprScale:1.0, ab:'s40_37', sec40:1, secBox:[31,12,288,308],
       secFile:"sec_37.png", intro:"음표가 흩날리는 태엽 백조. 발레 회전처럼 허공에 오래 떠 있어요.", secStats:[{"k": "점프 높이", "v": "1.60층", "n": 0.571, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "2.10초", "n": 1.557, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "우아한 체공 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "88점", "n": 0.88, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec38', name:"보석 광부 두더지", kind:'round', spr:0, sprScale:0.98, ab:'s40_38', sec40:1, secBox:[12,13,308,307],
       secFile:"sec_38.png", intro:"랜턴과 곡괭이를 든 보석 광부. 반짝이는 별을 귀신같이 찾아 끌어와요.", secStats:[{"k": "점프 높이", "v": "1.61층", "n": 0.575, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "보석 탐지 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "90점", "n": 0.9, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec39', name:"우주 유령 비행사", kind:'round', spr:0, sprScale:1.0, ab:'s40_39', sec40:1, secBox:[17,12,304,308],
       secFile:"sec_39.png", intro:"은하 헬멧을 쓴 우주 유령. 유령처럼 둥실 날아오르고 한 번은 다시 살아나요.", secStats:[{"k": "점프 높이", "v": "1.62층", "n": 0.579, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.42초", "n": 1.052, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "0%", "n": 0.083, "hint": "유령 비행 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "2개", "n": 0.5, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "92점", "n": 0.92, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
     { id:'sec40', name:"차원 수호자 골렘", kind:'round', spr:0, sprScale:1.06, ab:'s40_40', sec40:1, secBox:[12,21,307,299],
       secFile:"sec_40.png", intro:"균열을 지키는 차원의 골렘. 밟을 때마다 차원이 넓어지듯 계단이 넓어져요.", secStats:[{"k": "점프 높이", "v": "1.58층", "n": 0.564, "hint": "한 번에 뛰어오르는 높이(기본 1.58층)"}, {"k": "공중 체공", "v": "1.38초", "n": 1.022, "hint": "허공에 떠 있는 시간 — 길수록 착지가 여유"}, {"k": "계단 넓이", "v": "+16%", "n": 0.75, "hint": "차원 확장 — 계단이 넓어지는 정도"}, {"k": "방어 최대", "v": "3개", "n": 0.75, "hint": "별·선물로 모으는 방어 횟수"}, {"k": "스킬 위력", "v": "98점", "n": 0.98, "hint": "비밀 캐릭터의 기본 역량"}],
-      /* paidLater: 지금은 잠금 없이 무료 개방, 출시 때는 유료(현질) 전용으로 잠글 캐릭터 */
-      secret:{ cond:'paid', n:1, free:true, paidLater:true, hint:'출시 때 유료로 여는 비밀 캐릭터' } },
+      /* v97 — 👑 프리미엄 · 출시 유료 전용: PAID_SECRET_LOCK=false(지금 테스트)면 🧪 테스트 무료 체험, true(출시)면 유료 잠금 */
+      secret:{ cond:'paid', n:1, paidLater:true, hint:'👑 프리미엄 · 출시 유료 전용' } },
   ];
   /* ============================ v25 — 캐릭터 선택 잠금 ============================
      병수 님 지시: 캐릭터를 앞으로 하나씩 찐빵 방식(10단계 진화·능력치·코인 해금)으로
@@ -21342,100 +21462,111 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
   // v58 — 예주 이름 예외 해제: 이름과 상관없이 누구나 같은 잠금 판정을 받는다
   function isAllCharsOpen(){ return false; }
-  /* v40 — 특수 조건 활성화: 찐빵만 처음부터 열려 있고, 나머지 개편 친구는 각자 조건을 채워야 활성화된다.
-     READY_CHARS(개편 완료)와 분리 — 조건 판정은 charCondOpen 한 곳. 비밀 친구 조건은 그대로. */
-  /* v57 — 해금 조건 다양화(2·3·4번) + 코인 즉시 해금(5번).
-     · 기본 누적 조건(13명): best · coins · stars · candies · boxes · missions · streak · shield · duel
-     · [2번 캐릭터·진화 연계형] charEvo(who·n) · charFloor(who·n) · charDuel(who·n) · unlockedCount(n)
-     · [3번 보스전·한 판 도전형] noReviveFloor · perfectDuel · closeDuelLose · goldFeverRun · fastFloor
-     · [4번 출석·이스터에그형] loginDays · totalRuns · nightPlay · lobbyTap · quickFall
-     각 항목의 buyCoins 는 조건을 채우지 않고 코인으로 바로 열 때의 값(난이도 비례 500~3,500). */
+  /* ============================ v97 — 캐릭터 해금 조건 (1~5단계 방탈출·전쟁터 기준) ============================
+     · 기본 3종(찐빵 bun · 솜뭉치 정령 mochi · 고양이 cat)은 조건 없이 처음부터 열려 있다.
+     · 나머지 일반 82종은 아래 1~5단계 미션을 채우거나 🪙 N코인으로 바로 열 수 있다.
+       - stageFloor(st, n)   : st단계에서 n층 돌파 (1단계 100층 · 2단계 150층 · 3단계 200층)
+       - clear(n)            : n단계 클리어(열쇠 획득) — 1 초보키 · 2 일반키 · 3 중간키 · 4 고난키 · 5 마스터키
+       - warKills(st, n)     : st단계 전쟁터 보스 n마리 처치 (4 수성전 · 5 공성전 · 최대 30)
+       - masterClears(n)     : 5단계 마스터키 n회 완주
+       - duel / charDuel      : 보스 결투 n승 / who 캐릭터로 n승
+       - charEvo / charFloor  : who 캐릭터 Lv.n 진화 / who 캐릭터 n층 도달 (최대 200층)
+       - noReviveFloor / fastFloor : 부활 없이 n층 도달 / 한 판 60초 안에 n층
+       - streak(콤보) · shield(보호막) · perfectDuel(무피해 승리) · closeDuelLose(아깝게 패배)
+       - boxes(선물 상자) · missions(미션 성공) · coins(누적 코인)
+       - loginDays(출석) · totalRuns(판) · nightPlay(밤 플레이) · lobbyTap(로비 쓰다듬기) · unlockedCount(열린 친구)
+     · buyCoins 는 조건을 기다리지 않고 🪙 코인으로 바로 열 때의 값. */
   var CHAR_COND = {
-    mochi: { cond:'best', n:170, hint:'최고 170층 달성', unit:'층', buyCoins:1500 },
-    cat: { cond:'streak', n:5, hint:'PERFECT 5연속 달성', unit:'연속', buyCoins:900 },
-    bear: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층', buyCoins:1300 },
-    astro: { cond:'best', n:150, hint:'최고 150층 달성', unit:'층', buyCoins:1300 },
-    penguin: { cond:'best', n:130, hint:'최고 130층 달성', unit:'층', buyCoins:1200 },
-    dog: { cond:'streak', n:3, hint:'PERFECT 3연속 달성', unit:'연속', buyCoins:700 },
-    jelly: { cond:'boxes', n:9, hint:'큰 선물 상자 9개 모으기', unit:'개', buyCoins:1500 },
-    monkey: { cond:'missions', n:5, hint:'미션 5회 성공', unit:'회', buyCoins:1100 },
-    macaron: { cond:'stars', n:25, hint:'별 25개 모으기', unit:'개', buyCoins:1200 },
-    fluffy: { cond:'candies', n:30, hint:'작은 보석 30개 모으기', unit:'개', buyCoins:1400 },
-    crybaby: { cond:'shield', n:9, hint:'보호막으로 9회 버티기', unit:'회', buyCoins:1200 },
-    donut: { cond:'coins', n:9000, hint:'누적 코인 9,000개 모으기', unit:'개', buyCoins:2000 },
-    fox: { cond:'duel', n:8, hint:'결투 8회 승리', unit:'승', buyCoins:1800 },
-    unicorn: { cond:'charEvo', who:'mochi', n:2, hint:'솜뭉치 정령으로 Lv.2 진화', unit:'단계', buyCoins:1000 },
-    babydragon: { cond:'charEvo', who:'bun', n:3, hint:'찐빵으로 Lv.3 진화', unit:'단계', buyCoins:1600 },
-    blackknight: { cond:'charEvo', who:'bear', n:3, hint:'곰으로 Lv.3 진화', unit:'단계', buyCoins:1800 },
-    magicalgirl: { cond:'charEvo', who:'crybaby', n:2, hint:'울보요정으로 Lv.2 진화', unit:'단계', buyCoins:1200 },
-    ninja: { cond:'charEvo', who:'cat', n:2, hint:'고양이로 Lv.2 진화', unit:'단계', buyCoins:1200 },
-    dragonrider: { cond:'charEvo', who:'bun', n:5, hint:'찐빵으로 Lv.5 진화', unit:'단계', buyCoins:3500 },
-    squirrel: { cond:'charFloor', who:'rabbit', n:80, hint:'토끼로 80층 도달', unit:'층', buyCoins:1300 },
-    hiker: { cond:'charFloor', who:'bun', n:120, hint:'찐빵으로 120층 도달', unit:'층', buyCoins:1700 },
-    police: { cond:'charFloor', who:'dog', n:100, hint:'강아지로 100층 도달', unit:'층', buyCoins:1500 },
-    doctor: { cond:'charFloor', who:'crybaby', n:70, hint:'울보요정으로 70층 도달', unit:'층', buyCoins:1200 },
-    teacher: { cond:'charFloor', who:'owl', n:50, hint:'부엉이로 50층 도달', unit:'층', buyCoins:1500 },
-    carpenter: { cond:'charFloor', who:'bear', n:100, hint:'곰으로 100층 도달', unit:'층', buyCoins:1700 },
-    lion: { cond:'charDuel', who:'cat', n:2, hint:'고양이로 보스 결투 2승', unit:'승', buyCoins:1600 },
-    trainer: { cond:'charDuel', who:'bear', n:2, hint:'곰으로 보스 결투 2승', unit:'승', buyCoins:1600 },
-    baduk: { cond:'charDuel', who:'mochi', n:1, hint:'솜뭉치 정령으로 보스 결투 1승', unit:'승', buyCoins:1200 },
-    esports: { cond:'charDuel', who:'bun', n:3, hint:'찐빵으로 보스 결투 3승', unit:'승', buyCoins:2200 },
-    cafeboss: { cond:'unlockedCount', n:10, hint:'열린 친구 10명 모으기', unit:'명', buyCoins:1200 },
-    soccer: { cond:'unlockedCount', n:12, hint:'열린 친구 12명 모으기', unit:'명', buyCoins:1500 },
-    idol: { cond:'unlockedCount', n:15, hint:'열린 친구 15명 모으기', unit:'명', buyCoins:2000 },
-    traveltuber: { cond:'unlockedCount', n:20, hint:'열린 친구 20명 모으기', unit:'명', buyCoins:2800 },
-    firefighter: { cond:'noReviveFloor', n:100, hint:'부활 없이 한 판에 100층 도달', unit:'층', buyCoins:2200 },
-    hedgehog: { cond:'noReviveFloor', n:70, hint:'부활 없이 한 판에 70층 도달', unit:'층', buyCoins:1500 },
-    hippo: { cond:'noReviveFloor', n:50, hint:'부활 없이 한 판에 50층 도달', unit:'층', buyCoins:1000 },
-    capybara: { cond:'noReviveFloor', n:90, hint:'부활 없이 한 판에 90층 도달', unit:'층', buyCoins:2000 },
-    dino: { cond:'noReviveFloor', n:80, hint:'부활 없이 한 판에 80층 도달', unit:'층', buyCoins:1800 },
-    postman: { cond:'noReviveFloor', n:60, hint:'부활 없이 한 판에 60층 도달', unit:'층', buyCoins:1200 },
-    firetruck: { cond:'noReviveFloor', n:60, hint:'부활 없이 한 판에 60층 도달', unit:'층', buyCoins:1200 },
-    swan: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
-    cyberboy: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
-    fisher: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
-    robot: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
-    golfer: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
-    ballerina: { cond:'perfectDuel', n:1, hint:'HP 500/500 무피해로 보스 결투 승리', unit:'회', buyCoins:2200 },
-    farmer: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
-    trot: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
-    bandvocal: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
-    director: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:900 },
-    pirate: { cond:'goldFeverRun', n:3, hint:'한 판에 황금 축제 3회 터뜨리기', unit:'회', buyCoins:3000 },
-    sneakerhead: { cond:'goldFeverRun', n:2, hint:'한 판에 황금 축제 2회 터뜨리기', unit:'회', buyCoins:2000 },
-    goblin: { cond:'goldFeverRun', n:2, hint:'한 판에 황금 축제 2회 터뜨리기', unit:'회', buyCoins:2000 },
-    hanbokmaster: { cond:'goldFeverRun', n:2, hint:'한 판에 황금 축제 2회 터뜨리기', unit:'회', buyCoins:2000 },
-    rabbit: { cond:'fastFloor', n:25, hint:'판 시작 60초 안에 25층 오르기', unit:'층', buyCoins:1400 },
-    skater: { cond:'fastFloor', n:25, hint:'판 시작 60초 안에 25층 오르기', unit:'층', buyCoins:1400 },
-    cyclist: { cond:'fastFloor', n:20, hint:'판 시작 60초 안에 20층 오르기', unit:'층', buyCoins:1100 },
-    hiphop: { cond:'fastFloor', n:30, hint:'판 시작 60초 안에 30층 오르기', unit:'층', buyCoins:1800 },
-    busdriver: { cond:'fastFloor', n:30, hint:'판 시작 60초 안에 30층 오르기', unit:'층', buyCoins:1800 },
-    shark: { cond:'fastFloor', n:20, hint:'판 시작 60초 안에 20층 오르기', unit:'층', buyCoins:1100 },
+    macaron: { cond:'stageFloor', st:1, n:20, hint:'1단계 20층 돌파', unit:'층', buyCoins:400 },
+    donut: { cond:'streak', n:3, hint:'PERFECT 3콤보 달성', unit:'연속', buyCoins:500 },
+    bear: { cond:'stageFloor', st:1, n:30, hint:'1단계 30층 돌파', unit:'층', buyCoins:500 },
+    rabbit: { cond:'fastFloor', n:20, hint:'한 판 60초 안에 20층 오르기', unit:'층', buyCoins:500 },
+    jelly: { cond:'boxes', n:3, hint:'보스 선물 상자 3개 모으기', unit:'개', buyCoins:600 },
+    astro: { cond:'stageFloor', st:1, n:50, hint:'1단계 50층 돌파', unit:'층', buyCoins:600 },
+    fluffy: { cond:'lobbyTap', n:10, hint:'로비 캐릭터 톡톡 10번 쓰다듬기', unit:'번', buyCoins:500 },
+    fox: { cond:'stageFloor', st:1, n:70, hint:'1단계 70층 돌파', unit:'층', buyCoins:700 },
+    goblin: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:600 },
+    monkey: { cond:'missions', n:3, hint:'미션 3회 성공', unit:'회', buyCoins:600 },
+    crybaby: { cond:'shield', n:3, hint:'보호막으로 3회 버티기', unit:'회', buyCoins:600 },
+    dog: { cond:'duel', n:3, hint:'보스 결투 3승', unit:'승', buyCoins:600 },
+    penguin: { cond:'stageFloor', st:1, n:60, hint:'1단계 60층 돌파', unit:'층', buyCoins:650 },
+    owl: { cond:'nightPlay', n:1, hint:'밤 10시~새벽 5시에 1판 플레이', unit:'판', buyCoins:500 },
+    squirrel: { cond:'charFloor', who:'rabbit', n:50, hint:'토끼로 50층 도달', unit:'층', buyCoins:700 },
+    hedgehog: { cond:'noReviveFloor', n:30, hint:'부활 없이 한 판에 30층 도달', unit:'층', buyCoins:700 },
+    octopus: { cond:'lobbyTap', n:15, hint:'로비 캐릭터 톡톡 15번 쓰다듬기', unit:'번', buyCoins:600 },
+    babydragon: { cond:'charEvo', who:'bun', n:2, hint:'찐빵으로 Lv.2 진화', unit:'단계', buyCoins:800 },
+    unicorn: { cond:'charEvo', who:'mochi', n:2, hint:'솜뭉치 정령으로 Lv.2 진화', unit:'단계', buyCoins:800 },
+    robot: { cond:'perfectDuel', n:1, hint:'보스 결투를 무피해로 승리', unit:'회', buyCoins:900 },
+    ghost: { cond:'nightPlay', n:2, hint:'밤 시간대(22~05시)에 2판 플레이', unit:'판', buyCoins:800 },
+    dino: { cond:'stageFloor', st:1, n:80, hint:'1단계 80층 돌파', unit:'층', buyCoins:800 },
+    shark: { cond:'fastFloor', n:25, hint:'한 판 60초 안에 25층 오르기', unit:'층', buyCoins:800 },
+    ninja: { cond:'charEvo', who:'cat', n:2, hint:'고양이로 Lv.2 진화', unit:'단계', buyCoins:900 },
+    pirate: { cond:'closeDuelLose', n:1, hint:'보스 HP 15% 이하로 남기고 아깝게 패배', unit:'회', buyCoins:700 },
+    firetruck: { cond:'stageFloor', st:1, n:90, hint:'1단계 90층 돌파', unit:'층', buyCoins:900 },
+    ballerina: { cond:'perfectDuel', n:1, hint:'보스 결투를 무피해로 승리', unit:'회', buyCoins:900 },
+    mermaid: { cond:'totalRuns', n:5, hint:'누적 5판 플레이', unit:'판', buyCoins:800 },
     flowerfairy: { cond:'loginDays', n:3, hint:'서로 다른 날 3일 출석', unit:'일', buyCoins:700 },
-    barista: { cond:'loginDays', n:3, hint:'서로 다른 날 3일 출석', unit:'일', buyCoins:800 },
-    camper: { cond:'loginDays', n:4, hint:'서로 다른 날 4일 출석', unit:'일', buyCoins:900 },
-    coffeemaster: { cond:'loginDays', n:5, hint:'서로 다른 날 5일 출석', unit:'일', buyCoins:1100 },
-    calligrapher: { cond:'loginDays', n:7, hint:'서로 다른 날 7일 출석', unit:'일', buyCoins:1500 },
-    sakuramiko: { cond:'loginDays', n:5, hint:'서로 다른 날 5일 출석', unit:'일', buyCoins:1300 },
-    cupcake: { cond:'totalRuns', n:10, hint:'누적 10판 플레이', unit:'판', buyCoins:900 },
-    photographer: { cond:'totalRuns', n:10, hint:'누적 10판 플레이', unit:'판', buyCoins:900 },
-    mermaid: { cond:'totalRuns', n:12, hint:'누적 12판 플레이', unit:'판', buyCoins:1100 },
+    cupcake: { cond:'boxes', n:5, hint:'보스 선물 상자 5개 모으기', unit:'개', buyCoins:900 },
+    swan: { cond:'perfectDuel', n:1, hint:'보스 결투를 무피해로 승리', unit:'회', buyCoins:1000 },
+    blackknight: { cond:'charEvo', who:'bear', n:3, hint:'곰으로 Lv.3 진화', unit:'단계', buyCoins:1300 },
+    cyberboy: { cond:'duel', n:5, hint:'보스 결투 5승', unit:'승', buyCoins:1000 },
+    soccer: { cond:'stageFloor', st:1, n:100, hint:'1단계 100층 돌파', unit:'층', buyCoins:1100 },
+    skater: { cond:'fastFloor', n:30, hint:'한 판 60초 안에 30층 오르기', unit:'층', buyCoins:1000 },
+    dragonrider: { cond:'charEvo', who:'bun', n:5, hint:'찐빵으로 Lv.5 진화', unit:'단계', buyCoins:3500 },
+    idol: { cond:'duel', n:10, hint:'보스 결투 10승', unit:'승', buyCoins:2000 },
+    magicalgirl: { cond:'charEvo', who:'crybaby', n:2, hint:'울보요정으로 Lv.2 진화', unit:'단계', buyCoins:900 },
+    barista: { cond:'loginDays', n:5, hint:'서로 다른 날 5일 출석', unit:'일', buyCoins:1000 },
+    photographer: { cond:'totalRuns', n:10, hint:'누적 10판 플레이', unit:'판', buyCoins:1000 },
+    sakuramiko: { cond:'streak', n:5, hint:'PERFECT 5콤보 달성', unit:'연속', buyCoins:1300 },
+    streamer: { cond:'nightPlay', n:3, hint:'밤 시간대(22~05시)에 3판 플레이', unit:'판', buyCoins:1100 },
+    hiphop: { cond:'clear', n:1, hint:'1단계 클리어 (초보키 획득)', unit:'단계', buyCoins:1300 },
+    sneakerhead: { cond:'duel', n:8, hint:'보스 결투 8승', unit:'승', buyCoins:1300 },
+    webtoon: { cond:'missions', n:5, hint:'미션 5회 성공', unit:'회', buyCoins:1200 },
+    esports: { cond:'charDuel', who:'cat', n:3, hint:'고양이로 보스 결투 3승', unit:'승', buyCoins:1500 },
+    cafeboss: { cond:'coins', n:3000, hint:'누적 코인 3,000개 모으기', unit:'개', buyCoins:2500 },
+    traveltuber: { cond:'noReviveFloor', n:100, hint:'부활 없이 한 판에 100층 도달', unit:'층', buyCoins:3000 },
+    trainer: { cond:'charDuel', who:'bear', n:2, hint:'곰으로 보스 결투 2승', unit:'승', buyCoins:1300 },
+    developer: { cond:'stageFloor', st:2, n:150, hint:'2단계 150층 돌파', unit:'층', buyCoins:2000 },
+    bandvocal: { cond:'clear', n:2, hint:'2단계 클리어 (일반키 획득)', unit:'단계', buyCoins:2100 },
+    coffeemaster: { cond:'shield', n:5, hint:'보호막으로 5회 버티기', unit:'회', buyCoins:1200 },
+    camper: { cond:'loginDays', n:7, hint:'서로 다른 날 7일 출석', unit:'일', buyCoins:1500 },
+    director: { cond:'stageFloor', st:3, n:50, hint:'3단계 50층 돌파', unit:'층', buyCoins:2200 },
     chef: { cond:'totalRuns', n:20, hint:'누적 20판 플레이', unit:'판', buyCoins:1500 },
-    webtoon: { cond:'totalRuns', n:25, hint:'누적 25판 플레이', unit:'판', buyCoins:1800 },
-    owl: { cond:'nightPlay', n:1, hint:'밤 10시~새벽 5시 사이에 1판 플레이', unit:'판', buyCoins:500 },
-    ghost: { cond:'nightPlay', n:2, hint:'밤 시간대(22~05시)에 2판 플레이', unit:'판', buyCoins:900 },
-    developer: { cond:'nightPlay', n:2, hint:'밤 시간대(22~05시)에 2판 플레이', unit:'판', buyCoins:1100 },
-    streamer: { cond:'nightPlay', n:3, hint:'밤 시간대(22~05시)에 3판 플레이', unit:'판', buyCoins:1400 },
-    octopus: { cond:'lobbyTap', n:10, hint:'로비 캐릭터 톡톡 쓰다듬기 10번', unit:'번', buyCoins:700 },
-    panda: { cond:'lobbyTap', n:15, hint:'로비 캐릭터 톡톡 쓰다듬기 15번', unit:'번', buyCoins:900 },
-    giraffe: { cond:'lobbyTap', n:20, hint:'로비 캐릭터 톡톡 쓰다듬기 20번', unit:'번', buyCoins:1100 },
-    elephant: { cond:'lobbyTap', n:25, hint:'로비 캐릭터 톡톡 쓰다듬기 25번', unit:'번', buyCoins:1300 },
-    cleanbot: { cond:'lobbyTap', n:30, hint:'로비 캐릭터 톡톡 쓰다듬기 30번', unit:'번', buyCoins:1500 },
-    spacebot: { cond:'quickFall', n:2, hint:'판 시작 5초 안에 넘어지기 2번', unit:'회', buyCoins:600 },
-    cookbot: { cond:'quickFall', n:2, hint:'판 시작 5초 안에 넘어지기 2번', unit:'회', buyCoins:600 },
-    carbot: { cond:'quickFall', n:3, hint:'판 시작 5초 안에 넘어지기 3번', unit:'회', buyCoins:800 },
-    medibot: { cond:'quickFall', n:3, hint:'판 시작 5초 안에 넘어지기 3번', unit:'회', buyCoins:800 },
+    cyclist: { cond:'stageFloor', st:2, n:50, hint:'2단계 50층 돌파', unit:'층', buyCoins:1600 },
+    fisher: { cond:'stageFloor', st:3, n:200, hint:'3단계 200층 돌파', unit:'층', buyCoins:2800 },
+    golfer: { cond:'clear', n:3, hint:'3단계 클리어 (중간키 획득)', unit:'단계', buyCoins:2900 },
+    hiker: { cond:'charFloor', who:'bun', n:100, hint:'찐빵으로 100층 도달', unit:'층', buyCoins:1500 },
+    carpenter: { cond:'charFloor', who:'bear', n:100, hint:'곰으로 100층 도달', unit:'층', buyCoins:1500 },
+    busdriver: { cond:'stageFloor', st:2, n:100, hint:'2단계 100층 돌파', unit:'층', buyCoins:1800 },
+    farmer: { cond:'stageFloor', st:3, n:100, hint:'3단계 100층 돌파', unit:'층', buyCoins:2400 },
+    calligrapher: { cond:'noReviveFloor', n:50, hint:'부활 없이 한 판에 50층 도달', unit:'층', buyCoins:1500 },
+    baduk: { cond:'charDuel', who:'mochi', n:1, hint:'솜뭉치 정령으로 보스 결투 1승', unit:'승', buyCoins:1000 },
+    trot: { cond:'stageFloor', st:3, n:150, hint:'3단계 150층 돌파', unit:'층', buyCoins:2600 },
+    hanbokmaster: { cond:'noReviveFloor', n:70, hint:'부활 없이 한 판에 70층 도달', unit:'층', buyCoins:2500 },
+    cleanbot: { cond:'warKills', st:4, n:10, hint:'4단계 수성전 보스 10마리 처치', unit:'마리', buyCoins:2600 },
+    cookbot: { cond:'warKills', st:4, n:20, hint:'4단계 수성전 보스 20마리 처치', unit:'마리', buyCoins:2800 },
+    spacebot: { cond:'warKills', st:4, n:30, hint:'4단계 수성전 보스 30마리 처치', unit:'마리', buyCoins:3000 },
+    carbot: { cond:'clear', n:4, hint:'4단계 수성전 클리어 (고난키 획득)', unit:'단계', buyCoins:3100 },
+    medibot: { cond:'warKills', st:5, n:10, hint:'5단계 공성전 보스 10마리 처치', unit:'마리', buyCoins:3200 },
+    elephant: { cond:'warKills', st:5, n:20, hint:'5단계 공성전 보스 20마리 처치', unit:'마리', buyCoins:3400 },
+    lion: { cond:'charDuel', who:'cat', n:2, hint:'고양이로 보스 결투 2승', unit:'승', buyCoins:1300 },
+    panda: { cond:'warKills', st:5, n:30, hint:'5단계 공성전 보스 30마리 처치', unit:'마리', buyCoins:3600 },
+    giraffe: { cond:'clear', n:5, hint:'5단계 공성전 클리어 (마스터키 획득)', unit:'단계', buyCoins:3800 },
+    hippo: { cond:'masterClears', n:2, hint:'5단계 마스터키 2회 완주', unit:'회', buyCoins:4000 },
+    capybara: { cond:'unlockedCount', n:10, hint:'열린 친구 10명 모으기', unit:'명', buyCoins:2000 },
+    doctor: { cond:'charFloor', who:'owl', n:50, hint:'부엉이로 50층 도달', unit:'층', buyCoins:1100 },
+    police: { cond:'charFloor', who:'dog', n:80, hint:'강아지로 80층 도달', unit:'층', buyCoins:1300 },
+    firefighter: { cond:'unlockedCount', n:15, hint:'열린 친구 15명 모으기', unit:'명', buyCoins:2500 },
+    postman: { cond:'unlockedCount', n:20, hint:'열린 친구 20명 모으기', unit:'명', buyCoins:3000 },
+    teacher: { cond:'charFloor', who:'bun', n:120, hint:'찐빵으로 120층 도달', unit:'층', buyCoins:1500 },
   };
+  /* v97 — 비밀 40종(프리미엄) 출시 유료 잠금 플래그
+     · false (지금 테스트): 🧪 테스트 무료 체험 중 — 비밀 40종 모두 잠금 없이 바로 선택·플레이
+     · true  (출시):        👑 프리미엄 · 출시 유료 전용 — 유료로 여는 캐릭터로 잠금 */
+  var PAID_SECRET_LOCK = false;
+  var PREMIUM_LABEL = '👑 프리미엄 · 출시 유료 전용';
+  var PREMIUM_TRIAL = '🧪 테스트 무료 체험 중';
+  function isPremiumChar(C){ return !!(C && C.secret && C.sec40); }
   var COIN_OPEN_PREFIX = KEY_PREFIX + 'coinopen.';
   var coinOpenMap = {};              // v57 — 코인으로 바로 연 친구 id → 1
   function loadCoinOpenMap(){
@@ -21455,8 +21586,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!d) return '';
     if (d.unit) return d.unit;
     switch (d.cond){
-      case 'charEvo': return '단계';
-      case 'charFloor': case 'noReviveFloor': case 'fastFloor': return '층';
+      case 'charEvo': case 'clear': return '단계';
+      case 'stageFloor': case 'charFloor': case 'noReviveFloor': case 'fastFloor': return '층';
+      case 'warKills': return '마리';
+      case 'masterClears': return '회';
       case 'charDuel': return '승';
       case 'unlockedCount': return '명';
       case 'loginDays': return '일';
@@ -21555,6 +21688,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function charCondGot(C){
     var d = C && CHAR_COND[C.id]; if (!d) return 0;
+    var es = (window.ESC && window.ESC.state) ? window.ESC.state : null;   // v97 — 1~5단계 방탈출·전쟁터 진행
+    if (d.cond === 'stageFloor') return es ? Math.min(d.n, (es.best && es.best[d.st]) || 0) : 0;
+    if (d.cond === 'clear'){ if (!es || !es.keys) return 0; var cn = 0; for (var ci = 1; ci <= d.n; ci++) if (es.keys[ci]) cn++; return cn; }
+    if (d.cond === 'warKills') return es ? Math.min(d.n, (es.warBest && es.warBest[d.st]) || 0) : 0;
+    if (d.cond === 'masterClears') return es ? Math.min(d.n, es.masterClears || 0) : 0;
     if (d.cond === 'best') return (typeof myBest === 'function') ? myBest() : 0;
     if (d.cond === 'candies') return (typeof jellyTotal === 'number') ? jellyTotal : 0;
     if (d.cond === 'boxes') return (typeof boxTotal === 'number') ? boxTotal : 0;
@@ -21922,10 +22060,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (s.cond === 'candies') return jellyTotal;
     return 0;
   }
-  function secretOpen(C){ if (C && C.secret && C.secret.free) return true; return !C.secret || !!openMap[C.id] || secretGot(C) >= C.secret.n; }
+  function secretOpen(C){ if (isPremiumChar(C)) return !PAID_SECRET_LOCK; if (C && C.secret && C.secret.free) return true; return !C.secret || !!openMap[C.id] || secretGot(C) >= C.secret.n; }   // v97
   function secretLeft(C){ return Math.max(0, (C.secret ? C.secret.n : 0) - Math.min(secretGot(C), C.secret ? C.secret.n : 0)); }
   function secretShort(C){        // 단추 밑 한 줄에 들어갈 짧은 진행도
     var s = C.secret, got = Math.min(secretGot(C), s.n);
+    if (s.cond === 'paid') return '👑 프리미엄';   // v97
     if (s.cond === 'boxes') return '🔒 상자 ' + got + '/' + s.n;
     if (s.cond === 'best')  return '🔒 ' + got + '/' + s.n + '층';
     if (s.cond === 'stars') return '🔒 별 ' + got + '/' + s.n;
@@ -22579,6 +22718,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var starAt10 = evoMaxTier(C) < 10;     // 9단계까지인 친구만 Lv.10 이 '별빛' 강화(찐빵은 Lv.10 이 자기 그림)
     if (csCanvas) paintEvoCell(csCanvas, C, showLv, sheetCanvasSize(), true);
     if (csName) csName.textContent = C.name;
+    if (csPrem){   // v97 — 비밀 40종 프리미엄 배지 + 🧪 테스트 무료 체험 중 안내
+      if (isPremiumChar(C)){
+        csPrem.hidden = false;
+        csPrem.className = 'cs-prem' + (PAID_SECRET_LOCK ? ' is-paid' : '');
+        csPrem.innerHTML = '<b>' + PREMIUM_LABEL + '</b><em>' + premiumTrialHint() + '</em>';
+      } else { csPrem.hidden = true; csPrem.innerHTML = ''; }
+    }
     if (csEvo){
       var evoLine = univFullName(C, showTier) + ((pv === 10 && starAt10) ? ' · 별빛' : (U.shift > 0 && !pv ? ' · 별빛 +' + U.shift : ''));
       csEvo.textContent = (pv ? 'Lv.' + pv + ' 미리보기 · ' : '') + evoLine;
@@ -22640,19 +22786,24 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         csPerk.hidden = true;
       }
     }
-    // 찐빵·솜뭉치 정령 — 고른 단계의 '시작 단계 해금 조건'(최고 층수 도달 또는 누적 코인 — 캐릭터마다 문턱)
+    // v97 — 고른 단계의 열림 조건 (옛 무한모드 '시작 Lv. 해금 · N층 도달' → 5단계 방탈출 진화 조건)
     if (csUnlock){
       if (isEvoChar(C)){
         var uLv = showTier;
+        csUnlock.hidden = false;
         if (uLv <= 1){
-          csUnlock.hidden = false;
-          csUnlock.innerHTML = '<span class="cu-t">시작 Lv.1 해금</span> 기본 — 언제나 고를 수 있어요';
+          csUnlock.innerHTML = '<span class="cu-t">Lv.1 초기형</span> 기본 — 처음부터 쓸 수 있어요';
+        } else if (uLv <= 5){
+          var howU = uLv === 2 ? '1단계 100층 보스 승리' : uLv === 3 ? '2단계 100층 보스 승리' : uLv === 4 ? '3단계 100층 보스 승리' : '3단계 200층 보스 승리';
+          var hasU = lvNow >= uLv;
+          csUnlock.innerHTML = '<span class="cu-t">Lv.' + uLv + ' ' + univStageName(uLv) + ' 열림 조건</span> ' + howU + ' · '
+            + (hasU ? '<b class="on">🔓 열림</b>' : '<b class="off">🔒 아직</b>');
         } else {
-          var needC = stageCoinNeed(uLv, C), needF = (uLv - 1) * LEVEL_STEP + 1;
-          var hasU = uLv <= loadUnlockLevel(C);
-          csUnlock.hidden = false;
-          csUnlock.innerHTML = '<span class="cu-t">시작 Lv.' + uLv + ' 해금</span> ' + needF + '층 도달 또는 누적 코인 ' + fmtNum(needC) + '개 · '
-            + (hasU ? '<b class="on">🔓 열림</b>' : '<b class="off">🔒 누적 ' + fmtNum(Math.min(coinEarned, needC)) + '/' + fmtNum(needC) + '개</b>');
+          var cU = univEvoCost(uLv);
+          var hasU2 = lvNow >= uLv;
+          csUnlock.innerHTML = '<span class="cu-t">Lv.' + uLv + ' ' + univStageName(uLv) + ' 열림 조건</span> '
+            + (cU ? ('🪙 ' + cU.coin + ' · 💎 ' + cU.gem + ' 로 직접 진화') : '직접 진화') + ' · '
+            + (hasU2 ? '<b class="on">🔓 열림</b>' : '<b class="off">🔒 아직</b>');
         }
       } else {
         csUnlock.hidden = true;
@@ -22698,6 +22849,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
             + '<span class="bn">지금 ' + gotX + '/' + cdX.n + unitX + ' · 채우면 활성화돼요</span>'
             + coinBuyBtnHtml(C, 'cs-buy-coin');
           bindCoinBuyButton('cs-buy-coin', C);
+        } else if (LK.reason === 'paid'){   // v97 — 출시 유료 전용(PAID_SECRET_LOCK=true)
+          csLock.innerHTML = '<span class="bt">' + PREMIUM_LABEL + '</span><span class="bl">출시 때 유료로 여는 프리미엄 캐릭터예요</span>';
         } else if (LK.reason === 'ready'){
           var extra = '';
           if (C.secret && !secretOpen(C)){
@@ -22715,6 +22868,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         } else {
           csLock.innerHTML = '<span class="bt">🔒 아직 잠겨 있어요</span><span class="bl">' + charLockMsg(C) + '</span>';
         }
+      } else if (isPremiumChar(C)){   // v97 — 비밀 40종: 👑 프리미엄 · 출시 유료 전용 (+ 🧪 테스트 무료 체험 중)
+        csLock.innerHTML = '<span class="bt">' + PREMIUM_LABEL + '</span><span class="bl">' + premiumLockText() + '</span>';
       } else if (C.secret && C.secret.free){
         csLock.innerHTML = '<span class="bt">🔓 지금은 열림</span><span class="bl">비밀 캐릭터 — 지금은 잠금 없이 바로 쓸 수 있어요 · 출시 때는 유료로 여는 캐릭터예요</span>';
       } else if (C.secret && !isAllCharsOpen()){
@@ -22726,7 +22881,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (csPick){
       var LKpick = charLockInfo(C);
       csPick.textContent = LKpick.locked
-        ? (LKpick.reason === 'ready' ? '🚧 준비 중' : (LKpick.reason === 'cond' ? '🔒 조건을 채우면 활성화' : '아직 잠겨 있어요'))
+        ? (LKpick.reason === 'ready' ? '🚧 준비 중' : (LKpick.reason === 'cond' ? '🔒 조건을 채우면 활성화' : (LKpick.reason === 'paid' ? '👑 프리미엄 · 출시 유료 전용' : '아직 잠겨 있어요')))
         : (C.id === charDef().id ? '지금 함께 뛰는 친구 ✓' : '이 친구로 선택');
       csPick.disabled = LKpick.locked;
     }
@@ -24919,7 +25074,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      잠금은 READY_CHARS가 우선이다: 작업 완료되지 않은 친구는 해금 조건과 상관없이 못 고른다. */
   function charLockInfo(C){
     if (!C) return { locked:false, reason:'' };
-    if (C.secret && C.secret.free) return { locked:false, reason:'' };   // 지금은 비밀 캐릭터 40종 모두 잠금 없이 바로 선택
+    if (isPremiumChar(C)) return PAID_SECRET_LOCK ? { locked:true, reason:'paid' } : { locked:false, reason:'' };   // v97 — 비밀 40종: 출시 유료 전용(PAID_SECRET_LOCK) · 지금은 🧪 테스트 무료 체험
+    if (C.secret && C.secret.free) return { locked:false, reason:'' };   // 옛 비밀 친구 무료 개방 호환
     if (!charReady(C)) return { locked:true, reason:'ready' };
     if (C.secret && !secretOpen(C)) return { locked:true, reason:'locked' };
     if (!C.secret && CHAR_COND[C.id] && !charCondOpen(C)) return { locked:true, reason:'cond' };
@@ -24927,11 +25083,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function charLocked(C){ return charLockInfo(C).locked; }
   // 비밀 친구를 아직 못 열었나 — 이때만 카드를 실루엣('???')으로 숨긴다
-  function charSecretHidden(C){ return !!C && !!C.secret && !secretOpen(C) && !isAllCharsOpen(); }
+  function charSecretHidden(C){ return !!C && !!C.secret && !isPremiumChar(C) && !secretOpen(C) && !isAllCharsOpen(); }   // v97 — 프리미엄 40종은 잠겨도 이름·그림을 보여 주고 👑 배지로 알린다
   // 잠긴 친구를 눌렀을 때 보여 주는 짧은 안내
   function charLockMsg(C){
     var info = charLockInfo(C);
     if (info.reason === 'ready') return '🚧 지금 작업 중이에요';
+    if (info.reason === 'paid') return PREMIUM_LABEL + ' — 출시 때 유료로 여는 캐릭터예요';   // v97
     if (info.reason === 'locked') return '🔒 ' + (C && C.secret ? C.secret.hint : '아직 잠겨 있어요');
     if (info.reason === 'cond') return '🔒 ' + CHAR_COND[C.id].hint + ' (' + Math.min(charCondGot(C), CHAR_COND[C.id].n) + '/' + CHAR_COND[C.id].n + charCondUnit(CHAR_COND[C.id]) + ')';
     return '';
@@ -24963,7 +25120,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var wtag = b.querySelector('.wip-tag');
       if (wtag){ wtag.hidden = !(wip || info.reason === 'cond'); wtag.textContent = wip ? '🔒 준비 중' : '🔒 조건'; }
       var badge = b.querySelector('.ab-badge');
-      if (badge) badge.textContent = hidden ? secretShort(C) : (info.reason === 'cond' ? charCondShort(C) : (lock ? '' : (A ? A.icon + ' ' + A.name : '')));
+      if (badge) badge.textContent = hidden ? secretShort(C) : (info.reason === 'cond' ? charCondShort(C) : (info.reason === 'paid' ? '👑 프리미엄' : (lock ? '' : (A ? A.icon + ' ' + A.name : ''))));
+      try { premiumBadgeSync(b); } catch (e) {}   // v97 — 프리미엄 배지·🧪 테스트 무료 체험 줄 갱신
       b.setAttribute('aria-label', lock
         ? (hidden ? '비밀 친구 — ' + C.secret.hint : (wip ? C.name + ' — 준비 중, 아직 고를 수 없어요' : (info.reason === 'cond' ? C.name + ' — ' + CHAR_COND[C.id].hint + ' 조건을 채우면 활성화돼요' : C.name + ' — 아직 잠겨 있어요')))
         : C.name + ' 고르기, 특기 ' + (A ? A.name : ''));
@@ -24982,7 +25140,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var parts = [];
         if (wipCount > 0) parts.push('🔒 ' + wipCount + '명은 준비 중 — 작업이 끝나는 대로 열려요');
         if (condCount > 0) parts.push('🔒 ' + condCount + '명은 특수 조건을 채우면 활성화돼요');
-        if (secretCount > 0) parts.push('🔒 비밀 친구 ' + secretCount + '명 — 단추 아래 조건을 채우면 열려요');
+        if (secretCount > 0) parts.push('🔒 👑 프리미엄 비밀 캐릭터 ' + secretCount + '명 — 출시 때 유료로 열려요');   // v97
         elCharLockTip.textContent = parts.join(' · ');
       } else {
         elCharLockTip.hidden = true;
@@ -25001,10 +25159,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var C = CHARS[i];
       if (C.secret && !secHeadDone){                     // 기본/비밀 — 구역을 나눠 한눈에 다르게
         secHeadDone = true;
-        charBox.appendChild(charSection('⭐ 비밀 캐릭터 40', '지금은 40종 모두 잠금 없이 바로 선택·플레이할 수 있어요 · 출시 때는 유료로 여는 캐릭터', true));
+        charBox.appendChild(charSection('⭐ 비밀 캐릭터 40', premiumSectionSub(), true));   // v97 — 👑 프리미엄 · 출시 유료 전용 · 🧪 테스트 무료 체험 중
       } else if (!C.secret && !baseHeadDone){
         baseHeadDone = true;
-        charBox.appendChild(charSection('기본 친구', '함께 뛰는 친구 ' + READY_CHARS.length + '명', false));
+        charBox.appendChild(charSection('기본 친구', '기본 3종(찐빵·솜뭉치 정령·고양이)은 처음부터 · 나머지 ' + (READY_CHARS.length - 3) + '명은 1~5단계 미션 또는 🪙 코인으로 열어요', false));   // v97
       }
       var b = document.createElement('button');
       b.className = 'char' + (C.secret ? ' is-secret' : '');
@@ -25018,7 +25176,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (C.secret){                                      // 색만이 아니라 글자로도 구분한다
         var tag = document.createElement('span');
         tag.className = 'secret-tag';
-        tag.textContent = '비밀';
+        tag.textContent = C.sec40 ? '👑' : '비밀';   // v97 — 비밀 40종은 프리미엄 왕관 표시
         b.appendChild(tag);
       }
       var nmLine = document.createElement('span');
@@ -25036,6 +25194,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var badge = document.createElement('span');
       badge.className = 'ab-badge';
       b.appendChild(badge);
+      if (C.sec40){                                       // v97 — 👑 프리미엄 · 출시 유료 전용 (+ 🧪 테스트 무료 체험 중)
+        var pbd = document.createElement('span');
+        pbd.className = 'prem-badge';
+        pbd.innerHTML = premiumBadgeHtml();
+        b.appendChild(pbd);
+      }
       charBox.appendChild(b);
       charBtns.push(b);
       charCanvases[C.id] = cvs;
@@ -25144,9 +25308,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         }
         if (wipN) lead += ' · 🔒 ' + wipN + '명은 준비 중이에요';
         if (condN) lead += ' · 🔒 ' + condN + '명은 특수 조건을 채우면 활성화돼요';
-        if (secN) lead += ' · 🔒 비밀 친구 ' + secN + '명은 조건을 채우면 열려요';
+        if (secN) lead += ' · 🔒 👑 프리미엄 비밀 캐릭터 ' + secN + '명은 출시 때 유료로 열려요';   // v97
       }
-      lead += '<br>⭐ <b>비밀 캐릭터 40종</b>은 지금 잠금 없이 바로 쓸 수 있어요';
+      lead += premiumLeadLine();   // v97 — 👑 프리미엄 · 출시 유료 전용 · 🧪 테스트 무료 체험 중
       cpLead.innerHTML = lead;
     }
     if (cpPick) cpPick.textContent = C.name + josaRo(C.name) + ' 정하고 닫기';
@@ -29168,6 +29332,160 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     migrateSave: function(){ return migrateSaveSchema(); },
     forceClear: function(){ if (S.state === 'playing') clearRun(); return S.state; }
   };
+/* ===== v97 캐릭터 오픈 구조 모듈 (메인 스크립트와 같은 스코프) ===== */
+/* ============================================================================
+   v97 — 캐릭터 오픈(해금) 구조 정리 (1~5단계 방탈출·전쟁터 기준)
+   ----------------------------------------------------------------------------
+   · 일반 85종
+       - 기본 3종(찐빵·솜뭉치 정령·고양이)은 조건 없이 처음부터 열려 있다.
+       - 나머지 82종은 CHAR_COND 의 1~5단계 미션(단계 층 돌파·단계 클리어·수성전/공성전 처치·
+         보스 결투·콤보·전투 기록)을 채우거나 🪙 N코인으로 바로 열 수 있다.
+   · 비밀 40종(sec01~sec40, 프리미엄)
+       - PAID_SECRET_LOCK 하나로 갈린다.
+           false (지금 테스트): 🧪 테스트 무료 체험 중 — 잠금 없이 바로 선택·플레이
+           true  (출시):        👑 프리미엄 · 출시 유료 전용 — 유료로 여는 캐릭터로 잠금
+       - 카드·도감 시트에 👑 프리미엄 · 출시 유료 전용 배지를, 테스트 동안은 🧪 테스트 무료 체험 중
+         안내를 함께 보여 준다.
+   ============================================================================ */
+
+  /* 프리미엄 배지 한 벌(카드·시트 공용 문구) */
+  function premiumLabelHtml(){
+    // 카드 폭(4열)에서 '👑 프리미엄 ·' / '출시 유료 전용' 두 줄로 가지런히 접히게 나눈다(textContent 는 그대로 한 문장)
+    return '<span class="pb-a">👑 프리미엄 ·</span> <span class="pb-b">출시 유료 전용</span>';
+  }
+  function premiumBadgeHtml(){
+    return '<b>' + premiumLabelHtml() + '</b>'
+      + (PAID_SECRET_LOCK ? '' : '<em class="prem-trial">' + PREMIUM_TRIAL + '</em>');
+  }
+  function premiumTrialHint(){
+    return PAID_SECRET_LOCK ? '출시 버전에서는 유료로 여는 프리미엄 캐릭터예요'
+                            : PREMIUM_TRIAL + ' — 지금은 잠금 없이 바로 선택·플레이할 수 있어요';
+  }
+  function premiumSectionSub(){
+    return PAID_SECRET_LOCK ? (PREMIUM_LABEL + ' — 유료로 여는 캐릭터')
+                            : (PREMIUM_LABEL + ' · ' + PREMIUM_TRIAL + ' — 지금은 40종 모두 잠금 없이 바로 선택·플레이할 수 있어요');
+  }
+  function premiumLeadLine(){
+    return PAID_SECRET_LOCK
+      ? ('<span class="prem-line"><b>👑 프리미엄 · 출시 유료 전용</b> 비밀 캐릭터 40종 — 출시 버전에서는 유료로 여는 캐릭터예요</span>')
+      : ('<span class="prem-line"><b>👑 프리미엄 · 출시 유료 전용</b> 비밀 캐릭터 40종 — ' + PREMIUM_TRIAL + ' (지금은 바로 쓸 수 있어요)</span>');
+  }
+  function premiumLockText(){
+    return PAID_SECRET_LOCK ? '👑 프리미엄 · 출시 유료 전용 — 출시 때 유료로 여는 캐릭터예요'
+                            : '🧪 테스트 무료 체험 중 — 지금은 잠금 없이 바로 선택·플레이할 수 있어요';
+  }
+
+  /* 카드 안 프리미엄 배지 갱신 — PAID_SECRET_LOCK 이 바뀌면 체험 안내 줄도 함께 바뀐다 */
+  function premiumBadgeSync(b){
+    try {
+      var pbd = b ? b.querySelector('.prem-badge') : null;
+      if (!pbd) return;
+      var bt = pbd.querySelector('b');
+      if (bt && bt.textContent.replace(/\s+/g, ' ').trim() !== PREMIUM_LABEL) bt.innerHTML = premiumLabelHtml();
+      var tr = pbd.querySelector('.prem-trial');
+      if (tr) tr.hidden = !!PAID_SECRET_LOCK;
+      pbd.classList.toggle('is-paid', !!PAID_SECRET_LOCK);
+    } catch (e){}
+  }
+
+  /* ---------------- v97 — 보유 재화 표시 (메인 화면 · 플레이 HUD) ----------------
+     🪙 코인 · 💎 보석을 나란히 보여 주고, 보석을 얻거나 진화에 써서 차감될 때 즉시 숫자를 바꾼다. */
+  var _walletPrev = { coin: null, gem: null };
+  function walletFmt(n){ try { return (typeof fmtNum === 'function') ? fmtNum(n | 0) : String(n | 0); } catch (e){ return String(n | 0); } }
+  function updateWalletHud(){
+    try {
+      var c = (typeof coinTotal === 'number') ? coinTotal : 0;
+      var g = (typeof jellyTotal === 'number') ? jellyTotal : 0;
+      var cEl = document.getElementById('lobby-coin-num'); if (cEl) cEl.textContent = walletFmt(c);
+      var gEl = document.getElementById('lobby-gem-num'); if (gEl) gEl.textContent = walletFmt(g);
+      var gNum = document.getElementById('gem-num'); if (gNum) gNum.textContent = walletFmt(g);
+      var gHud = document.getElementById('gem-hud');
+      var playing = !!(typeof S !== 'undefined' && S && S.state === 'playing');
+      if (gHud) gHud.hidden = !playing;
+      // 값이 바뀔 때 살짝 튀는 효과 (처음 그릴 땐 조용히)
+      if (_walletPrev.coin !== null && _walletPrev.coin !== c){
+        var cp = document.getElementById('lobby-coin-pill'); if (cp){ cp.classList.remove('pop'); void cp.offsetWidth; cp.classList.add('pop'); }
+      }
+      if (_walletPrev.gem !== null && _walletPrev.gem !== g){
+        var gp = document.getElementById('lobby-gem-pill'); if (gp){ gp.classList.remove('pop'); void gp.offsetWidth; gp.classList.add('pop'); }
+        var gh = document.getElementById('gem-hud'); if (gh){ gh.classList.remove('pop'); void gh.offsetWidth; gh.classList.add('pop'); }
+      }
+      _walletPrev.coin = c; _walletPrev.gem = g;
+    } catch (e){}
+  }
+
+  /* ---------------- 검사용 도우미 (window.__tower.test) ---------------- */
+  try {
+    if (window.__tower && window.__tower.test){
+      // charLocks() — 기존 항목에 해금 조건 정보를 덧붙인다
+      var _v97Locks = window.__tower.test.charLocks;
+      window.__tower.test.charLocks = function(){
+        var base = _v97Locks ? _v97Locks() : [];
+        for (var i = 0; i < base.length; i++){
+          var id = base[i].id, c = CHAR_COND[id], C = charById(id);
+          base[i].sec40 = isPremiumChar(C);
+          base[i].cond = c ? c.cond : '';
+          base[i].hint = c ? c.hint : '';
+          base[i].n = c ? c.n : 0;
+          base[i].st = c ? (c.st || 0) : 0;
+          base[i].who = c ? (c.who || '') : '';
+          base[i].unit = c ? charCondUnit(c) : '';
+          base[i].buyCoins = c ? charBuyPrice(C) : 0;
+          base[i].got = c ? Math.min(c.n, charCondGot(C)) : 0;
+        }
+        return base;
+      };
+      // unlockInfo() — 오픈 구조 전체(기본 무료·조건표·프리미엄 플래그·비밀 40종 상태)
+      window.__tower.test.unlockInfo = function(){
+        var es = (window.ESC && window.ESC.state) ? window.ESC.state : null;
+        var conds = {}, n = 0;
+        for (var k in CHAR_COND) if (Object.prototype.hasOwnProperty.call(CHAR_COND, k)){
+          var d = CHAR_COND[k]; n++;
+          var Ck = charById(k);
+          conds[k] = { cond: d.cond, st: d.st || 0, n: d.n, who: d.who || '',
+                       hint: d.hint, unit: charCondUnit(d), buyCoins: charBuyPrice(Ck),
+                       got: Math.min(d.n, charCondGot(Ck)), open: charCondOpen(Ck) };
+        }
+        var freeIds = [], lockedIds = [], secN = 0, secLocked = 0;
+        for (var i = 0; i < READY_CHARS.length; i++) if (!CHAR_COND[READY_CHARS[i]]) freeIds.push(READY_CHARS[i]);
+        for (var j = 0; j < CHARS.length; j++){
+          var C = CHARS[j];
+          if (isPremiumChar(C)){ secN++; if (charLocked(C)) secLocked++; }
+          else if (charReady(C) && charLocked(C)) lockedIds.push(C.id);
+        }
+        return { paidSecretLock: !!PAID_SECRET_LOCK, premiumLabel: PREMIUM_LABEL, premiumTrial: PREMIUM_TRIAL,
+                 freeChars: freeIds, condCount: n, conds: conds,
+                 regularLocked: lockedIds.length, regularLockedIds: lockedIds.slice(0, 12),
+                 sec40Count: secN, sec40Locked: secLocked, sec40AllOpen: (secN > 0 && secLocked === 0),
+                 esc: es ? { stage: es.stage, keys: es.keys, best: es.best, warBest: es.warBest,
+                             masterClears: es.masterClears, cleared5: es.cleared5, charLv: es.charLv } : null };
+      };
+      // setPaidSecretLock(v) — 출시용 유료 잠금 전환을 검사하는 도우미(기본 false = 테스트 무료 체험)
+      window.__tower.test.setPaidSecretLock = function(v){
+        PAID_SECRET_LOCK = !!v;
+        try { if (typeof refreshCharLocks === 'function') refreshCharLocks(); } catch (e) {}
+        try { if (typeof cpOpen !== 'undefined' && cpOpen && typeof renderCharPick === 'function') renderCharPick(); } catch (e) {}
+        try { if (typeof charSheet !== 'undefined' && charSheet && !charSheet.hidden && typeof renderCharSheet === 'function') renderCharSheet(); } catch (e) {}
+        return PAID_SECRET_LOCK;
+      };
+      // cardBadgeInfo(id) — 카드 안 프리미엄 배지·체험 안내가 실제로 그려졌는지
+      window.__tower.test.cardBadgeInfo = function(id){
+        var b = document.querySelector('#char-pick .char[data-char="' + id + '"]');
+        if (!b) return null;
+        var pbd = b.querySelector('.prem-badge');
+        var tr = pbd ? pbd.querySelector('.prem-trial') : null;
+        return { hasPrem: !!pbd, text: pbd ? pbd.innerText.replace(/\s+/g, ' ').trim() : '',
+                 premText: pbd && pbd.querySelector('b') ? pbd.querySelector('b').textContent : '',
+                 trialText: tr ? tr.textContent : '', trialHidden: tr ? !!tr.hidden : null,
+                 isPaid: pbd ? pbd.classList.contains('is-paid') : null,
+                 locked: b.classList.contains('is-locked') };
+      };
+    }
+  } catch (e){}
+
+  // 처음 한 번 보유 재화(🪙·💎) 숫자를 HUD에 채운다
+  try { updateWalletHud(); } catch (e) {}
+
 /* ===== v94 전 캐릭터 진화 모듈 (메인 스크립트와 같은 스코프) ===== */
   /* ============================================================================
      v94 · v96 — 전 캐릭터(125명: 일반 85 + 비밀 40종) 공통 진화 단계 · 칭호 · 외형 장식
@@ -29198,16 +29516,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function univStageName(level){ return UNIV_STAGE_NM[univStageIdx(level)]; }
   function univStageLabel(level){ return univClampLv(level) + '단계 ' + univStageName(level); }
 
-  /* v96 — Lv.5→Lv.10 직접 진화 비용 (모은 코인 🪙 + 보석 💎을 써서 한 단계씩 올린다)
+  /* v97 — Lv.5→Lv.10 직접 진화 비용 3배 상향 (요청: "진화코인 및 보석소모량 더올려줘")
      · 코인: 보스 결투·계단 코인·보스 보상 등으로 한 판에 수십~수백 개씩 모인다
      · 보석: 기념일 선물(10층마다)·방해 완벽 착지 보상으로 모인다
-     · 합계 🪙460 · 💎19 — Lv.5 완성형을 만든 뒤에도 차근차근 모아 성취감 있게 Lv.10까지 */
+     · 합계 🪙1,730 · 💎59 — Lv.5 완성형을 만든 뒤에도 차근차근 모아 성취감 있게 Lv.10까지 */
   var UNIV_EVO_COST = {
-    6:  { coin: 30,  gem: 1 },
-    7:  { coin: 50,  gem: 2 },
-    8:  { coin: 80,  gem: 3 },
-    9:  { coin: 120, gem: 5 },
-    10: { coin: 180, gem: 8 }
+    6:  { coin: 100, gem: 3 },
+    7:  { coin: 180, gem: 6 },
+    8:  { coin: 300, gem: 10 },
+    9:  { coin: 450, gem: 15 },
+    10: { coin: 700, gem: 25 }
   };
   function univEvoCost(toLv){
     var c = UNIV_EVO_COST[toLv];
@@ -30337,6 +30655,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     paintStartBtn();
     paintPlayChip();
     try { if (typeof updateEvoBadges === 'function') updateEvoBadges(); } catch (e) {}   // v93 — 로비·결과창 Lv. 배지도 캐릭터 레벨로
+    try { if (typeof checkCharConds === 'function') checkCharConds(true); } catch (e) {}   // v97 — 단계 진행으로 열리는 캐릭터 조용히 확인
   }
   function paintStartBtn(){
     var st = STAGE[ESC.stage];
@@ -30409,6 +30728,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         saveState();
         recordBoard(false, true);
         refreshUI();
+        try { if (typeof checkCharConds === 'function') checkCharConds(); } catch (e) {}   // v97 — 층 돌파·단계 클리어 조건 확인
       }
     },
     afterDuelEnd: function(lv, A){
@@ -30501,6 +30821,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { if (typeof bgmHush === 'function') bgmHush(); } catch (e) {}
     var p = el('esc-clear-panel'); if (p) p.hidden = false;
     refreshUI();
+    try { if (typeof checkCharConds === 'function') checkCharConds(); } catch (e) {}   // v97 — 단계 클리어로 열리는 캐릭터 확인
   }
   /* v93 — 100층 배수 보스 격파 → 캐릭터 레벨업 (Lv.+1)
      · 1단계 100층 → Lv.2 · 2단계 100층 → Lv.3 · 3단계 100층 → Lv.4 · 3단계 200층 → Lv.5 (누적)
@@ -31156,6 +31477,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       for (var kd = 0; kd < 10; kd++) addDebris(b.x + rnd(-18, 18), b.y - rnd(30, 76), rnd(-170, 170), rnd(-260, -70), kd % 2 ? '#bf9e62' : '#a07ad0', rnd(2, 4));
       if (stage <= 5 && kills > (ESC.warBest[stage] || 0)) ESC.warBest[stage] = Math.min(30, kills);
       if (kills < 30) saveState();
+      try { if (typeof checkCharConds === 'function') checkCharConds(); } catch (e) {}   // v97 — 전쟁터 처치 조건 확인
       recordBoard(false);
       try { if (typeof sfx === 'function') sfx('enemyDown'); } catch (e) {}   // v93 — 보스 처치음
       // 5단계 공성전 — 쓰러뜨린 충격파가 적 마왕성도 흔든다
@@ -33087,6 +33409,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   };
   window.ESC0 = ESC0;
   window.WAR = WAR;
+  // v97 — 방탈출 진행(저장)이 모두 읽힌 뒤 1~5단계 해금 조건을 한 번 확인한다
+  try { if (typeof checkCharConds === 'function') checkCharConds(true); } catch (e) {}
+  try { if (typeof refreshCharLocks === 'function') refreshCharLocks(); } catch (e) {}
 })();
 
 })();

@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v96';   // 2026-12-21 v96 — Lv.5~10 코인·보석 직접 진화·칭호(신화·전설·성좌·차원·태초형)·외형·결투 무대 아래로
+var CACHE = 'block-tower-v97';   // 2026-12-21 v97 — 캐릭터 오픈 구조 정비(일반 85종 1~5단계 미션·코인 해금 / 비밀 40종 👑 프리미엄 배지·🧪 테스트 무료 체험·PAID_SECRET_LOCK)
 // v95 — 2·3단계 신규 보스 7종 미리 받기(오프라인·첫 결투 로딩 대비)
 var PRECACHE = [
   './_boss3d/boss_s2_50.png', './_boss3d/boss_s2_100.png', './_boss3d/boss_s2_150.png',

@@ -3003,6 +3003,8 @@
   .gem-hud .gh-ico{font-size:15px;line-height:1}
   .gem-hud b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:19px;line-height:1;color:#3f1454;letter-spacing:.2px}
   .gem-hud.pop{animation:coinHudPop .46s cubic-bezier(.2,1.5,.4,1)}
+  /* v98 — 보스 결투(duel-on) 중에는 보석 보유량 배지를 숨긴다 · 결투가 끝나면 다시 보인다 (메인 화면 보석 줄은 그대로) */
+  body.duel-on .gem-hud{display:none !important}
 
   @media (max-width:359px){
     .lw-pill{padding:2px 8px 2px 6px;font-size:11.5px}
@@ -29516,16 +29518,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function univStageName(level){ return UNIV_STAGE_NM[univStageIdx(level)]; }
   function univStageLabel(level){ return univClampLv(level) + '단계 ' + univStageName(level); }
 
-  /* v97 — Lv.5→Lv.10 직접 진화 비용 3배 상향 (요청: "진화코인 및 보석소모량 더올려줘")
+  /* v98 — Lv.5→Lv.10 직접 진화 보석 소모량 상향 (요청: 보석소모량 더 늘려줘 · 코인은 유지)
      · 코인: 보스 결투·계단 코인·보스 보상 등으로 한 판에 수십~수백 개씩 모인다
-     · 보석: 기념일 선물(10층마다)·방해 완벽 착지 보상으로 모인다
-     · 합계 🪙1,730 · 💎59 — Lv.5 완성형을 만든 뒤에도 차근차근 모아 성취감 있게 Lv.10까지 */
+     · 보석: 기념일 선물(10층마다)·방해 완벽 착지 보상으로 모인다 — Lv.6~10 단계마다 10/25/45/70/100개
+     · 합계 🪙1,730 · 💎250 — Lv.5 완성형을 만든 뒤에도 보석을 차근차근 모아 성취감 있게 Lv.10까지 */
   var UNIV_EVO_COST = {
-    6:  { coin: 100, gem: 3 },
-    7:  { coin: 180, gem: 6 },
-    8:  { coin: 300, gem: 10 },
-    9:  { coin: 450, gem: 15 },
-    10: { coin: 700, gem: 25 }
+    6:  { coin: 100, gem: 10 },
+    7:  { coin: 180, gem: 25 },
+    8:  { coin: 300, gem: 45 },
+    9:  { coin: 450, gem: 70 },
+    10: { coin: 700, gem: 100 }
   };
   function univEvoCost(toLv){
     var c = UNIV_EVO_COST[toLv];

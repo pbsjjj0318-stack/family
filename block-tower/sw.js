@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v97';   // 2026-12-21 v97 — 캐릭터 오픈 구조 정비(일반 85종 1~5단계 미션·코인 해금 / 비밀 40종 👑 프리미엄 배지·🧪 테스트 무료 체험·PAID_SECRET_LOCK)
+var CACHE = 'block-tower-v98';   // 2026-12-21 v98 — Lv.6~10 진화 보석 소모량 상향(💎10·25·45·70·100, 코인 유지) · 보스 결투 중 보석 배지 숨김
 // v95 — 2·3단계 신규 보스 7종 미리 받기(오프라인·첫 결투 로딩 대비)
 var PRECACHE = [
   './_boss3d/boss_s2_50.png', './_boss3d/boss_s2_100.png', './_boss3d/boss_s2_150.png',

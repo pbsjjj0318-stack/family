@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v98';   // 2026-12-21 v98 — Lv.6~10 진화 보석 소모량 상향(💎10·25·45·70·100, 코인 유지) · 보스 결투 중 보석 배지 숨김
+var CACHE = 'block-tower-v99';   // 2026-12-21 v99 — 개인정보처리방침(privacy.html) 링크 + 별명 욕설·전화번호 필터(순위표 이름 포함)
 // v95 — 2·3단계 신규 보스 7종 미리 받기(오프라인·첫 결투 로딩 대비)
 var PRECACHE = [
   './_boss3d/boss_s2_50.png', './_boss3d/boss_s2_100.png', './_boss3d/boss_s2_150.png',

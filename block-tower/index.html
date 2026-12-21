@@ -3201,7 +3201,7 @@
               <span class="who-line">🙂 <b id="who-name"></b> 님으로 놀아요</span>
               <button class="who-chg" id="who-change" type="button">바꾸기</button>
             </div>
-            <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요</p>
+            <p class="who-tip" id="who-tip">별명을 넣으면 기록이 따로 저장돼요 · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
             <button class="who-guest" id="who-guest" type="button">🙂 손님으로 바로 시작 (순위표에 저장 안 함)</button>
             <p class="who-msg" id="who-msg" hidden>이름을 먼저 정해 주세요</p>
           </div>
@@ -5418,9 +5418,25 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 친구 기록 — 별명 하나에 키 하나 ---------------- */
   var playerName = '';
 
+  /* v99 — 별명 필터: 욕설·비속어와 전화번호·이메일 형태는 별명으로 쓸 수 없다.
+     순위표에 올라가는 이름도 normName 을 거치므로, 걸리는 이름은 순위표에서 빠진다. */
+  var NAME_BAD_WORDS = ['시발','씨발','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','개새끼','새끼','존나','ㅈㄴ','좆','지랄','ㅈㄹ','꺼져','미친놈','미친년','쌍년','쌍놈','창녀','걸레','보지','자지','섹스','야동','포르노','강간','니애미','애미','애비','후장','똥꼬','씹','엿먹어','닥쳐','호로새끼','염병','개년','개놈','개자식','죽어라','자살','살인','fuck','shit','bitch','asshole','dick','pussy','porn','nigger','faggot'];
+  function nameBlockReason(s){
+    var t = String(s == null ? '' : s);
+    var digits = t.replace(/[^0-9]/g, '');
+    if (/01[016789][0-9]{7,8}/.test(digits) || /^[0-9]{9,}$/.test(digits) || /[0-9]{6}[- ]?[0-9]{7}/.test(t)) return 'phone';
+    if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)) return 'email';
+    // 공백·기호·숫자를 빼고 반복 글자를 줄여 우회 표기(시*발, 씨이발 등)도 잡는다
+    var flat = t.toLowerCase().replace(/[^가-힣a-zㄱ-ㅎㅏ-ㅣ]/g, '').replace(/(.)\1+/g, '$1');
+    for (var i = 0; i < NAME_BAD_WORDS.length; i++){
+      if (flat.indexOf(NAME_BAD_WORDS[i]) >= 0) return 'bad';
+    }
+    return '';
+  }
   function normName(s){
     var t = String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
     if (t.length > 12) t = t.slice(0, 12).trim();
+    if (nameBlockReason(t)) return '';
     return t;
   }
   function pad2(n){ return (n < 10 ? '0' : '') + n; }
@@ -7195,9 +7211,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
   }
   function commitName(raw){
+    var reason = nameBlockReason(raw);
     var n = normName(raw);
     if (!n){
       whoWarn();
+      if (reason && whoMsg){
+        whoMsg.hidden = false;
+        whoMsg.textContent = (reason === 'bad')
+          ? '그 별명은 쓸 수 없어요. 다른 별명을 정해 주세요'
+          : '전화번호·이메일은 별명으로 쓸 수 없어요';
+      }
       return false;
     }
     saveName(n);

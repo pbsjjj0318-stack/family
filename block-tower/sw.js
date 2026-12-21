@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v100';   // 2026-12-21 v100 — 이미지 WebP 변환 + 지연 로딩(첫 로딩 축소)
+var CACHE = 'block-tower-v101';   // 2026-12-21 v100 — 이미지 WebP 변환 + 지연 로딩(첫 로딩 축소)
 // v100 — 미리 받기 없음(지연 로딩). 필요한 그림만 그때 받는다
 var PRECACHE = [];
 self.addEventListener('install', function(e){

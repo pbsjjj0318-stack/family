@@ -2718,6 +2718,11 @@
   .esc-key .ek-ico{font-style:normal;font-size:16px;line-height:1.05}
   .esc-key .ek-nm{font-size:11.5px;font-weight:800;line-height:1.1;letter-spacing:-.3px;white-space:nowrap}
   .esc-key .ek-sub{font-size:8.5px;font-weight:700;line-height:1.1;letter-spacing:-.3px;white-space:nowrap;opacity:.86}
+  /* v105 — 아빠·예주 전용 전체 오픈: 열린 단계 열쇠(🔓) 푸른 테두리 · 톡 누르면 바로 선택 */
+  .esc-key.is-open{background:linear-gradient(180deg,#eaf7ff,#cfe9ff);box-shadow:inset 0 0 0 1.6px #2f8ad6;color:#174f80}
+  @media (prefers-color-scheme: dark){ .esc-key.is-open{background:linear-gradient(180deg,#10365a,#0a2440);box-shadow:inset 0 0 0 1.6px #4aa3e8;color:#a9dcff} }
+  #esc-hud.is-family-open .esc-key{cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #esc-hud.is-family-open .esc-key:active{transform:scale(.96)}
   .esc-key.is-now{background:linear-gradient(180deg,#fff7dc,#ffe9b8);box-shadow:inset 0 0 0 2px #e9a92b, 0 3px 8px rgba(210,150,30,.28);color:#7a5410}
   @media (prefers-color-scheme: dark){ .esc-key.is-now{background:linear-gradient(180deg,#5a4416,#3e2f10);box-shadow:inset 0 0 0 2px #e9a92b;color:#ffe08a} }
   .esc-key.is-owned{background:linear-gradient(180deg,#e8fff2,#c8f3dd);box-shadow:inset 0 0 0 1.6px #38a577;color:#1d6d4c}
@@ -7301,6 +7306,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (wf2) wf2.open = false;   // v75 — 정하면 창을 닫고 작은 버튼만 남긴다
     renderBoards();
     updateStartBtn();
+    // v105 — 이름을 바꾸자마자 별도 새로고침 없이 가족 전용 전체 오픈(캐릭터·1~5단계)을 바로 반영/해제한다
+    try { if (typeof refreshCharLocks === 'function') refreshCharLocks(); } catch (e) {}
+    try { if (window.ESC && typeof window.ESC.refresh === 'function') window.ESC.refresh(); } catch (e) {}
+    try { if (typeof cpOpen !== 'undefined' && cpOpen && typeof renderCharPick === 'function') renderCharPick(); } catch (e) {}
     if (S.state === 'ready'){ reset('quiet'); showHint(false); }
     sfx('grab');
     // 초대 링크로 열어 두었던 방이 있으면 이제 코드로 찾아 준다
@@ -21826,8 +21835,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      ============================================================================== */
   var READY_CHARS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster', 'cleanbot', 'cookbot', 'spacebot', 'carbot', 'medibot', 'elephant', 'lion', 'panda', 'giraffe', 'hippo', 'capybara', 'doctor', 'police', 'firefighter', 'postman', 'teacher'];
   function charReady(C){ return !!C && READY_CHARS.indexOf(C.id) >= 0; }
-  // v58 — 예주 이름 예외 해제: 이름과 상관없이 누구나 같은 잠금 판정을 받는다
-  function isAllCharsOpen(){ return false; }
+  // v105 — 아빠(병수·박병수·아빠)와 예주(예주·박예주)만 모든 캐릭터(일반 85 + 비밀 40)를 잠금 없이 연다.
+  //        이름이 비었거나 일반 사용자(친구·테스터·민수 등)면 반드시 false — 기존 잠금 그대로.
+  var FAMILY_TESTER_NAMES = ['아빠', '병수', '박병수', '예주', '박예주'];
+  function isFamilyTester(){
+    var raw = '';
+    try { raw = (typeof playerName === 'string' && playerName) ? playerName : ''; } catch (e) { raw = ''; }
+    var n = String(raw || '').replace(/\s+/g, '').toLowerCase();
+    if (!n) return false;
+    return FAMILY_TESTER_NAMES.indexOf(n) >= 0;
+  }
+  // v105 — 가족 테스터 전용 전체 오픈 (PAID_SECRET_LOCK 값 자체는 그대로 true 유지)
+  function isAllCharsOpen(){ return isFamilyTester(); }
   /* ============================ v97 — 캐릭터 해금 조건 (1~5단계 방탈출·전쟁터 기준) ============================
      · 기본 3종(찐빵 bun · 솜뭉치 정령 mochi · 고양이 cat)은 조건 없이 처음부터 열려 있다.
      · 나머지 일반 82종은 아래 1~5단계 미션을 채우거나 🪙 N코인으로 바로 열 수 있다.
@@ -23135,8 +23154,11 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (csPrem){   // v97 — 비밀 40종 프리미엄 배지 + 🧪 테스트 무료 체험 중 안내
       if (isPremiumChar(C)){
         csPrem.hidden = false;
-        csPrem.className = 'cs-prem' + (PAID_SECRET_LOCK ? ' is-paid' : '');
-        csPrem.innerHTML = '<b>' + PREMIUM_LABEL + '</b><em>' + premiumTrialHint() + '</em>';
+        var _famSheet = isFamilyTester();   // v105 — 아빠·예주 전용 전체 오픈
+        csPrem.className = 'cs-prem' + ((PAID_SECRET_LOCK && !_famSheet) ? ' is-paid' : '');
+        csPrem.innerHTML = _famSheet
+          ? '<b>🔓 테스트 전체 오픈</b><em>아빠·예주 전용 — 잠금 없이 바로 선택·플레이할 수 있어요</em>'
+          : '<b>' + PREMIUM_LABEL + '</b><em>' + premiumTrialHint() + '</em>';
       } else { csPrem.hidden = true; csPrem.innerHTML = ''; }
     }
     if (csEvo){
@@ -23291,11 +23313,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
           csLock.innerHTML = '<span class="bt">🔒 아직 잠겨 있어요</span><span class="bl">' + charLockMsg(C) + '</span>';
         }
       } else if (isPremiumChar(C)){   // v97 — 비밀 40종: 👑 프리미엄 · 출시 유료 전용 (+ 🧪 테스트 무료 체험 중)
-        csLock.innerHTML = '<span class="bt">' + PREMIUM_LABEL + '</span><span class="bl">' + premiumLockText() + '</span>';
+        if (isFamilyTester()) csLock.innerHTML = '<span class="bt">🔓 테스트 전체 오픈</span><span class="bl">아빠·예주 전용 — 잠금 없이 바로 선택·플레이할 수 있어요</span>';
+        else csLock.innerHTML = '<span class="bt">' + PREMIUM_LABEL + '</span><span class="bl">' + premiumLockText() + '</span>';
       } else if (C.secret && C.secret.free){
         csLock.innerHTML = '<span class="bt">🔓 지금은 열림</span><span class="bl">비밀 캐릭터 — 지금은 잠금 없이 바로 쓸 수 있어요</span>';
       } else if (C.secret && !isAllCharsOpen()){
         csLock.innerHTML = '<span class="bt">🔓 열렸어요</span><span class="bl">비밀 친구 — 조건을 채워 열었어요</span>';
+      } else if (isFamilyTester()){
+        csLock.innerHTML = '<span class="bt">🔓 테스트 전체 오픈</span><span class="bl">아빠·예주 전용 — 모든 친구를 잠금 없이 바로 고를 수 있어요</span>';
       } else {
         csLock.innerHTML = '<span class="bt">열림</span><span class="bl">언제든 함께 뛸 수 있어요</span>';
       }
@@ -25521,6 +25546,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      잠금은 READY_CHARS가 우선이다: 작업 완료되지 않은 친구는 해금 조건과 상관없이 못 고른다. */
   function charLockInfo(C){
     if (!C) return { locked:false, reason:'' };
+    if (isFamilyTester()) return { locked:false, reason:'' };   // v105 — 아빠·예주 전용 전체 오픈(일반 85 + 비밀 40)
     if (isPremiumChar(C)) return PAID_SECRET_LOCK ? { locked:true, reason:'paid' } : { locked:false, reason:'' };   // v97 — 비밀 40종: 출시 유료 전용(PAID_SECRET_LOCK) · 지금은 🧪 테스트 무료 체험
     if (C.secret && C.secret.free) return { locked:false, reason:'' };   // 옛 비밀 친구 무료 개방 호환
     if (!charReady(C)) return { locked:true, reason:'ready' };
@@ -25543,6 +25569,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function refreshCharLocks(){
     var wipCount = 0, secretCount = 0, condCount = 0;
     var allOpen = isAllCharsOpen();
+    var famOpen = isFamilyTester();   // v105 — 아빠·예주 전용 전체 오픈 안내
     for (var i = 0; i < charBtns.length; i++){
       var b = charBtns[i];
       var C = charById(b.getAttribute('data-char'));
@@ -25581,8 +25608,15 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (LIVE.on && LIVE.phase === 'lobby' && LIVE.slot > 0) liveWriteMe({ ch: charId, u: Date.now() });
     }
     showChar();
+    try {
+      var secSubEl = charBox ? charBox.querySelector('.chars-sec.sec-secret i') : null;
+      if (secSubEl && typeof premiumSectionSub === 'function') secSubEl.innerHTML = premiumSectionSub();
+    } catch (e) {}
     if (elCharLockTip){
-      if (wipCount > 0 || secretCount > 0 || condCount > 0){
+      if (famOpen){
+        elCharLockTip.hidden = false;
+        elCharLockTip.textContent = '🔓 테스트 전체 오픈 — 아빠·예주 전용 · 일반 85종 + 비밀 40종 모두 잠금 없이 바로 고를 수 있어요';
+      } else if (wipCount > 0 || secretCount > 0 || condCount > 0){
         elCharLockTip.hidden = false;
         var parts = [];
         if (wipCount > 0) parts.push('🔒 ' + wipCount + '명은 준비 중 — 작업이 끝나는 대로 열려요');
@@ -27388,6 +27422,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     coinLoad(); loadBest(); loadChar(); loadDiff();
     renderBoards(); refreshCharLocks(); uxHudSync(); uxSeasonRefresh();
     updateStartBtn();          // v98 — 복원한 열린 단계·시작 단계를 첫 화면에 바로 반영
+    try { if (window.ESC && typeof window.ESC.refresh === 'function') window.ESC.refresh(); } catch (e) {}   // v105 — 복원한 별명에 맞춰 단계 열쇠 UI 바로 갱신
     uxBkPending = '';
     uxBkNoteSet('🎉 복원 완료! ' + (playerName || '내') + ' 기록으로 돌아왔어요', 'good');
     sfx('best');
@@ -29822,28 +29857,35 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
    ============================================================================ */
 
   /* 프리미엄 배지 한 벌(카드·시트 공용 문구) */
+  function familyOpenNow(){ return (typeof isFamilyTester === 'function') && isFamilyTester(); }   // v105 — 아빠·예주 전용 전체 오픈
   function premiumLabelHtml(){
     // 카드 폭(4열)에서 '👑 프리미엄 ·' / '출시 유료 전용' 두 줄로 가지런히 접히게 나눈다(textContent 는 그대로 한 문장)
+    if (familyOpenNow()) return '<span class="pb-a">🔓 테스트</span> <span class="pb-b">전체 오픈</span>';
     return '<span class="pb-a">🔒 추후</span> <span class="pb-b">업데이트 예정</span>';
   }
   function premiumBadgeHtml(){
+    if (familyOpenNow()) return '<b>' + premiumLabelHtml() + '</b>';
     return '<b>' + premiumLabelHtml() + '</b>'
       + (PAID_SECRET_LOCK ? '' : '<em class="prem-trial">' + PREMIUM_TRIAL + '</em>');
   }
   function premiumTrialHint(){
+    if (familyOpenNow()) return '아빠·예주 전용 — 잠금 없이 바로 선택·플레이할 수 있어요';
     return PAID_SECRET_LOCK ? '추후 업데이트로 열릴 예정이에요'
                             : PREMIUM_TRIAL + ' — 지금은 잠금 없이 바로 선택·플레이할 수 있어요';
   }
   function premiumSectionSub(){
+    if (familyOpenNow()) return '🔓 테스트 전체 오픈 — 아빠·예주 전용 · 비밀 40종 모두 잠금 없이 바로 선택·플레이할 수 있어요';
     return PAID_SECRET_LOCK ? (PREMIUM_LABEL + ' — 추후 업데이트로 열릴 예정이에요')
                             : (PREMIUM_LABEL + ' · ' + PREMIUM_TRIAL + ' — 지금은 40종 모두 잠금 없이 바로 선택·플레이할 수 있어요');
   }
   function premiumLeadLine(){
+    if (familyOpenNow()) return '<span class="prem-line"><b>🔓 테스트 전체 오픈</b> 아빠·예주 전용 — 일반 85종 + 비밀 40종 모두 잠금 없이 바로 선택할 수 있어요</span>';
     return PAID_SECRET_LOCK
       ? ('<span class="prem-line"><b>🔒 추후 업데이트 예정</b> 비밀 캐릭터 40종 — 추후 업데이트로 열릴 예정이에요</span>')
       : ('<span class="prem-line"><b>🔒 추후 업데이트 예정</b> 비밀 캐릭터 40종</span>');
   }
   function premiumLockText(){
+    if (familyOpenNow()) return '아빠·예주 전용 — 잠금 없이 바로 선택·플레이할 수 있어요';
     return PAID_SECRET_LOCK ? '🔒 추후 업데이트 예정 — 추후 업데이트로 열릴 예정이에요'
                             : '추후 업데이트로 열릴 예정이에요';
   }
@@ -29853,11 +29895,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try {
       var pbd = b ? b.querySelector('.prem-badge') : null;
       if (!pbd) return;
+      var fam = familyOpenNow();
       var bt = pbd.querySelector('b');
-      if (bt && bt.textContent.replace(/\s+/g, ' ').trim() !== PREMIUM_LABEL) bt.innerHTML = premiumLabelHtml();
+      if (bt) bt.innerHTML = premiumLabelHtml();
       var tr = pbd.querySelector('.prem-trial');
-      if (tr) tr.hidden = !!PAID_SECRET_LOCK;
-      pbd.classList.toggle('is-paid', !!PAID_SECRET_LOCK);
+      if (tr) tr.hidden = fam ? true : !!PAID_SECRET_LOCK;
+      pbd.classList.toggle('is-paid', !!PAID_SECRET_LOCK && !fam);
     } catch (e){}
   }
 
@@ -31102,17 +31145,36 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 시작 화면·열쇠 UI ---------------- */
   function el(id){ return document.getElementById(id); }
   function escKeysHtml(){
+    var fam = (typeof isFamilyTester === 'function') && isFamilyTester();   // v105 — 아빠·예주 전용 전체 오픈
     var h = '';
     for (var i = 0; i < KEY_ORDER.length; i++){
       var k = KEY_ORDER[i], st = STAGE[k], owned = !!ESC.keys[k], now = (ESC.stage === k);
-      var cls = 'esc-key' + (owned ? ' is-owned' : '') + (now ? ' is-now' : '');
-      var ico = owned ? '🗝️' : (now ? '🔓' : '🔒');
+      var cls = 'esc-key' + (owned ? ' is-owned' : (fam ? ' is-open' : '')) + (now ? ' is-now' : '');
+      var ico = owned ? '🗝️' : ((now || fam) ? '🔓' : '🔒');
       var sub = owned ? '획득!' : (st.mode === 'war' ? (st.nm + '·' + (k === 4 ? '수성전' : '공성전')) : (st.nm + '·' + st.goal + '층'));
       h += '<div class="' + cls + '" data-k="' + k + '"><i class="ek-ico">' + ico + '</i><b class="ek-nm">' + st.key + '</b><span class="ek-sub">' + sub + '</span></div>';
     }
     return h;
   }
+  // v105 — 일반 사용자는 열쇠를 차례로 열어야 한다(1단계부터 순차 해금) — 가족 테스터가 아니면 저장된 단계도 순서에 맞게 내린다
+  function clampStageForNormal(){
+    if (typeof isFamilyTester === 'function' && isFamilyTester()) return false;
+    var st = ESC.stage, changed = false;
+    while (st > 1 && !ESC.keys[st - 1]){ st--; changed = true; }
+    if (changed){ ESC.stage = st; saveState(); }
+    return changed;
+  }
+  // v105 — 가족 테스터(아빠·예주)만 1~5단계 열쇠를 눌러 바로 그 단계로 전환한다
+  function selectStage(k){
+    k = parseInt(k, 10) || 0;
+    if (k < 1 || k > 5) return false;
+    if (!(typeof isFamilyTester === 'function' && isFamilyTester())) return false;
+    if (ESC.stage !== k){ ESC.stage = k; saveState(); try { if (typeof sfx === 'function') sfx('grab', true); } catch (e) {} }
+    refreshUI();
+    return true;
+  }
   function refreshUI(){
+    clampStageForNormal();
     var st = STAGE[ESC.stage];
     var now = el('esc-stage-now');
     if (now){
@@ -31123,6 +31185,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (rec) rec.textContent = '마스터키 ×' + ESC.masterClears + (ESC.resets > 0 ? ' · 리셋 ×' + ESC.resets : '');
     var box = el('esc-keys');
     if (box) box.innerHTML = escKeysHtml();
+    var hud = el('esc-hud');
+    if (hud) hud.classList.toggle('is-family-open', !!(typeof isFamilyTester === 'function' && isFamilyTester()));   // v105
     var rl = el('esc-reset-link');
     if (rl) rl.hidden = !(keyCount() > 0 || ESC.stage > 1 || ESC.masterClears > 0);
     paintStartBtn();
@@ -31491,6 +31555,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   /* ---------------- 이벤트 연결 ---------------- */
   function wireUI(){
     /* 본게임(v91): 테스트 빠른 이동 바는 없다 */
+    // v105 — 아빠·예주(가족 테스터)는 1~5단계 열쇠를 톡 누르면 그 단계로 바로 전환 · 일반 사용자는 아무 일도 없다
+    var ekeys = el('esc-keys');
+    if (ekeys) ekeys.addEventListener('click', function(e){
+      var ke = (e.target && e.target.closest) ? e.target.closest('.esc-key') : null;
+      if (!ke || !ekeys.contains(ke)) return;
+      if (typeof isFamilyTester !== 'function' || !isFamilyTester()) return;
+      var k = parseInt(ke.getAttribute('data-k'), 10) || 0;
+      if (k < 1 || k > 5) return;
+      e.preventDefault(); e.stopPropagation();
+      selectStage(k);
+    });
     var rl = el('esc-reset-link');
     if (rl) rl.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
@@ -33875,13 +33950,16 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     showStageClear: showStageClear,
     resetRun: resetRun,
     nextStage: nextStage,
+    selectStage: selectStage,
+    familyTester: function(){ return (typeof isFamilyTester === 'function') && isFamilyTester(); },
     goHome: goHome,
     label: escapeLabel,
     board: boardList,
     info: function(){
       return { stage: ESC.stage, keys: keyStr(), keyCount: keyCount(), best: ESC.best, warBest: ESC.warBest,
                masterClears: ESC.masterClears, resets: ESC.resets, cleared5: ESC.cleared5, charLv: escLvNow(),
-               startBtn: (el('btn-start-top') || {}).textContent || '', board: boardList() };
+               family: (typeof isFamilyTester === 'function') && isFamilyTester(),
+               startBtn: (el('btn-start-top') || {}).textContent || '', startBtnSmall: (el('btn-start') || {}).textContent || '', board: boardList() };
     }
   };
   window.ESC0 = ESC0;

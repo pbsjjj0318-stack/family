@@ -4818,6 +4818,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function escLabel(r){
     if (!r) return '';
+    if (r.legacy) return '이전 기록 · ' + (r.s || 0) + '층';   // v90 이전 기록(st 없음) — 옛 층수 그대로 보여 준다
     var st = r.st || 1, keys = r.keys || '00000', mc = r.mc || 0, s = r.s || 0, w = Math.min(30, r.w || 0);
     var base;
     if (st <= 3){
@@ -4838,6 +4839,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     o = o || {};
     var r = { n: normName(o.n), s: Math.max(0, parseInt(o.s, 10) || 0),
               d: String(o.d || ''), g: String(o.g || ''), o: String(o.o || '') };
+    r.legacy = (o.legacy === true) || (o.st === undefined || o.st === null || o.st === '');   // 옛 기록(st 없음)은 1단계 기록으로 읽되 표기는 '이전 기록'
     r.st = Math.max(1, Math.min(5, parseInt(o.st, 10) || 1));
     r.w = Math.max(0, Math.min(30, parseInt(o.w, 10) || 0));
     var ks = String(o.keys || '');
@@ -5409,12 +5411,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var n = normName(f.n && f.n.stringValue);
       var s = parseInt(f.s && f.s.integerValue, 10);
       if (!n || isNaN(s) || !(s > 0)) continue;
-      out.push(escRecNorm({ n: n, s: s, d: (f.d && f.d.stringValue) || '', g: (f.g && f.g.stringValue) || '',
-        o: (f.o && f.o.stringValue) || '',
-        st: parseInt(f.st && f.st.integerValue, 10) || 1,
-        w: parseInt(f.w && f.w.integerValue, 10) || 0,
-        keys: (f.keys && f.keys.stringValue) || '00000',
-        mc: parseInt(f.mc && f.mc.integerValue, 10) || 0 }));
+      var raw = { n: n, s: s, d: (f.d && f.d.stringValue) || '', g: (f.g && f.g.stringValue) || '',
+        o: (f.o && f.o.stringValue) || '' };
+      if (f.st) raw.st = parseInt(f.st.integerValue, 10) || 1;
+      if (f.w) raw.w = parseInt(f.w.integerValue, 10) || 0;
+      if (f.keys) raw.keys = f.keys.stringValue || '00000';
+      if (f.mc) raw.mc = parseInt(f.mc.integerValue, 10) || 0;
+      out.push(escRecNorm(raw));
     }
     return out;
   }
@@ -5502,12 +5505,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       // 문서를 직접 읽어 지금 값을 확인한다 — 못 읽었으면 쓰지 않는다
       return getJSON(FS_BASE + '/' + srvDocId(rec.n), null, 6000).then(function(doc){
         var f = (doc && doc.fields) || {};
-        var prevRec = escRecNorm({ n: rec.n,
-          s: parseInt(f.s && f.s.integerValue, 10) || 0,
-          st: parseInt(f.st && f.st.integerValue, 10) || 1,
-          w: parseInt(f.w && f.w.integerValue, 10) || 0,
-          keys: (f.keys && f.keys.stringValue) || '00000',
-          mc: parseInt(f.mc && f.mc.integerValue, 10) || 0 });
+        var praw = { n: rec.n, s: parseInt(f.s && f.s.integerValue, 10) || 0 };
+        if (f.st) praw.st = parseInt(f.st.integerValue, 10) || 1;
+        if (f.w) praw.w = parseInt(f.w.integerValue, 10) || 0;
+        if (f.keys) praw.keys = f.keys.stringValue || '00000';
+        if (f.mc) praw.mc = parseInt(f.mc.integerValue, 10) || 0;
+        var prevRec = escRecNorm(praw);
         var prevO = (f.o && f.o.stringValue) || '';
         if (!mine && prevO && ownerId && prevO !== ownerId) return { blocked: true, owner: prevO };
         if (!force && prevRec.p >= rec.p) return false;
@@ -28820,6 +28823,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function escapeLabel(r){
     if (!r) return '';
+    if (r.legacy) return '이전 기록 · ' + (r.s || 0) + '층';
     var st = r.st || 1, keys = r.keys || '00000', mc = r.mc || 0, s = r.s || 0, w = Math.min(30, r.w || 0);
     var base;
     if (st <= 3){

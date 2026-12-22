@@ -800,6 +800,12 @@
   function norm360(d) { d = d % 360; return d < 0 ? d + 360 : d; }
   function norm180(d) { d = norm360(d); return d > 180 ? d - 360 : d; }
   function kakaoKey() { return String(SV.kakaoJavaScriptKey || '').trim(); }
+  /* v1.6.2: 하단 출처 문구 — 실제 카카오 로드뷰면 카카오 표기, 내장 장면이면 내장 문구 */
+  function setStreetAttr(isKakao) {
+    var el = $('#streetAttr');
+    if (!el) return;
+    el.textContent = isKakao ? '실제 로드뷰 · Kakao Map' : (ST.credit || '내장 거리 장면 · 생성형 참고 파노라마');
+  }
 
   function buildStreetRoute(city) {
     var nodes = (ST.nodes && ST.nodes[city.id]) || null;
@@ -868,7 +874,7 @@
     }
     $('#stEn').textContent = city.en + ' · 거리 탐험';
     $('#stName').textContent = city.name;
-    $('#streetAttr').textContent = (ST.credit || '내장 거리 장면') + ' · 실제 로드뷰는 카카오 키 연결 시';
+    setStreetAttr(false);
     showScreen('street');
     Sound.ensure();
     updateStreetHud();
@@ -907,6 +913,7 @@
 
   function startPanoStreet() {
     street.provider = 'pano';
+    setStreetAttr(false);
     $('#streetKakao').hidden = true;
     $('#streetPano').hidden = false;
     measureStreet();
@@ -1208,6 +1215,7 @@
         });
       }
       street.provider = 'kakao';
+      setStreetAttr(true);
       measureStreet();
       setStreetNode(street.nodeIdx, { announce: true });
     } catch (e) { fallbackKakao('시작하지 못했어요'); }
@@ -1218,6 +1226,7 @@
     $('#streetKakao').hidden = true;
     $('#streetPano').hidden = false;
     street.provider = 'pano';
+    setStreetAttr(false);
     showToast('카카오 로드뷰를 불러오지 못해 내장 거리 장면으로 보여 드려요');
     measureStreet();
     setStreetNode(street.nodeIdx, { announce: true });
@@ -1432,25 +1441,57 @@
     });
   }
 
+  /* 카카오 로드뷰 모드에서의 단서 탭 — 화면 돌리기·이동·로드뷰 화살표는 카카오 SDK가
+     직접 처리하도록 건드리지 않고, 짧게 탭한 자리에 단서 흔적이 있을 때만 줍는다. */
+  function streetTapKakao(px, py) {
+    if (state.modalOpen) return;
+    var best = null, bd = 56;
+    street.clueEls.forEach(function (it) {
+      if (store.found[it.c.m.id] || it.el.style.display === 'none') return;
+      var d = Math.hypot(px - it.x, py - it.y);
+      if (d < bd) { bd = d; best = it; }
+    });
+    if (best) {
+      flashStreetTap(px, py, 'hit');
+      captureMonster(best.c.m);
+    }
+  }
   function bindStreetPointer() {
     var stage = $('#streetStage');
     if (!stage) return;
     function rel(e) { var r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
     stage.addEventListener('pointerdown', function (e) {
-      if (!street.active || street.provider !== 'pano') return;
-      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
-      stopStreetAnim();
+      if (!street.active) return;
+      var isPano = street.provider === 'pano';
+      var isKakao = street.provider === 'kakao';
+      if (!isPano && !isKakao) return;
       var p = rel(e);
-      street.pointers.set(e.pointerId, p);
-      stage.classList.add('dragging');
-      if (street.pointers.size === 1) {
-        street.drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false, t: Date.now(), lt: performance.now(), vyaw: 0, vtilt: 0 };
+      if (isPano) {
+        try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+        stopStreetAnim();
+        street.pointers.set(e.pointerId, p);
+        stage.classList.add('dragging');
+        if (street.pointers.size === 1) {
+          street.drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false, t: Date.now(), lt: performance.now(), vyaw: 0, vtilt: 0 };
+        }
+      } else {
+        /* 카카오 로드뷰: 캡처·기본동작을 건드리지 않고 탭 여부만 지켜본다 */
+        street.pointers.set(e.pointerId, p);
+        if (street.pointers.size === 1) {
+          street.drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false, t: Date.now(), lt: performance.now(), vyaw: 0, vtilt: 0 };
+        } else if (street.drag) {
+          street.drag.moved = true;   /* 두 손가락(핀치·확대)은 탭이 아니다 */
+        }
       }
     });
     stage.addEventListener('pointermove', function (e) {
-      if (!street.active || street.provider !== 'pano' || !street.drag || !street.pointers.has(e.pointerId)) return;
+      if (!street.active || !street.drag || !street.pointers.has(e.pointerId)) return;
       var p = rel(e);
       street.pointers.set(e.pointerId, p);
+      if (street.provider !== 'pano') {
+        if (Math.hypot(p.x - street.drag.sx, p.y - street.drag.sy) > 8) street.drag.moved = true;
+        return;
+      }
       var d = street.drag;
       var dx = p.x - d.lx, dy = p.y - d.ly;
       var now = performance.now(), dtm = now - (d.lt || now);
@@ -1470,15 +1511,21 @@
     });
     function up(e) {
       if (!street.pointers.has(e.pointerId)) return;
-      var p = street.pointers.get(e.pointerId);
+      var p = rel(e);
       street.pointers.delete(e.pointerId);
-      try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+      var isPano = (street.provider === 'pano');
+      if (isPano) { try { stage.releasePointerCapture(e.pointerId); } catch (err) {} }
       if (street.pointers.size === 0) {
-        stage.classList.remove('dragging');
+        if (isPano) stage.classList.remove('dragging');
         var d = street.drag; street.drag = null;
         if (!d) return;
-        if (!d.moved && Date.now() - d.t < 700) streetTap(p.x, p.y);
-        else if (d.moved) streetGlide(d);
+        var far = Math.hypot(p.x - d.sx, p.y - d.sy) > (isPano ? 6 : 10);
+        var tap = !d.moved && !far && Date.now() - d.t < 700;
+        if (tap) {
+          if (isPano) streetTap(p.x, p.y); else streetTapKakao(p.x, p.y);
+        } else if (d.moved && isPano) {
+          streetGlide(d);
+        }
       }
     }
     stage.addEventListener('pointerup', up);

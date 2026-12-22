@@ -5,7 +5,11 @@
    - 타일을 '화면 기준 상대 좌표(작은 값)'로 배치 → 고줌에서도 좌표 정밀도 유지
    - 'Map data not yet available' 회색 타일을 픽셀 분석(off-screen canvas)으로 감지해
      같은 자리의 하위 줌 타일로 대체
-   - 영역(나라/도시) 경계 밖 타일은 고줌으로 요청하지 않고, 저줌 위성 배경 캔버스로 채움
+   - 저줌(나라 전체 등)에서는 화면에 보이는 타일을 모두 요청하고, 고줌(도시 등)에서는 영역
+     경계 밖으로 여백 타일까지 넉넉히 허용해 지도에 직각 네모 경계가 생기지 않게 함
+   - 배경 캔버스는 현재 타일 줌(tz)의 같은 이미지(probeCache 공유)로 먼저 깔고, 줌 단계(tz)가
+     바뀔 때는 이전 줌 배경 위에 새 타일이 준비되면 한 번에 페이드인해 로딩·줌 전환 중에도
+     색·해상도 이음매나 네모 경계가 보이지 않음
    - 지역별 실사 상한(imageryCap)을 넘으면 마지막 실사 타일을 CSS 배율로만 늘려 보여 줌
    ============================================================ */
 (function () {
@@ -40,6 +44,8 @@
 
     this.tiles = new Map();
     this.tz = null;
+    this._baseTz = null;         /* 배경 캔버스에 깔고 있는 줌 — tz 교체 중에는 이전 줌을 유지 */
+    this._swapTimer = null;
     this._failRun = 0;
     this._state = 'idle';
 
@@ -267,9 +273,15 @@
     return TC.url.replace('{z}', z).replace('{x}', x).replace('{y}', y);
   };
 
-  /* 이 타일이 영역 경계 안에(걸쳐) 있는가 — 경계 밖은 고줌 타일을 요청하지 않는다 */
+  /* 이 타일을 요청해도 되는가
+     - v1.6.2: 저줌(나라 전체·광역 보기, fullAllowMaxZoom 이하)에서는 화면에 보이는 타일을
+       전부 허용한다 → 바다·접경에서 경계 밖이 저줌 배경으로만 보이던 직각 네모 경계 제거
+     - 고줌(도시 탐험 등)에서는 영역 경계 밖으로 여백 타일(boundsMarginTiles)까지 허용해
+       화면 안에 경계가 보이지 않게 한다 */
   TileMap.prototype._tileAllowed = function (x, y, tz) {
     if (!this.bounds) return true;
+    var full = (TC.fullAllowMaxZoom != null) ? TC.fullAllowMaxZoom : 10;
+    if (tz <= full) return true;
     var b = this.bounds;
     var n = Math.pow(2, tz);
     var m = TC.boundsMarginTiles || 0;
@@ -292,12 +304,28 @@
     var cap = this.imageryCap;
     var tz = clamp(Math.round(z), TC.minNativeZoom, Math.min(TC.maxNativeZoom, cap));
     if (tz !== this.tz) {
+      var prevTz = this.tz;
       this.tz = tz;
       this.tileLayer.innerHTML = '';
       this.tiles.clear();
       this._failRun = 0;
       this._state = 'idle';
+      /* v1.6.2: 타일을 지우니 이전 줌 그림을 배경에 깔아 두고, 새 tz 타일이 다 올 때까지
+         타일 레이어를 숨긴 뒤 한 번에 페이드인한다(줌 단계마다 바다 색이 달라도
+         타일 하나씩 나타나 네모가 섞이는 현상이 없다).
+         한 번에 여러 단계를 건너뛰는 이동(도시↔나라 등)은 이전 줌 배경이 화면을
+         제대로 덮지 못하므로 바로 현재 줌 배경을 깔고 타일을 그대로 보여 준다. */
+      if (prevTz != null && Math.abs(prevTz - tz) === 1) {
+        var wasSwapping = this.tileLayer.classList.contains('swap-hidden');
+        if (!wasSwapping || this._baseTz == null) this._baseTz = prevTz;
+        this._beginSwap();
+      } else {
+        if (this._swapTimer) { clearTimeout(this._swapTimer); this._swapTimer = null; }
+        this.tileLayer.classList.remove('swap-hidden');
+        this._baseTz = tz;
+      }
     }
+    if (this._baseTz == null) this._baseTz = tz;
     var scale = Math.pow(2, z - tz);
     var c = this.project(this.center.lat, this.center.lng, tz);
     var n = Math.pow(2, tz);
@@ -337,8 +365,35 @@
         self.tiles.delete(key);
       }
     });
+    this._checkSwap();
     this._scheduleBase();
     if (this.onView) this.onView(this);
+  };
+
+  /* ---------- 줌 단계(tz) 교체 전환 ----------
+     새 tz 타일이 화면에 필요한 만큼 다 준비되면(또는 2.6초가 지나면) 타일 레이어를
+     페이드인하고 배경도 새 tz 로 바꿘다. */
+  TileMap.prototype._beginSwap = function () {
+    var self = this;
+    this.tileLayer.classList.add('swap-hidden');
+    if (this._swapTimer) clearTimeout(this._swapTimer);
+    this._swapTimer = setTimeout(function () {
+      self._swapTimer = null;
+      if (self.tileLayer.classList.contains('swap-hidden')) self._finishSwap();
+    }, 2600);
+  };
+  TileMap.prototype._finishSwap = function () {
+    if (this._swapTimer) { clearTimeout(this._swapTimer); this._swapTimer = null; }
+    this.tileLayer.classList.remove('swap-hidden');
+    if (this.tz != null) this._baseTz = this.tz;
+    this._scheduleBase();
+  };
+  TileMap.prototype._checkSwap = function () {
+    if (!this.tileLayer.classList.contains('swap-hidden')) return;
+    if (!this.tiles.size) return;
+    var done = true;
+    this.tiles.forEach(function (rec) { if (!(rec.real || rec.blank || rec.failed)) done = false; });
+    if (done) this._finishSwap();
   };
 
   TileMap.prototype._createTile = function (tz, wx, y, key) {
@@ -361,7 +416,10 @@
     img.addEventListener('load', function () {
       if (self.probeDisabled || !TC.blankProbe || !TC.blankProbe.enabled) {
         img.classList.add('on');
+        self.probeCache.set(key, { state: 'ok', img: img, url: rec.baseUrl, info: null });
         self._noteTile(true);
+        self._scheduleBase();
+        self._checkSwap();
         return;
       }
       var st = null;
@@ -369,6 +427,8 @@
       if (st && st.blank) {
         rec.blank = true;
         img.classList.add('blank');
+        /* 빈 타일도 캐시에 남겨 하위 줌 대체(_resolveTile)가 같은 판정을 재사용하게 한다 */
+        self.probeCache.set(key, { state: 'blank', img: img, url: rec.baseUrl, info: st });
         self._noteBlank();
         self._fillFallback(rec, tz, wx, y);
       } else {
@@ -378,6 +438,9 @@
         self.probeCache.set(key, { state: 'ok', img: img, url: rec.baseUrl, info: st });
         self._noteTile(true);
       }
+      /* 이 타일이 준비되면 배경 캔버스를 다시 그려 같은 줌 이미지로 덮게 한다 */
+      self._scheduleBase();
+      self._checkSwap();
     });
     img.addEventListener('error', function () {
       /* 서버가 CORS 헤더를 주지 않으면 crossOrigin 을 떼고 한 번 더 시도 (오프라인일 때는 하지 않음) */
@@ -398,6 +461,7 @@
         rec.failed = true;
         img.classList.add('err');
         self._noteTile(false);
+        self._checkSwap();
       }
     });
     img.src = rec.baseUrl;
@@ -428,11 +492,12 @@
         vr += dl * dl;
       }
       var std = Math.sqrt(vr / (n / 2));
+      /* v1.6.2: 예전 lowDetail(거의 단색인 짙은 바다 타일을 더 낮은 줌으로 강등) 판정은
+         Esri 바다 색이 줌마다 달라(z6~8 밝은 청록 / z9+ 짙은 남색) 같은 화면 안에
+         밝은 네모·어두운 네모가 섞이는 원인이었다 → 제거하고 빈 타일만 걸러 낸다. */
       return {
         mean: mean, spread: spread, std: std,
-        blank: (mean >= P.minMean && mean <= P.maxMean && spread <= P.maxSpread && std <= P.maxStd),
-        /* 바다는 z9~z13 구간이 거의 단색(짙은 남색)이라 바탕이 검게 보인다 → 더 낮은 줌으로 */
-        lowDetail: (std < 1.5 && mean < 80)
+        blank: (mean >= P.minMean && mean <= P.maxMean && spread <= P.maxSpread && std <= P.maxStd)
       };
     } catch (e) {
       /* 캔버스 오염 등 → 이후 픽셀 판별을 끈다 (지역 상한·저줌 배경으로 계속 동작) */
@@ -478,16 +543,12 @@
     var self = this;
     var entry = { promise: null, result: null };
     entry.promise = this._probeTile(z, x, y).then(function (ent) {
-      var flat = ent.state === 'ok' && ent.info && ent.info.lowDetail && z > 6;
-      if (ent.state === 'ok' && !flat) {
+      /* v1.6.2: lowDetail 강등 제거 — ok(비어 있지 않은) 타일은 같은 줌 그대로 쓴다 */
+      if (ent.state === 'ok') {
         entry.result = { state: 'ok', img: ent.img, url: ent.url, levelZ: z, levelX: x, levelY: y };
         return entry.result;
       }
-      if (ent.state === 'error' || z <= TC.minNativeZoom || (ent.state === 'ok' && z <= 6)) {
-        if (ent.state === 'ok') {
-          entry.result = { state: 'ok', img: ent.img, url: ent.url, levelZ: z, levelX: x, levelY: y };
-          return entry.result;
-        }
+      if (ent.state === 'error' || z <= TC.minNativeZoom) {
         entry.result = { state: 'error' };
         return entry.result;
       }
@@ -551,7 +612,7 @@
     return ent.promise;
   };
 
-  /* ---------- 저줌 위성 배경 캔버스 (경계 밖·로딩 중·빈 타일 밑바탕) ---------- */
+  /* ---------- 배경 캔버스 그리기 예약 ---------- */
   TileMap.prototype._scheduleBase = function () {
     var self = this;
     if (this._baseTimer) return;
@@ -561,12 +622,18 @@
     }, 45);
   };
 
+  /* ---------- 배경 캔버스 (타일 로딩 중·빈 타일 밑바탕)
+     v1.6.2: 기본은 현재 타일 줌(tz)의 같은 이미지(probeCache 공유)로 그려 타일과 이음매가
+     없고, 줌 단계(tz)가 막 바뀐 전환 중에는 이전 줌(_baseTz) 그림을 깔아 둔다. ---------- */
   TileMap.prototype._drawBase = function () {
     var ctx = this.baseCtx;
     if (!ctx || !this.vw || !this.vh) return;
     var z = this.zoom;
     var tz = clamp(Math.round(z), TC.minNativeZoom, Math.min(TC.maxNativeZoom, this.imageryCap));
-    var bz = clamp(tz - 1, TC.minNativeZoom, TC.maxNativeZoom);
+    var baseTz = (this._baseTz != null) ? this._baseTz : tz;
+    /* 배경 캔버스도 화면에 들어오는 타일 수가 폭주하지 않도록 tz±1 로만 제한 */
+    baseTz = clamp(baseTz, tz - 1, tz + 1);
+    var bz = clamp(baseTz, TC.minNativeZoom, TC.maxNativeZoom);
     var scale = Math.pow(2, z - bz);
     var c = this.project(this.center.lat, this.center.lng, bz);
     var left = c.x - (this.vw / 2) / scale;
@@ -619,7 +686,8 @@
     ctx.imageSmoothingEnabled = true;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      try { ctx.drawImage(it.img, it.sx, it.sy, it.sw, it.sw); } catch (e) {}
+      /* 0.5px 겹쳐 그려 캔버스 타일 사이 1px 이음을 없앤다 */
+      try { ctx.drawImage(it.img, it.sx, it.sy, it.sw + 0.5, it.sw + 0.5); } catch (e) {}
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (pending && !this._baseRetry) {

@@ -28,7 +28,12 @@ GEO.TILE_CONFIG = {
   tileSize: 256,
   minNativeZoom: 0,
   maxNativeZoom: 19,
-  boundsMarginTiles: 0,       // 영역 경계 밖으로 허용할 고줌 타일 여백(타일 수) — 경계 밖은 저줌 위성 배경으로 채움
+  /* v1.6.2: 경계 밖 네모 경계 수정
+     - fullAllowMaxZoom 이하(나라 전체·광역 저줌)에서는 화면에 보이는 타일을 전부 허용한다.
+     - 그보다 고줌(도시 탐험 등)에서는 영역 경계 밖으로 이만큼(타일 수) 여유를 두고 허용한다.
+       화면 세로(844px)가 최대 4.7타일이므로 반폭 3타일이면 경계가 화면에 보이지 않는다. */
+  fullAllowMaxZoom: 10,       // 이 타일 줌 이하에서는 경계와 관계없이 화면의 타일을 모두 요청
+  boundsMarginTiles: 3,       // 영역 경계 밖으로 허용할 고줌 타일 여백(타일 수)
   tileRetries: 2,             // 타일 로딩 실패 시 재시도 횟수
   retryDelayMs: 700,          // 재시도 전 대기(ms) × 시도 횟수
   offlineErrorThreshold: 4,   // 연속 실패 타일이 이 수 이상이면 연결 안내 배너
@@ -104,7 +109,7 @@ GEO.RULES = {
    3) 저장
    ------------------------------------------------------------ */
 GEO.STORAGE_KEY = 'terraMythos.save.v1';   // { found: {monsterId: timestamp}, sound: bool }
-GEO.VERSION = '1.6.1';
+GEO.VERSION = '1.6.2';
 
 /* ------------------------------------------------------------
    4) 거리 탐험 (로드뷰) — 실제 거리 사진 소스
@@ -126,7 +131,7 @@ GEO.VERSION = '1.6.1';
    키가 비어 있거나 불러오지 못하면 자동으로 내장 파노라마로 되돌아간다.
 ------------------------------------------------------------ */
 GEO.STREETVIEW = {
-  kakaoJavaScriptKey: '',      // ← 카카오 JavaScript 키 (예: 'a1b2c3...'); 비워 두면 내장 파노라마 사용
+  kakaoJavaScriptKey: '4196ed0fdca21968effd44c31f98d543',      // ← 카카오 JavaScript 키 (v1.6.2 연결) · 비워 두면 내장 파노라마 사용
   kakaoSearchRadiusM: 300,     // 이 좌표 반경에서 가장 가까운 카카오 로드뷰 탐색 반경(m)
   kakaoFovDeg: 90              // 카카오 로드뷰 화면에 보이는 수평 화각(단서 위치 계산용)
 };

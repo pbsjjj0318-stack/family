@@ -58,6 +58,8 @@
     clue: null,
     cluePos: null,
     prevClueId: null,
+    prevTier: null,
+    seenTier: false,
     clueTimer: null,
     dexFrom: 'home',
     dexFilter: 'all',
@@ -107,7 +109,21 @@
       this.tone(98, 0, 0.9, 'sine', 0.045, 80);
       this.tone(196, 0.06, 0.65, 'sine', 0.022, 162);
     },
-    tap: function () { this.tone(680, 0, 0.06, 'triangle', 0.04); }
+    tap: function () { this.tone(680, 0, 0.06, 'triangle', 0.04); },
+    /* 단서 적중에 못 미친 탭: 낮고 짧은 '톡' — 발견 차임과 귀가 분명히 다르다 */
+    miss: function () { this.tone(300, 0, 0.07, 'triangle', 0.028, 250); },
+    /* 탐지기 단계가 올라갈 때: 1단계 낮은 음 → 2단계 → 3단계 높은 음 */
+    tier: function (level) {
+      var base = [0, 392, 523.25, 659.25][level] || 523.25;
+      this.tone(base, 0, 0.16, 'sine', 0.055);
+      this.tone(base * 1.5, 0.075, 0.2, 'sine', 0.045);
+    },
+    /* 완성 축하: 상승 3음 아르페지오 (발견 차임과 다른 패턴) */
+    complete: function () {
+      var notes = [659.25, 830.61, 987.77, 1318.51];
+      for (var i = 0; i < notes.length; i++) this.tone(notes[i], i * 0.1, 0.5, 'triangle', 0.12, notes[i] * 1.01);
+      this.tone(329.63, 0, 0.9, 'sine', 0.06);
+    }
   };
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
@@ -120,12 +136,32 @@
     document.body.dataset.screen = name;
   }
   var toastTimer = null;
-  function showToast(text) {
+  function showToast(text, kind) {
     var t = $('#toast');
-    t.textContent = text;
+    var complete = kind === 'complete';
+    t.className = 'toast' + (complete ? ' complete' : '');
+    if (complete) {
+      t.innerHTML = I.check + '<span></span>';
+      t.querySelector('span').textContent = text;
+    } else {
+      t.textContent = text;
+    }
+    void t.offsetWidth;
     t.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, complete ? 3200 : 2600);
+  }
+  var tapRingTimer = null;
+  function flashTap(px, py, kind) {
+    var el = $('#tapRing');
+    if (!el) return;
+    el.style.left = px.toFixed(1) + 'px';
+    el.style.top = py.toFixed(1) + 'px';
+    el.className = 'tap-ring ' + (kind === 'hit' ? 'hit' : 'miss');
+    void el.offsetWidth;
+    el.classList.add('go');
+    clearTimeout(tapRingTimer);
+    tapRingTimer = setTimeout(function () { el.classList.remove('go'); }, 480);
   }
   function countFound() {
     var n = 0;
@@ -215,7 +251,8 @@
       var tiles = cardTileUrls(c);
       return '<div class="country-card' + (done ? ' done' : '') + '" data-country="' + c.id + '" role="button" tabindex="0" style="--accent:' + c.accent + '">' +
         '<div class="cc-media">' +
-        tiles.map(function (u, i) { return '<img src="' + u + '" alt="" draggable="false"' + (i ? ' loading="lazy"' : '') + '>'; }).join('') +
+        /* 첫 화면에 보이는 카드만 먼저 받는다 — 나머지는 스크롤로 가까워지면 IntersectionObserver 가 채운다 */
+        tiles.map(function (u, i) { return '<img data-src="' + u + '" alt="" draggable="false" decoding="async">'; }).join('') +
         '<span class="cc-shade"></span></div>' +
         '<div class="cc-body">' +
         '<div class="cc-kicker"><span>' + c.num + '</span><i></i><span>' + c.en + '</span></div>' +
@@ -230,6 +267,31 @@
         '</div>';
     }).join('');
     $('#countryList').innerHTML = html;
+    setupLazyTiles();
+  }
+
+  /* 홈 나라 카드 위성 썸네일을 화면에 가까워질 때만 요청 (첫 화면 비용 절감) */
+  var homeTileIO = null;
+  function setupLazyTiles() {
+    var media = document.querySelectorAll('#countryList .cc-media');
+    var load = function (el) {
+      var imgs = el.querySelectorAll('img[data-src]');
+      for (var i = 0; i < imgs.length; i++) {
+        imgs[i].src = imgs[i].getAttribute('data-src');
+        imgs[i].removeAttribute('data-src');
+      }
+    };
+    if (typeof IntersectionObserver === 'undefined') {
+      for (var i = 0; i < media.length; i++) load(media[i]);
+      return;
+    }
+    if (homeTileIO) homeTileIO.disconnect();
+    homeTileIO = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { load(en.target); homeTileIO.unobserve(en.target); }
+      });
+    }, { root: $('.home-scroll') || null, rootMargin: '60px 0px' });
+    for (var j = 0; j < media.length; j++) homeTileIO.observe(media[j]);
   }
 
   /* ---------------- 탐험 ---------------- */
@@ -273,6 +335,7 @@
     state.rules = activeRules();
     state.monsters = GEO.monstersOf(c.id);
     state.clue = null; state.cluePos = null; state.prevClueId = null;
+    state.prevTier = null; state.seenTier = false;
     showScreen('explore');
     ensureMap();
     $('#exEn').textContent = c.en;
@@ -298,6 +361,7 @@
     state.rules = activeRules();
     state.monsters = GEO.cityMonstersOf(ct.id);
     state.clue = null; state.cluePos = null; state.prevClueId = null;
+    state.prevTier = null; state.seenTier = false;
     showScreen('explore');
     ensureMap();
     $('#exEn').textContent = ct.en + ' · 도시 탐험';
@@ -320,30 +384,47 @@
   }
 
   /* ---------------- 도시 선택 시트 ---------------- */
-  function openCitySheet(countryId) {
+  function renderCitySheet(countryId) {
     var c = GEO.COUNTRY_BY_ID[countryId];
     if (!c) return;
     state.citySheetCountry = c.id;
     var list = GEO.citiesOf(c.id);
-    $('#citySheetTitle').textContent = c.name + ' · 도시 탐험';
+    $('#citySheetTabs').innerHTML = GEO.COUNTRIES.map(function (co) {
+      var n = GEO.citiesOf(co.id).length;
+      return '<button class="sheet-tab' + (co.id === c.id ? ' active' : '') + '" role="tab" aria-selected="' + (co.id === c.id ? 'true' : 'false') + '" data-city-tab="' + co.id + '">' + co.name + '<b>' + n + '</b></button>';
+    }).join('');
+    var activeTab = $('#citySheetTabs .sheet-tab.active');
+    if (activeTab && activeTab.scrollIntoView) {
+      try { activeTab.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {}
+    }
     $('#citySheetBody').innerHTML =
-      '<p class="sheet-lede">도시를 고르면 그 도시 위성이 가까이 열려요. 골목·공원·시장에 숨은 도시 전설을 찾아 나서 보세요.</p>' +
+      '<p class="sheet-lede">도시를 고르면 그 도시 위성이 가까이 열려요. 골목·공원·시장에 숨은 도시 전설을 찾아보세요.</p>' +
       '<div class="city-list" style="--accent:' + c.accent + '">' +
       list.map(function (ct) {
         var ms = GEO.cityMonstersOf(ct.id);
         var f = ms.filter(function (m) { return store.found[m.id]; }).length;
         var done = f === ms.length;
-        return '<button class="city-row' + (done ? ' done' : '') + '" data-city="' + ct.id + '">' +
-          '<span class="city-thumb"><img src="' + cityTileUrl(ct) + '" alt="" draggable="false"></span>' +
+        return '<button class="city-row' + (done ? ' done' : '') + '" data-city="' + ct.id + '" aria-label="' + ct.name + ' 도시 탐험, 도시 전설 ' + f + ' / ' + ms.length + '">' +
+          '<span class="city-thumb"><img src="' + cityTileUrl(ct) + '" alt="" draggable="false" decoding="async"></span>' +
           '<span class="city-info"><span class="city-en">' + ct.en + '</span><span class="city-name">' + ct.name + '</span>' +
           '<span class="city-meta">도시 전설 ' + f + ' / ' + ms.length + (done ? ' · 모두 발견' : '') + '</span></span>' +
           '<span class="city-go">' + (done ? I.check : I.arrowR) + '</span>' +
           '</button>';
       }).join('') +
       '</div>';
+    var body = $('#citySheetBody');
+    if (body) body.scrollTop = 0;
+  }
+  function openCitySheet(countryId) {
+    if (!GEO.COUNTRY_BY_ID[countryId]) countryId = state.citySheetCountry || 'kr';
+    renderCitySheet(countryId);
     var s = $('#citySheet');
-    s.hidden = false;
-    requestAnimationFrame(function () { s.classList.add('open'); });
+    if (s.hidden) {
+      s.hidden = false;
+      requestAnimationFrame(function () { s.classList.add('open'); });
+    } else {
+      s.classList.add('open');
+    }
   }
   function closeCitySheet() {
     var s = $('#citySheet');
@@ -424,9 +505,9 @@
     if (tier === 'done') {
       txt = state.mode === 'city' ? areaName + '의 도시 전설을 모두 찾았어요' : areaName + '의 전설을 모두 찾았어요';
     } else if (tier === 'silent') {
-      txt = '기운이 느껴지지 않아요 · 단서 노트를 열어 보세요';
+      txt = '기운이 느껴지지 않아요 — 단서 노트 확인';
     } else if (tier === 'clue') {
-      txt = clueOff ? '단서가 코앞이에요 — 화살표 쪽으로 이동하세요' : '단서가 보여요 — 화면을 탭하세요';
+      txt = clueOff ? '단서가 코앞이에요 — 화살표를 따라가세요' : '단서가 보여요 — 화면을 탭하세요';
       if (clueOff) { arrow = true; bearing = GEO.geo.bearing(center.lat, center.lng, best.lat, best.lng); }
     } else {
       arrow = true;
@@ -438,6 +519,14 @@
     $('#detText').textContent = txt;
     det.classList.toggle('has-arrow', arrow);
     if (arrow) det.style.setProperty('--bearing', bearing.toFixed(0) + 'deg');
+
+    /* 탐지기 신호가 한 단계 올라가는 순간: 모양(막대)·색에 더해 소리로도 알린다 */
+    var RANK = { silent: 0, signal: 1, near: 2, hot: 3, clue: 4, done: 5 };
+    if (state.seenTier && tier !== state.prevTier && RANK[tier] > (RANK[state.prevTier] || 0) && RANK[tier] >= 1 && RANK[tier] <= 3) {
+      Sound.tier(RANK[tier]);
+    }
+    state.prevTier = tier;
+    state.seenTier = true;
 
     /* 단서 소리: 단서가 새로 보일 때 한 번 + 유지 중엔 주기적으로 */
     var clueId = state.clue ? state.clue.id : null;
@@ -462,9 +551,14 @@
     if (state.clue && state.cluePos) {
       var d = Math.hypot(px - state.cluePos.x, py - state.cluePos.y);
       if (d <= RL.TAP_RADIUS_PX) {
+        flashTap(px, py, 'hit');
         captureMonster(state.clue);
+        return;
       }
     }
+    /* 단서를 빗맞힘: 금빛 폭발 대신 회색 고리 + 낮은 톡 (색·모양·소리로 성공과 구분) */
+    flashTap(px, py, 'miss');
+    Sound.miss();
   }
 
   function captureMonster(m) {
@@ -473,7 +567,7 @@
     saveStore();
     Sound.ensure();
     Sound.chime();
-    vibrate([24, 40, 80]);
+    vibrate(24);   /* 짧게 핵심 순간에만 — 연속 진동 없음 */
     updateExploreHud();
     updateExplore();
     var done = null;
@@ -529,6 +623,7 @@
     modal.hidden = false;
     requestAnimationFrame(function () { modal.classList.add('open'); });
     state.modalOpen = true;
+    state.modalOpenedAt = Date.now();
   }
   function closeModal() {
     var modal = $('#modal');
@@ -537,7 +632,11 @@
     setTimeout(function () { if (!state.modalOpen) { modal.hidden = true; $('#modalCard').innerHTML = ''; } }, 220);
     if (state.pendingComplete) {
       var done = state.pendingComplete; state.pendingComplete = null;
-      setTimeout(function () { showToast(done.toast || (done.name + ' 전설 완성! 모두 찾았어요')); }, 260);
+      setTimeout(function () {
+        showToast(done.toast || (done.name + ' 전설 완성! 모두 찾았어요'), 'complete');
+        Sound.complete();
+        vibrate(20);
+      }, 260);
     }
   }
 
@@ -618,6 +717,10 @@
 
     $('#homeSound').addEventListener('click', toggleSound);
     $('#exSound').addEventListener('click', toggleSound);
+    $('#homeCityBtn').addEventListener('click', function () {
+      Sound.ensure(); Sound.tap();
+      openCitySheet(state.citySheetCountry || 'kr');
+    });
     $('#homeDexBtn').addEventListener('click', function () { openDex('home'); });
     $('#exDex').addEventListener('click', function () { openDex('explore'); });
     $('#dexBack').addEventListener('click', function () {
@@ -668,6 +771,12 @@
     $('#citySheet').addEventListener('click', function (e) {
       if (e.target.classList.contains('sheet-scrim')) closeCitySheet();
     });
+    $('#citySheetTabs').addEventListener('click', function (e) {
+      var tab = e.target.closest('.sheet-tab');
+      if (!tab) return;
+      Sound.tap();
+      renderCitySheet(tab.dataset.cityTab);
+    });
     $('#citySheetBody').addEventListener('click', function (e) {
       var row = e.target.closest('.city-row');
       if (!row) return;
@@ -709,7 +818,11 @@
     });
 
     $('#modal').addEventListener('click', function (e) {
-      if (e.target.id === 'modal' || e.target.classList.contains('modal-scrim')) { closeModal(); return; }
+      if (e.target.id === 'modal' || e.target.classList.contains('modal-scrim')) {
+        /* 방금 열린 모달이 두 번째 탭(더블탭·연타)에 바로 닫히지 않게 */
+        if (Date.now() - (state.modalOpenedAt || 0) < 320) return;
+        closeModal(); return;
+      }
       if (e.target.closest('[data-act="close"]')) closeModal();
     });
     document.addEventListener('keydown', function (e) {

@@ -164,6 +164,7 @@
   /* 영역(나라/도시) 설정. opts.startZoom 이 있으면 그 줌에서 시작 */
   TileMap.prototype.setArea = function (bounds, center, opts) {
     opts = opts || {};
+    if (this._stopInertia) this._stopInertia();
     this.bounds = bounds;
     this._state = 'idle';
     this._failRun = 0;
@@ -205,6 +206,7 @@
   };
 
   TileMap.prototype.zoomAt = function (newZoom, ax, ay) {
+    if (this._stopInertia) this._stopInertia();
     this._refreshCaps();
     if (newZoom > this.maxZoom + 0.02) this._noteLimit();
     var anchor = this.screenToLatLng(ax, ay);
@@ -226,6 +228,38 @@
     this._clampCenter();
     this._refreshCaps();
     this.render();
+  };
+
+  /* ---------- 드래그 관성: 손을 떼도 약하게 감속하며 미끄러진다 ---------- */
+  TileMap.prototype._stopInertia = function () {
+    if (this._inertiaRaf) {
+      cancelAnimationFrame(this._inertiaRaf);
+      this._inertiaRaf = null;
+    }
+  };
+  TileMap.prototype._startInertia = function (d) {
+    if (!d || !d.lt) return;
+    if (performance.now() - d.lt > 90) return;         /* 손을 대고 멈춰 있었다면 관성 없음 */
+    var vx = d.vx || 0, vy = d.vy || 0;
+    var speed = Math.hypot(vx, vy);
+    if (speed < 0.12) return;                         /* 너무 느린 손놀림은 관성 없음 */
+    if (speed > 1.2) { vx = vx / speed * 1.2; vy = vy / speed * 1.2; }   /* 관성 상한(px/ms) */
+    var self = this;
+    var last = performance.now();
+    this._stopInertia();
+    var step = function (t) {
+      var dt = Math.min(32, Math.max(1, t - last));
+      last = t;
+      var c0 = self.getCenter();
+      self.panBy(vx * dt, vy * dt);
+      var c1 = self.getCenter();
+      if (c0.lat === c1.lat && c0.lng === c1.lng) { self._inertiaRaf = null; return; }  /* 경계에 막힘 */
+      var decay = Math.pow(0.87, dt / 16.67);
+      vx *= decay; vy *= decay;
+      if (Math.hypot(vx, vy) < 0.03) { self._inertiaRaf = null; return; }
+      self._inertiaRaf = requestAnimationFrame(step);
+    };
+    this._inertiaRaf = requestAnimationFrame(step);
   };
 
   /* ---------- 타일 ---------- */
@@ -613,13 +647,14 @@
 
   TileMap.prototype._onDown = function (e) {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    this._stopInertia();
     try { this.el.setPointerCapture(e.pointerId); } catch (err) {}
     var p = this._rel(e);
     this.pointers.set(e.pointerId, p);
     this.el.classList.add('dragging');
     if (this.pointers.size === 1) {
       this.pinch = null;
-      this.drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false, t: Date.now() };
+      this.drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false, t: Date.now(), lt: performance.now(), vx: 0, vy: 0 };
     } else if (this.pointers.size === 2) {
       var pts = Array.from(this.pointers.values());
       var a = pts[0], b = pts[1];
@@ -629,7 +664,7 @@
         z0: this.zoom,
         midLatLng: this.screenToLatLng(mx, my)
       };
-      if (this.drag) this.drag.moved = true;
+      if (this.drag) { this.drag.moved = true; this.drag.vx = 0; this.drag.vy = 0; }
     }
   };
 
@@ -657,6 +692,15 @@
     }
     if (this.pointers.size === 1 && this.drag) {
       var dx = p.x - this.drag.lx, dy = p.y - this.drag.ly;
+      var nowT = performance.now();
+      var dtm = nowT - (this.drag.lt || nowT);
+      if (dtm > 0 && (dx || dy)) {
+        /* 짧게 평활한 속도(px/ms) — 손을 뗄 때 관성에 쓴다 */
+        var ivx = dx / dtm, ivy = dy / dtm;
+        this.drag.vx = (this.drag.vx || 0) * 0.6 + ivx * 0.4;
+        this.drag.vy = (this.drag.vy || 0) * 0.6 + ivy * 0.4;
+      }
+      this.drag.lt = nowT;
       this.drag.lx = p.x; this.drag.ly = p.y;
       if (!this.drag.moved && Math.hypot(p.x - this.drag.sx, p.y - this.drag.sy) > R.DRAG_THRESHOLD_PX) {
         this.drag.moved = true;
@@ -672,11 +716,19 @@
     this.pointers.delete(e.pointerId);
     try { this.el.releasePointerCapture(e.pointerId); } catch (err) {}
     if (this.pointers.size < 2) this.pinch = null;
-    if (wasSingle && this.drag) {
+    if (wasSingle && this.drag && this.pointers.size === 0) {
       var d = this.drag; this.drag = null;
       if (!d.moved && Date.now() - d.t < 700 && this.onTap) {
         this.onTap(p.x, p.y);
+      } else if (d.moved) {
+        this._startInertia(d);
       }
+    }
+    if (this.pointers.size === 1) {
+      /* 핀치에서 손가락 하나만 뗀 경우: 남은 손가락 위치로 드래그 기준을 다시 맞춰
+         다음 move 에서 이전 핀치 위치와의 차이만큼 화면이 튀는 것을 막는다 */
+      var rest = this.pointers.values().next().value;
+      this.drag = { sx: rest.x, sy: rest.y, lx: rest.x, ly: rest.y, moved: true, t: Date.now(), lt: performance.now(), vx: 0, vy: 0 };
     }
     if (this.pointers.size === 0) {
       this.el.classList.remove('dragging');

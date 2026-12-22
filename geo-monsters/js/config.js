@@ -90,4 +90,4 @@ GEO.RULES = {
    3) 저장
    ------------------------------------------------------------ */
 GEO.STORAGE_KEY = 'terraMythos.save.v1';   // { found: {monsterId: timestamp}, sound: bool }
-GEO.VERSION = '1.1.0';
+GEO.VERSION = '1.2.0';

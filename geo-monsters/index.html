@@ -25,13 +25,19 @@
           </span>
           <span class="brand-text"><span class="brand-name">TERRA MYTHOS</span><span class="brand-sub">위성 지도 전설 도감</span></span>
         </div>
-        <button id="homeSound" class="icon-btn" aria-label="소리 켜기/끄기"></button>
+        <div class="head-actions">
+          <button id="homeCityBtn" class="city-entry-btn" aria-label="도시 탐험 열기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.5l5-3v13.5M9 20V4.5l7 3V20M16 20v-8l4 2v6M2.5 20h19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span>도시 탐험</span>
+          </button>
+          <button id="homeSound" class="icon-btn" aria-label="소리 켜기/끄기"></button>
+        </div>
       </header>
 
       <div class="home-hero">
         <p class="eyebrow">SATELLITE EXPEDITION · 01</p>
         <h1>지도 위에 숨은<br><em>전설</em>을 찾아서</h1>
-        <p class="hero-lede">실제 위성 사진 위를 누비며 나라마다 잠든 전설의 존재를 찾아 도감에 담으세요. 가까이 다가가 충분히 확대해야 그 흔적이 드러납니다. <br>도시를 골라 골목·공원에 숨은 도시 전설을 찾는 <b>도시 탐험</b>도 있어요.</p>
+        <p class="hero-lede">실제 위성 사진 위에서 나라와 도시의 전설을 찾아 도감에 담으세요. 가까이 다가가 충분히 확대하면 흔적이 드러납니다.</p>
 
         <div class="progress-card">
           <div class="ring-wrap">
@@ -41,7 +47,7 @@
           <div class="progress-info">
             <span class="progress-label">발견한 전설</span>
             <div class="progress-count"><strong id="overallFound">0</strong><span> / <span id="overallTotal">49</span></span></div>
-            <span class="progress-sub">8개국 · <span id="overallCountries">0</span>개국 탐험 시작</span>
+            <span class="progress-sub">8개국 · <span id="overallCountries">0</span>개국 탐험</span>
           </div>
           <button id="homeDexBtn" class="ghost-btn" aria-label="전체 도감 보기">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5c2.8-.9 5.3-.7 7.5.7 2.2-1.4 4.7-1.6 7.5-.7v12.3c-2.8-.9-5.3-.7-7.5.7-2.2-1.4-4.7-1.6-7.5-.7V5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.2v12.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -53,7 +59,7 @@
       <section class="countries-block">
         <div class="section-head">
           <h2>나라를 골라 탐험</h2>
-          <span class="section-note">카드 탭 → 나라 탐험 · '도시 탐험' 버튼 → 도시 선택</span>
+          <span class="section-note">카드 탭 = 나라 탐험</span>
         </div>
         <div id="countryList" class="country-list"></div>
       </section>
@@ -90,6 +96,7 @@
           </svg>
         </div>
       </div>
+      <div class="tap-ring" id="tapRing" aria-hidden="true"></div>
     </div>
 
     <header class="explore-top">
@@ -190,6 +197,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
         </button>
       </div>
+      <div id="citySheetTabs" class="sheet-tabs" role="tablist" aria-label="나라 선택"></div>
       <div id="citySheetBody" class="sheet-body"></div>
     </div>
   </div>

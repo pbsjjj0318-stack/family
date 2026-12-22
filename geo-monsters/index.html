@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0a0e0c">
+<meta name="description" content="실제 위성 사진 위를 누비며 나라마다 숨겨진 전설의 존재를 찾아 도감에 담는 탐험 게임">
+<title>테라 미토스 — 위성 지도 속 전설 탐험</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b100e'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%23e3c07c' stroke-width='1.6'/%3E%3Cpath d='M7 16h18M16 7c2.8 2.5 4.2 5.6 4.2 9s-1.4 6.5-4.2 9c-2.8-2.5-4.2-5.6-4.2-9S13.2 9.5 16 7z' fill='none' stroke='%23e3c07c' stroke-width='1.3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="home">
+<div id="app">
+
+  <!-- ===================== 홈: 나라 선택 ===================== -->
+  <section id="screen-home" class="screen active" aria-label="나라 선택">
+    <div class="home-scroll">
+      <header class="home-head">
+        <div class="brand">
+          <span class="brand-mark">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.4 12h17.2M12 3.4c2.6 2.3 3.9 5.3 3.9 8.6s-1.3 6.3-3.9 8.6c-2.6-2.3-3.9-5.3-3.9-8.6S9.4 5.7 12 3.4z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="16.6" cy="8.2" r="1.4" fill="currentColor"/></svg>
+          </span>
+          <span class="brand-text"><span class="brand-name">TERRA MYTHOS</span><span class="brand-sub">위성 지도 전설 도감</span></span>
+        </div>
+        <button id="homeSound" class="icon-btn" aria-label="소리 켜기/끄기"></button>
+      </header>
+
+      <div class="home-hero">
+        <p class="eyebrow">SATELLITE EXPEDITION · 01</p>
+        <h1>지도 위에 숨은<br><em>전설</em>을 찾아서</h1>
+        <p class="hero-lede">실제 위성 사진 위를 누비며 나라마다 잠든 전설의 존재를 찾아 도감에 담으세요. 가까이 다가가 충분히 확대해야 그 흔적이 드러납니다.</p>
+
+        <div class="progress-card">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 44 44" aria-hidden="true"><circle class="ring-bg" cx="22" cy="22" r="18"/><circle id="overallRing" class="ring-fg" cx="22" cy="22" r="18"/></svg>
+            <span id="overallPct">0%</span>
+          </div>
+          <div class="progress-info">
+            <span class="progress-label">발견한 전설</span>
+            <div class="progress-count"><strong id="overallFound">0</strong><span> / <span id="overallTotal">49</span></span></div>
+            <span class="progress-sub">8개국 · <span id="overallCountries">0</span>개국 탐험 시작</span>
+          </div>
+          <button id="homeDexBtn" class="ghost-btn" aria-label="전체 도감 보기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5c2.8-.9 5.3-.7 7.5.7 2.2-1.4 4.7-1.6 7.5-.7v12.3c-2.8-.9-5.3-.7-7.5.7-2.2-1.4-4.7-1.6-7.5-.7V5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.2v12.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+            <span>도감</span>
+          </button>
+        </div>
+      </div>
+
+      <section class="countries-block">
+        <div class="section-head">
+          <h2>나라를 골라 탐험</h2>
+          <span class="section-note">위성 사진을 탭해서 입장</span>
+        </div>
+        <div id="countryList" class="country-list"></div>
+      </section>
+
+      <footer class="home-foot">
+        <span>위성 이미지 © <span id="attrFoot"></span> · Powered by Esri</span>
+        <span class="foot-note">무료 위성 타일 · 비수익 테스트판</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================== 탐험: 위성 지도 ===================== -->
+  <section id="screen-explore" class="screen" aria-label="탐험">
+    <div id="map" class="map">
+      <div class="tile-layer" id="tileLayer"></div>
+      <div class="map-shade"></div>
+      <div class="clue-layer" id="clueLayer">
+        <div class="clue" id="clue" hidden>
+          <span class="clue-ripple r1"></span>
+          <span class="clue-ripple r2"></span>
+          <span class="clue-glow"></span>
+          <span class="clue-shadow"></span>
+          <svg class="clue-steps" viewBox="0 0 110 86" aria-hidden="true">
+            <g fill="currentColor">
+              <ellipse cx="16" cy="64" rx="5" ry="8" transform="rotate(-28 16 64)"/>
+              <ellipse cx="28" cy="72" rx="5" ry="8" transform="rotate(-28 28 72)"/>
+              <ellipse cx="42" cy="52" rx="5" ry="8" transform="rotate(-28 42 52)"/>
+              <ellipse cx="54" cy="60" rx="5" ry="8" transform="rotate(-28 54 60)"/>
+              <ellipse cx="68" cy="40" rx="5" ry="8" transform="rotate(-28 68 40)"/>
+              <ellipse cx="80" cy="48" rx="5" ry="8" transform="rotate(-28 80 48)"/>
+              <ellipse cx="94" cy="28" rx="5" ry="8" transform="rotate(-28 94 28)"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <header class="explore-top">
+      <button id="exBack" class="icon-btn solid" aria-label="나라 선택으로 돌아가기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ex-title">
+        <span id="exEn" class="ex-en">SOUTH KOREA</span>
+        <h2 id="exName">대한민국</h2>
+      </div>
+      <div class="ex-actions">
+        <span id="exCount" class="ex-count">0 / 7</span>
+        <button id="exSound" class="icon-btn solid" aria-label="소리 켜기/끄기"></button>
+        <button id="exDex" class="icon-btn solid" aria-label="도감 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5c2.8-.9 5.3-.7 7.5.7 2.2-1.4 4.7-1.6 7.5-.7v12.3c-2.8-.9-5.3-.7-7.5.7-2.2-1.4-4.7-1.6-7.5-.7V5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.2v12.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div id="tileLoading" class="tile-loading"><span class="spinner"></span><span>위성 사진 불러오는 중…</span></div>
+
+    <div id="netBanner" class="net-banner" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M8 12.5a6 6 0 0 1 3.5-1.4M5 9.5a10 10 0 0 1 4-2.2M15.5 9.2A10 10 0 0 1 19 11M10.5 15.5a2.2 2.2 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor"/></svg>
+      <span>위성 지도를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.</span>
+      <button id="netRetry" class="mini-btn">재시도</button>
+    </div>
+
+    <div class="explore-bottom">
+      <div id="detector" class="detector" data-tier="silent" role="status" aria-live="polite">
+        <div class="detector-dial" aria-hidden="true">
+          <svg viewBox="0 0 36 36" class="dial-arrow"><path d="M18 3.5 L23.4 19 L18 15.4 L12.6 19 Z"/></svg>
+          <span class="dial-core"></span>
+        </div>
+        <div class="detector-body">
+          <div class="detector-bars" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span id="detText" class="detector-text">기운을 찾아 지도를 움직여 보세요</span>
+        </div>
+      </div>
+      <div class="explore-controls">
+        <button id="notesBtn" class="pill-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.5h9l3.5 3.5v11.5H6z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 11h6M9 14.5h6M9 17.5h3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          <span>단서 노트</span>
+        </button>
+        <div class="zoom-stack">
+          <button id="zoomIn" class="zoom-btn" aria-label="확대">+</button>
+          <button id="zoomOut" class="zoom-btn" aria-label="축소">−</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="attribution" id="attribution">Esri · Powered by Esri</div>
+  </section>
+
+  <!-- ===================== 도감 ===================== -->
+  <section id="screen-dex" class="screen" aria-label="전설 도감">
+    <header class="dex-top">
+      <button id="dexBack" class="icon-btn solid" aria-label="뒤로">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="dex-heading">
+        <span class="eyebrow">ARCHIVE</span>
+        <h2>전설 도감</h2>
+      </div>
+      <div class="dex-stat"><strong id="dexFound">0</strong><span> / <span id="dexTotal">49</span></span></div>
+    </header>
+    <div class="dex-progress"><span id="dexBar"></span></div>
+    <div class="dex-chips" id="dexChips"></div>
+    <div class="dex-grid" id="dexGrid"></div>
+  </section>
+
+  <!-- ===================== 모달 / 시트 / 토스트 ===================== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-scrim"></div>
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div id="sheet" class="sheet" hidden>
+    <div class="sheet-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="단서 노트">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="sheetTitle">단서 노트</h3>
+        <button id="sheetClose" class="icon-btn" aria-label="닫기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/map.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

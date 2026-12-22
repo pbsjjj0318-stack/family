@@ -60,21 +60,35 @@ GEO.RULES = {
   NEAR_RADIUS_M: 18000,       // 2단계 '가까워지고 있어요'
   HOT_RADIUS_M: 4000,         // 3단계 '아주 가까워요'
 
-  /* 나라 전체 보기 — 단서 등장 조건 */
-  CLUE_RADIUS_M: 900,         // 단서 반경: 지도 중심 → 몬스터 실제 거리(m)
-  CLUE_MIN_ZOOM: 15,          // 단서 최소 줌 (이보다 멀리서는 보이지 않음)
-  CLUE_STRONG_RADIUS_M: 300,  // 연출이 가장 진해지는 거리(m) — 판정에는 영향 없음
+  /* 나라 전체 보기 — 단서 등장 조건
+     v1.4: 900m·줌15 → 1200m·줌14.5 로 조금 완화 (도시 완화와 같은 결) */
+  CLUE_RADIUS_M: 1200,        // 단서 반경: 지도 중심 → 몬스터 실제 거리(m)
+  CLUE_MIN_ZOOM: 14.5,        // 단서 최소 줌 (이보다 멀리서는 보이지 않음)
+  CLUE_STRONG_RADIUS_M: 400,  // 연출이 가장 진해지는 거리(m) — 판정에는 영향 없음
 
-  /* 도시 탐험 — 도시 규모에 맞춘 탐지기·단서 단계 (별도 상수) */
+  /* 도시 탐험 — 도시 규모에 맞춘 탐지기·단서 단계 (별도 상수)
+     v1.4: 단서 90m·줌17 → 150m·줌16.5 (입문 도시는 한 번 더 완화) */
   CITY: {
     START_ZOOM: 13.5,         // 도시 진입 첫 화면 줌(도시 전경, 13~14)
     SIGNAL_RADIUS_M: 3000,    // 1단계 '희미한 기운'
     NEAR_RADIUS_M: 1000,      // 2단계 '가까워지고 있어요'
     HOT_RADIUS_M: 250,        // 3단계 '아주 가까워요'
-    CLUE_RADIUS_M: 90,        // 단서 반경(m)
-    CLUE_MIN_ZOOM: 17,        // 도시 단서 최소 줌
-    CLUE_STRONG_RADIUS_M: 30  // 연출 최대 거리(m)
+    CLUE_RADIUS_M: 150,       // 단서 반경(m) — 90 → 150
+    CLUE_MIN_ZOOM: 16.5,      // 도시 단서 최소 줌 — 17 → 16.5
+    CLUE_STRONG_RADIUS_M: 50, // 연출 최대 거리(m) — 30 → 50
+
+    /* 입문 도시: 처음 해 보기 쉬운 곳(양산·각 나라 첫 도시)은 한 단계 더 쉽게 */
+    EASY_CITY_IDS: ['kr-yangsan', 'kr-seoul', 'jp-tokyo', 'cn-beijing', 'eg-cairo', 'gr-athens', 'fr-paris', 'br-rio', 'au-sydney'],
+    EASY: {
+      HOT_RADIUS_M: 300,        // 250 → 300
+      CLUE_RADIUS_M: 220,       // 150 → 220
+      CLUE_MIN_ZOOM: 16,        // 16.5 → 16
+      CLUE_STRONG_RADIUS_M: 70  // 50 → 70
+    }
   },
+
+  /* 방향·거리 안내 (v1.4) — 단서 반경의 이 비율 안이면 거리 표시가 '코앞'이 된다 */
+  KOREAPP_RATIO: 0.2,
 
   TAP_RADIUS_PX: 54,          // 단서 위치를 탭으로 인정하는 반경(px) — 나라·도시 공통
 
@@ -90,7 +104,7 @@ GEO.RULES = {
    3) 저장
    ------------------------------------------------------------ */
 GEO.STORAGE_KEY = 'terraMythos.save.v1';   // { found: {monsterId: timestamp}, sound: bool }
-GEO.VERSION = '1.3.0';
+GEO.VERSION = '1.4.0';
 
 /* ------------------------------------------------------------
    4) 거리 탐험 (로드뷰) — 실제 거리 사진 소스

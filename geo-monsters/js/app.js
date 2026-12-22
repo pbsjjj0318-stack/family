@@ -39,6 +39,7 @@
           });
         }
         if (typeof raw.sound === 'boolean') s.sound = raw.sound;
+        if (raw.guideSeen) s.guideSeen = true;   /* v1.4: 첫 도시 탐험 '찾는 법' 안내를 한 번만 */
       }
     } catch (e) {}
     return s;
@@ -304,13 +305,45 @@
   function activeRules() {
     if (state.mode === 'city') {
       var C = R.CITY;
+      /* 입문 도시(양산·각 나라 첫 도시)는 단서 조건을 한 단계 더 완화 */
+      var easy = !!(state.city && C.EASY_CITY_IDS && C.EASY_CITY_IDS.indexOf(state.city.id) >= 0);
+      var pick = function (k) { return easy && C.EASY && C.EASY[k] != null ? C.EASY[k] : C[k]; };
       return {
-        SIGNAL_RADIUS_M: C.SIGNAL_RADIUS_M, NEAR_RADIUS_M: C.NEAR_RADIUS_M, HOT_RADIUS_M: C.HOT_RADIUS_M,
-        CLUE_RADIUS_M: C.CLUE_RADIUS_M, CLUE_MIN_ZOOM: C.CLUE_MIN_ZOOM, CLUE_STRONG_RADIUS_M: C.CLUE_STRONG_RADIUS_M,
-        TAP_RADIUS_PX: R.TAP_RADIUS_PX, CLUE_SOUND_INTERVAL_MS: R.CLUE_SOUND_INTERVAL_MS
+        SIGNAL_RADIUS_M: C.SIGNAL_RADIUS_M, NEAR_RADIUS_M: C.NEAR_RADIUS_M, HOT_RADIUS_M: pick('HOT_RADIUS_M'),
+        CLUE_RADIUS_M: pick('CLUE_RADIUS_M'), CLUE_MIN_ZOOM: pick('CLUE_MIN_ZOOM'), CLUE_STRONG_RADIUS_M: pick('CLUE_STRONG_RADIUS_M'),
+        TAP_RADIUS_PX: R.TAP_RADIUS_PX, CLUE_SOUND_INTERVAL_MS: R.CLUE_SOUND_INTERVAL_MS,
+        KOREAPP_RATIO: R.KOREAPP_RATIO, EASY: easy
       };
     }
     return R;
+  }
+
+  /* ---------------- 방향·거리 안내 (v1.4) ---------------- */
+  function radiusLabel(m) {
+    if (m >= 1000) { var km = m / 1000; return (km % 1 === 0 ? km.toFixed(0) : km.toFixed(1)) + 'km'; }
+    return Math.round(m) + 'm';
+  }
+  function fmtDistance(d) {
+    if (d < 1000) {
+      var m = Math.max(10, Math.round(d / 10) * 10);
+      return m >= 1000 ? '약 1km' : '약 ' + m + 'm';
+    }
+    if (d < 10000) {
+      var km = Math.round(d / 100) / 10;
+      return '약 ' + (km % 1 === 0 ? km.toFixed(0) : km.toFixed(1)) + 'km';
+    }
+    return '약 ' + Math.round(d / 1000) + 'km';
+  }
+  function dirLabel8(bearing) {
+    var names = ['위', '오른쪽 위', '오른쪽', '오른쪽 아래', '아래', '왼쪽 아래', '왼쪽', '왼쪽 위'];
+    var i = Math.round((((bearing % 360) + 360) % 360) / 45) % 8;
+    return names[i];
+  }
+  function distGuideText(d, RL, bearing) {
+    var ratio = RL.KOREAPP_RATIO != null ? RL.KOREAPP_RATIO : R.KOREAPP_RATIO;
+    var koreapp = Math.max(15, RL.CLUE_RADIUS_M * ratio);
+    if (d <= koreapp) return '코앞 · ' + dirLabel8(bearing);
+    return fmtDistance(d) + ' · ' + dirLabel8(bearing);
   }
 
   function ensureMap() {
@@ -380,6 +413,7 @@
     state.map.setArea(ct.bounds, ct.center, { startZoom: R.CITY.START_ZOOM });
     updateExploreHud();
     updateExplore();
+    maybeShowCityGuide();
   }
 
   function updateExploreHud() {
@@ -506,23 +540,36 @@
 
     var det = $('#detector');
     det.dataset.tier = tier;
-    var txt = '', arrow = false, bearing = 0;
+    var txt = '', arrow = false;
+    var bearing = best ? GEO.geo.bearing(center.lat, center.lng, best.lat, best.lng) : 0;
     var areaName = state.mode === 'city' && state.city ? state.city.name : state.country.name;
+    var radiusTxt = radiusLabel(RL.CLUE_RADIUS_M);
     if (tier === 'done') {
       txt = state.mode === 'city' ? areaName + '의 도시 전설을 모두 찾았어요' : areaName + '의 전설을 모두 찾았어요';
     } else if (tier === 'silent') {
       txt = '기운이 느껴지지 않아요 — 단서 노트 확인';
     } else if (tier === 'clue') {
-      txt = clueOff ? '단서가 코앞이에요 — 화살표를 따라가세요' : '단서가 보여요 — 화면을 탭하세요';
-      if (clueOff) { arrow = true; bearing = GEO.geo.bearing(center.lat, center.lng, best.lat, best.lng); }
+      arrow = clueOff;
+      txt = clueOff ? '단서가 코앞이에요 — 화살표를 따라가세요' : '금빛 흔적을 탭해서 발견하세요';
+    } else if (tier === 'hot') {
+      arrow = true;
+      txt = map.zoom < RL.CLUE_MIN_ZOOM
+        ? '확대해서 ' + radiusTxt + ' 안을 찾아보세요'
+        : '화살표 쪽 ' + radiusTxt + ' 안으로 이동하세요';
+    } else if (tier === 'near') {
+      arrow = true;
+      txt = '가까워지고 있어요 — 화살표를 따라가세요';
     } else {
       arrow = true;
-      bearing = GEO.geo.bearing(center.lat, center.lng, best.lat, best.lng);
-      if (tier === 'hot') txt = map.zoom < RL.CLUE_MIN_ZOOM ? '아주 가까워요 — 더 확대해 보세요' : '아주 가까워요 — 주변을 살펴보세요';
-      else if (tier === 'near') txt = '가까워지고 있어요 — 계속 다가가세요';
-      else txt = '어딘가에서 희미한 기운이…';
+      txt = '어딘가에서 희미한 기운이…';
     }
     $('#detText').textContent = txt;
+    var distEl = $('#detDist');
+    if (distEl) {
+      var showDist = !!best && (tier === 'near' || tier === 'hot' || tier === 'clue');
+      if (showDist) { distEl.textContent = distGuideText(bestD, RL, bearing); distEl.hidden = false; }
+      else { distEl.textContent = ''; distEl.hidden = true; }
+    }
     det.classList.toggle('has-arrow', arrow);
     if (arrow) det.style.setProperty('--bearing', bearing.toFixed(0) + 'deg');
     updateStreetEntry(tier);
@@ -680,6 +727,43 @@
     var s = $('#sheet');
     s.classList.remove('open');
     setTimeout(function () { s.hidden = true; }, 220);
+  }
+
+  /* ---------------- '전설 찾는 법' 안내 (v1.4) ----------------
+     - 도시 탐험을 처음 시작할 때 1회 자동으로, 이후엔 '찾는 법' 버튼으로 다시 본다.
+     - 3줄 초간단 설명: 탐지기 → 방향·거리·확대 → 금빛 흔적 탭 / 로드뷰. */
+  function guideHtml() {
+    var RL = state.rules || R;
+    var isCity = state.mode === 'city';
+    var rTxt = radiusLabel(RL.CLUE_RADIUS_M);
+    var ex = isCity ? '약 180m · 왼쪽 위' : '약 800m · 왼쪽 위';
+    return '<div class="modal-card-inner guide-inner">' +
+      '<button class="icon-btn modal-x" data-act="close" aria-label="닫기">' + I.close + '</button>' +
+      '<span class="eyebrow">HOW TO FIND</span>' +
+      '<h2 class="guide-title">전설 찾는 법</h2>' +
+      '<ol class="guide-list">' +
+      '<li><span class="guide-no">1</span><p>지도를 움직여 탐지기 <b>막대 3칸</b>을 채우세요.</p></li>' +
+      '<li><span class="guide-no">2</span><p><b>화살표와 거리</b>를 따라가며 <b>＋</b>로 확대하세요.<small>예: ' + ex + ' → ' + rTxt + ' 안에서 금빛 흔적</small></p></li>' +
+      '<li><span class="guide-no">3</span><p><b>금빛 흔적</b>이 보이면 탭해서 발견! 어려우면 ' + (isCity ? '「로드뷰로 찾기」' : '단서 노트를') + ' 이용하세요.</p></li>' +
+      '</ol>' +
+      '<div class="modal-actions"><button class="btn-gold" data-act="close">알겠어요</button></div>' +
+      '</div>';
+  }
+  function showFindGuide() {
+    var modal = $('#modal');
+    $('#modalCard').innerHTML = guideHtml();
+    modal.hidden = false;
+    requestAnimationFrame(function () { modal.classList.add('open'); });
+    state.modalOpen = true;
+    state.modalOpenedAt = Date.now();
+  }
+  function maybeShowCityGuide() {
+    if (store.guideSeen) return;
+    store.guideSeen = true;
+    saveStore();
+    setTimeout(function () {
+      if (document.body.dataset.screen === 'explore' && state.mode === 'city' && !state.modalOpen) showFindGuide();
+    }, 320);
   }
 
   /* ---------------- 거리 탐험 (로드뷰) ----------------
@@ -1250,6 +1334,7 @@
     $('#zoomIn').addEventListener('click', function () { Sound.tap(); state.map && state.map.zoomBy(R.ZOOM_BUTTON_STEP); });
     $('#zoomOut').addEventListener('click', function () { Sound.tap(); state.map && state.map.zoomBy(-R.ZOOM_BUTTON_STEP); });
     $('#notesBtn').addEventListener('click', function () { Sound.tap(); openNotes(); });
+    $('#guideBtn').addEventListener('click', function () { Sound.tap(); showFindGuide(); });
     $('#sheetClose').addEventListener('click', closeSheet);
     $('#sheet').addEventListener('click', function (e) { if (e.target.classList.contains('sheet-scrim')) closeSheet(); });
 

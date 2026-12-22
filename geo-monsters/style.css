@@ -460,6 +460,16 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .dex-card.found { border-color: rgba(227, 192, 124, .28); box-shadow: 0 10px 24px rgba(0, 0, 0, .36); }
 .dex-art { padding: 10px 10px 0; aspect-ratio: 1 / 1; }
 .dex-art svg { width: 100%; height: 100%; display: block; }
+/* v1.5 실사 사진풍 몬스터 그림 (도감 카드) */
+.dex-art.has-photo { position: relative; padding: 0; aspect-ratio: 3 / 4; overflow: hidden; background: #0a0f0d; }
+.dex-art.has-photo::after { content: ''; position: absolute; inset: auto 0 0 0; height: 34%; background: linear-gradient(180deg, transparent, rgba(7, 11, 9, .72)); pointer-events: none; }
+.dex-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 32%; }
+.dex-card:not(.found) .dex-photo.sil-photo { filter: grayscale(1) brightness(.38) contrast(1.18); opacity: .92; }
+.photo-q {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); z-index: 1;
+  font-family: var(--serif); font-size: 44px; font-weight: 600; color: rgba(240, 235, 220, .34);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .8); pointer-events: none;
+}
 .dex-info { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .dex-country { font-size: 9px; letter-spacing: .16em; color: var(--accent, var(--gold)); opacity: .92; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .dex-citybadge, .m-citybadge {
@@ -497,6 +507,16 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .modal-x svg { width: 20px; height: 20px; }
 .modal-art { width: min(62vw, 244px); aspect-ratio: 1; margin: 0 auto 4px; filter: drop-shadow(0 14px 28px rgba(0, 0, 0, .5)); }
 .modal-art svg { width: 100%; height: 100%; display: block; }
+/* v1.5 실사 사진풍 몬스터 그림 (발견 모달) — 3:4 세로 사진 카드 */
+.modal-art.has-photo {
+  position: relative; width: min(68vw, 270px); aspect-ratio: 3 / 4; overflow: hidden;
+  border-radius: 20px; border: 1px solid rgba(227, 192, 124, .3);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .58), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+  filter: none; background: #0a0f0d; margin: 0 auto 10px;
+}
+.modal-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.modal-photo.sil-photo { filter: grayscale(1) brightness(.38) contrast(1.18); opacity: .92; }
+.modal-art.has-photo .photo-q { font-size: 58px; }
 .ribbon {
   display: inline-block; margin: 0 0 10px; padding: 5px 13px; border-radius: 999px;
   background: linear-gradient(90deg, rgba(227, 192, 124, .24), rgba(227, 192, 124, .08));

@@ -640,6 +640,23 @@
     refreshStreetAfterCapture();
   }
 
+  /* ---------------- 몬스터 그림 (v1.5: 실사 사진풍) ----------------
+     - GEO.MONSTER_PHOTOS 에 있으면 사진( small: 도감·카드 / large: 발견 모달 )을,
+       없으면 기존 SVG 문장으로 그린다. 미발견은 사진을 어둡게 눌러 실루엣처럼 보여 준다. */
+  function escAttr(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function monsterArt(m, opts) {
+    opts = opts || {};
+    var has = !!(GEO.MONSTER_PHOTOS && GEO.MONSTER_PHOTOS[m.id]);
+    if (!has) return GEO.artSvg(m, { silhouette: !!opts.silhouette });
+    var sil = !!opts.silhouette;
+    if (opts.variant === 'modal') {
+      return '<img class="art-photo modal-photo' + (sil ? ' sil-photo' : '') + '" src="monsters/l/' + m.id + '.webp" alt="' + (sil ? '' : escAttr(m.name)) + '" decoding="async">' +
+        (sil ? '<span class="photo-q" aria-hidden="true">?</span>' : '');
+    }
+    return '<img class="art-photo dex-photo' + (sil ? ' sil-photo' : '') + '" src="monsters/s/' + m.id + '.webp" srcset="monsters/s/' + m.id + '.webp 300w, monsters/l/' + m.id + '.webp 540w" sizes="(max-width: 560px) 44vw, 240px" loading="lazy" decoding="async" alt="' + (sil ? '' : escAttr(m.name)) + '">' +
+      (sil ? '<span class="photo-q" aria-hidden="true">?</span>' : '');
+  }
+
   /* ---------------- 몬스터 상세 모달 ---------------- */
   function showMonsterModal(m, opts) {
     opts = opts || {};
@@ -662,7 +679,7 @@
       '<div class="modal-card-inner' + (opts.isNew ? ' is-new' : '') + '" style="--accent:' + c.accent + ';--accent-dark:' + c.accentDark + '">' +
       '<button class="icon-btn modal-x" data-act="close" aria-label="닫기">' + I.close + '</button>' +
       particles +
-      '<div class="modal-art">' + GEO.artSvg(m, { silhouette: !found }) + '</div>' +
+      '<div class="modal-art' + ((GEO.MONSTER_PHOTOS && GEO.MONSTER_PHOTOS[m.id]) ? ' has-photo' : '') + '">' + monsterArt(m, { silhouette: !found, variant: 'modal' }) + '</div>' +
       (opts.isNew ? '<span class="ribbon">' + (ct ? '새로운 도시 전설 발견' : '새로운 전설 발견') + '</span>' : '') +
       '<span class="m-country">' + kicker + (ct ? ' <em class="m-citybadge">도시</em>' : '') + '</span>' +
       '<h2 class="m-name">' + (found ? m.name : '미발견 전설') + (found ? '<span class="m-roman">' + m.roman + '</span>' : '') + '</h2>' +
@@ -1226,8 +1243,9 @@
       var c = GEO.COUNTRY_BY_ID[m.c];
       var ct = m.city ? GEO.CITY_BY_ID[m.city] : null;
       var f = !!store.found[m.id];
+      var photo = !!(GEO.MONSTER_PHOTOS && GEO.MONSTER_PHOTOS[m.id]);
       return '<button class="dex-card' + (f ? ' found' : '') + (ct ? ' city' : '') + '" data-mid="' + m.id + '" style="--accent:' + c.accent + ';--accent-dark:' + c.accentDark + '">' +
-        '<div class="dex-art">' + GEO.artSvg(m, { silhouette: !f }) + '</div>' +
+        '<div class="dex-art' + (photo ? ' has-photo' : '') + '">' + monsterArt(m, { silhouette: !f }) + '</div>' +
         '<div class="dex-info">' +
         '<span class="dex-country">' + (ct ? ct.name + ' <em class="dex-citybadge">도시</em>' : c.name) + '</span>' +
         '<strong class="dex-name">' + (f ? m.name : '？？？') + '</strong>' +

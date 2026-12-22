@@ -635,6 +635,135 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .art-svg.sil .cut { fill: #101613; }
 .art-svg .qmark { fill: rgba(240, 235, 220, .26); font-family: var(--serif); font-size: 46px; font-weight: 600; }
 
+/* ============================================================
+   거리 탐험 (로드뷰 · 도시 근접 시)
+   ============================================================ */
+.street-entry-btn {
+  align-self: center; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 46px; padding: 0 20px; border-radius: 999px; border: 0;
+  background: linear-gradient(180deg, #eed5a0, #c79e58);
+  color: #1d1608; font-size: 14px; font-weight: 700; letter-spacing: .01em;
+  box-shadow: 0 8px 22px rgba(199, 158, 88, .36), 0 0 0 1px rgba(255, 255, 255, .12) inset;
+  pointer-events: auto;
+  animation: streetBtnPulse 1.9s ease-in-out infinite;
+}
+.street-entry-btn[hidden] { display: none; }
+.street-entry-btn svg { width: 18px; height: 18px; }
+.street-entry-btn:active { transform: scale(.97); }
+@keyframes streetBtnPulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(199, 158, 88, .36), 0 0 0 0 rgba(227, 192, 124, .0); }
+  50% { box-shadow: 0 8px 22px rgba(199, 158, 88, .5), 0 0 0 6px rgba(227, 192, 124, .16); }
+}
+
+#screen-street { background: #050807; }
+.street-stage {
+  position: absolute; inset: 0; overflow: hidden;
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+  background: #070b0a;
+}
+.street-stage.dragging { cursor: grabbing; }
+.street-pano {
+  position: absolute; left: 0; top: 50%; width: 100%; height: 112%;
+  background-repeat: repeat-x; background-size: auto 100%; background-position: 0 0;
+  transform: translateY(-50%);
+  will-change: background-position, transform;
+  pointer-events: none;
+}
+.street-pano.stepping { animation: streetStep .22s ease; }
+@keyframes streetStep {
+  0% { opacity: 1; }
+  45% { opacity: .35; }
+  100% { opacity: 1; }
+}
+.street-kakao { position: absolute; inset: 0; }
+.street-kakao[hidden] { display: none; }
+.street-shade {
+  background: linear-gradient(180deg, rgba(4, 7, 6, .78) 0%, rgba(4, 7, 6, 0) 16%, rgba(4, 7, 6, 0) 66%, rgba(4, 7, 6, .86) 100%);
+}
+.street-clues { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sclue {
+  position: absolute; width: 0; height: 0; opacity: var(--vis, 1);
+  transition: opacity .18s linear;
+}
+.sclue-ripple {
+  position: absolute; left: -54px; top: -54px; width: 108px; height: 108px; border-radius: 50%;
+  border: 1.5px solid rgba(244, 218, 160, .82);
+  animation: clueRipple 2.6s cubic-bezier(.2, .6, .3, 1) infinite;
+}
+.sclue-glow {
+  position: absolute; left: -74px; top: -74px; width: 148px; height: 148px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(244, 218, 160, .3) 0%, rgba(244, 218, 160, .08) 42%, transparent 68%);
+  animation: clueGlow 3.2s ease-in-out infinite;
+}
+.sclue-ico {
+  position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(12, 16, 13, .72); border: 1px solid rgba(244, 218, 160, .7);
+  color: #f6e0b0; box-shadow: 0 0 18px rgba(244, 218, 160, .35);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.sclue-ico svg { width: 26px; height: 26px; }
+
+.street-loading { z-index: 5; }
+.street-loading[hidden] { display: none; }
+
+#screen-street .explore-top { z-index: 8; }
+.street-place {
+  position: absolute; top: calc(66px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 7;
+  display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+  background: rgba(9, 13, 11, .68); border: 1px solid rgba(255, 255, 255, .12);
+  color: #e8ecdf; font-size: 12.5px; white-space: nowrap; max-width: calc(100% - 28px); overflow: hidden; text-overflow: ellipsis;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+.street-place b { color: var(--gold); font-weight: 600; }
+
+.street-bottom {
+  position: absolute; left: 12px; right: 12px; z-index: 8;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.street-guide {
+  display: flex; align-items: center; gap: 10px; min-height: 50px;
+  padding: 8px 15px 8px 8px; border-radius: 22px;
+  background: rgba(9, 13, 11, .8); border: 1px solid rgba(227, 192, 124, .28);
+  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .42); pointer-events: auto;
+}
+.street-compass {
+  position: relative; width: 34px; height: 34px; flex: none; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .04);
+  display: grid; place-items: center;
+}
+.street-compass .dial-arrow { inset: 1px; width: 30px; height: 30px; opacity: 0; transition: transform .18s ease, opacity .2s; }
+.street-guide.has-arrow .street-compass .dial-arrow { opacity: 1; }
+.street-text { font-size: 13px; line-height: 1.35; color: #f0ecdf; letter-spacing: .01em; }
+.street-guide.is-clue { border-color: rgba(227, 192, 124, .62); background: rgba(26, 21, 11, .84); }
+.street-guide.is-clue .street-text { color: #f9e6bd; font-weight: 500; }
+.street-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; pointer-events: auto; }
+.street-look { display: flex; gap: 8px; }
+.street-walk { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }
+.street-btn {
+  min-height: 48px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(9, 13, 11, .8); color: #eef1ea; font-size: 13px; font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .36);
+  transition: transform .12s, background .2s, opacity .2s;
+}
+.street-btn svg { width: 20px; height: 20px; }
+.street-btn.look { width: 48px; flex: none; padding: 0; }
+.street-btn.step { flex: none; padding: 0 13px; gap: 4px; }
+.street-btn.walk { flex: 1; max-width: 220px; padding: 0 18px; border: 0; border-radius: 16px;
+  background: linear-gradient(180deg, #eed5a0, #c79e58); color: #1d1608; font-size: 14px; font-weight: 700;
+  box-shadow: 0 8px 22px rgba(199, 158, 88, .32); }
+.street-btn.walk svg { width: 19px; height: 19px; }
+.street-btn:active { transform: scale(.96); }
+.street-btn:disabled { opacity: .32; }
+.street-btn.hint { animation: streetHint 1.1s ease-in-out infinite; }
+@keyframes streetHint { 0%, 100% { box-shadow: 0 8px 22px rgba(199, 158, 88, .32); } 50% { box-shadow: 0 8px 22px rgba(199, 158, 88, .6), 0 0 0 5px rgba(227, 192, 124, .2); } }
+#streetAttr { z-index: 8; bottom: calc(4px + env(safe-area-inset-bottom, 0px)); font-size: 8.5px; }
+
 /* ---------- 작은 화면 보정 ---------- */
 @media (max-width: 359px) {
   .home-hero h1 { font-size: 29px; }
@@ -652,6 +781,13 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 }
 @media (max-height: 520px) {
   .explore-bottom { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); gap: 6px; }
+  .street-bottom { bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 5px; }
+  .street-guide { min-height: 44px; padding: 4px 12px 4px 6px; }
+  .street-btn { min-height: 44px; }
+  .street-btn.look { width: 44px; }
+  .street-btn.step { padding: 0 10px; }
+  .street-place { top: calc(60px + env(safe-area-inset-top, 0px)); }
+  #streetAttr { display: none; }
   .detector { padding: 4px 12px 4px 5px; }
   .detector-dial { width: 28px; height: 28px; }
   .dial-arrow { width: 26px; height: 26px; }

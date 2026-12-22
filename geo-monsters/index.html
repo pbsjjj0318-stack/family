@@ -125,6 +125,10 @@
     </div>
 
     <div class="explore-bottom">
+      <button id="streetBtn" class="street-entry-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.2" cy="16.4" rx="2.3" ry="3.7" transform="rotate(-20 7.2 16.4)" fill="currentColor"/><ellipse cx="11.4" cy="12.6" rx="2.3" ry="3.7" transform="rotate(-20 11.4 12.6)" fill="currentColor"/><ellipse cx="15.2" cy="8.2" rx="2.3" ry="3.7" transform="rotate(-20 15.2 8.2)" fill="currentColor"/></svg>
+        <span>로드뷰로 찾기</span>
+      </button>
       <div id="detector" class="detector" data-tier="silent" role="status" aria-live="polite">
         <div class="detector-dial" aria-hidden="true">
           <svg viewBox="0 0 36 36" class="dial-arrow"><path d="M18 3.5 L23.4 19 L18 15.4 L12.6 19 Z"/></svg>
@@ -148,6 +152,67 @@
     </div>
 
     <div class="attribution" id="attribution">Esri · Powered by Esri</div>
+  </section>
+
+  <!-- ===================== 거리 탐험 (도시 근접 시) ===================== -->
+  <section id="screen-street" class="screen" aria-label="거리 탐험">
+    <div id="streetStage" class="street-stage">
+      <div id="streetPano" class="street-pano" aria-hidden="true"></div>
+      <div id="streetKakao" class="street-kakao" hidden></div>
+      <div id="streetClues" class="street-clues"></div>
+      <div class="map-shade street-shade"></div>
+      <div id="streetLoading" class="tile-loading street-loading"><span class="spinner"></span><span>거리 장면 불러오는 중…</span></div>
+      <div class="tap-ring" id="streetRing" aria-hidden="true"></div>
+    </div>
+
+    <header class="explore-top">
+      <button id="stBack" class="icon-btn solid" aria-label="지도로 돌아가기">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div class="ex-title">
+        <span id="stEn" class="ex-en">STREET EXPLORATION</span>
+        <h2 id="stName">거리 탐험</h2>
+      </div>
+      <div class="ex-actions">
+        <span id="stFound" class="ex-count"><strong>0</strong> / 4</span>
+        <button id="stSound" class="icon-btn solid" aria-label="소리 켜기/끄기"></button>
+        <button id="stDex" class="icon-btn solid" aria-label="도감 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5.5c2.8-.9 5.3-.7 7.5.7 2.2-1.4 4.7-1.6 7.5-.7v12.3c-2.8-.9-5.3-.7-7.5.7-2.2-1.4-4.7-1.6-7.5-.7V5.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 6.2v12.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+    </header>
+    <div id="stPlace" class="street-place"></div>
+
+    <div class="street-bottom">
+      <div id="streetGuide" class="street-guide" role="status" aria-live="polite">
+        <span class="street-compass" id="streetCompass" aria-hidden="true">
+          <svg viewBox="0 0 36 36" class="dial-arrow"><path d="M18 3.5 L23.4 19 L18 15.4 L12.6 19 Z"/></svg>
+          <span class="dial-core"></span>
+        </span>
+        <span id="streetText" class="street-text">화면을 좌우로 밀어 주위를 둘러보세요</span>
+      </div>
+      <div class="street-controls">
+        <div class="street-look">
+          <button id="stLookL" class="street-btn look" aria-label="왼쪽으로 둘러보기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="stLookR" class="street-btn look" aria-label="오른쪽으로 둘러보기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <div class="street-walk">
+          <button id="stPrev" class="street-btn step" aria-label="뒤 거리 지점으로 되돌아가기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>뒤로</span>
+          </button>
+          <button id="stNext" class="street-btn walk">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.2" cy="16.4" rx="2.1" ry="3.5" transform="rotate(-20 7.2 16.4)" fill="currentColor"/><ellipse cx="11.4" cy="12.6" rx="2.1" ry="3.5" transform="rotate(-20 11.4 12.6)" fill="currentColor"/><ellipse cx="15.2" cy="8.2" rx="2.1" ry="3.5" transform="rotate(-20 15.2 8.2)" fill="currentColor"/></svg>
+            <span>앞으로 가기</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="attribution" id="streetAttr">내장 거리 장면 · 생성형 참고 파노라마</div>
   </section>
 
   <!-- ===================== 도감 ===================== -->
@@ -208,6 +273,7 @@
 <script src="js/config.js"></script>
 <script src="js/data.js"></script>
 <script src="js/art.js"></script>
+<script src="js/street-data.js"></script>
 <script src="js/map.js"></script>
 <script src="js/app.js"></script>
 </body>

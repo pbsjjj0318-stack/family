@@ -23,7 +23,8 @@
     q: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.6 3.2"/><path d="M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor"/></svg>',
     wifiOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M8 12.5a6 6 0 0 1 3.5-1.4M5 9.5a10 10 0 0 1 4-2.2M15.5 9.2A10 10 0 0 1 19 11M10.5 15.5a2.2 2.2 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor"/></svg>',
     globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5S9.4 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
-    city: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.5l5-3v13.5M9 20V4.5l7 3V20M16 20v-8l4 2v6M2.5 20h19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+    city: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.5l5-3v13.5M9 20V4.5l7 3V20M16 20v-8l4 2v6M2.5 20h19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+    walk: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="7.2" cy="16.4" rx="2.3" ry="3.7" transform="rotate(-20 7.2 16.4)" fill="currentColor"/><ellipse cx="11.4" cy="12.6" rx="2.3" ry="3.7" transform="rotate(-20 11.4 12.6)" fill="currentColor"/><ellipse cx="15.2" cy="8.2" rx="2.3" ry="3.7" transform="rotate(-20 15.2 8.2)" fill="currentColor"/></svg>'
   };
 
   /* ---------------- 저장 ---------------- */
@@ -123,13 +124,18 @@
       var notes = [659.25, 830.61, 987.77, 1318.51];
       for (var i = 0; i < notes.length; i++) this.tone(notes[i], i * 0.1, 0.5, 'triangle', 0.12, notes[i] * 1.01);
       this.tone(329.63, 0, 0.9, 'sine', 0.06);
+    },
+    /* 거리 지점 이동: 발걸음 두 번 */
+    step: function () {
+      this.tone(170, 0, 0.07, 'triangle', 0.05, 120);
+      this.tone(140, 0.09, 0.08, 'triangle', 0.04, 110);
     }
   };
   function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
 
   /* ---------------- 공통 UI ---------------- */
   function showScreen(name) {
-    ['home', 'explore', 'dex'].forEach(function (s) {
+    ['home', 'explore', 'street', 'dex'].forEach(function (s) {
       var el = document.getElementById('screen-' + s);
       el.classList.toggle('active', s === name);
     });
@@ -175,7 +181,7 @@
   }
   function updateSoundButtons() {
     var on = store.sound;
-    [$('#homeSound'), $('#exSound')].forEach(function (b) {
+    [$('#homeSound'), $('#exSound'), $('#stSound')].forEach(function (b) {
       if (!b) return;
       b.innerHTML = on ? I.soundOn : I.soundOff;
       b.setAttribute('aria-label', on ? '소리 끄기' : '소리 켜기');
@@ -519,6 +525,7 @@
     $('#detText').textContent = txt;
     det.classList.toggle('has-arrow', arrow);
     if (arrow) det.style.setProperty('--bearing', bearing.toFixed(0) + 'deg');
+    updateStreetEntry(tier);
 
     /* 탐지기 신호가 한 단계 올라가는 순간: 모양(막대)·색에 더해 소리로도 알린다 */
     var RANK = { silent: 0, signal: 1, near: 2, hot: 3, clue: 4, done: 5 };
@@ -583,6 +590,7 @@
     state.pendingComplete = done;
     showMonsterModal(m, { isNew: true, complete: !!done, completeText: done ? done.completeText : '' });
     renderHome();
+    refreshStreetAfterCapture();
   }
 
   /* ---------------- 몬스터 상세 모달 ---------------- */
@@ -630,6 +638,7 @@
     modal.classList.remove('open');
     state.modalOpen = false;
     setTimeout(function () { if (!state.modalOpen) { modal.hidden = true; $('#modalCard').innerHTML = ''; } }, 220);
+    refreshStreetAfterCapture();
     if (state.pendingComplete) {
       var done = state.pendingComplete; state.pendingComplete = null;
       setTimeout(function () {
@@ -673,10 +682,443 @@
     setTimeout(function () { s.hidden = true; }, 220);
   }
 
+  /* ---------------- 거리 탐험 (로드뷰) ----------------
+     - 도시 탐험에서 몬스터에 근접(탐지기 '아주 가까워요' 이하)하면 열린다.
+     - 기본: 키 없이 동작하는 내장 360° 파노라마 2지점(도시별).
+     - js/config.js 에 카카오 JavaScript 키가 있으면 실제 카카오 로드뷰로 자동 전환.
+  ---------------------------------------------------- */
+  var SV = GEO.STREETVIEW || {};
+  var ST = GEO.STREET || { nodes: {} };
+  var street = {
+    active: false, provider: 'pano', city: null, nodes: [], nodeIdx: 0,
+    yaw: 0, tilt: 0, maxTilt: 60, ppd: 5, fovDeg: 75, vw: 0, vh: 0, panoH: 0, w360: 0,
+    clueEls: [], pointers: new Map(), drag: null, raf: 0, tween: 0,
+    kakaoRv: null, kakaoClient: null, kakaoTimer: null, loadTimer: null
+  };
+  function norm360(d) { d = d % 360; return d < 0 ? d + 360 : d; }
+  function norm180(d) { d = norm360(d); return d > 180 ? d - 360 : d; }
+  function kakaoKey() { return String(SV.kakaoJavaScriptKey || '').trim(); }
+
+  function buildStreetRoute(city) {
+    var nodes = (ST.nodes && ST.nodes[city.id]) || null;
+    if (!nodes || !nodes.length) return null;
+    var ms = GEO.cityMonstersOf(city.id);
+    var out = nodes.map(function (n) { return { img: n.img, name: n.name, lat: n.lat, lng: n.lng, clues: [] }; });
+    ms.forEach(function (m) {
+      var best = 0, bd = Infinity;
+      for (var i = 0; i < out.length; i++) {
+        var d = GEO.geo.haversine(out[i].lat, out[i].lng, m.lat, m.lng);
+        if (d < bd) { bd = d; best = i; }
+      }
+      out[best].clues.push({ m: m, bearing: norm360(GEO.geo.bearing(out[best].lat, out[best].lng, m.lat, m.lng)) });
+    });
+    return out;
+  }
+  function streetStartYaw(node) {
+    var ac = node.clues.filter(function (c) { return !store.found[c.m.id]; });
+    if (ac.length) return norm360(ac[0].bearing + 68);   /* 단서가 화면 밖에서 시작 → 둘러보며 찾게 */
+    return (node.yaw0 || 0);
+  }
+
+  function updateStreetEntry(tier) {
+    var btn = $('#streetBtn');
+    if (!btn) return;
+    var hasScene = !!(state.mode === 'city' && state.city && ST.nodes && ST.nodes[state.city.id] && ST.nodes[state.city.id].length);
+    var ok = hasScene && (tier === 'hot' || tier === 'clue');
+    if (ok) ok = (state.monsters || []).some(function (m) { return !store.found[m.id]; });
+    if (btn.hidden !== !ok) btn.hidden = !ok;
+  }
+
+  function openStreetView() {
+    if (!state.city) return;
+    var city = state.city;
+    var route = buildStreetRoute(city);
+    if (!route) { showToast('이 도시에는 거리 장면이 아직 없어요'); return; }
+    street.active = true;
+    street.city = city;
+    street.nodes = route;
+    street.clueEls = [];
+    street.drag = null;
+    street.pointers.clear();
+    street.nodeIdx = 0;
+    var center = state.map ? state.map.getCenter() : null;
+    if (center) {
+      var bd = Infinity;
+      route.forEach(function (n, i) {
+        n.clues.forEach(function (c) {
+          if (store.found[c.m.id]) return;
+          var d = GEO.geo.haversine(center.lat, center.lng, c.m.lat, c.m.lng);
+          if (d < bd) { bd = d; street.nodeIdx = i; }
+        });
+      });
+    }
+    $('#stEn').textContent = city.en + ' · 거리 탐험';
+    $('#stName').textContent = city.name;
+    $('#streetAttr').textContent = (ST.credit || '내장 거리 장면') + ' · 실제 로드뷰는 카카오 키 연결 시';
+    showScreen('street');
+    Sound.ensure();
+    updateStreetHud();
+    if (kakaoKey()) startKakaoStreet(); else startPanoStreet();
+  }
+
+  function closeStreetView() {
+    street.active = false;
+    stopStreetAnim();
+    clearTimeout(street.kakaoTimer);
+    showScreen('explore');
+    requestAnimationFrame(function () {
+      if (state.map) state.map.resize();
+      updateExplore();
+    });
+  }
+
+  function measureStreet() {
+    var stage = $('#streetStage');
+    if (!stage) return;
+    var r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    street.vw = r.width; street.vh = r.height;
+    if (street.provider === 'kakao' || street.provider === 'kakao-loading') {
+      street.fovDeg = SV.kakaoFovDeg || 90;
+      street.ppd = street.vw / street.fovDeg;
+      street.maxTilt = 0;
+    } else {
+      street.panoH = Math.round(r.height * 1.12);
+      street.w360 = street.panoH * 2;
+      street.ppd = street.w360 / 360;
+      street.fovDeg = street.vw / street.ppd;
+      street.maxTilt = Math.max(30, Math.round((street.panoH - street.vh) / 2) - 8);
+    }
+  }
+
+  function startPanoStreet() {
+    street.provider = 'pano';
+    $('#streetKakao').hidden = true;
+    $('#streetPano').hidden = false;
+    measureStreet();
+    setStreetNode(street.nodeIdx, { announce: true });
+  }
+
+  function showStreetLoading(on, text) {
+    var el = $('#streetLoading');
+    if (!el) return;
+    el.hidden = !on;
+    if (text) { var s = el.querySelector('span:last-child'); if (s) s.textContent = text; }
+  }
+  function hideStreetLoading() {
+    clearTimeout(street.loadTimer);
+    var el = $('#streetLoading'); if (el) el.hidden = true;
+  }
+
+  function setStreetNode(idx, opts) {
+    opts = opts || {};
+    if (idx < 0 || idx >= street.nodes.length) return;
+    street.nodeIdx = idx;
+    var node = street.nodes[idx];
+    street.yaw = streetStartYaw(node);
+    street.tilt = 0;
+    if (street.provider === 'kakao') {
+      street.ppd = street.vw / (SV.kakaoFovDeg || 90);
+      showStreetLoading(true, '로드뷰 불러오는 중…');
+      try {
+        street.kakaoClient.getNearestPanoId(new window.kakao.maps.LatLng(node.lat, node.lng), SV.kakaoSearchRadiusM || 300, function (panoId) {
+          if (!street.active || street.provider !== 'kakao') return;
+          if (!panoId) { fallbackKakao('이 지점 근처에 로드뷰가 없어요'); return; }
+          try {
+            street.kakaoRv.setPanoId(panoId, new window.kakao.maps.LatLng(node.lat, node.lng));
+            street.kakaoRv.setViewpoint({ pan: street.yaw, tilt: 0, zoom: 0 });
+          } catch (e) {}
+          hideStreetLoading();
+        });
+      } catch (e) { fallbackKakao('로드뷰를 열지 못했어요'); return; }
+    } else {
+      var el = $('#streetPano');
+      el.classList.remove('stepping');
+      showStreetLoading(true, '거리 장면 불러오는 중…');
+      el.style.backgroundImage = 'url("' + node.img + '")';
+      var pre = new Image();
+      var preloadRest = function () {
+        /* 현재 장면이 뜬 뒤 다른 지점 이미지를 미리 받아 두어 '앞으로 가기'가 즉시 반응하게 */
+        street.nodes.forEach(function (n, i) { if (i !== idx) { var im = new Image(); im.src = n.img; } });
+      };
+      pre.onload = function () { if (street.active && street.nodeIdx === idx) { hideStreetLoading(); preloadRest(); } };
+      pre.onerror = function () { if (street.active && street.nodeIdx === idx) { hideStreetLoading(); preloadRest(); } };
+      pre.src = node.img;
+      if (pre.complete) { hideStreetLoading(); preloadRest(); }
+      clearTimeout(street.loadTimer);
+      street.loadTimer = setTimeout(function () { hideStreetLoading(); }, 4000);
+      applyPano();
+    }
+    rebuildStreetClues();
+    updateStreetHud();
+    updateStreetPlace();
+    updateStreetGuide();
+    var hasClue = node.clues.some(function (c) { return !store.found[c.m.id]; });
+    if (hasClue && opts.announce) { Sound.clueThrob(); vibrate(12); }
+  }
+
+  function stepStreet(delta) {
+    var ni = street.nodeIdx + delta;
+    if (ni < 0 || ni >= street.nodes.length) return;
+    Sound.step();
+    if (street.provider === 'pano') {
+      var el = $('#streetPano');
+      el.classList.remove('stepping');
+      void el.offsetWidth;
+      el.classList.add('stepping');
+    }
+    setStreetNode(ni, { announce: true });
+  }
+
+  function updateStreetHud() {
+    if (!street.city) return;
+    var ms = GEO.cityMonstersOf(street.city.id);
+    var f = ms.filter(function (m) { return store.found[m.id]; }).length;
+    $('#stFound').innerHTML = '<strong>' + f + '</strong> / ' + ms.length;
+  }
+  function updateStreetPlace() {
+    var node = street.nodes[street.nodeIdx];
+    if (!node) return;
+    var el = $('#stPlace');
+    el.innerHTML = '<b>' + node.name + '</b> · 거리 지점 ' + (street.nodeIdx + 1) + ' / ' + street.nodes.length;
+  }
+
+  function rebuildStreetClues() {
+    var layer = $('#streetClues');
+    layer.innerHTML = '';
+    street.clueEls = [];
+    var node = street.nodes[street.nodeIdx];
+    if (!node) return;
+    node.clues.forEach(function (c) {
+      if (store.found[c.m.id]) return;
+      var el = document.createElement('div');
+      el.className = 'sclue';
+      el.innerHTML = '<span class="sclue-ripple"></span><span class="sclue-glow"></span><span class="sclue-ico">' + I.walk + '</span>';
+      layer.appendChild(el);
+      street.clueEls.push({ c: c, el: el, x: 0, y: 0, rel: 0 });
+    });
+    layoutStreetClues();
+  }
+  function layoutStreetClues() {
+    var vw = street.vw, vh = street.vh;
+    var half = street.fovDeg / 2 + 8;
+    for (var i = 0; i < street.clueEls.length; i++) {
+      var it = street.clueEls[i];
+      var rel = norm180(it.c.bearing - street.yaw);
+      it.rel = rel;
+      it.x = vw / 2 + rel * street.ppd;
+      it.y = vh * 0.44;
+      if (Math.abs(rel) <= half) {
+        it.el.style.display = '';
+        it.el.style.left = it.x.toFixed(1) + 'px';
+        it.el.style.top = it.y.toFixed(1) + 'px';
+        it.el.style.setProperty('--vis', Math.max(0.3, 1 - Math.abs(rel) / (half + 6)).toFixed(2));
+      } else {
+        it.el.style.display = 'none';
+      }
+    }
+  }
+
+  function updateStreetGuide() {
+    if (!street.active || !street.city) return;
+    var node = street.nodes[street.nodeIdx];
+    if (!node) return;
+    var guide = $('#streetGuide'), txtEl = $('#streetText'), compass = $('#streetCompass');
+    guide.classList.remove('is-clue');
+    guide.classList.remove('has-arrow');
+    var ms = state.monsters || GEO.cityMonstersOf(street.city.id);
+    var foundAll = ms.length > 0 && ms.every(function (m) { return store.found[m.id]; });
+    var nextBtn = $('#stNext'), prevBtn = $('#stPrev');
+    nextBtn.disabled = street.nodeIdx >= street.nodes.length - 1;
+    prevBtn.disabled = street.nodeIdx <= 0;
+    nextBtn.classList.remove('hint');
+    prevBtn.classList.remove('hint');
+    if (foundAll) {
+      compass.style.display = 'none';
+      txtEl.textContent = '도시 전설을 모두 찾았어요! 지도로 돌아가 다른 도시도 탐험해 보세요';
+      return;
+    }
+    var active = street.clueEls.filter(function (it) { return !store.found[it.c.m.id]; });
+    if (active.length) {
+      guide.classList.add('is-clue');
+      var best = active[0], bd = 999;
+      active.forEach(function (it) { var r = Math.abs(norm180(it.c.bearing - street.yaw)); if (r < bd) { bd = r; best = it; } });
+      var rel = norm180(best.c.bearing - street.yaw);
+      compass.style.display = '';
+      guide.classList.add('has-arrow');
+      compass.style.setProperty('--bearing', rel.toFixed(0) + 'deg');
+      if (Math.abs(rel) <= street.fovDeg / 2 - 4) {
+        txtEl.textContent = '전설의 기운이 코앞이에요 — 반짝이는 흔적을 탭하세요';
+      } else {
+        txtEl.textContent = (rel > 0 ? '오른쪽' : '왼쪽') + '을 둘러보세요 — 이 거리에 전설이 숨어 있어요';
+      }
+      return;
+    }
+    var other = -1;
+    for (var i = 0; i < street.nodes.length; i++) {
+      if (i === street.nodeIdx) continue;
+      if (street.nodes[i].clues.some(function (c) { return !store.found[c.m.id]; })) { other = i; break; }
+    }
+    if (other >= 0) {
+      var on = street.nodes[other];
+      var bear = norm360(GEO.geo.bearing(node.lat, node.lng, on.lat, on.lng));
+      compass.style.display = '';
+      guide.classList.add('has-arrow');
+      compass.style.setProperty('--bearing', norm180(bear - street.yaw).toFixed(0) + 'deg');
+      var forward = other > street.nodeIdx;
+      (forward ? nextBtn : prevBtn).classList.add('hint');
+      txtEl.textContent = '전설의 기운은 ' + (forward ? '앞' : '뒤') + '쪽 거리 지점에 있어요 — ' + (forward ? '「앞으로 가기」' : '「뒤로」') + '를 눌러 보세요';
+      return;
+    }
+    compass.style.display = 'none';
+    txtEl.textContent = '이 거리의 전설은 모두 찾았어요 — 다른 지점도 둘러보세요';
+  }
+
+  function applyPano() {
+    var el = $('#streetPano');
+    el.style.backgroundPositionX = (-(norm360(street.yaw)) * street.ppd).toFixed(1) + 'px';
+    el.style.transform = 'translateY(calc(-50% + ' + street.tilt.toFixed(1) + 'px))';
+  }
+  function stopStreetAnim() {
+    if (street.raf) { cancelAnimationFrame(street.raf); street.raf = 0; }
+    if (street.tween) { cancelAnimationFrame(street.tween); street.tween = 0; }
+  }
+  function kakaoSetPan(pan) {
+    if (street.provider !== 'kakao' || !street.kakaoRv) return;
+    try {
+      var vp = street.kakaoRv.getViewpoint();
+      street.kakaoRv.setViewpoint({ pan: norm360(pan), tilt: vp.tilt || 0, zoom: vp.zoom || 0 });
+    } catch (e) {}
+  }
+  function turnStreet(deltaDeg) {
+    if (!street.active) return;
+    stopStreetAnim();
+    Sound.tap();
+    var start = street.yaw, t0 = performance.now(), dur = 220;
+    var step = function (t) {
+      var k = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      street.yaw = norm360(start + deltaDeg * e);
+      if (street.provider === 'pano') applyPano(); else kakaoSetPan(street.yaw);
+      layoutStreetClues();
+      updateStreetGuide();
+      if (k < 1) street.tween = requestAnimationFrame(step); else street.tween = 0;
+    };
+    street.tween = requestAnimationFrame(step);
+  }
+  function streetTap(px, py) {
+    if (state.modalOpen) return;
+    var best = null, bd = 64;
+    street.clueEls.forEach(function (it) {
+      if (store.found[it.c.m.id] || it.el.style.display === 'none') return;
+      var d = Math.hypot(px - it.x, py - it.y);
+      if (d < bd) { bd = d; best = it; }
+    });
+    if (best) {
+      flashStreetTap(px, py, 'hit');
+      captureMonster(best.c.m);
+      return;
+    }
+    flashStreetTap(px, py, 'miss');
+    Sound.miss();
+  }
+  var streetRingTimer = null;
+  function flashStreetTap(px, py, kind) {
+    var el = $('#streetRing');
+    if (!el) return;
+    el.style.left = px.toFixed(1) + 'px';
+    el.style.top = py.toFixed(1) + 'px';
+    el.className = 'tap-ring ' + (kind === 'hit' ? 'hit' : 'miss');
+    void el.offsetWidth;
+    el.classList.add('go');
+    clearTimeout(streetRingTimer);
+    streetRingTimer = setTimeout(function () { el.classList.remove('go'); }, 480);
+  }
+  function streetGlide(d) {
+    if (!street.provider || performance.now() - (d.lt || 0) > 90) return;
+    var vy = d.vyaw || 0, vt = d.vtilt || 0;
+    var sp = Math.hypot(vy, vt);
+    if (sp < 0.02) return;
+    if (sp > 0.5) { vy = vy / sp * 0.5; vt = vt / sp * 0.5; }
+    var last = performance.now();
+    stopStreetAnim();
+    var step = function (t) {
+      var dt = Math.min(32, Math.max(1, t - last)); last = t;
+      street.yaw = norm360(street.yaw + vy * dt);
+      street.tilt = Math.max(-street.maxTilt, Math.min(street.maxTilt, street.tilt + vt * dt));
+      if (street.provider === 'pano') applyPano(); else kakaoSetPan(street.yaw);
+      layoutStreetClues(); updateStreetGuide();
+      var dec = Math.pow(0.88, dt / 16.67);
+      vy *= dec; vt *= dec;
+      if (Math.hypot(vy, vt) < 0.004) { street.raf = 0; return; }
+      street.raf = requestAnimationFrame(step);
+    };
+    street.raf = requestAnimationFrame(step);
+  }
+
+  /* 카카오 로드뷰 (키가 있을 때만) */
+  function startKakaoStreet() {
+    street.provider = 'kakao-loading';
+    showStreetLoading(true, '카카오 로드뷰 불러오는 중…');
+    measureStreet();
+    if (window.kakao && window.kakao.maps && window.kakao.maps.Roadview) { initKakaoStreet(); return; }
+    var s = document.createElement('script');
+    s.src = 'https://dapi.kakao.com/v2/maps/sdk.js?appkey=' + encodeURIComponent(kakaoKey()) + '&autoload=false';
+    s.onload = function () {
+      if (!street.active) return;
+      try { window.kakao.maps.load(function () { if (street.active) initKakaoStreet(); }); }
+      catch (e) { fallbackKakao('초기화하지 못했어요'); }
+    };
+    s.onerror = function () { fallbackKakao('연결하지 못했어요'); };
+    document.head.appendChild(s);
+    clearTimeout(street.kakaoTimer);
+    street.kakaoTimer = setTimeout(function () { if (street.active && street.provider === 'kakao-loading') fallbackKakao('응답이 없어요'); }, 6000);
+  }
+  function initKakaoStreet() {
+    try {
+      clearTimeout(street.kakaoTimer);
+      $('#streetPano').hidden = true;
+      $('#streetKakao').hidden = false;
+      if (!street.kakaoRv) {
+        street.kakaoRv = new window.kakao.maps.Roadview($('#streetKakao'));
+        street.kakaoClient = new window.kakao.maps.RoadviewClient();
+        window.kakao.maps.event.addListener(street.kakaoRv, 'viewpoint_changed', function () {
+          try {
+            var vp = street.kakaoRv.getViewpoint();
+            if (vp && typeof vp.pan === 'number') {
+              street.yaw = norm360(vp.pan);
+              layoutStreetClues();
+              updateStreetGuide();
+            }
+          } catch (e) {}
+        });
+      }
+      street.provider = 'kakao';
+      measureStreet();
+      setStreetNode(street.nodeIdx, { announce: true });
+    } catch (e) { fallbackKakao('시작하지 못했어요'); }
+  }
+  function fallbackKakao(reason) {
+    clearTimeout(street.kakaoTimer);
+    if (!street.active) return;
+    $('#streetKakao').hidden = true;
+    $('#streetPano').hidden = false;
+    street.provider = 'pano';
+    showToast('카카오 로드뷰를 불러오지 못해 내장 거리 장면으로 보여 드려요');
+    measureStreet();
+    setStreetNode(street.nodeIdx, { announce: true });
+  }
+  function refreshStreetAfterCapture() {
+    if (!street.active) return;
+    rebuildStreetClues();
+    updateStreetHud();
+    updateStreetGuide();
+  }
+
   /* ---------------- 도감 ---------------- */
   function openDex(from) {
     state.dexFrom = from || 'home';
-    if (from === 'explore' && state.country) state.dexFilter = state.country.id;
+    if ((from === 'explore' || from === 'street') && state.country) state.dexFilter = state.country.id;
     else state.dexFilter = 'all';
     renderDex();
     showScreen('dex');
@@ -724,7 +1166,14 @@
     $('#homeDexBtn').addEventListener('click', function () { openDex('home'); });
     $('#exDex').addEventListener('click', function () { openDex('explore'); });
     $('#dexBack').addEventListener('click', function () {
-      if (state.dexFrom === 'explore' && state.country) {
+      if (state.dexFrom === 'street' && street.active) {
+        showScreen('street');
+        measureStreet();
+        if (street.provider === 'pano') applyPano();
+        layoutStreetClues();
+        updateStreetGuide();
+        updateStreetHud();
+      } else if (state.dexFrom === 'explore' && state.country) {
         showScreen('explore');
         requestAnimationFrame(function () { state.map && state.map.resize(); });
       } else {
@@ -804,6 +1253,24 @@
     $('#sheetClose').addEventListener('click', closeSheet);
     $('#sheet').addEventListener('click', function (e) { if (e.target.classList.contains('sheet-scrim')) closeSheet(); });
 
+    /* 거리 탐험 (로드뷰) */
+    $('#streetBtn').addEventListener('click', function () { Sound.ensure(); Sound.tap(); openStreetView(); });
+    $('#stBack').addEventListener('click', function () { Sound.tap(); closeStreetView(); });
+    $('#stSound').addEventListener('click', toggleSound);
+    $('#stDex').addEventListener('click', function () { openDex('street'); });
+    $('#stLookL').addEventListener('click', function () { turnStreet(-30); });
+    $('#stLookR').addEventListener('click', function () { turnStreet(30); });
+    $('#stPrev').addEventListener('click', function () { stepStreet(-1); });
+    $('#stNext').addEventListener('click', function () { stepStreet(1); });
+    bindStreetPointer();
+    window.addEventListener('resize', function () {
+      if (!street.active) return;
+      measureStreet();
+      if (street.provider === 'pano') applyPano();
+      layoutStreetClues();
+      updateStreetGuide();
+    });
+
     $('#netRetry').addEventListener('click', function () {
       if (!state.map) return;
       state.map._failRun = 0;
@@ -830,7 +1297,14 @@
         if (state.modalOpen) closeModal();
         else if (!$('#citySheet').hidden) closeCitySheet();
         else if (!$('#sheet').hidden) closeSheet();
+        else if (street.active && document.body.dataset.screen === 'street') closeStreetView();
+        return;
       }
+      if (!street.active || state.modalOpen || document.body.dataset.screen !== 'street') return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); turnStreet(-25); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); turnStreet(25); }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); stepStreet(1); }
+      else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); stepStreet(-1); }
     });
 
     window.addEventListener('offline', function () {
@@ -840,6 +1314,59 @@
       hideNetBanner();
       if (state.map) state.map.render();
     });
+  }
+
+  function bindStreetPointer() {
+    var stage = $('#streetStage');
+    if (!stage) return;
+    function rel(e) { var r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    stage.addEventListener('pointerdown', function (e) {
+      if (!street.active || street.provider !== 'pano') return;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      stopStreetAnim();
+      var p = rel(e);
+      street.pointers.set(e.pointerId, p);
+      stage.classList.add('dragging');
+      if (street.pointers.size === 1) {
+        street.drag = { sx: p.x, sy: p.y, lx: p.x, ly: p.y, moved: false, t: Date.now(), lt: performance.now(), vyaw: 0, vtilt: 0 };
+      }
+    });
+    stage.addEventListener('pointermove', function (e) {
+      if (!street.active || street.provider !== 'pano' || !street.drag || !street.pointers.has(e.pointerId)) return;
+      var p = rel(e);
+      street.pointers.set(e.pointerId, p);
+      var d = street.drag;
+      var dx = p.x - d.lx, dy = p.y - d.ly;
+      var now = performance.now(), dtm = now - (d.lt || now);
+      if (dtm > 0 && (dx || dy)) {
+        d.vyaw = d.vyaw * 0.6 + (-dx / dtm / street.ppd) * 0.4;
+        d.vtilt = d.vtilt * 0.6 + (dy / dtm) * 0.4;
+      }
+      d.lt = now; d.lx = p.x; d.ly = p.y;
+      if (!d.moved && Math.hypot(p.x - d.sx, p.y - d.sy) > 6) d.moved = true;
+      if (d.moved) {
+        street.yaw = norm360(street.yaw - dx / street.ppd);
+        street.tilt = Math.max(-street.maxTilt, Math.min(street.maxTilt, street.tilt + dy));
+        applyPano();
+        layoutStreetClues();
+        updateStreetGuide();
+      }
+    });
+    function up(e) {
+      if (!street.pointers.has(e.pointerId)) return;
+      var p = street.pointers.get(e.pointerId);
+      street.pointers.delete(e.pointerId);
+      try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (street.pointers.size === 0) {
+        stage.classList.remove('dragging');
+        var d = street.drag; street.drag = null;
+        if (!d) return;
+        if (!d.moved && Date.now() - d.t < 700) streetTap(p.x, p.y);
+        else if (d.moved) streetGlide(d);
+      }
+    }
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
   }
 
   /* ---------------- 시작 ---------------- */

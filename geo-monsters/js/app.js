@@ -761,7 +761,7 @@
       '<ol class="guide-list">' +
       '<li><span class="guide-no">1</span><p>지도를 움직여 탐지기 <b>막대 3칸</b>을 채우세요.</p></li>' +
       '<li><span class="guide-no">2</span><p><b>화살표와 거리</b>를 따라가며 <b>＋</b>로 확대하세요.<small>예: ' + ex + ' → ' + rTxt + ' 안에서 금빛 흔적</small></p></li>' +
-      '<li><span class="guide-no">3</span><p><b>금빛 흔적</b>이 보이면 탭해서 발견! 어려우면 ' + (isCity ? '「로드뷰로 찾기」' : '단서 노트를') + ' 이용하세요.</p></li>' +
+      '<li><span class="guide-no">3</span><p><b>금빛 흔적</b>이 보이면 탭해서 발견! 어려우면 ' + (isCity ? '「로드뷰」 버튼을' : '단서 노트를') + ' 이용하세요.</p></li>' +
       '</ol>' +
       '<div class="modal-actions"><button class="btn-gold" data-act="close">알겠어요</button></div>' +
       '</div>';
@@ -784,7 +784,8 @@
   }
 
   /* ---------------- 거리 탐험 (로드뷰) ----------------
-     - 도시 탐험에서 몬스터에 근접(탐지기 '아주 가까워요' 이하)하면 열린다.
+     - 도시 탐험(거리 장면이 있는 도시)에서는 탐지기 단계와 관계없이 항상 버튼으로 열 수 있고,
+       탐지기 '아주 가까워요'·'단서'에서만 버튼을 금색으로 강조한다.
      - 기본: 키 없이 동작하는 내장 360° 파노라마 2지점(도시별).
      - js/config.js 에 카카오 JavaScript 키가 있으면 실제 카카오 로드뷰로 자동 전환.
   ---------------------------------------------------- */
@@ -821,13 +822,25 @@
     return (node.yaw0 || 0);
   }
 
+  /* v1.6.1: 거리 장면이 있는 도시 탐험에서는 탐지기 단계와 관계없이 버튼을 항상 보여 준다.
+     - hot / clue(아주 가까워요·단서)에서만 금색 강조+펄스, 그 외에는 차분한 .is-calm.
+     - 나라 전체 지도(state.mode === 'country')에서는 계속 숨김(거리 장면은 도시 33곳에만). */
   function updateStreetEntry(tier) {
     var btn = $('#streetBtn');
     if (!btn) return;
     var hasScene = !!(state.mode === 'city' && state.city && ST.nodes && ST.nodes[state.city.id] && ST.nodes[state.city.id].length);
-    var ok = hasScene && (tier === 'hot' || tier === 'clue');
-    if (ok) ok = (state.monsters || []).some(function (m) { return !store.found[m.id]; });
-    if (btn.hidden !== !ok) btn.hidden = !ok;
+    if (!hasScene) {
+      if (!btn.hidden) btn.hidden = true;
+      if (btn.classList.contains('is-calm')) btn.classList.remove('is-calm');
+      return;
+    }
+    var hot = (tier === 'hot' || tier === 'clue');
+    btn.classList.toggle('is-calm', !hot);
+    var label = $('#streetBtnLabel');
+    if (label) label.textContent = hot ? '로드뷰로 찾기' : '로드뷰 보기';
+    var sub = $('#streetBtnSub');
+    if (sub) sub.textContent = hot ? '360° 둘러보기' : '360° 거리';
+    if (btn.hidden) btn.hidden = false;
   }
 
   function openStreetView() {

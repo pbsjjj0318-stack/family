@@ -705,6 +705,19 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   font-style: normal; font-size: 11px; font-weight: 600; letter-spacing: .01em;
   padding-left: 8px; margin-left: 2px; border-left: 1px solid rgba(29, 22, 8, .28); opacity: .82;
 }
+/* v1.6.1: 도시 탐험 중 탐지기 단계와 관계없이 상시 표시 — 기본은 차분한 다크 스타일 */
+.street-entry-btn.is-calm {
+  background: rgba(9, 13, 11, .78); color: #e9ede5; font-weight: 600;
+  border: 1px solid rgba(227, 192, 124, .34);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .36);
+  animation: none;
+  backdrop-filter: blur(14px) saturate(1.15); -webkit-backdrop-filter: blur(14px) saturate(1.15);
+}
+.street-entry-btn.is-calm svg { color: var(--gold); }
+.street-entry-btn.is-calm .street-entry-sub {
+  border-left-color: rgba(255, 255, 255, .18); color: var(--muted); opacity: .95;
+}
+.street-entry-btn.is-calm:active { background: rgba(18, 25, 21, .88); }
 @keyframes streetBtnPulse {
   0%, 100% { box-shadow: 0 8px 22px rgba(199, 158, 88, .36), 0 0 0 0 rgba(227, 192, 124, .0); }
   50% { box-shadow: 0 8px 22px rgba(199, 158, 88, .5), 0 0 0 6px rgba(227, 192, 124, .16); }
@@ -851,5 +864,5 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   .toast { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .clue-ripple, .clue-glow, .clue-shadow, .clue-steps, .burst i { animation: none !important; }
+  .clue-ripple, .clue-glow, .clue-shadow, .clue-steps, .burst i, .street-entry-btn { animation: none !important; }
 }

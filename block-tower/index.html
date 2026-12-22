@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v108 (2026-12-23) 캐릭터 중앙 배치 수정 — 비밀 40종 그림 중심(발밑 x=0) 어긋남(-7~-36px) · 그림 안에서 치우쳐 있는 진화 그림(찐빵·고양이 등 20종) 내용 한가운데 정렬 · 고르기 창 비밀 40종 칸 정사각(좌우 잘림 수정) -->
+<!-- v109 (2026-12-23) 친구 순위표 겹침 수정 — 2위 내 기록 배지가 기록 글자와 겹치고 이름이 사라지던 문제(줄바꿈 flex 배치로 기록 줄 분리) · 내 순위 요약 카드 두 줄 정렬 · 게임오버 내 기록 안내 두 줄 정리 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -762,19 +762,20 @@
   .board-head .bh-t{font-family:Jua,Pretendard,sans-serif;font-size:17.5px;color:var(--ink)}
   .board-head .bh-s{font-size:14px;font-weight:600;color:var(--ink-soft)}
   .board-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+  /* v109 — 줄바꿈 flex: 이름·배지·기록이 한 줄에 안 들어가면 이름이 잘리거나 배지가 기록 글자와
+     겹치지 않게, 기록 칸(.board-meta)을 통째로 아래 줄 오른쪽으로 내린다 */
   .board-row{
-    display:grid;grid-template-columns:23px minmax(0,1fr) auto auto;gap:6px;align-items:center;
-    padding:6px 9px;border-radius:11px;background:rgba(255,255,255,.46);
+    display:flex;flex-wrap:wrap;align-items:center;column-gap:5px;row-gap:2px;
+    padding:6px 8px;border-radius:11px;background:rgba(255,255,255,.46);
     font-size:15.5px;font-weight:600;color:var(--ink);line-height:1.2;
   }
   .board-row.me{background:rgba(255,176,203,.4);box-shadow:inset 0 0 0 1.5px rgba(255,150,185,.62);font-weight:800}
-  .board-rank{text-align:center;font-family:Jua,Pretendard,sans-serif;font-size:15.5px;color:var(--ink-soft)}
-  .board-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .board-nmc{display:flex;align-items:center;gap:4px;min-width:0}
-  .board-nmc .board-nm{flex:1 1 auto;min-width:0}
+  .board-rank{flex:0 0 23px;text-align:center;font-family:Jua,Pretendard,sans-serif;font-size:15.5px;color:var(--ink-soft)}
+  .board-nm{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .board-tag{
+    flex:0 0 auto;
     font-size:12px;font-weight:800;letter-spacing:-.2px;line-height:1;white-space:nowrap;
-    padding:3px 6px;border-radius:999px;color:#6f6a86;background:rgba(140,120,170,.14);
+    padding:3px 5px;border-radius:999px;color:#6f6a86;background:rgba(140,120,170,.14);
   }
   .board-tag.t-easy{color:#2f7d5f;background:rgba(106,188,142,.18)}
   .board-tag.t-hard{color:#b0562f;background:rgba(255,148,105,.20)}
@@ -783,14 +784,17 @@
     .board-tag.t-easy{color:#a8e8c9;background:rgba(126,200,155,.18)}
     .board-tag.t-hard{color:#ffc0a0;background:rgba(255,160,120,.18)}
   }
-  .board-sc{font-family:Jua,Pretendard,sans-serif;font-size:17px;color:var(--ink);white-space:nowrap}
-  .board-dt{font-size:13.5px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .board-meta{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto}
+  .board-sc{flex:0 1 auto;min-width:0;font-family:Jua,Pretendard,sans-serif;font-size:17px;color:var(--ink);white-space:normal;word-break:keep-all;overflow-wrap:anywhere}
+  .board-dt{flex:0 0 auto;font-size:13.5px;font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
   .board-empty{margin:8px 2px 0;font-size:15px;font-weight:600;color:var(--ink-soft);text-align:center}
   @media (prefers-color-scheme: dark){
     .board-row{background:rgba(255,255,255,.07)}
     .board-row.me{background:rgba(255,150,185,.22);box-shadow:inset 0 0 0 1.5px rgba(255,170,200,.45)}
   }
   .over-mine{font-weight:700}
+  .over-mine .om-l{display:block;word-break:keep-all}   /* v109 — 게임오버 내 기록 안내: 저장 문구 줄 / 순위·1등 줄 */
+  .over-mine .om-l2{font-size:14px;font-weight:600;color:var(--ink-soft);margin-top:2px;letter-spacing:-.1px}
   /* 결과 카드 — 다시 쌓기·처음으로를 내 기록 바로 아래로 */
   .over-gap{font-size:15px;font-weight:700;color:#8a6fb0;margin:6px 0 0}
   .over-gap.is-done{color:#d9435e}
@@ -1702,15 +1706,20 @@
 
   /* ---------- ④ 순위표 — 내 등수 줄 ---------- */
   .board-me{
-    display:flex;align-items:center;gap:6px;margin:0 0 7px;padding:7px 10px;border-radius:12px;
+    display:flex;align-items:center;gap:6px;margin:0 0 7px;padding:7px 8px;border-radius:12px;
     font-size:14px;font-weight:700;letter-spacing:-.2px;color:var(--ink-soft);
     background:rgba(255,255,255,.5);box-shadow:inset 0 0 0 1.3px rgba(160,135,205,.18);
   }
   .board-me[hidden]{display:none}
   .board-me b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:15.5px;color:var(--ink)}
   .board-me .bm-rk{flex:0 0 auto;font-size:17px;line-height:1}
-  .board-me .bm-tx{min-width:0;flex:1 1 auto;line-height:1.35}
+  .board-me .bm-tx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto;line-height:1.35}
   .board-me .bm-tx i{font-style:normal;color:var(--ink-soft)}
+  .board-me .bm-l{display:block;min-width:0;word-break:keep-all}   /* v109 — 요약 카드 두 줄: 순위 줄 / 내 기록 줄 */
+  .board-me .bm-l1{font-size:13.5px}
+  .board-me .bm-l1 b{font-size:14.5px}
+  .board-me .bm-l2{font-size:13.5px}
+  .board-me .bm-l2 b{font-size:15px}
   .board-me.top{background:linear-gradient(135deg,rgba(255,246,220,.94),rgba(255,232,190,.9));box-shadow:inset 0 0 0 1.4px rgba(225,180,80,.45);color:#8a6a1e}
   .board-me.top b{color:#8a5f0a}
   .board-me.none{color:var(--ink-soft)}
@@ -5986,17 +5995,17 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       rk.className = 'board-rank';
       var rkNo = rankAt(all, i);                        // 같은 진행이면 같은 등수(공동 1위)
       rk.textContent = rkNo <= 3 ? medals[rkNo - 1] : String(rkNo);
-      var nmCell = document.createElement('span');
-      nmCell.className = 'board-nmc';
+      // v109 — 이름·배지·기록을 한 flex 줄에 두고, 자리가 모자라면 기록 칸(board-meta)이
+      //        통째로 아래 줄 오른쪽으로 내려가게 한다(이름·배지가 기록 글자와 겹치지 않는다)
       var nm = document.createElement('span');
       nm.className = 'board-nm';
       nm.textContent = r.n;
-      nmCell.appendChild(nm);
+      li.appendChild(rk); li.appendChild(nm);
       if (r.g && DIFFS[r.g]){                 // 어떤 난이도로 쌓은 기록인지 — 예전 기록은 배지 없이
         var tg = document.createElement('span');
         tg.className = 'board-tag t-' + r.g;
         tg.textContent = DIFFS[r.g].name;
-        nmCell.appendChild(tg);
+        li.appendChild(tg);
       }
       // 내 기록 보호 표시 — 내 기기 기록이면 🔒, 다른 기기가 쓰는 별명이면 안내
       if (playerName && r.n === playerName){
@@ -6004,15 +6013,18 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         var mk = document.createElement('span');
         mk.className = 'board-tag ' + (otherOwn ? 't-other' : 't-mine');
         mk.textContent = otherOwn ? '다른 기기' : '🔒 내 기록';
-        nmCell.appendChild(mk);
+        li.appendChild(mk);
       }
+      var meta = document.createElement('span');
+      meta.className = 'board-meta';
       var sc = document.createElement('span');
       sc.className = 'board-sc esc-board-sc';
       sc.textContent = escLabel(r);
       var dt = document.createElement('span');
       dt.className = 'board-dt';
       dt.textContent = fmtDay(r.d);
-      li.appendChild(rk); li.appendChild(nmCell); li.appendChild(sc); li.appendChild(dt);
+      meta.appendChild(sc); meta.appendChild(dt);
+      li.appendChild(meta);
       listEl.appendChild(li);
     }
   }
@@ -14263,10 +14275,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         else if (mine){
           overMine.hidden = false;
           var topRec = all.length ? all[0] : mine;
+          var myTxt = (rec && (rec.saved || S.level > prevBest))
+            ? '내 기록 ' + escLabel(mine) + '으로 저장!'
+            : '내 최고 ' + escLabel(mine);
           var gapTxt = (rank === 1) ? '🏆 현재 1등!' : ('내 순위 ' + rank + '위 · 1등 ' + topRec.n + ' ' + escLabel(topRec));
-          overMine.textContent = ((rec && (rec.saved || S.level > prevBest))
-            ? '내 기록 ' + escLabel(mine) + '으로 저장! '
-            : '내 최고 ' + escLabel(mine) + ' ') + '· ' + gapTxt;
+          overMine.innerHTML = '<span class="om-l om-l1">' + escHtml(myTxt) + '</span>' +
+            '<span class="om-l om-l2">' + escHtml(gapTxt) + '</span>';   // v109 — 두 줄로 나눠 읽기 쉽게
         } else {
           overMine.hidden = true;
         }
@@ -26771,8 +26785,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     // 그 별명의 기록을 다른 기기가 쓰고 있으면 내 등수로 세지 않는다
     if (R.owned && ownerId && R.owned !== ownerId && !nameAdopted(playerName))
       return '<span class="bm-rk">⚠️</span><span class="bm-tx">이 별명 기록은 <b>다른 기기</b>가 쓰고 있어요 <i>· ' + escHtml(escLabel(R.mine)) + ' · 아래에서 이어받을 수 있어요</i></span>';
-    if (R.rank === 1) return '<span class="bm-rk">🏆</span><span class="bm-tx"><b>현재 1등!</b> 내 기록 ' + escHtml(escLabel(R.mine)) + '<i> · 🔒 내 기록</i></span>';
-    return '<span class="bm-rk">' + R.rank + '</span><span class="bm-tx">내 순위 <b>' + R.rank + '위</b> <i>· 1등 ' + escHtml(R.top ? R.top.n : '') + ' ' + escHtml(escLabel(R.top)) + '</i> <b>' + escHtml(escLabel(R.mine)) + '</b></span>';
+    // v109 — 한 줄에 다 붙지 않게 두 줄로 나눈다: 위=순위·1등, 아래=내 기록
+    var mineLine = '<span class="bm-l bm-l2"><i>내 기록</i> <b>' + escHtml(escLabel(R.mine)) + '</b></span>';
+    if (R.rank === 1) return '<span class="bm-rk">🏆</span><span class="bm-tx"><b class="bm-l bm-l1">현재 1등!</b>' + mineLine + '</span>';
+    return '<span class="bm-rk">' + R.rank + '</span><span class="bm-tx">' +
+      '<span class="bm-l bm-l1">내 순위 <b>' + R.rank + '위</b> <i>· 1등 ' + escHtml(R.top ? R.top.n : '') + ' ' + escHtml(escLabel(R.top)) + '</i></span>' +
+      mineLine + '</span>';
   }
   function renderMyRank(){
     var R = myRankInfo(), html = rankLineHtml();

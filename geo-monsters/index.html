@@ -31,7 +31,7 @@
       <div class="home-hero">
         <p class="eyebrow">SATELLITE EXPEDITION · 01</p>
         <h1>지도 위에 숨은<br><em>전설</em>을 찾아서</h1>
-        <p class="hero-lede">실제 위성 사진 위를 누비며 나라마다 잠든 전설의 존재를 찾아 도감에 담으세요. 가까이 다가가 충분히 확대해야 그 흔적이 드러납니다.</p>
+        <p class="hero-lede">실제 위성 사진 위를 누비며 나라마다 잠든 전설의 존재를 찾아 도감에 담으세요. 가까이 다가가 충분히 확대해야 그 흔적이 드러납니다. <br>도시를 골라 골목·공원에 숨은 도시 전설을 찾는 <b>도시 탐험</b>도 있어요.</p>
 
         <div class="progress-card">
           <div class="ring-wrap">
@@ -53,7 +53,7 @@
       <section class="countries-block">
         <div class="section-head">
           <h2>나라를 골라 탐험</h2>
-          <span class="section-note">위성 사진을 탭해서 입장</span>
+          <span class="section-note">카드 탭 → 나라 탐험 · '도시 탐험' 버튼 → 도시 선택</span>
         </div>
         <div id="countryList" class="country-list"></div>
       </section>
@@ -68,6 +68,7 @@
   <!-- ===================== 탐험: 위성 지도 ===================== -->
   <section id="screen-explore" class="screen" aria-label="탐험">
     <div id="map" class="map">
+      <canvas class="base-canvas" id="baseCanvas" aria-hidden="true"></canvas>
       <div class="tile-layer" id="tileLayer"></div>
       <div class="map-shade"></div>
       <div class="clue-layer" id="clueLayer">
@@ -176,6 +177,20 @@
         </button>
       </div>
       <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="citySheet" class="sheet" hidden>
+    <div class="sheet-scrim"></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="도시 탐험">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h3 id="citySheetTitle">도시 탐험</h3>
+        <button id="citySheetClose" class="icon-btn" aria-label="닫기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="citySheetBody" class="sheet-body"></div>
     </div>
   </div>
 

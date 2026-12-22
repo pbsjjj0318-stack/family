@@ -22,7 +22,8 @@
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     q: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.6 3.2"/><path d="M9.4 9.6a2.7 2.7 0 1 1 3.9 2.4c-.9.5-1.3 1-1.3 2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1" fill="currentColor"/></svg>',
     wifiOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M8 12.5a6 6 0 0 1 3.5-1.4M5 9.5a10 10 0 0 1 4-2.2M15.5 9.2A10 10 0 0 1 19 11M10.5 15.5a2.2 2.2 0 0 1 3 0" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="18.6" r="1.1" fill="currentColor"/></svg>',
-    globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5S9.4 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>'
+    globe: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3.5 12h17M12 3.5c2.6 2.3 3.9 5.2 3.9 8.5s-1.3 6.2-3.9 8.5c-2.6-2.3-3.9-5.2-3.9-8.5S9.4 5.8 12 3.5z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+    city: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9.5l5-3v13.5M9 20V4.5l7 3V20M16 20v-8l4 2v6M2.5 20h19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'
   };
 
   /* ---------------- 저장 ---------------- */
@@ -49,6 +50,11 @@
   var state = {
     map: null,
     country: null,
+    mode: 'country',        // 'country'(나라 전체 전설) | 'city'(도시 탐험)
+    city: null,
+    rules: R,
+    monsters: [],
+    citySheetCountry: null,
     clue: null,
     cluePos: null,
     prevClueId: null,
@@ -123,7 +129,7 @@
   }
   function countFound() {
     var n = 0;
-    GEO.MONSTERS.forEach(function (m) { if (store.found[m.id]) n++; });
+    GEO.ALL_MONSTERS.forEach(function (m) { if (store.found[m.id]) n++; });
     return n;
   }
   function updateAttr() {
@@ -170,10 +176,21 @@
     }
     return urls;
   }
+  /* 도시 선택 시트 썸네일: 도시 중심의 위성 타일 한 장 */
+  function cityTileUrl(ct) {
+    var z = 13;
+    var size = Math.pow(2, z);
+    var tx = (ct.center.lng + 180) / 360 * size;
+    var s = Math.sin(ct.center.lat * Math.PI / 180);
+    var ty = (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * size;
+    var x = Math.max(0, Math.min(size - 1, Math.floor(tx)));
+    var y = Math.max(0, Math.min(size - 1, Math.floor(ty)));
+    return tileUrl(z, x, y);
+  }
 
   /* ---------------- 홈 ---------------- */
   function renderHome() {
-    var total = GEO.MONSTERS.length;
+    var total = GEO.ALL_MONSTERS.length;
     var found = countFound();
     var pct = total ? found / total : 0;
     $('#overallFound').textContent = found;
@@ -184,7 +201,7 @@
     ring.style.strokeDasharray = CIRC.toFixed(1);
     ring.style.strokeDashoffset = (CIRC * (1 - pct)).toFixed(1);
     var started = GEO.COUNTRIES.filter(function (c) {
-      return GEO.monstersOf(c.id).some(function (m) { return store.found[m.id]; });
+      return GEO.allMonstersOfCountry(c.id).some(function (m) { return store.found[m.id]; });
     }).length;
     $('#overallCountries').textContent = started;
 
@@ -192,8 +209,11 @@
       var ms = GEO.monstersOf(c.id);
       var f = ms.filter(function (m) { return store.found[m.id]; }).length;
       var done = f === ms.length;
+      var cities = GEO.citiesOf(c.id);
+      var cms = GEO.cityMonstersOfCountry(c.id);
+      var cf = cms.filter(function (m) { return store.found[m.id]; }).length;
       var tiles = cardTileUrls(c);
-      return '<button class="country-card' + (done ? ' done' : '') + '" data-country="' + c.id + '" style="--accent:' + c.accent + '">' +
+      return '<div class="country-card' + (done ? ' done' : '') + '" data-country="' + c.id + '" role="button" tabindex="0" style="--accent:' + c.accent + '">' +
         '<div class="cc-media">' +
         tiles.map(function (u, i) { return '<img src="' + u + '" alt="" draggable="false"' + (i ? ' loading="lazy"' : '') + '>'; }).join('') +
         '<span class="cc-shade"></span></div>' +
@@ -201,30 +221,64 @@
         '<div class="cc-kicker"><span>' + c.num + '</span><i></i><span>' + c.en + '</span></div>' +
         '<div class="cc-row"><h3>' + c.name + '</h3><div class="cc-count"><strong>' + f + '</strong><span>/' + ms.length + '</span></div></div>' +
         '<div class="cc-bar"><i style="width:' + (f / ms.length * 100).toFixed(1) + '%"></i></div>' +
-        '<div class="cc-foot"><span class="cc-cta">탐험하기 ' + I.arrowR + '</span>' + (done ? '<span class="cc-done">모두 발견</span>' : '') + '</div>' +
+        '<div class="cc-foot">' +
+          '<button class="cc-city-btn" data-city-open="' + c.id + '" aria-label="' + c.name + ' 도시 탐험">' + I.city + '<span>도시 탐험</span><b>' + cf + '/' + cms.length + '</b></button>' +
+          '<span class="cc-cta">나라 탐험 ' + I.arrowR + '</span>' +
+          (done ? '<span class="cc-done">모두 발견</span>' : '') +
         '</div>' +
-        '</button>';
+        '</div>' +
+        '</div>';
     }).join('');
     $('#countryList').innerHTML = html;
   }
 
   /* ---------------- 탐험 ---------------- */
+  function activeRules() {
+    if (state.mode === 'city') {
+      var C = R.CITY;
+      return {
+        SIGNAL_RADIUS_M: C.SIGNAL_RADIUS_M, NEAR_RADIUS_M: C.NEAR_RADIUS_M, HOT_RADIUS_M: C.HOT_RADIUS_M,
+        CLUE_RADIUS_M: C.CLUE_RADIUS_M, CLUE_MIN_ZOOM: C.CLUE_MIN_ZOOM, CLUE_STRONG_RADIUS_M: C.CLUE_STRONG_RADIUS_M,
+        TAP_RADIUS_PX: R.TAP_RADIUS_PX, CLUE_SOUND_INTERVAL_MS: R.CLUE_SOUND_INTERVAL_MS
+      };
+    }
+    return R;
+  }
+
+  function ensureMap() {
+    if (state.map) return;
+    state.map = new GEO.TileMap($('#map'), {
+      onView: function () { updateExplore(); },
+      onTap: onMapTap,
+      onTileStatus: onTileStatus,
+      onImageryGap: function () { showZoomNotice(null); },
+      onZoomLimit: function (info) { showZoomNotice(info); }
+    });
+  }
+
+  function showZoomNotice(info) {
+    var cap = info && info.cap != null ? info.cap : (state.map ? state.map.imageryCap : null);
+    var txt = (cap != null && cap < R.MAX_ZOOM)
+      ? '이 지역은 위성 사진이 아직 없어요 · 여기까지 확대할 수 있어요'
+      : '최대 확대예요';
+    showToast(txt);
+  }
+
   function openExplore(countryId) {
     var c = GEO.COUNTRY_BY_ID[countryId];
     if (!c) return;
+    state.mode = 'country';
     state.country = c;
+    state.city = null;
+    state.rules = activeRules();
+    state.monsters = GEO.monstersOf(c.id);
     state.clue = null; state.cluePos = null; state.prevClueId = null;
     showScreen('explore');
-    if (!state.map) {
-      state.map = new GEO.TileMap($('#map'), {
-        onView: function () { updateExplore(); },
-        onTap: onMapTap,
-        onTileStatus: onTileStatus
-      });
-    }
+    ensureMap();
     $('#exEn').textContent = c.en;
     $('#exName').textContent = c.name;
     $('#screen-explore').style.setProperty('--accent', c.accent);
+    $('#screen-explore').classList.remove('city-mode');
     hideNetBanner();
     showTileLoading();
     state.map.resize();
@@ -233,11 +287,68 @@
     updateExplore();
   }
 
+  /* 도시 탐험: 도시 전경(줌 13~14)에서 시작, 도시용 탐지기·단서 규칙 사용 */
+  function openExploreCity(cityId) {
+    var ct = GEO.CITY_BY_ID[cityId];
+    if (!ct) return;
+    var c = GEO.COUNTRY_BY_ID[ct.c];
+    state.mode = 'city';
+    state.country = c;
+    state.city = ct;
+    state.rules = activeRules();
+    state.monsters = GEO.cityMonstersOf(ct.id);
+    state.clue = null; state.cluePos = null; state.prevClueId = null;
+    showScreen('explore');
+    ensureMap();
+    $('#exEn').textContent = ct.en + ' · 도시 탐험';
+    $('#exName').textContent = ct.name;
+    $('#screen-explore').style.setProperty('--accent', c.accent);
+    $('#screen-explore').classList.add('city-mode');
+    hideNetBanner();
+    showTileLoading();
+    state.map.resize();
+    state.map.setArea(ct.bounds, ct.center, { startZoom: R.CITY.START_ZOOM });
+    updateExploreHud();
+    updateExplore();
+  }
+
   function updateExploreHud() {
     if (!state.country) return;
-    var ms = GEO.monstersOf(state.country.id);
+    var ms = state.monsters || [];
     var f = ms.filter(function (m) { return store.found[m.id]; }).length;
     $('#exCount').innerHTML = '<strong>' + f + '</strong> / ' + ms.length;
+  }
+
+  /* ---------------- 도시 선택 시트 ---------------- */
+  function openCitySheet(countryId) {
+    var c = GEO.COUNTRY_BY_ID[countryId];
+    if (!c) return;
+    state.citySheetCountry = c.id;
+    var list = GEO.citiesOf(c.id);
+    $('#citySheetTitle').textContent = c.name + ' · 도시 탐험';
+    $('#citySheetBody').innerHTML =
+      '<p class="sheet-lede">도시를 고르면 그 도시 위성이 가까이 열려요. 골목·공원·시장에 숨은 도시 전설을 찾아 나서 보세요.</p>' +
+      '<div class="city-list" style="--accent:' + c.accent + '">' +
+      list.map(function (ct) {
+        var ms = GEO.cityMonstersOf(ct.id);
+        var f = ms.filter(function (m) { return store.found[m.id]; }).length;
+        var done = f === ms.length;
+        return '<button class="city-row' + (done ? ' done' : '') + '" data-city="' + ct.id + '">' +
+          '<span class="city-thumb"><img src="' + cityTileUrl(ct) + '" alt="" draggable="false"></span>' +
+          '<span class="city-info"><span class="city-en">' + ct.en + '</span><span class="city-name">' + ct.name + '</span>' +
+          '<span class="city-meta">도시 전설 ' + f + ' / ' + ms.length + (done ? ' · 모두 발견' : '') + '</span></span>' +
+          '<span class="city-go">' + (done ? I.check : I.arrowR) + '</span>' +
+          '</button>';
+      }).join('') +
+      '</div>';
+    var s = $('#citySheet');
+    s.hidden = false;
+    requestAnimationFrame(function () { s.classList.add('open'); });
+  }
+  function closeCitySheet() {
+    var s = $('#citySheet');
+    s.classList.remove('open');
+    setTimeout(function () { s.hidden = true; }, 220);
   }
 
   function onTileStatus(st) {
@@ -269,9 +380,10 @@
   function updateExplore() {
     if (!state.country || !state.map) return;
     var map = state.map;
+    var RL = state.rules || R;
     var center = map.getCenter();
     var best = null, bestD = Infinity;
-    GEO.monstersOf(state.country.id).forEach(function (m) {
+    (state.monsters || []).forEach(function (m) {
       if (store.found[m.id]) return;
       var d = GEO.geo.haversine(center.lat, center.lng, m.lat, m.lng);
       if (d < bestD) { bestD = d; best = m; }
@@ -279,10 +391,10 @@
 
     var tier = 'silent';
     if (best) {
-      if (bestD <= R.CLUE_RADIUS_M && map.zoom >= R.CLUE_MIN_ZOOM) tier = 'clue';
-      else if (bestD <= R.HOT_RADIUS_M) tier = 'hot';
-      else if (bestD <= R.NEAR_RADIUS_M) tier = 'near';
-      else if (bestD <= R.SIGNAL_RADIUS_M) tier = 'signal';
+      if (bestD <= RL.CLUE_RADIUS_M && map.zoom >= RL.CLUE_MIN_ZOOM) tier = 'clue';
+      else if (bestD <= RL.HOT_RADIUS_M) tier = 'hot';
+      else if (bestD <= RL.NEAR_RADIUS_M) tier = 'near';
+      else if (bestD <= RL.SIGNAL_RADIUS_M) tier = 'signal';
     } else {
       tier = 'done';
     }
@@ -293,7 +405,7 @@
     if (state.clue) {
       var pos = map.latLngToScreen(best.lat, best.lng);
       state.cluePos = pos;
-      var t = Math.max(0, Math.min(1, (R.CLUE_RADIUS_M - bestD) / Math.max(1, R.CLUE_RADIUS_M - R.CLUE_STRONG_RADIUS_M)));
+      var t = Math.max(0, Math.min(1, (RL.CLUE_RADIUS_M - bestD) / Math.max(1, RL.CLUE_RADIUS_M - RL.CLUE_STRONG_RADIUS_M)));
       clueEl.hidden = false;
       clueEl.style.left = pos.x.toFixed(1) + 'px';
       clueEl.style.top = pos.y.toFixed(1) + 'px';
@@ -308,8 +420,9 @@
     var det = $('#detector');
     det.dataset.tier = tier;
     var txt = '', arrow = false, bearing = 0;
+    var areaName = state.mode === 'city' && state.city ? state.city.name : state.country.name;
     if (tier === 'done') {
-      txt = state.country.name + '의 전설을 모두 찾았어요';
+      txt = state.mode === 'city' ? areaName + '의 도시 전설을 모두 찾았어요' : areaName + '의 전설을 모두 찾았어요';
     } else if (tier === 'silent') {
       txt = '기운이 느껴지지 않아요 · 단서 노트를 열어 보세요';
     } else if (tier === 'clue') {
@@ -318,7 +431,7 @@
     } else {
       arrow = true;
       bearing = GEO.geo.bearing(center.lat, center.lng, best.lat, best.lng);
-      if (tier === 'hot') txt = map.zoom < R.CLUE_MIN_ZOOM ? '아주 가까워요 — 더 확대해 보세요' : '아주 가까워요 — 주변을 살펴보세요';
+      if (tier === 'hot') txt = map.zoom < RL.CLUE_MIN_ZOOM ? '아주 가까워요 — 더 확대해 보세요' : '아주 가까워요 — 주변을 살펴보세요';
       else if (tier === 'near') txt = '가까워지고 있어요 — 계속 다가가세요';
       else txt = '어딘가에서 희미한 기운이…';
     }
@@ -345,9 +458,10 @@
 
   function onMapTap(px, py) {
     if (state.modalOpen) return;
+    var RL = state.rules || R;
     if (state.clue && state.cluePos) {
       var d = Math.hypot(px - state.cluePos.x, py - state.cluePos.y);
-      if (d <= R.TAP_RADIUS_PX) {
+      if (d <= RL.TAP_RADIUS_PX) {
         captureMonster(state.clue);
       }
     }
@@ -362,9 +476,18 @@
     vibrate([24, 40, 80]);
     updateExploreHud();
     updateExplore();
-    var allFound = GEO.monstersOf(m.c).every(function (x) { return store.found[x.id]; });
-    state.pendingComplete = allFound ? m.c : null;
-    showMonsterModal(m, { isNew: true, complete: allFound });
+    var done = null;
+    if (m.city) {
+      var ct = GEO.CITY_BY_ID[m.city];
+      var allFound = GEO.cityMonstersOf(ct.id).every(function (x) { return store.found[x.id]; });
+      if (allFound) done = { kind: 'city', name: ct.name, completeText: ct.name + '의 도시 전설을 모두 찾았어요!', toast: ct.name + ' 도시 전설 완성! 모두 찾았어요' };
+    } else {
+      var c = GEO.COUNTRY_BY_ID[m.c];
+      var allFound2 = GEO.monstersOf(c.id).every(function (x) { return store.found[x.id]; });
+      if (allFound2) done = { kind: 'country', name: c.name, completeText: c.name + '의 전설을 모두 찾았어요!', toast: c.name + ' 전설 완성! 모두 찾았어요' };
+    }
+    state.pendingComplete = done;
+    showMonsterModal(m, { isNew: true, complete: !!done, completeText: done ? done.completeText : '' });
     renderHome();
   }
 
@@ -372,6 +495,7 @@
   function showMonsterModal(m, opts) {
     opts = opts || {};
     var c = GEO.COUNTRY_BY_ID[m.c];
+    var ct = m.city ? GEO.CITY_BY_ID[m.city] : null;
     var found = !!store.found[m.id];
     var full = found && !!opts.isNew;   // 방금 발견
     var particles = '';
@@ -384,19 +508,20 @@
       }
       particles = '<div class="burst" aria-hidden="true">' + arr.join('') + '</div>';
     }
+    var kicker = ct ? (ct.name + ' · ' + c.name) : (c.name + (found ? ' · ' + c.en : ''));
     var html =
       '<div class="modal-card-inner' + (opts.isNew ? ' is-new' : '') + '" style="--accent:' + c.accent + ';--accent-dark:' + c.accentDark + '">' +
       '<button class="icon-btn modal-x" data-act="close" aria-label="닫기">' + I.close + '</button>' +
       particles +
       '<div class="modal-art">' + GEO.artSvg(m, { silhouette: !found }) + '</div>' +
-      (opts.isNew ? '<span class="ribbon">새로운 전설 발견</span>' : '') +
-      '<span class="m-country">' + c.name + (found ? ' · ' + c.en : '') + '</span>' +
+      (opts.isNew ? '<span class="ribbon">' + (ct ? '새로운 도시 전설 발견' : '새로운 전설 발견') + '</span>' : '') +
+      '<span class="m-country">' + kicker + (ct ? ' <em class="m-citybadge">도시</em>' : '') + '</span>' +
       '<h2 class="m-name">' + (found ? m.name : '미발견 전설') + (found ? '<span class="m-roman">' + m.roman + '</span>' : '') + '</h2>' +
       '<p class="m-place">' + I.pin + '<span>' + (found ? m.place : '아직 발견하지 못한 전설') + '</span></p>' +
       (found
         ? '<p class="m-desc">' + m.desc + '</p><div class="m-origin">유래 · ' + m.origin + '</div>'
         : '<div class="m-hint"><span>단서</span><p>' + m.hint + '</p></div>') +
-      (opts.complete ? '<p class="m-complete">' + c.name + '의 전설을 모두 찾았어요!</p>' : '') +
+      (opts.complete ? '<p class="m-complete">' + (opts.completeText || (c.name + '의 전설을 모두 찾았어요!')) + '</p>' : '') +
       '<div class="modal-actions"><button class="btn-gold" data-act="close">' + (opts.isNew ? '계속 탐험' : '닫기') + '</button></div>' +
       '</div>';
     var modal = $('#modal');
@@ -411,9 +536,8 @@
     state.modalOpen = false;
     setTimeout(function () { if (!state.modalOpen) { modal.hidden = true; $('#modalCard').innerHTML = ''; } }, 220);
     if (state.pendingComplete) {
-      var cid = state.pendingComplete; state.pendingComplete = null;
-      var c = GEO.COUNTRY_BY_ID[cid];
-      setTimeout(function () { showToast(c.name + ' 전설 완성! 모두 찾았어요'); }, 260);
+      var done = state.pendingComplete; state.pendingComplete = null;
+      setTimeout(function () { showToast(done.toast || (done.name + ' 전설 완성! 모두 찾았어요')); }, 260);
     }
   }
 
@@ -421,10 +545,14 @@
   function openNotes() {
     if (!state.country) return;
     var c = state.country;
-    var ms = GEO.monstersOf(c.id);
-    $('#sheetTitle').textContent = c.name + ' · 단서 노트';
+    var isCity = state.mode === 'city' && state.city;
+    var ms = state.monsters || GEO.monstersOf(c.id);
+    $('#sheetTitle').textContent = isCity ? (state.city.name + ' · 단서 노트') : (c.name + ' · 단서 노트');
+    var lede = isCity
+      ? '아직 찾지 못한 도시 전설의 흔적이에요. 힌트 속 골목·공원·시장으로 이동한 뒤 충분히 확대(줌 17 이상)하고, 탐지기 신호를 따라가 보세요.'
+      : '아직 찾지 못한 전설의 흔적이에요. 지명으로 이동한 뒤 충분히 확대하고, 탐지기 신호를 따라가 보세요.';
     $('#sheetBody').innerHTML =
-      '<p class="sheet-lede">아직 찾지 못한 전설의 흔적이에요. 지명으로 이동한 뒤 충분히 확대하고, 탐지기 신호를 따라가 보세요.</p>' +
+      '<p class="sheet-lede">' + lede + '</p>' +
       ms.map(function (m, i) {
         var f = !!store.found[m.id];
         return '<div class="note-row' + (f ? ' found' : '') + '" style="--accent:' + c.accent + '">' +
@@ -455,27 +583,28 @@
     showScreen('dex');
   }
   function renderDex() {
-    var total = GEO.MONSTERS.length, found = countFound();
+    var total = GEO.ALL_MONSTERS.length, found = countFound();
     $('#dexFound').textContent = found;
     $('#dexTotal').textContent = total;
     $('#dexBar').style.width = (found / total * 100).toFixed(1) + '%';
 
     var chips = ['<button class="chip' + (state.dexFilter === 'all' ? ' active' : '') + '" data-f="all">전체<b>' + found + '/' + total + '</b></button>'];
     GEO.COUNTRIES.forEach(function (c) {
-      var ms = GEO.monstersOf(c.id);
+      var ms = GEO.allMonstersOfCountry(c.id);
       var f = ms.filter(function (m) { return store.found[m.id]; }).length;
       chips.push('<button class="chip' + (state.dexFilter === c.id ? ' active' : '') + '" data-f="' + c.id + '" style="--accent:' + c.accent + '">' + c.name + '<b>' + f + '/' + ms.length + '</b></button>');
     });
     $('#dexChips').innerHTML = chips.join('');
 
-    var list = state.dexFilter === 'all' ? GEO.MONSTERS.slice() : GEO.monstersOf(state.dexFilter);
+    var list = state.dexFilter === 'all' ? GEO.ALL_MONSTERS.slice() : GEO.allMonstersOfCountry(state.dexFilter);
     $('#dexGrid').innerHTML = list.map(function (m) {
       var c = GEO.COUNTRY_BY_ID[m.c];
+      var ct = m.city ? GEO.CITY_BY_ID[m.city] : null;
       var f = !!store.found[m.id];
-      return '<button class="dex-card' + (f ? ' found' : '') + '" data-mid="' + m.id + '" style="--accent:' + c.accent + ';--accent-dark:' + c.accentDark + '">' +
+      return '<button class="dex-card' + (f ? ' found' : '') + (ct ? ' city' : '') + '" data-mid="' + m.id + '" style="--accent:' + c.accent + ';--accent-dark:' + c.accentDark + '">' +
         '<div class="dex-art">' + GEO.artSvg(m, { silhouette: !f }) + '</div>' +
         '<div class="dex-info">' +
-        '<span class="dex-country">' + c.name + '</span>' +
+        '<span class="dex-country">' + (ct ? ct.name + ' <em class="dex-citybadge">도시</em>' : c.name) + '</span>' +
         '<strong class="dex-name">' + (f ? m.name : '？？？') + '</strong>' +
         '<span class="dex-place">' + (f ? m.place : '아직 발견하지 못했어요') + '</span>' +
         '</div>' +
@@ -501,15 +630,50 @@
       }
     });
     $('#exBack').addEventListener('click', function () {
-      renderHome();
-      showScreen('home');
+      if (state.mode === 'city' && state.city) {
+        var cid = state.city.c;
+        renderHome();
+        showScreen('home');
+        openCitySheet(cid);
+      } else {
+        renderHome();
+        showScreen('home');
+      }
     });
 
     $('#countryList').addEventListener('click', function (e) {
+      var cityBtn = e.target.closest('.cc-city-btn');
+      if (cityBtn) {
+        Sound.ensure(); Sound.tap();
+        openCitySheet(cityBtn.dataset.cityOpen);
+        return;
+      }
       var card = e.target.closest('.country-card');
       if (!card) return;
       Sound.ensure(); Sound.tap();
       openExplore(card.dataset.country);
+    });
+    $('#countryList').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('.cc-city-btn')) return;
+      var card = e.target.closest('.country-card');
+      if (!card) return;
+      e.preventDefault();
+      Sound.ensure(); Sound.tap();
+      openExplore(card.dataset.country);
+    });
+
+    /* 도시 선택 시트 */
+    $('#citySheetClose').addEventListener('click', closeCitySheet);
+    $('#citySheet').addEventListener('click', function (e) {
+      if (e.target.classList.contains('sheet-scrim')) closeCitySheet();
+    });
+    $('#citySheetBody').addEventListener('click', function (e) {
+      var row = e.target.closest('.city-row');
+      if (!row) return;
+      Sound.ensure(); Sound.tap();
+      closeCitySheet();
+      openExploreCity(row.dataset.city);
     });
 
     $('#dexChips').addEventListener('click', function (e) {
@@ -534,8 +698,11 @@
     $('#netRetry').addEventListener('click', function () {
       if (!state.map) return;
       state.map._failRun = 0;
+      state.map._corsFails = 0;
+      state.map.corsOff = false;
+      state.map.probeDisabled = false;
       state.map.tiles.forEach(function (rec) {
-        if (rec.failed) { rec.failed = false; rec.tries = 0; rec.img.classList.remove('err'); rec.img.src = rec.baseUrl; }
+        if (rec.failed) { rec.failed = false; rec.tries = 0; rec.corsRetried = false; rec.img.classList.remove('err'); rec.img.src = rec.baseUrl; }
       });
       hideNetBanner();
       showTileLoading();
@@ -548,6 +715,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (state.modalOpen) closeModal();
+        else if (!$('#citySheet').hidden) closeCitySheet();
         else if (!$('#sheet').hidden) closeSheet();
       }
     });
@@ -572,7 +740,8 @@
     GEO.app = {
       map: function () { return state.map; },
       state: state,
-      store: store
+      store: store,
+      openCity: openExploreCity
     };
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

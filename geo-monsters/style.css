@@ -147,7 +147,7 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .country-list { display: flex; flex-direction: column; gap: 14px; }
 .country-card {
   position: relative; display: block; width: 100%;
-  padding: 0; text-align: left;
+  padding: 0; text-align: left; cursor: pointer;
   border-radius: 22px; overflow: hidden;
   border: 1px solid rgba(255, 255, 255, .09);
   background: #0f1512; color: var(--ink);
@@ -177,8 +177,17 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .cc-count strong { font-size: 22px; color: var(--accent); font-weight: 600; }
 .cc-bar { height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .1); margin: 9px 0 9px; overflow: hidden; }
 .cc-bar i { display: block; height: 100%; border-radius: 2px; background: var(--accent); box-shadow: 0 0 8px var(--accent); transition: width .5s ease; }
-.cc-foot { display: flex; align-items: center; justify-content: space-between; min-height: 22px; }
-.cc-cta { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; color: var(--accent); }
+.cc-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 22px; }
+.cc-city-btn {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  padding: 6px 10px; border-radius: 999px;
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16);
+  color: #eef1ea; font-size: 11.5px; font-weight: 500;
+}
+.cc-city-btn svg { width: 14px; height: 14px; color: var(--accent); }
+.cc-city-btn b { font-family: var(--serif); font-weight: 500; font-size: 10.5px; color: var(--muted); }
+.cc-city-btn:active { background: rgba(255, 255, 255, .14); transform: scale(.97); }
+.cc-cta { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 500; color: var(--accent); }
 .cc-cta svg { width: 15px; height: 15px; transition: transform .2s; }
 .country-card:active .cc-cta svg { transform: translateX(3px); }
 .cc-done { font-size: 10.5px; font-weight: 700; letter-spacing: .02em; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: #0a0e0c; }
@@ -196,10 +205,16 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
   background: #0b1210;
 }
 .map.dragging { cursor: grabbing; }
-.tile-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.base-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
+.tile-layer { position: absolute; left: 0; top: 0; }
+.tile-cell {
+  position: absolute; left: 0; top: 0; overflow: hidden;
+  background-repeat: no-repeat; background-color: transparent;
+  will-change: transform;
+}
 .tile {
-  position: absolute; left: 0; top: 0; width: 256px; height: 256px;
-  opacity: 0; transition: opacity .4s ease;
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity .35s ease;
   pointer-events: none; user-select: none; -webkit-user-drag: none;
 }
 .tile.on { opacity: 1; }
@@ -424,7 +439,13 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .dex-art { padding: 10px 10px 0; aspect-ratio: 1 / 1; }
 .dex-art svg { width: 100%; height: 100%; display: block; }
 .dex-info { padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dex-country { font-size: 9px; letter-spacing: .16em; color: var(--accent, var(--gold)); opacity: .92; }
+.dex-country { font-size: 9px; letter-spacing: .16em; color: var(--accent, var(--gold)); opacity: .92; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.dex-citybadge, .m-citybadge {
+  display: inline-block; font-style: normal; font-size: 8.5px; font-weight: 600; letter-spacing: .06em;
+  padding: 2px 6px; border-radius: 999px;
+  background: rgba(227, 192, 124, .16); border: 1px solid rgba(227, 192, 124, .36); color: var(--gold);
+  opacity: 1;
+}
 .dex-name { font-family: var(--serif); font-size: 16px; font-weight: 600; line-height: 1.25; color: #f2efe4; }
 .dex-card:not(.found) .dex-name { color: #6d7a71; letter-spacing: .04em; }
 .dex-place { font-size: 10.5px; line-height: 1.4; color: var(--faint); min-height: 29px; }
@@ -517,6 +538,26 @@ button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sheet-head .icon-btn { width: 34px; height: 34px; }
 .sheet-head .icon-btn svg { width: 17px; height: 17px; }
 .sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
+
+/* 도시 선택 시트 */
+.city-list { display: flex; flex-direction: column; gap: 8px; }
+.city-row {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 8px; border-radius: 16px;
+  background: linear-gradient(180deg, #141c18, #0c110f);
+  border: 1px solid rgba(255, 255, 255, .08); color: var(--ink);
+  transition: transform .15s, border-color .2s;
+}
+.city-row:active { transform: scale(.985); }
+.city-row.done { border-color: rgba(227, 192, 124, .34); }
+.city-thumb { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; flex: none; background: #0a100d; }
+.city-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.city-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.city-en { font-size: 9px; letter-spacing: .18em; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.city-name { font-family: var(--serif); font-size: 17px; font-weight: 600; color: #f2efe4; line-height: 1.25; }
+.city-meta { font-size: 11px; color: var(--faint); }
+.city-go { flex: none; width: 22px; height: 22px; display: grid; place-items: center; color: var(--accent, var(--gold)); }
+.city-go svg { width: 18px; height: 18px; display: block; }
 .sheet-lede { margin: 0 0 12px; font-size: 11.5px; line-height: 1.62; color: var(--muted); }
 .note-row { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .07); }
 .note-no { flex: none; width: 22px; padding-top: 1px; font-family: var(--serif); font-size: 12px; letter-spacing: .04em; color: var(--faint); }

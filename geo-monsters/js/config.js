@@ -12,6 +12,14 @@ window.GEO = window.GEO || {};
      출시·수익화(광고·구독 등) 시 라이선스 있는 타일 소스로 교체하거나
      Esri와 별도 협의가 필요하다.
    - 화면 구석에 아래 attribution 을 작게 표시한다.
+   ※ 실사 상한 메모 (2026-12-22 직접 타일 확인)
+   - 도시 지역(서울·부산·양산·교토·파리·시드니 등)은 z19까지 실사가 있다.
+   - 산·외곽은 z18, 호주 내륙·아마존·판타나우 같은 오지는 z17이 한계.
+   - z20은 어디서나 'Map data not yet available' 회색 타일(2521바이트 고정).
+   - 바다도 z14 이상은 같은 회색 타일이다.
+   → 최대 원본 줌은 19로 두고, 지역별 실사 상한은 data.js 의 GEO.IMAGERY 와
+     도시(CITIES[].imageryZoom)로 정한다. 빈 타일은 픽셀 분석으로도 걸러
+     하위 줌 타일로 대체한다.
 ------------------------------------------------------------ */
 GEO.TILE_CONFIG = {
   url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -19,30 +27,56 @@ GEO.TILE_CONFIG = {
   attributionShort: 'Powered by Esri',
   tileSize: 256,
   minNativeZoom: 0,
-  maxNativeZoom: 18,
-  tileRetries: 2,           // 타일 로딩 실패 시 재시도 횟수
-  retryDelayMs: 700,        // 재시도 전 대기(ms) × 시도 횟수
-  offlineErrorThreshold: 4  // 연속 실패 타일이 이 수 이상이면 연결 안내 배너
+  maxNativeZoom: 19,
+  boundsMarginTiles: 0,       // 영역 경계 밖으로 허용할 고줌 타일 여백(타일 수) — 경계 밖은 저줌 위성 배경으로 채움
+  tileRetries: 2,             // 타일 로딩 실패 시 재시도 횟수
+  retryDelayMs: 700,          // 재시도 전 대기(ms) × 시도 횟수
+  offlineErrorThreshold: 4,   // 연속 실패 타일이 이 수 이상이면 연결 안내 배너
+
+  /* 'Map data not yet available' 회색 빈 타일 판별 기준
+     (실사 타일을 16×16으로 줄여 평균 밝기·채널 편차·표준편차를 본다.
+      회색 빈 타일: 밝기 204.7, 채널 편차 0, 표준편차 ~2.8) */
+  blankProbe: {
+    enabled: true,
+    sample: 16,
+    minMean: 188,
+    maxMean: 226,
+    maxSpread: 8,
+    maxStd: 8
+  }
 };
 
 /* ------------------------------------------------------------
    2) 탐험 · 단서 규칙  (★ 찾기 난이도 조절은 여기 값만 바꾼다)
    ------------------------------------------------------------ */
 GEO.RULES = {
-  MAX_ZOOM: 18,               // 최대 확대 (타일 원본 줌과 같음)
+  MAX_ZOOM: 19,               // 최대 확대 (도시 실사 타일 원본 줌)
+  OVERZOOM: 1,                // 지역 실사 상한을 넘어 더 늘려 볼 수 있는 최대 줌 차 (타일은 상한 줌 재사용)
   MIN_ZOOM_EXTRA: 0.02,       // 나라 전체 보기(fit) 아래로 살짝 여유
   FIT_PADDING: 0.92,          // 나라 전체 보기 시 화면 여백 비율
 
-  /* 탐지기 신호 단계 — 화면 중심에서 가장 가까운 '미발견' 몬스터까지의 실제 거리(m) */
+  /* 나라 전체 보기 — 탐지기 신호 단계 (화면 중심에서 가장 가까운 '미발견' 몬스터까지의 실제 거리 m) */
   SIGNAL_RADIUS_M: 60000,     // 1단계 '희미한 기운'
   NEAR_RADIUS_M: 18000,       // 2단계 '가까워지고 있어요'
   HOT_RADIUS_M: 4000,         // 3단계 '아주 가까워요'
 
-  /* 단서 등장 조건 — 아래 두 조건을 모두 만족해야 그림자·발자국·소리가 나타난다 */
+  /* 나라 전체 보기 — 단서 등장 조건 */
   CLUE_RADIUS_M: 900,         // 단서 반경: 지도 중심 → 몬스터 실제 거리(m)
   CLUE_MIN_ZOOM: 15,          // 단서 최소 줌 (이보다 멀리서는 보이지 않음)
   CLUE_STRONG_RADIUS_M: 300,  // 연출이 가장 진해지는 거리(m) — 판정에는 영향 없음
-  TAP_RADIUS_PX: 54,          // 단서 위치를 탭으로 인정하는 반경(px)
+
+  /* 도시 탐험 — 도시 규모에 맞춘 탐지기·단서 단계 (별도 상수) */
+  CITY: {
+    START_ZOOM: 13.5,         // 도시 진입 첫 화면 줌(도시 전경, 13~14)
+    SIGNAL_RADIUS_M: 3000,    // 1단계 '희미한 기운'
+    NEAR_RADIUS_M: 1000,      // 2단계 '가까워지고 있어요'
+    HOT_RADIUS_M: 250,        // 3단계 '아주 가까워요'
+    CLUE_RADIUS_M: 90,        // 단서 반경(m)
+    CLUE_MIN_ZOOM: 17,        // 도시 단서 최소 줌
+    CLUE_STRONG_RADIUS_M: 30  // 연출 최대 거리(m)
+  },
+
+  TAP_RADIUS_PX: 54,          // 단서 위치를 탭으로 인정하는 반경(px) — 나라·도시 공통
 
   /* 조작 */
   DRAG_THRESHOLD_PX: 8,       // 이보다 적게 움직이면 '탭'으로 본다
@@ -56,4 +90,4 @@ GEO.RULES = {
    3) 저장
    ------------------------------------------------------------ */
 GEO.STORAGE_KEY = 'terraMythos.save.v1';   // { found: {monsterId: timestamp}, sound: bool }
-GEO.VERSION = '1.0.0';
+GEO.VERSION = '1.1.0';

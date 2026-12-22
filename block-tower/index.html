@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- v107 (2026-12-22) 게임 스킬 기준 점검 — 버튼 터치 영역 44px · 진동 10~30ms 한 번 · 전쟁터 HUD 핵심 숫자/글자 확대 -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -145,8 +146,8 @@
   body.panel-open .combo-chip{display:none}
   @keyframes comboPop{0%{transform:scale(.7)}60%{transform:scale(1.16)}100%{transform:scale(1)}}
   .icon-btn{
-    pointer-events:auto;width:38px;height:38px;border-radius:999px;border:0;
-    background:var(--pill);font-size:18px;line-height:1;cursor:pointer;
+    pointer-events:auto;width:44px;height:44px;border-radius:999px;border:0;
+    background:var(--pill);font-size:19px;line-height:1;cursor:pointer;
     box-shadow:0 4px 12px rgba(120,90,140,.12);
     display:grid;place-items:center;padding:0;
   }
@@ -178,7 +179,7 @@
   .wx-strip .block-chip.star{align-self:center}
   .wx-strip > *{min-width:0}
   .wx-btns{display:flex;align-items:center;gap:6px;flex:0 0 auto;pointer-events:auto;margin-left:auto}
-  .wx-btns .icon-btn{pointer-events:auto;flex:0 0 auto;width:36px;height:36px;font-size:17px}
+  .wx-btns .icon-btn{pointer-events:auto;flex:0 0 auto;width:44px;height:44px;font-size:18px}
   .wx-btns .icon-btn[hidden]{display:none}
   .wx-btns #pause-btn{background:linear-gradient(180deg,#fff6fb,#ffe0ee);box-shadow:0 4px 12px rgba(210,110,150,.22)}
   @media (prefers-color-scheme: dark){
@@ -1421,7 +1422,7 @@
   /* v106 — 일시정지 버튼(보스전·전쟁터 공용): 다크 슬레이트 + 골드 테두리 · 미니멀 SVG ⏸/▶ 아이콘 */
   #duel-pause-btn, #war-pause-btn{
     position:absolute;z-index:14;left:16px;top:calc(80px + env(safe-area-inset-top));
-    width:40px;height:40px;border:0;border-radius:13px;
+    width:44px;height:44px;border:0;border-radius:13px;
     display:flex;align-items:center;justify-content:center;padding:0;
     line-height:1;cursor:pointer;touch-action:manipulation;color:#f3e6c4;
     background:
@@ -1436,7 +1437,7 @@
   }
   #duel-pause-btn:active, #war-pause-btn:active{transform:translateY(1.5px) scale(.97);filter:brightness(1.15)}
   #duel-pause-btn[hidden], #war-pause-btn[hidden]{display:none}
-  #duel-pause-btn svg, #war-pause-btn svg{width:18px;height:18px;display:block}
+  #duel-pause-btn svg, #war-pause-btn svg{width:20px;height:20px;display:block}
   #war-pause-btn .wp-ico{display:flex;align-items:center;justify-content:center}
   #war-pause-btn .wp-ico.play{display:none}
   #war-pause-btn.is-paused .wp-ico.pause{display:none}
@@ -1810,7 +1811,7 @@
   .tut-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
   .tut-title{font-family:Jua,Pretendard,sans-serif;font-size:21px;color:var(--ink);margin:0;letter-spacing:-.4px}
   .tut-x{
-    width:30px;height:30px;flex:0 0 auto;border:0;border-radius:999px;cursor:pointer;
+    width:44px;height:44px;flex:0 0 auto;border:0;border-radius:999px;cursor:pointer;
     background:rgba(150,130,180,.14);color:var(--ink-soft);font-size:15.5px;font-weight:800;
     display:grid;place-items:center;
   }
@@ -2018,7 +2019,7 @@
   }
   .ux-intro-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 2px 6px}
   .ux-intro-t{font-family:Jua,Pretendard,sans-serif;font-size:18px;color:var(--ink);letter-spacing:-.4px}
-  .ux-intro-skip{font-size:13px;font-weight:800;color:#a0699a;background:none;border:0;cursor:pointer;padding:2px 4px}
+  .ux-intro-skip{display:inline-flex;align-items:center;min-height:44px;font-size:13px;font-weight:800;color:#a0699a;background:none;border:0;cursor:pointer;padding:0 12px}
   #ux-intro-cv{display:block;width:100%;height:auto;border-radius:16px;background:rgba(240,236,255,.5)}
   .ux-intro-cap{
     margin:8px 2px 0;min-height:34px;font-size:15px;font-weight:700;line-height:1.42;color:var(--ink);
@@ -2051,7 +2052,7 @@
   }
   .ux-tabs{display:flex;gap:5px;margin:0 0 8px}
   .ux-tab{
-    flex:1 1 0;border:0;cursor:pointer;border-radius:11px;padding:8px 6px;
+    flex:1 1 0;display:flex;align-items:center;justify-content:center;min-height:44px;border:0;cursor:pointer;border-radius:11px;padding:8px 6px;
     font-family:Pretendard,system-ui,sans-serif;font-size:14.5px;font-weight:800;letter-spacing:-.3px;
     background:rgba(255,255,255,.55);color:var(--ink-soft);
     box-shadow:inset 0 0 0 1.2px rgba(150,125,195,.18);
@@ -2077,7 +2078,7 @@
   .ux-item .ui-sub{font-size:12.5px;font-weight:700;color:var(--ink-soft);letter-spacing:-.2px}
   .ux-item .ui-el{font-size:11.5px;font-weight:800;border-radius:999px;padding:1px 6px 2px;color:#fff;display:inline-block;align-self:flex-start}
   .ux-item .ui-btn{
-    flex:0 0 auto;border:0;cursor:pointer;border-radius:10px;padding:7px 10px;
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:0;cursor:pointer;border-radius:10px;padding:0 12px;
     font-family:Pretendard,system-ui,sans-serif;font-size:13px;font-weight:800;letter-spacing:-.3px;
     background:linear-gradient(180deg,#ffb0cf,#f4709f);color:#fff;box-shadow:0 2px 6px rgba(220,110,160,.28);
   }
@@ -2088,6 +2089,7 @@
     .ux-item.on{background:rgba(255,150,185,.16);box-shadow:inset 0 0 0 1.5px rgba(255,170,200,.42)}
     .ux-item .ui-btn.ghost{background:rgba(190,170,240,.16);color:#d3b8ff}
   }
+  #ux-shop-ok, #ux-backup-x ~ .btn, .tut-panel .btn-ghost{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
   .ux-note{margin:8px 2px 0;font-size:13px;font-weight:700;line-height:1.4;color:var(--ink-soft);min-height:14px}
   .ux-note.good{color:#2f7d5f}
   .ux-note.bad{color:#c0392b}
@@ -2178,13 +2180,14 @@
   .op-slide.on img{transform:scale(1.13)}
   .op-skip{
     position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:5;cursor:pointer;
-    border:0;border-radius:999px;padding:9px 15px;
+    display:inline-flex;align-items:center;min-height:44px;
+    border:0;border-radius:999px;padding:0 16px;
     font-family:Jua,Pretendard,sans-serif;font-size:15px;color:#fff;
     background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);
   }
   .op-mute{
-    position:absolute;top:calc(14px + env(safe-area-inset-top));right:118px;z-index:5;cursor:pointer;
-    width:38px;height:38px;border:0;border-radius:999px;font-size:16.5px;line-height:1;color:#fff;
+    position:absolute;top:calc(14px + env(safe-area-inset-top));right:126px;z-index:5;cursor:pointer;
+    width:44px;height:44px;border:0;border-radius:999px;font-size:18px;line-height:1;color:#fff;
     background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);
   }
   .op-skip:active,.op-mute:active{transform:scale(.95)}
@@ -2419,14 +2422,14 @@
   /* 1) 위 — 작은 이름 한 줄 + 오프닝 아이콘 (오른쪽 고정 소리 단추 둘과 같은 줄) */
   #panel-start .st-head{
     flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
-    height:38px;margin-top:calc(12px + env(safe-area-inset-top));
-    padding-right:84px;                /* 고정 소리 단추 둘(36+6+36) + 6px 간격 */
+    height:44px;margin-top:calc(12px + env(safe-area-inset-top));
+    padding-right:104px;                /* 고정 소리 단추 둘(44+6+44) + 10px 간격 */
     text-align:left;
   }
   #panel-start .st-head .title{margin:0;font-size:27px;line-height:1.1;letter-spacing:-.5px;color:var(--ink);white-space:nowrap}
   #panel-start .st-head .opening-btn{
-    flex:0 0 auto;width:36px;height:36px;min-height:36px;margin:0;padding:0;border-radius:999px;
-    display:grid;place-items:center;font-size:19px;line-height:1;
+    flex:0 0 auto;width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:999px;
+    display:grid;place-items:center;font-size:20px;line-height:1;
     font-family:inherit;color:var(--ink);background:var(--pill);
     box-shadow:0 4px 12px rgba(120,90,140,.12);
   }
@@ -2458,14 +2461,14 @@
   #panel-start .char-bar .cb-tx i{font-size:14.5px;font-weight:700;line-height:1.2;color:var(--ink-soft);letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #panel-start .char-bar .cb-btn{
     grid-column:2;justify-self:start;
-    min-height:34px;padding:0 12px;border-radius:999px;gap:2px;
+    min-height:44px;padding:0 14px;border-radius:999px;gap:2px;
     font-size:15px;color:#6d5a9e;
     background:rgba(255,255,255,.78);
     box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.22), 0 2px 6px rgba(120,90,140,.10);
   }
   #panel-start .char-bar .cb-btn em{font-size:17px}
   #panel-start .char-bar .cb-btn:active{transform:none;box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.32);filter:brightness(.97)}
-  #panel-start .evo-badge--mini{padding:4px 9px;font-size:12.5px}
+  #panel-start .evo-badge--mini{display:inline-flex;align-items:center;min-height:44px;padding:4px 10px;font-size:12.5px}
   #panel-start .evo-badge--mini .eb-n{font-size:16.5px}
 
   /* 작은 시연 — 친구 그림 아래 곁들임 */
@@ -2563,7 +2566,7 @@
   /* 짧은 화면(360×640 등) — 한 화면에 여유 있게 들어오도록 한 단계 더 조인다 */
   @media (max-height:680px){
     #panel-start .panel-inner{--hero:clamp(104px, min(17vh, 40vw), 168px);padding-bottom:calc(6px + var(--safe-b))}
-    #panel-start .st-head{height:36px}
+    #panel-start .st-head{height:44px}
     #panel-start .st-head .title{font-size:26px}
     #panel-start .demo{width:clamp(98px, 28vw, 146px);margin-top:4px}
     #panel-start .demo-cap{font-size:13px;margin-top:3px}
@@ -2614,7 +2617,7 @@
   #panel-start .char-bar .cb-tx b{font-size:24px;line-height:1.12;letter-spacing:-.3px}
   #panel-start .char-bar .cb-tx i{flex:0 1 auto;min-width:0;font-size:15px;font-weight:700;line-height:1.2;color:var(--ink-soft);letter-spacing:-.2px}
   #panel-start .char-bar .cb-btn{
-    margin:10px 0 0;min-height:34px;padding:0 14px;border-radius:999px;gap:2px;
+    margin:10px 0 0;min-height:44px;padding:0 14px;border-radius:999px;gap:2px;
     font-family:Jua,Pretendard,sans-serif;font-size:15px;font-weight:400;color:#6d5a9e;
     background:rgba(255,255,255,.78);
     box-shadow:inset 0 0 0 1.3px rgba(140,120,165,.22), 0 2px 6px rgba(120,90,140,.10);
@@ -2673,14 +2676,14 @@
   /* 짧은 화면(360×640) — 스크롤 없이 한 화면에 들어오도록 조인다 */
   @media (max-height:680px){
     #panel-start .panel-inner{--hero:clamp(126px, min(30vh, 54vw), 204px)}
-    #panel-start .st-head{height:36px}
+    #panel-start .st-head{height:44px}
     #panel-start .st-head .title{font-size:26px}
     #panel-start .char-bar .cb-cv{margin-bottom:4px}
     #panel-start .char-bar .cb-tx b{font-size:22px}
-    #panel-start .char-bar .cb-btn{margin-top:8px;min-height:32px}
+    #panel-start .char-bar .cb-btn{margin-top:8px;min-height:44px}
     #panel-start .best-line{margin-bottom:8px}
     #panel-start .btn-start-top{padding:16px 0;font-size:26px;margin-bottom:6px}
-    #panel-start .dock-btn{min-height:42px;padding:5px 2px 4px}
+    #panel-start .dock-btn{min-height:44px;padding:5px 2px 4px}
     #panel-start .dock-btn i{font-size:18px}
     #panel-start .dock-btn b{font-size:12.5px}
   }
@@ -2826,24 +2829,24 @@
   #war-top .wt-row2{display:flex;align-items:center;gap:8px}
   #war-top .wt-kills{padding:3px 9px;border-radius:999px;font-size:13px;font-weight:800;background:rgba(20,10,40,.66);white-space:nowrap}
   #war-top .wt-kills b{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:17px;color:#ffd166}
-  #war-top .wt-lv{padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:800;white-space:nowrap;color:#ffe08a;
+  #war-top .wt-lv{padding:2px 9px;border-radius:999px;font-size:13px;font-weight:800;white-space:nowrap;color:#ffe08a;
     background:rgba(70,30,120,.72);box-shadow:inset 0 0 0 1.1px rgba(255,210,120,.5)}
-  #war-top .wt-hpbar{position:relative;flex:1;height:20px;border-radius:999px;background:rgba(10,6,20,.72);overflow:hidden;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.22)}
+  #war-top .wt-hpbar{position:relative;flex:1;height:23px;border-radius:999px;background:rgba(10,6,20,.72);overflow:hidden;box-shadow:inset 0 0 0 1.3px rgba(255,255,255,.22)}
   #war-top .wt-hpbar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#ff5d73,#ff9f5d);transition:width .12s linear}
-  #war-top .wt-hpbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;color:#fff}
+  #war-top .wt-hpbar b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff}
   #war-top .wt-row3{display:flex;align-items:stretch;gap:6px}
   #war-top .wt-castle{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;
     background:rgba(16,44,58,.78);box-shadow:inset 0 0 0 1.1px rgba(120,230,220,.45)}
   #war-top .wt-castle.foe{background:rgba(70,16,38,.8);box-shadow:inset 0 0 0 1.1px rgba(255,140,150,.5)}
   #war-top .wt-castle[hidden]{display:none}
-  #war-top .wt-castle .wtc-nm{font-size:10.5px;font-weight:800;white-space:nowrap}
+  #war-top .wt-castle .wtc-nm{font-size:12px;font-weight:800;white-space:nowrap}
   #war-top .wt-castle .wtc-bar{position:relative;flex:1 1 auto;min-width:22px;height:10px;border-radius:999px;background:rgba(8,4,16,.78);overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
   #war-top .wt-castle .wtc-bar i{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:999px;background:linear-gradient(90deg,#5ee6c8,#8fd8ff);transition:width .12s linear}
   #war-top .wt-castle.foe .wtc-bar i{background:linear-gradient(90deg,#ff4d6d,#ffb347)}
   #war-top .wt-castle.low .wtc-bar i{background:linear-gradient(90deg,#ff5d73,#ffb347)}
-  #war-top .wt-castle .wtc-txt{font-size:10.5px;font-weight:800;white-space:nowrap}
+  #war-top .wt-castle .wtc-txt{font-size:12.5px;font-weight:800;white-space:nowrap}
   #war-top .wt-allies{display:flex;gap:5px;flex-wrap:wrap}
-  #war-top .wa-chip{padding:2px 7px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,60,70,.72);box-shadow:inset 0 0 0 1.1px rgba(120,230,220,.4);white-space:nowrap}
+  #war-top .wa-chip{padding:3px 8px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(16,60,70,.72);box-shadow:inset 0 0 0 1.1px rgba(120,230,220,.4);white-space:nowrap}
   #war-top .wa-chip.down{opacity:.55;background:rgba(60,20,30,.7);box-shadow:inset 0 0 0 1.1px rgba(255,140,150,.35)}
   #war-ctrl{position:absolute;left:0;right:0;bottom:0;padding:8px 12px calc(10px + env(safe-area-inset-bottom));
     display:flex;align-items:flex-end;justify-content:space-between;gap:8px;pointer-events:none}
@@ -4552,7 +4555,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       sfx('jump2'); haptic(12);
       jumpSparkle(pet.u, pet.k);
     } else {
-      sfx('jump'); haptic(8);
+      sfx('jump'); haptic(10);
     }
     dismissHint();
     return true;
@@ -8178,7 +8181,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (tag) addText(m.cx, m.gy - m.h * 1.02, tag, tagCol);
     S.shake = Math.max(S.shake || 0, heavy ? 9.5 : 5.2);
     if (B.counter > 0) sfx('counter'); else if (crit) sfx('crit'); else { sfx('slash'); sfx('hit'); }   // v93 리얼 전투 사운드
-    haptic(heavy ? [16, 24, 12] : 8);          // 맞힌 순간의 손맛
+    haptic(heavy ? 20 : 10);                   // 맞힌 순간의 손맛 — 짧게 한 번
     // 입체 연출 — 히트스톱·카메라 흔들림·공간 균열·충격파
     if (B.cam){ B.cam.hit = heavy ? 1.15 : 0.72; B.cam.rot += (heavy ? 0.034 : 0.015) * (Math.random() < 0.5 ? -1 : 1); }
     B.hitStop = heavy ? 0.085 : 0.05;
@@ -8248,7 +8251,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.flash = Math.max(S.flash || 0, 0.28);
     CINE.counter();
     sfx('counter');                     // v93 — 완벽 방어 반격타
-    haptic([18, 26, 14]);
+    haptic(18);
     if (B.hp <= 0) duelWin();
     duelHudTick();
   }
@@ -8309,7 +8312,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(Math.max(S.BH * 1.6, p.cx), p.gy - S.BH * 2.6, (monDmg > DUEL_HIT ? '강공격! HP -' : '앗! HP -') + monDmg + ' (' + Math.round(monDmg / B.phpMax * 100) + '%)', '#e8446a');
       burst(p.cx, p.gy - S.BH * 1.05, false, false);
       sfx('hurt');                      // v93 — 내 캐릭터 피격음
-      haptic([30, 46, 40]);
+      haptic(24);
       CINE.foeHit(true);
       if (B.php <= 0){ duelLose(); return; }
     }
@@ -13790,7 +13793,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       perfectImpact(cx, y - S.BH * 0.12, S.streak);
       if (S.streak > 1) addText(cx, y - S.BH * 4.2, 'x' + S.streak, theme().stars ? '#ffd0e2' : '#e8618b');
       judgePop('perfect', firstHaul ? '첫 완벽!' : (S.streak > 1 ? ('연속 x' + S.streak) : ''), firstHaul);
-      haptic(S.streak > 1 ? [12, 22, 18] : 18);    // v22 — Perfect 착지 18ms
+      haptic(S.streak > 1 ? 20 : 16);            // v22 — Perfect 착지 (짧게 한 번)
       if (bonus) addText(cx, y - S.BH * 6.5, '3연속! 계단이 넓어져요', '#3aa07a');
       if (combo5){
         judgePop('perfect', '🔥 ' + S.streak + '연속! 계단 +' + (catOn(6) ? '25' : '20') + '%', true);
@@ -13798,7 +13801,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         burst(cx, y - S.BH * 1.1, true, true);
         S.flash = Math.max(S.flash || 0, 0.85);
         sfx('level');
-        haptic([16, 20, 22]);
+        haptic(16);
       }
       if (S.streak % 10 === 0){
         if (hasChar('camper')) S.recovLeft = (S.recovLeft || 0) + 1;   // v53 캠핑족 — 꺼지지 않는 불씨
@@ -13819,7 +13822,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         burst(cx, y - S.BH * 0.6, true, false);
         judgePop('good', '회복 콤보!');
         sfx('grab');
-        haptic([8, 16, 10]);
+        haptic(10);
         setCombo(S.streak);
         if (hasChar('trot')){ S.streak += 1; setCombo(S.streak); addText(cx, y - S.BH * 5.4, '🎤 긴 호흡! 콤보 +1', '#c2703a'); }   // v53 트로트 가수 — 긴 호흡
       } else {
@@ -13896,7 +13899,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (failsBefore > 0) addText(cx, y - S.BH * 6.9, '실패 기회 초기화', '#3aa07a');
       burst(cx, y - S.BH * 0.5, true, true);
       sfx('evolve');                          // v22 — 진화·레벨업: 상승 아르페지오 팬파레
-      haptic(40);                             // v22 — 진화 진동 40ms
+      haptic(24);                             // 진화 진동 (짧게 한 번)
       pet.evoPop = 0.001;                     // v22 — scale 1.0 → 1.28 → 1.0 바운스
       S.flash = 1;                            // 흰빛 플래시
       pet.dance = 2.4;
@@ -13990,7 +13993,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.goldFx = { t: 0, max: 0.62, cx: cx, cy: cy };
     S.shake = Math.max(S.shake || 0, 2.6);
     sfx('shield');
-    haptic([25, 15, 25]);
+    haptic(18);
   }
   // 오버레이 타이머 — 히트스톱 중에도 골드 링은 퍼진다
   function fxOverlayTick(rdt){
@@ -14138,7 +14141,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     sfx('gameover');                         // v22 — 하강 슬라이드 + 둔탁한 착지음
     S.flash = Math.max(S.flash || 0, 1);     // v22 — 짧은 화면 플래시
     judgePop('miss');
-    haptic(60);                              // v22 — 게임오버 60ms
+    haptic(30);                              // v22 — 게임오버 (최대 30ms)
 
     var prevBest = (S.roundBest == null ? S.best : S.roundBest);
     if (S.level > prevBest){
@@ -26039,7 +26042,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var mk = lobbyTapMarks[(charStatObj.lobbyTaps - 1) % lobbyTapMarks.length];
     showLobbyTapFx(x, y, mk + ' +1');
     sfx('grab', true);
-    try { if (typeof haptic === 'function') haptic(8); } catch(err){}
+    try { if (typeof haptic === 'function') haptic(10); } catch(err){}
     checkCharConds();
     return charStatObj.lobbyTaps;
   }
@@ -26799,7 +26802,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       elRecordBanner.innerHTML = (label || '🎉 신기록!') + ' <b>' + floors + '</b>층';
     }
     confettiBurst();
-    haptic([12, 40, 20, 40, 30]);
+    haptic(18);
   }
 
   /* ---------- ⑤ 지금 목표 — 다음 결투까지 몇 층 ---------- */
@@ -28039,7 +28042,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     addText(p.x, p.y - 22, '💗 HP +' + DUEL_HEAL, '#d6336c');
     S.flash = Math.max(S.flash || 0, 0.35);
     sfx('perfect');
-    haptic([12, 20, 10]);
+    haptic(12);
     duelHudTick();
     return true;
   }
@@ -28495,10 +28498,10 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         '.cine-vid{position:fixed;inset:0;z-index:95;background:#000;display:flex;align-items:center;justify-content:center}',
         '.cine-vid video{width:100%;height:100%;object-fit:contain;background:#000;display:block}',
         '.cine-vid .cv-skip{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;z-index:3;',
-        '  border:0;border-radius:999px;padding:9px 15px;font-family:Jua,Pretendard,sans-serif;font-size:15px;color:#fff;',
+        '  display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:999px;padding:0 16px;font-family:Jua,Pretendard,sans-serif;font-size:15px;color:#fff;',
         '  background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);cursor:pointer}',
-        '.cine-vid .cv-mute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:118px;z-index:3;',
-        '  width:38px;height:38px;border:0;border-radius:999px;font-size:15px;line-height:1;color:#fff;',
+        '.cine-vid .cv-mute{position:absolute;top:calc(14px + env(safe-area-inset-top));right:126px;z-index:3;',
+        '  width:44px;height:44px;border:0;border-radius:999px;font-size:17px;line-height:1;color:#fff;',
         '  background:rgba(18,9,32,.74);box-shadow:0 3px 12px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.24);cursor:pointer}',
         '.cine-vid .cv-fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .28s ease;pointer-events:none;z-index:4}',
         /* 영상을 틀 수 없는 곳(미니앱 등) — 같은 3D 그림을 천천히 밀어 넣는 컷으로 대신한다 */
@@ -31109,7 +31112,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { if (window.ESC && window.ESC.refresh) window.ESC.refresh(); } catch (e){}
     try { updateEvoBadges(); } catch (e){}
     try { if (typeof sfx === 'function') sfx('levelup'); } catch (e){}
-    try { if (typeof haptic === 'function') haptic([24, 30, 24, 30, 36]); } catch (e){}
+    try { if (typeof haptic === 'function') haptic(22); } catch (e){}
     univPlayDirectCut(st.lv, st.toLv);
     return { ok: true, from: st.lv, to: st.toLv, coin: st.cost.coin, gem: st.cost.gem,
              coinBefore: coinBefore, gemBefore: gemBefore,
@@ -31671,7 +31674,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     S.flash = Math.max(S.flash || 0, 0.7);
     S.shake = Math.max(S.shake || 0, 5);
     try { pet.dance = Math.max(pet.dance || 0, 1.8); pet.danceT = 0; } catch (e) {}
-    try { haptic([22, 28, 22, 28, 30]); } catch (e) {}
+    try { haptic(24); } catch (e) {}
     try { if (typeof sfx === 'function') sfx('levelup'); } catch (e) {}
     try {
       if (to > prev) CINE.evoAfter(1250, function(){ evoShow(to, prev, { duel: true, boss: true }); });
@@ -32248,7 +32251,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
                    dmg: Math.max(1, Math.round(atkDmg(false) * BOW_DMG_K)),
                    kind: tg.kind, ref: tg.ref || null, dir: player.dir });
       try { if (typeof sfx === 'function') sfx('bowShoot'); } catch (e) {}
-      try { if (typeof haptic === 'function') haptic(6); } catch (e) {}
+      try { if (typeof haptic === 'function') haptic(10); } catch (e) {}
       sparks.push({ x: sx0, y: sy0, vx: player.dir * 90, vy: -20, t: 0, max: 0.16, col: '#e6d6a8', r: 2 });
       updateBowHud();
       return true;

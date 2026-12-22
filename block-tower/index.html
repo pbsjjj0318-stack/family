@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v107 (2026-12-22) 게임 스킬 기준 점검 — 버튼 터치 영역 44px · 진동 10~30ms 한 번 · 전쟁터 HUD 핵심 숫자/글자 확대 -->
+<!-- v108 (2026-12-23) 캐릭터 중앙 배치 수정 — 비밀 40종 그림 중심(발밑 x=0) 어긋남(-7~-36px) · 그림 안에서 치우쳐 있는 진화 그림(찐빵·고양이 등 20종) 내용 한가운데 정렬 · 고르기 창 비밀 40종 칸 정사각(좌우 잘림 수정) -->
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
@@ -23918,6 +23918,29 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     im.onerror = function(){};
     im.src = CANDY_DATA;
   }
+  /* v108 — 그림 안에서 캐릭터가 가로로 치우쳐 있는 그림(찐빵·고양이·솜뭉치 정령·토끼·우주인 등)을
+     그림 내용(불투명 픽셀)의 한가운데가 x=0 에 오도록 맞춘다. 그림마다 한 번만 재고 캐시한다. */
+  var spriteCxCache = {};
+  function spriteContentCx(im){
+    if (!im) return 0;
+    var key = im.src || im;
+    if (spriteCxCache.hasOwnProperty(key)) return spriteCxCache[key];
+    var off = 0;
+    try {
+      var cw = im.naturalWidth || im.width, ch = im.naturalHeight || im.height;
+      if (cw > 1 && ch > 1 && cw <= 512 && ch <= 512){
+        var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+        var gx = cv.getContext('2d'); gx.drawImage(im, 0, 0);
+        var d = gx.getImageData(0, 0, cw, ch).data;
+        var x0 = -1, x1 = -1;
+        for (var x = 0; x < cw && x0 < 0; x++) for (var y = 0; y < ch; y++){ if (d[(y * cw + x) * 4 + 3] > 16){ x0 = x; break; } }
+        for (var xx = cw - 1; xx >= 0 && x1 < 0; xx--) for (var yy = 0; yy < ch; yy++){ if (d[(yy * cw + xx) * 4 + 3] > 16){ x1 = xx; break; } }
+        if (x0 >= 0 && x1 >= x0) off = ((x0 + x1 + 1) / 2) - cw / 2;
+      }
+    } catch (e){ off = 0; }
+    spriteCxCache[key] = off;
+    return off;
+  }
   // 3D 스프라이트 — 발밑 y=0, 키 130 기준에 맞춰 그린다
   function drawSpritePet(g, C, im){
     if (C.sec40){                                  // 비밀 40종 — 320칸 PNG 의 실제 내용 상자만 잘라 목표 키에 맞춰 발밑 y=0 에 세운다
@@ -23927,7 +23950,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       if (bw <= 0 || bh <= 0) return;
       var th40 = 238 * (C.sprScale || 1);
       var k40 = th40 / bh;
-      g.drawImage(im, sb[0], sb[1], bw, bh, -(sb[0] + bw / 2) * k40, -th40, bw * k40, th40);
+      // v108 — 내용 상자의 한가운데를 x=0 에 둔다(전에는 sb[0] 만큼 더 왼쪽으로 밀려 최대 36px 치우쳤다)
+      g.drawImage(im, sb[0], sb[1], bw, bh, -(bw * k40) / 2, -th40, bw * k40, th40);
       return;
     }
     var hh = (C.secret ? 238 : 130) * (C.sprScale || 1);   // 비밀 캐릭터는 더 크게
@@ -23937,7 +23961,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     }
     if (im && im._evoArt) dy = hh * (EVO_PAD / EVO_PX);   // 진화 그림 — 320칸에 발끝을 y=316 에 맞춰 두었다(발밑 y=0)
     var ww = hh * (im.width / im.height) * (C.sprW || 1);
-    g.drawImage(im, -ww / 2, -hh + dy, ww, hh);
+    g.drawImage(im, -ww / 2 - spriteContentCx(im) * (ww / im.width), -hh + dy, ww, hh);   // v108 — 그림 내용 한가운데를 x=0 에
   }
   var liveMode = 'idle';                    // idle · card · jump · ab — 그림 자세를 고른다
 
@@ -25785,7 +25809,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function paintCharThumb(cvs, C, px){
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var w = px || 78, h = (!px && C.secret) ? Math.round(w * 1.5) : w;   // v45 — 카드 안에서 본체가 크게 보이게   // 비밀 캐릭터는 칸을 세로로 길게, 더 크게
+    var w = px || 78, h = w;   // v108 — 비밀 40종(sec40)도 320×320 정사각 그림이라 칸도 정사각(전에는 1.5배 세로라 그림이 좌우로 잘리고 카드만 길어졌다)
     cvs.width  = Math.round(w * dpr);
     cvs.height = Math.round(h * dpr);
     cvs.style.width  = w + 'px';

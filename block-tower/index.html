@@ -26848,8 +26848,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   loadAudioPrefs();          // v22 — BGM · 효과음 · 진동 개별 설정 불러오기
   loadName();
   migrateSaveSchema();       // v24 — 저장 스키마 버전(blockTower.saveVersion=2) · 기본값 병합(기존 기록 보존)
-  loadGifts();               // 이 별명이 모은 선물 수 → 황금 친구 열림 여부
-  loadSecretProgress();      // 별·미션·최고층 진행도 → 물음표 비밀 친구 열림 여부
+  evoNoLoad = true; try { loadGifts(); loadSecretProgress(); } finally { evoNoLoad = false; }   // v110 — 여기서 카드/첫 화면을 다시 그려도(아직 기본 'bun' 상태) 그림을 미리 부르지 않는다
   showWho();
   /* ============================================================================
      2026-12-15 — 다섯 가지 UX 보완

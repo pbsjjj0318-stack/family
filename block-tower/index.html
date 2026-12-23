@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- v110 (2026-12-24) 캐릭터 로딩 속도 개선 — 오프닝 재생 중 지금 캐릭터 선로딩 · 지금 단계 최우선 로드(나머지는 배경) · 비밀 40장 동시 40→4 제한 큐 · evoBoxCache 한 칸만 삭제 · 구형 스프라이트 지연 로드 · sw 그림 cache-first -->
 <!-- v109 (2026-12-23) 친구 순위표 겹침 수정 — 2위 내 기록 배지가 기록 글자와 겹치고 이름이 사라지던 문제(줄바꿈 flex 배치로 기록 줄 분리) · 내 순위 요약 카드 두 줄 정렬 · 게임오버 내 기록 안내 두 줄 정리 -->
 <html lang="ko" data-wide>
 <head>
@@ -3225,6 +3226,69 @@
   v.addEventListener('error',fallback);
   try{ var pr=v.play(); if(pr&&typeof pr.catch==='function') pr.catch(fallback); }catch(e){ fallback(); }
   later(4000,function(){ if(!done&&!fell&&v.readyState<2) fallback(); });
+})();
+</script>
+<script>
+/* v110 — 오프닝이 재생되는 동안 지금 고른 캐릭터 그림을 미리 받아 둔다.
+   (아래 본 스크립트는 2.8MB라 다 해석·실행될 때까지 기다리면 오프닝 직후가 늦어진다)
+   받아 둔 Image 는 window.__btPre 로 넘겨 본 스크립트가 다시 만들지 않고 그대로 쓴다. */
+(function(){
+  try{
+    var ls = window.localStorage;
+    var p = String(ls.getItem('blockTower.player') || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    if (p.length > 12) p = p.slice(0, 12).trim();
+    var enc = p ? encodeURIComponent(p) : '_default';
+    var id = ls.getItem('blockTower.char.' + enc);
+    if (id == null && ls.getItem('blockTower.charOwner') == null) id = ls.getItem('blockTower.char');
+    id = id || 'bun';
+    var lv = 1;
+    try {
+      var st = JSON.parse(ls.getItem('blockTower.charstats.' + enc) || '{}') || {};
+      var cl = st.charLevel && st.charLevel[id], cb = st.charBestLevel && st.charBestLevel[id];
+      lv = Math.max(1, Math.min(10, Math.floor(cl || cb || 1)));
+    } catch(e){}
+    var pre = window.__btPre = { evo: {}, sec: {}, wait: {} };
+    pre.when = function(kind, key, fn){
+      var map = kind === 'sec' ? pre.sec : pre.evo;
+      var rec = map[key];
+      if (!rec || rec.state === 2) return false;
+      if (rec.state === 1){ try{ fn(rec.im); }catch(e){} return true; }
+      var wk = kind + ':' + key;
+      (pre.wait[wk] = pre.wait[wk] || []).push(fn);
+      return true;
+    };
+    function grab(kind, key, url, evoArt){
+      var map = kind === 'sec' ? pre.sec : pre.evo;
+      if (map[key]) return;
+      var im = new Image();
+      var rec = { im: im, state: 0 };
+      if (evoArt) im._evoArt = true;
+      map[key] = rec;
+      try { im.decoding = 'async'; } catch(e){}
+      im.onload = function(){
+        rec.state = 1;
+        var wk = kind + ':' + key, w = pre.wait[wk];
+        if (w){ pre.wait[wk] = null; for (var i = 0; i < w.length; i++){ try{ w[i](im); }catch(e){} } }
+      };
+      im.onerror = function(){
+        rec.state = 2;
+        var wk = kind + ':' + key, w = pre.wait[wk];
+        if (w){ pre.wait[wk] = null; for (var i = 0; i < w.length; i++){ try{ w[i](null); }catch(e){} } }
+      };
+      im.src = url;
+    }
+    if (/^sec(0[1-9]|[1-3][0-9]|40)$/.test(id)){ grab('sec', id, 'secret40/sec_' + id.slice(3) + '.webp?v=100'); return; }
+    var EVO_SET = {}, evoIds = 'bun,mochi,cat,rabbit,monkey,crybaby,jelly,astro,macaron,donut,bear,fluffy,fox,goblin,dog,penguin,owl,squirrel,hedgehog,octopus,babydragon,unicorn,robot,ghost,dino,shark,ninja,pirate,firetruck,ballerina,mermaid,flowerfairy,cupcake,swan,blackknight,cyberboy,soccer,skater,dragonrider,idol,magicalgirl,barista,photographer,sakuramiko,streamer,hiphop,sneakerhead,webtoon,esports,cafeboss,traveltuber,trainer,developer,bandvocal,coffeemaster,camper,director,chef,cyclist,fisher,golfer,hiker,carpenter,busdriver,farmer,calligrapher,baduk,trot,hanbokmaster,cleanbot,cookbot,spacebot,carbot,medibot,elephant,lion,panda,giraffe,hippo,capybara,doctor,police,firefighter,postman,teacher'.split(',');
+    for (var i = 0; i < evoIds.length; i++) EVO_SET[evoIds[i]] = 1;
+    if (!EVO_SET[id]) return;   // 구형 친구 그림(SPRITE_DATA)은 본 스크립트가 따로 받는다
+    grab('evo', id + '_' + lv, 'secret/' + id + '_lv' + lv + '.webp?v=100', true);
+    if (lv !== 1) grab('evo', id + '_1', 'secret/' + id + '_lv1.webp?v=100', true);
+    var rest = [];
+    for (var t = 1; t <= lv; t++) if (t !== lv && t !== 1) rest.push(t);
+    if (rest.length) setTimeout(function(){
+      for (var j = 0; j < rest.length; j++) grab('evo', id + '_' + rest[j], 'secret/' + id + '_lv' + rest[j] + '.webp?v=100', true);
+    }, 60);
+  }catch(e){}
 })();
 </script>
 <main id="stage">
@@ -23682,37 +23746,97 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   /* ---------------- 3D 실사 스프라이트 ---------------- */
   var sprites = {};                         // id → 다 읽은 Image
-  function spriteOf(C){ if (C && !sprites[C.id] && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id] && typeof loadSecretOne === 'function') loadSecretOne(C.id); return (C && sprites[C.id]) || null; }
+  var evoNoLoad = false;                    // v110 — 고르기 카드(숨어 있는 목록)를 그릴 때는 네트워크를 건드리지 않는다
+  function spriteOf(C){ if (!evoNoLoad && C && !sprites[C.id] && typeof SECRET_IMG !== 'undefined' && SECRET_IMG[C.id] && typeof loadSecretOne === 'function') loadSecretOne(C.id); return (C && sprites[C.id]) || null; }
   function loadSprites(){
+    var keys = [];
     for (var id in SPRITE_DATA){
       if (!Object.prototype.hasOwnProperty.call(SPRITE_DATA, id)) continue;
       // 비밀 친구(gold·dragon)는 옛 그림 대신 secret/ 새 그림만 쓴다 — 같은 자리에 겹쳐 늦게 온 그림이 이기는 문제 방지
       if (typeof SECRET_IMG !== 'undefined' && SECRET_IMG[id]) continue;
-      (function(key){
-        var im = new Image();
-        im.onload = function(){ sprites[key] = im; repaintCharThumb(key); };
-        im.onerror = function(){};
-        im.src = SPRITE_DATA[key];
-      })(id);
+      keys.push(id);
     }
+    function one(key){
+      if (sprites[key]) return;
+      var im = new Image();
+      try { im.decoding = 'async'; } catch(e){}
+      im.onload = function(){ sprites[key] = im; repaintCharThumb(key); };
+      im.onerror = function(){};
+      im.src = SPRITE_DATA[key];
+    }
+    /* v110 — 지금 고른 캐릭터가 구형 그림(SPRITE_DATA)일 때만 먼저 받고, 나머지 17장은 한가할 때 뒤로 미룬다 */
+    var cur = 'bun';
+    try { cur = (typeof charDef === 'function' && charDef()) ? charDef().id : charId; } catch(e){}
+    var delayed = [];
+    for (var k = 0; k < keys.length; k++){
+      var kk = keys[k];
+      if (kk === cur && !(typeof EVO_SPR !== 'undefined' && EVO_SPR[kk])) one(kk);
+      else delayed.push(kk);
+    }
+    if (!delayed.length) return;
+    var go = function(){ for (var j = 0; j < delayed.length; j++) one(delayed[j]); };
+    if (window.requestIdleCallback) requestIdleCallback(go, { timeout: 2500 });
+    else setTimeout(go, 800);
   }
   // 비밀 캐릭터 — 다크 판타지 보스 완성형 그림으로 교체
   var SECRET_IMG = { sec01:1, sec02:1, sec03:1, sec04:1, sec05:1, sec06:1, sec07:1, sec08:1, sec09:1, sec10:1, sec11:1, sec12:1, sec13:1, sec14:1, sec15:1, sec16:1, sec17:1, sec18:1, sec19:1, sec20:1, sec21:1, sec22:1, sec23:1, sec24:1, sec25:1, sec26:1, sec27:1, sec28:1, sec29:1, sec30:1, sec31:1, sec32:1, sec33:1, sec34:1, sec35:1, sec36:1, sec37:1, sec38:1, sec39:1, sec40:1 };   // 비밀 캐릭터 40종(검은 옛 5명은 뺐다)
-  var secretPending = {};
-  function loadSecretOne(key){
+  var secretPending = {}, secQueue = [], secActive = 0;
+  var SEC_MAX = 4;   // v110 — 비밀 40장을 한꺼번에 40개씩 받지 않게 동시 4개로 제한
+  function secPump(){
+    while (secActive < SEC_MAX && secQueue.length){
+      (function(key){
+        secActive++;
+        var im = new Image();
+        try { im.decoding = 'async'; } catch(e){}
+        im.onload = function(){ sprites[key] = im; delete secretPending[key]; secActive--; secPump(); repaintCharThumb(key); };
+        im.onerror = function(){ delete secretPending[key]; secActive--; secPump(); };
+        im.src = 'secret40/sec_' + key.slice(3) + '.webp?v=100';
+      })(secQueue.shift());
+    }
+  }
+  function loadSecretOne(key, front){
     if (!SECRET_IMG[key] || sprites[key] || secretPending[key]) return;
+    // v110 — 오프닝 중 미리 받아 둔 그림이 있으면 그대로 쓴다(다시 안 받는다)
+    var pre = window.__btPre;
+    if (pre && pre.sec && pre.sec[key]){
+      var rec = pre.sec[key];
+      if (rec.state === 1){ sprites[key] = rec.im; try { repaintCharThumb(key); } catch(e){} return; }
+      if (rec.state === 0){
+        secretPending[key] = 1;
+        var okp = pre.when('sec', key, function(im){
+          delete secretPending[key];
+          if (im){ sprites[key] = im; try { repaintCharThumb(key); } catch(e){} }
+          secPump();
+        });
+        if (okp) return;
+        delete secretPending[key];
+      }
+    }
     secretPending[key] = 1;
-    var im = new Image();
-    im.onload = function(){ sprites[key] = im; delete secretPending[key]; repaintCharThumb(key); };
-    im.onerror = function(){ delete secretPending[key]; };
-    im.src = 'secret40/sec_' + key.slice(3) + '.webp?v=100';
+    if (front) secQueue.unshift(key); else secQueue.push(key);
+    secPump();
   }
   function loadSecretSprites(){
     /* v100 — 비밀 40종은 처음에 다 받지 않는다. 고른 캐릭터만 먼저, 나머지는 고르기 창을 열 때 */
-    try { if (typeof charId !== 'undefined' && SECRET_IMG[charId]) loadSecretOne(charId); } catch(e){}
+    try { if (typeof charId !== 'undefined' && SECRET_IMG[charId]) loadSecretOne(charId, true); } catch(e){}
   }
   function loadSecretThumbs(){
-    for (var id in SECRET_IMG) loadSecretOne(id);
+    /* v110 — 지금 고른 캐릭터·화면에 보이는 카드를 먼저, 나머지는 동시 4개씩 순서대로 */
+    var front = [], seen = {};
+    try { var cd = charDef(); if (cd && SECRET_IMG[cd.id]){ front.push(cd.id); seen[cd.id] = 1; } } catch(e){}
+    try {
+      var vh = window.innerHeight || 800;
+      if (charBtns){
+        for (var i = 0; i < charBtns.length; i++){
+          var b = charBtns[i], id = b.getAttribute('data-char');
+          if (!SECRET_IMG[id] || seen[id]) continue;
+          var r = b.getBoundingClientRect();
+          if (b.offsetParent !== null && r.bottom > -160 && r.top < vh + 160){ seen[id] = 1; front.push(id); }
+        }
+      }
+    } catch(e){}
+    for (var j = front.length - 1; j >= 0; j--) loadSecretOne(front[j], true);   // unshift 라서 거꾸로 넣어야 화면 순서대로 앞에 선다
+    for (var rid in SECRET_IMG) if (SECRET_IMG.hasOwnProperty(rid) && !seen[rid]) loadSecretOne(rid);
   }
   /* ---------------- 진화 그림 Lv.1~10 — 찐빵(bun)·솜뭉치 정령(mochi) (2026-12-18) ----------------
      병수 님이 보내 준 10단계 그림을 칸마다 잘라 배경을 지운 320px 투명 PNG 로 secret/ 에 두었다.
@@ -23722,7 +23846,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var EVO_PX = 320, EVO_PAD = 4;
   var EVO_SPR = { bun: {}, mochi: {}, cat: {}, rabbit: {}, monkey: {}, crybaby: {}, jelly: {}, astro: {}, macaron: {}, donut: {}, bear: {}, fluffy: {}, fox: {}, goblin: {}, dog: {}, penguin: {}, owl: {}, squirrel: {}, hedgehog: {}, octopus: {}, babydragon: {}, unicorn: {}, robot: {}, ghost: {}, dino: {}, shark: {}, ninja: {}, pirate: {}, firetruck: {}, ballerina: {}, mermaid: {}, flowerfairy: {}, cupcake: {}, swan: {}, blackknight: {}, cyberboy: {}, soccer: {}, skater: {}, dragonrider: {}, idol: {}, magicalgirl: {}, barista: {}, photographer: {}, sakuramiko: {}, streamer: {}, hiphop: {}, sneakerhead: {}, webtoon: {}, esports: {}, cafeboss: {}, traveltuber: {}, trainer: {}, developer: {}, bandvocal: {}, coffeemaster: {}, camper: {}, director: {}, chef: {}, cyclist: {}, fisher: {}, golfer: {}, hiker: {}, carpenter: {}, busdriver: {}, farmer: {}, calligrapher: {}, baduk: {}, trot: {}, hanbokmaster: {}, cleanbot: {}, cookbot: {}, spacebot: {}, carbot: {}, medibot: {}, elephant: {}, lion: {}, panda: {}, giraffe: {}, hippo: {}, capybara: {}, doctor: {}, police: {}, firefighter: {}, postman: {}, teacher: {} };     // 캐릭터 id → { 단계(1~10): Image }
   var EVO_IDS = ['bun', 'mochi', 'cat', 'rabbit', 'monkey', 'crybaby', 'jelly', 'astro', 'macaron', 'donut', 'bear', 'fluffy', 'fox', 'goblin', 'dog', 'penguin', 'owl', 'squirrel', 'hedgehog', 'octopus', 'babydragon', 'unicorn', 'robot', 'ghost', 'dino', 'shark', 'ninja', 'pirate', 'firetruck', 'ballerina', 'mermaid', 'flowerfairy', 'cupcake', 'swan', 'blackknight', 'cyberboy', 'soccer', 'skater', 'dragonrider', 'idol', 'magicalgirl', 'barista', 'photographer', 'sakuramiko', 'streamer', 'hiphop', 'sneakerhead', 'webtoon', 'esports', 'cafeboss', 'traveltuber', 'trainer', 'developer', 'bandvocal', 'coffeemaster', 'camper', 'director', 'chef', 'cyclist', 'fisher', 'golfer', 'hiker', 'carpenter', 'busdriver', 'farmer', 'calligrapher', 'baduk', 'trot', 'hanbokmaster', 'cleanbot', 'cookbot', 'spacebot', 'carbot', 'medibot', 'elephant', 'lion', 'panda', 'giraffe', 'hippo', 'capybara', 'doctor', 'police', 'firefighter', 'postman', 'teacher'];
-  var evoPending = {}, evoQueue = [], evoActive = 0;
+  var evoPending = {}, evoQueue = [], evoActive = 0, evoRestTimer = 0;
   function evoPump(){
     while (evoActive < 6 && evoQueue.length){
       var job = evoQueue.shift();
@@ -23730,11 +23854,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         evoActive++;
         var im = new Image();
         im._evoArt = true;
+        try { im.decoding = 'async'; } catch(e){}
         im.onload = function(){
           EVO_SPR[cid][k] = im;
           delete evoPending[cid + '_' + k];
           evoActive--; evoPump();
-          try { for (var kk in evoBoxCache) delete evoBoxCache[kk]; } catch(e){}
+          try { delete evoBoxCache[cid + ':' + k]; } catch(e){}   // v110 — 방금 바뀐 그 단계 칸만 다시 잰다(전에는 전체 삭제)
           repaintCharThumb(cid);
           try { if (typeof sheetId !== 'undefined' && sheetId === cid && typeof renderCharSheet === 'function' && charSheet && !charSheet.hidden) renderCharSheet(); } catch(e){}
         };
@@ -23747,17 +23872,64 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!EVO_SPR[cid]) return;
     var t = Math.max(1, Math.min(10, Math.floor(tier) || 1));
     if (EVO_SPR[cid][t] || evoPending[cid + '_' + t]) return;
-    evoPending[cid + '_' + t] = 1;
+    var pk = cid + '_' + t;
+    // v110 — 오프닝 중 미리 받아 둔 그림이 있으면 그대로 쓴다(다시 안 받는다)
+    var pre = window.__btPre;
+    if (pre && pre.evo && pre.evo[pk]){
+      var rec = pre.evo[pk];
+      if (rec.state === 1){ EVO_SPR[cid][t] = rec.im; try { repaintCharThumb(cid); } catch(e){} return; }
+      if (rec.state === 0){
+        evoPending[pk] = 1;
+        var okp = pre.when('evo', pk, function(im){
+          delete evoPending[pk];
+          if (im){ im._evoArt = true; EVO_SPR[cid][t] = im; try { repaintCharThumb(cid); } catch(e){}
+            try { if (typeof sheetId !== 'undefined' && sheetId === cid && typeof renderCharSheet === 'function' && charSheet && !charSheet.hidden) renderCharSheet(); } catch(e){} }
+          evoPump();
+        });
+        if (okp) return;
+        delete evoPending[pk];
+      }
+    }
+    evoPending[pk] = 1;
     if (front) evoQueue.unshift([cid, t]); else evoQueue.push([cid, t]);
     evoPump();
   }
-  function evoLoadChar(cid){ for (var t = 1; t <= 10; t++) evoLoadOne(cid, t); }
-  function evoLoadThumbs(){ for (var i = 0; i < EVO_IDS.length; i++) evoLoadOne(EVO_IDS[i], 1); }
+  function evoLoadChar(cid){
+    /* v110 — 지금 보여 줄 단계(없으면 Lv.1)를 가장 먼저, 나머지 단계는 잠시 뒤 배경으로 */
+    if (!EVO_SPR[cid]) return;
+    var lv = 1;
+    try {
+      var CC = charById(cid);
+      lv = upgTier((typeof charDef === 'function' && charDef().id === cid) ? upgLevelNow() : charLevelOf(CC), CC);
+    } catch(e){}
+    evoLoadOne(cid, lv, true);
+    if (lv !== 1) evoLoadOne(cid, 1, true);
+    var rest = [];
+    for (var t = 1; t <= 10; t++) if (t !== lv && t !== 1) rest.push(t);
+    if (evoRestTimer) clearTimeout(evoRestTimer);
+    evoRestTimer = setTimeout(function(){ evoRestTimer = 0; for (var i = 0; i < rest.length; i++) evoLoadOne(cid, rest[i]); }, 1500);
+  }
+  function evoLoadThumbs(){
+    /* v110 — 고르기 창에서 지금 화면에 보이는 카드부터, 나머지는 동시 6개씩 */
+    var done = {};
+    try {
+      var vh = window.innerHeight || 800;
+      if (charBtns){
+        for (var i = 0; i < charBtns.length; i++){
+          var b = charBtns[i], id = b.getAttribute('data-char');
+          if (!EVO_SPR[id] || done[id]) continue;
+          var r = b.getBoundingClientRect();
+          if (b.offsetParent !== null && r.bottom > -160 && r.top < vh + 160){ done[id] = 1; evoLoadOne(id, 1); }
+        }
+      }
+    } catch(e){}
+    for (var j = 0; j < EVO_IDS.length; j++){ if (!done[EVO_IDS[j]]) evoLoadOne(EVO_IDS[j], 1); }
+  }
   function loadEvoSprites(){
-    /* v100 — 850장을 처음에 다 받지 않는다. 고른 캐릭터 10장만 먼저,
-       나머지 썸네일은 고르기 창을 열 때, 다른 단계는 필요할 때(evoArtAt) 받는다 */
+    /* v110 — 850장을 처음에 다 받지 않는다. 지금 고른 캐릭터의 지금 단계·Lv.1만 먼저,
+       나머지 단계는 메인 캐릭터가 뜬 뒤에, 썸네일은 고르기 창을 열 때 받는다 */
     var id = 'bun';
-    try { if (typeof charId !== 'undefined' && EVO_SPR[charId]) id = charId; } catch(e){}
+    try { if (typeof charDef === 'function' && charDef()) id = charDef().id; } catch(e){}
     evoLoadChar(id);
   }
   function loadBunEvoSprites(){ loadEvoSprites(); }   // 옛 이름 호환
@@ -23767,7 +23939,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (!set) return null;
     var t = Math.max(1, Math.min(10, Math.floor(tier)));
     if (set[t]) return set[t];
-    evoLoadOne(C.id, t, true);   // v100 — 필요한 단계만 그때 받는다
+    if (!evoNoLoad) evoLoadOne(C.id, t, true);   // v100 — 필요한 단계만 그때 받는다 (v110 — 숨어 있는 고르기 카드는 건너뛴다)
     // v45 — 그 단계 그림이 아직 안 읽혔으면 같은 친구의 다른 단계 그림을 쓴다.
     // 예전 동물 그림으로 대체하면 선택한 친구와 그림이 어긋나 보인다.
     for (var d = 1; d < 10; d++){
@@ -25649,7 +25821,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var show = pickOpen || sheetOpen || (charDef().id === id);
       if (!show) continue;
       var cvs = liveCardCv[id];
-      if (cvs && cvs.offsetParent !== null) paintCharThumb(cvs, C);
+      if (cvs && cvs.offsetParent !== null){ var _enL = evoNoLoad; evoNoLoad = true; try { paintCharThumb(cvs, C); } finally { evoNoLoad = _enL; } }
     }
     if (sheetOpen && csCanvas && sheetId){
       var SC = charById(sheetId);
@@ -25796,7 +25968,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var charCanvases = {};                 // id → 고르기 단추의 canvas (그림 다시 그리기용)
   function repaintCharThumb(id){
     var cvs = charCanvases[id], C = charById(id);
-    if (cvs && C) paintCharThumb(cvs, C);
+    if (cvs && C){ var _enR = evoNoLoad; evoNoLoad = true; try { paintCharThumb(cvs, C); } finally { evoNoLoad = _enR; } }   // v110 — 카드 다시 그리기가 새 그림을 부르지 않게
     if (cbCv && C && id === charDef().id) paintCharThumb(cbCv, C, 200);  // v52 — 첫 화면 큰 친구 그림도 같이(표시 크기는 CSS --hero)
     var demoCv = document.getElementById('demo-char');
     if (demoCv && C && id === charDef().id) paintCharThumb(demoCv, C, 54);   // 시범 그림에도 실제 캐릭터
@@ -25927,7 +26099,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       b.setAttribute('aria-label', lock
         ? (hidden ? '비밀 친구 — ' + C.secret.hint : (wip ? C.name + ' — 준비 중, 아직 고를 수 없어요' : (info.reason === 'cond' ? C.name + ' — ' + CHAR_COND[C.id].hint + ' 조건을 채우면 활성화돼요' : C.name + ' — 아직 잠겨 있어요')))
         : C.name + ' 고르기, 특기 ' + (A ? A.name : ''));
-      if (charCanvases[C.id]) paintCharThumb(charCanvases[C.id], C);
+      if (charCanvases[C.id]){ var _enK = evoNoLoad; evoNoLoad = true; try { paintCharThumb(charCanvases[C.id], C); } finally { evoNoLoad = _enK; } }   // v110 — 카드 그리기로 새 그림을 부르지 않는다
     }
     if (charLocked(charDef())){
       charId = defaultCharId();
@@ -26013,7 +26185,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       charBtns.push(b);
       charCanvases[C.id] = cvs;
       if (C.secret) liveCardCv[C.id] = cvs;          // 살아 있는 미리보기 — rAF 한 루프에서 다시 그린다
-      paintCharThumb(cvs, C);
+      var _enB = evoNoLoad; evoNoLoad = true; try { paintCharThumb(cvs, C); } finally { evoNoLoad = _enB; }   // v110 — 처음 카드 그리기에서는 그림을 부르지 않는다(고르기 창을 열 때 받는다)
       (function(btn){
         btn.addEventListener('click', function(e){
           e.stopPropagation();
@@ -26180,12 +26352,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   }
   function charPickOpen(id){
     if (!cpModal) return false;
-    try { evoLoadThumbs(); loadSecretThumbs(); } catch(e){}   // v100 — 고르기 창 열 때 썸네일 받기
     cpModal.hidden = false;
     cpOpen = true;
     hidePickerCoinBuy();
     if (id && charById(id) && !charLocked(charById(id))) setChar(id);
     renderCharPick();
+    try { evoLoadThumbs(); loadSecretThumbs(); } catch(e){}   // v100 — 고르기 창 열 때 썸네일 받기 (v110 — 창을 띄운 뒤 보이는 카드부터)
     return true;
   }
   function charPickClose(){
@@ -26666,9 +26838,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   });
 
   /* ---------------- 시작 ---------------- */
-  buildCharPicker();
-  loadSprites(); loadSecretSprites();             // 3D 실사 친구 그림은 따로 불러온다(다 읽으면 단추부터 다시 그린다)
-  loadEvoSprites();                               // 찐빵·솜뭉치 정령 진화 그림 Lv.1~10(secret/bun_lvN.png · mochi_lvN.png)
+  evoNoLoad = true; try { buildCharPicker(); } finally { evoNoLoad = false; }   // v110 — 카드 98장을 그리며 그림을 부르지 않는다
+  // v110 — loadSprites/loadSecretSprites/loadEvoSprites 는 아래 loadChar() 뒤로 옮겼다(지금 고른 캐릭터를 읽은 뒤에 먼저 받도록)
   loadHats();                // 3D 실사 모자 그림도 따로 불러온다
   loadBlockTextures();       // 블록 실사 재질 결
   loadSkyPhoto();            // 실사 배경 하늘
@@ -28320,8 +28491,9 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   srvLoad();                 // 친구 기록은 이 폰 기록을 먼저 그린 뒤에 받아 온다
   loadBest();
   coinLoad();                // v78 — 지금 별명 코인 지갑·누적
-  checkCharConds(true);      // v78 — 코인 누적까지 읽은 뒤 조건 해금을 조용히 기록
+  evoNoLoad = true; try { checkCharConds(true); } finally { evoNoLoad = false; }   // v78 — 코인 누적까지 읽은 뒤 조건 해금을 조용히 기록 (v110 — 이때 카드 다시 그리기가 그림을 부르지 않게)
   loadChar();
+  loadSprites(); loadSecretSprites(); loadEvoSprites();   // v110 — 이름·캐릭터·레벨을 읽은 뒤 지금 캐릭터의 지금 단계 그림부터 먼저 받는다
   loadDiff();
   updateAbHud(false);
   resize();

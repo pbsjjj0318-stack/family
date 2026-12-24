@@ -1,4 +1,4 @@
-var CACHE = 'block-tower-v110';   // 2026-12-24 v110 — 캐릭터 로딩 속도 개선: 오프닝 중 선로딩 · 지금 단계 최우선 · 비밀 썸네일 제한 큐 · ?v= 버전 붙은 그림은 cache-first(재방문·오프닝 직후 즉시 표시)
+var CACHE = 'block-tower-v111';   // 2026-12-24 v111 — 레벨별 보스 점진 난이도 상향(보스 HP·방어·템포·내 체력·공격 성장). v110 캐릭터 선로딩 구조는 그대로
 // v100 — 미리 받기 없음(지연 로딩). 필요한 그림만 그때 받는다. 단, 기본 캐릭터 Lv.1 한 장만 미리 둔다
 var PRECACHE = ['secret/bun_lv1.webp?v=100'];
 self.addEventListener('install', function(e){

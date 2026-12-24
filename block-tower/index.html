@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- v110 (2026-12-24) 캐릭터 로딩 속도 개선 — 오프닝 재생 중 지금 캐릭터 선로딩 · 지금 단계 최우선 로드(나머지는 배경) · 비밀 40장 동시 40→4 제한 큐 · evoBoxCache 한 칸만 삭제 · 구형 스프라이트 지연 로드 · sw 그림 cache-first -->
+<!-- v111 (2026-12-24) 레벨별 보스 점진 난이도 상향(보스 HP ×1.25/레벨 · 방어 22%↓ · 템포 점진 · 내 체력 +5%/레벨 · 공격 성장 강화) — v110 로딩 개선은 그대로:  오프닝 재생 중 지금 캐릭터 선로딩 · 지금 단계 최우선 로드(나머지는 배경) · 비밀 40장 동시 40→4 제한 큐 · evoBoxCache 한 칸만 삭제 · 구형 스프라이트 지연 로드 · sw 그림 cache-first -->
 <!-- v109 (2026-12-23) 친구 순위표 겹침 수정 — 2위 내 기록 배지가 기록 글자와 겹치고 이름이 사라지던 문제(줄바꿈 flex 배치로 기록 줄 분리) · 내 순위 요약 카드 두 줄 정렬 · 게임오버 내 기록 안내 두 줄 정리 -->
 <html lang="ko" data-wide>
 <head>
@@ -8004,12 +8004,13 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      · 지면 코인 5개로 그 자리에서 다시 싸우거나, 기록을 정산하고 마칠 수 있다.
      ========================================================================= */
 
-  var DUEL_PHP   = 500;      // v23 — 본 캐릭터 체력(1칸=100). 보스 HP와 같은 단위로 표기한다
-  var DUEL_LV_HP = 25;       // v93 — 캐릭터 Lv.1 오를 때마다 보스전 최대 체력 +25
+  var DUEL_PHP   = 500;      // v23 — 본 캐릭터 체력(1칸=100). v111 레벨당 +5%
+  var DUEL_LV_HP = 25;       // v111 이후 미사용 — 레벨당 체력은 +5% 곱셈으로
   function duelPhpForLevel(){
     var lv = 1;
     try { lv = Math.max(1, upgLevelNow() || 1); } catch(e){ lv = 1; }
-    return DUEL_PHP + (hasChar('firefighter') ? 100 : 0) + (lv - 1) * DUEL_LV_HP;
+    // v111 — 레벨당 내 체력 +5%(점진 곡선, Lv.10 = +55%). 기존 +25 고정 대신 같은 비율로 계속 오른다
+    return Math.round(DUEL_PHP * Math.pow(1.05, lv - 1)) + (hasChar('firefighter') ? 100 : 0);
   }
   var DUEL_HIT   = 50;       // v70 — 일반 공격에 잃는 체력(최대 HP 500의 10%)
   var DUEL_HEAVY = 100;      // v70 — 강공격에 잃는 체력(최대 HP 500의 20%)
@@ -8023,26 +8024,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   // (이름·대사·색만 새로. 체력·코인·선물 등 판정과 밸런스는 그대로 둔다)
   var DUEL_FOES = [
     { id:'slime',  name:'심연의 점액수',   line:'깊은 곳에서… 너를 기다렸다',      atk:'심연 촉수',
-      hp:690, coin:24, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
+      hp:700, coin:24, gift:false, c1:'#5b3a8e', c2:'#241038', aura:'#a06bff' },
     { id:'bat',    name:'핏빛 야수 박쥐',  line:'피비린내가 나는구나',              atk:'핏빛 날개',
-      hp:840, coin:27, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
+      hp:880, coin:27, gift:false, c1:'#7c1030', c2:'#2a0410', aura:'#ff3f5c' },
     { id:'mush',   name:'독포자 흑마도사', line:'내 버섯밭에 발을 들였구나',       atk:'독포자 폭발',
-      hp:1000, coin:31, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
+      hp:1090, coin:31, gift:false, c1:'#2e5c3a', c2:'#0d1a12', aura:'#7dffab' },
     { id:'scorp',  name:'저주받은 모래망령', line:'모래가… 너를 삼키리라',          atk:'저주 꼬리',
-      hp:1170, coin:36, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
+      hp:1370, coin:36, gift:false, c1:'#c9a45c', c2:'#4a3312', aura:'#ffcf6a' },
     { id:'knight', name:'멸망의 유령기사', line:'이 계단은… 무덤이다',              atk:'멸망의 검',
-      hp:1350, coin:40, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
+      hp:1710, coin:40, gift:true,  c1:'#3a3450', c2:'#120c1c', aura:'#c07bff' },
     { id:'golem',  name:'흑요석 거인',    line:'쿠우웅… 부서질 때까지',            atk:'흑요석 주먹',
-      hp:1510, coin:46, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
+      hp:2140, coin:46, gift:false, c1:'#2f2740', c2:'#0c0812', aura:'#b07bff' },
     { id:'mage',   name:'사악한 호박 대공', line:'네 영혼을 등불로 삼으마',         atk:'저주불',
-      hp:1750, coin:53, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
+      hp:2670, coin:53, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff9f43' },
     { id:'ice',    name:'혹한의 서리여왕', line:'얼어붙은 채로 영원히 누워라',      atk:'혹한의 창',
-      hp:1960, coin:60, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
+      hp:3340, coin:60, gift:false, c1:'#a9d8ea', c2:'#0b2a42', aura:'#7ff0ff' },
     { id:'dragon', name:'심연의 흑룡',    line:'여기가… 네 무덤이다',             atk:'심연의 숨결',
-      hp:2240, coin:72, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
+      hp:4170, coin:72, gift:true,  c1:'#3a1a66', c2:'#0a0418', aura:'#c07bff' },
     // 10레벨(1000층) 끝판 최종보스 — 별을 삼킨 마왕. 다른 보스와 차원이 다른 위용
     { id:'final',  name:'별을 삼킨 마왕',  line:'별조차 나를 삼켰다. 마지막 시험이라', atk:'종말의 별빛',
-      hp:3500, coin:280, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
+      hp:5220, coin:280, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
   ];
   function duelForLevel(lv){
     return DUEL_FOES[Math.max(0, Math.min(DUEL_FOES.length - 1, (lv | 0) - 1))];
@@ -8167,10 +8168,12 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (b){ b.sq = 0; b.waveT = -1; b.waveAmp = 0; b.wob = 0; }   // 펼쳐지는 동안 블록은 흔들리지 않게
     var dMul = (diffId === 'easy') ? 0.85 : (diffId === 'hard' ? 1.22 : 1);   // ④ 난이도별 HP
     var grow = uxDuelGrow();                                                  // 내 성장(레벨·진화·스킬)에 맞춘 보스 힘
+    // v111 — 결투 순번(1~10레벨 → 2단계 11~13으로 이어짐). 공격력·템포가 단계가 바뀌어도 이어진다
+    var ord = (window.ESC0 && ESC0.ordOf) ? ESC0.ordOf(lv) : lv;
     var evo = uxBossEvo({ lv: lv, grow: grow });                              // 내 성장에 맞춘 보스 진화 단계(초기형·각성형·완성형)
     var hpMax = Math.max(60, Math.round(d.hp * dMul * grow.hp * (hasChar('elephant') ? 0.85 : 1)));   // v53 아기 코끼리 — 코끼리 돌진: 보스 HP -15%
     S.boss = {
-      lv: lv, def: d, hp: hpMax, hpMax: hpMax, grow: grow, evo: evo,
+      lv: lv, ord: ord, def: d, hp: hpMax, hpMax: hpMax, grow: grow, evo: evo,
       php: duelPhpForLevel(), phpMax: duelPhpForLevel(), heal: null, healUsed: 0, comboBroken: 0,   // v53 소방관 +1칸 · v93 캐릭터 레벨 보너스
       phase: 'intro', t: 0,
       atkCd: 0, dash: 0, dashPeak: 0, combo: 0, comboT: 0, hits: 0,
@@ -8221,7 +8224,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var ATK_KINDS = ['punch', 'kick', 'slam'];
     B.atkKind = ATK_KINDS[(B.hits || 0) % ATK_KINDS.length];
     var crit = Math.random() < 0.18;
-    var base = (6.5 + B.lv * 0.85) * (B.grow ? B.grow.dmg : 1) * secPowMul();   // 내 성장만큼 내 공격력도 오른다 · v104 비밀 40종 스킬 위력
+    var base = (6.5 + (B.ord != null ? B.ord : B.lv) * 0.85) * (B.grow ? B.grow.dmg : 1) * secPowMul();   // 내 성장만큼 내 공격력도 오른다 · v111 전체 순번 기준
     var comboAdd = Math.min(10, Math.max(0, B.combo)) * (hasChar('hiphop') ? 0.09 : 0.045);   // v53 힙합 댄서 — 배틀 비트: 콤보 피해 2배
     var dmg = base * (1 + comboAdd);
     if (hasChar('carbot')) dmg *= 1.20;              // v53 변신 로봇 — 전투 변신: 주는 피해 +20%
@@ -8229,7 +8232,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     if (B.counter > 0){ dmg *= 1.8; tag = '빈틈 반격!'; tagCol = '#ffd166'; }
     if (crit){ dmg *= 1.9; tag = tag ? '빈틈 크리티컬!' : '크리티컬!'; tagCol = '#ffe066'; }
     if (uxElAdvantage(B.def)){ dmg *= 1.2; if (!tag){ tag = '속성 유리! +20%'; tagCol = '#2f9d8a'; } }   // ④ 속성 상성
-    if (window.ESC0 && ESC0.bossDefMul) dmg *= ESC0.bossDefMul(B);   // v95 — 보스 방어력: 받는 피해 18% 감소
+    if (window.ESC0 && ESC0.bossDefMul) dmg *= ESC0.bossDefMul(B);   // v111 — 보스 방어력: 받는 피해 22% 감소(0.78배)
     dmg = Math.max(1, Math.round(dmg));
     B.hp = Math.max(0, B.hp - dmg);
     B.hits++;
@@ -8293,7 +8296,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       addText(p.cx, p.gy - S.BH * 2.7, perfect ? '완벽 방어!' : '막았다!', perfect ? '#d99a00' : '#2f9d8a');
       sfx('guard');                       // v93 — 금속 방패가 막는 소리
       document.body.classList.remove('tele-on');
-      B.monAtkT = Math.max(0.82, 1.82 - B.lv * 0.07);   // v80 — 보스 강화: 막은 뒤 다음 공격이 더 빨리 온다
+      B.monAtkT = Math.max(0.78, 1.90 - (B.ord != null ? B.ord : B.lv) * 0.11);   // v111 — 막은 뒤 템포 점진(1레벨 1.79초 → 10레벨 0.80초)
       CINE.guard(perfect);
       if (perfect) duelCounterStrike();                // 완벽 방어 — 곧바로 한 대
       duelHudTick();
@@ -8310,8 +8313,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     var B = S.boss;
     if (!B || B.phase !== 'fight') return;
     var m = duelMonSpot();
-    var dmg = Math.max(1, Math.round((6.5 + B.lv * 0.85) * 1.6 * (hasChar('lion') ? 1.35 : 1) * secPowMul()));   // v53 아기 사자 — 백수의 포효: 반격 +35% · v104 스킬 위력
-    if (window.ESC0 && ESC0.bossDefMul) dmg = Math.max(1, Math.round(dmg * ESC0.bossDefMul(B)));   // v95 — 보스 방어력: 받는 피해 18% 감소
+    var dmg = Math.max(1, Math.round((6.5 + (B.ord != null ? B.ord : B.lv) * 0.85) * 1.6 * (hasChar('lion') ? 1.35 : 1) * secPowMul()));   // v53 아기 사자 — 백수의 포효: 반격 +35% · v104 스킬 위력
+    if (window.ESC0 && ESC0.bossDefMul) dmg = Math.max(1, Math.round(dmg * ESC0.bossDefMul(B)));   // v111 — 보스 방어력: 받는 피해 22% 감소(0.78배)
     B.hp = Math.max(0, B.hp - dmg);
     B.monHurt = 0.3; B.kd = 0.3;
     duelFx({ kind:'flash', x: m.cx, y: m.gy - m.h * 0.5, max: 0.24, size: m.h * 0.56, rgb: '255,226,130' });
@@ -8336,7 +8339,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   function duelMonTelegraph(){
     var B = S.boss;
     if (!B || B.phase !== 'fight') return;
-    var dur = Math.max(0.54, 0.94 - B.lv * 0.040);   // v80 — 보스 강화: 예고가 더 짧아진다(고레벨일수록)
+    var dur = Math.max(0.48, 0.92 - (B.ord != null ? B.ord : B.lv) * 0.045);   // v111 — 예고 점진 단축(1레벨 0.88초 → 10레벨 0.48초, 2단계는 이어서)
     B.tele = { t: 0, dur: dur, done: false, atk: B.def.atk };
     B.monLunge = 0;
     document.body.classList.add('tele-on');
@@ -8378,7 +8381,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       sfx('guard');                                               // v93 — 방패가 막아 내는 금속음
     } else {
       // v80 보스 강화 — 강공격 구간 확대: 2레벨+ HP 60% 아래, 5레벨+ 70% 아래, 8레벨+ 80% 아래부터 HP -100(20%)
-      var rageAt = (B.lv >= 8) ? 0.80 : (B.lv >= 5 ? 0.70 : (B.lv >= 2 ? 0.60 : 0));
+      var _olv = (B.ord != null ? B.ord : B.lv);
+      var rageAt = (_olv >= 8) ? 0.80 : (_olv >= 5 ? 0.70 : (_olv >= 2 ? 0.60 : 0));   // v111 — 강공격 기준도 전체 순번으로
       var monDmg = (rageAt > 0 && B.hp <= B.hpMax * rageAt) ? DUEL_HEAVY : DUEL_HIT;
       if (window.ESC0 && ESC0.scaleMonDmg) monDmg = ESC0.scaleMonDmg(B, monDmg);   // 5단계 방탈출 v91
       B.php = Math.max(0, B.php - monDmg);
@@ -8392,7 +8396,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       CINE.foeHit(true);
       if (B.php <= 0){ duelLose(); return; }
     }
-    B.monAtkT = Math.max(0.68, 1.58 - B.lv * 0.085) + Math.random() * 0.24;   // v80 — 보스 강화: 공격 템포가 더 빠르다(고레벨일수록)
+    B.monAtkT = Math.max(0.64, 1.66 - (B.ord != null ? B.ord : B.lv) * 0.10) + Math.random() * 0.24;   // v111 — 공격 템포 점진(1레벨 1.56초 → 10레벨 0.66초, 2단계는 이어서)
     duelHudTick();
   }
 
@@ -27374,7 +27378,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
      레벨·의상 진화 단계·익힌 스킬이 오르면 보스도 단단해지고(힘·등급) 보상도 커진다.
      다만 싸움이 길어지지 않게 내 공격력도 같이 올려, 늘 '몇 번 때리고 몇 번 막으면 이기는' 결로 유지한다.
        · 보스 체력 ×(1 + 3.5%×(단계-1) + 3%×스킬)   — 최대 1.43배
-       · 내 공격력 ×(1 + 3%×(단계-1) + 2.5%×스킬)  — 최대 1.37배 (체력보다 조금 낮게)
+       · 내 공격력 ×(1 + 4.5%×(단계-1) + 3.5%×스킬)  — 최대 1.58배 (v111 — 보스 강화에 맞춰 상향)
        · 보상 코인 ×(1 + 5%×(단계-1) + 4%×스킬)    — 최대 1.60배
        · 위협 등급 ★1~★5 — 이긴 횟수·성장이 오를수록 한 단계씩
      난이도 배율·보스 기본 수치·방어 규칙은 그대로 두고 여기서만 곱한다. */
@@ -27384,7 +27388,7 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
     try { sk = uxSkillCount(); } catch(e){ sk = 0; }
     tier = Math.max(1, Math.min(10, tier));   // v96 — Lv.10 태초형까지 기존 레벨당 성장 이어짐
     var hpM   = 1 + 0.060 * (tier - 1) + 0.050 * Math.max(0, sk);
-    var dmgM  = 1 + 0.030 * (tier - 1) + 0.025 * Math.max(0, sk);
+    var dmgM  = 1 + 0.045 * (tier - 1) + 0.035 * Math.max(0, sk);   // v111 — 공격 성장 강화(최대 1.58배)
     var coinM = 1 + 0.050 * (tier - 1) + 0.040 * Math.max(0, sk);
     var grade = Math.max(1, Math.min(5, 1 + Math.floor((tier - 1) / 2.4) + Math.floor(sk / 2)));
     var stars = '';
@@ -31467,8 +31471,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
 
   var STAGE = {
     1: { nm: '1단계', key: '초보키',   goal: 100, mode: 'tower', ico: '🥉', sub: '100층 돌파 · 10층마다 보스(1~10레벨) · 100층 10레벨 최종보스' },
-    2: { nm: '2단계', key: '일반키',   goal: 150, mode: 'tower', ico: '🔑', sub: '150층 돌파 · 50·100·150층 신규 강력 보스' },
-    3: { nm: '3단계', key: '중간키',   goal: 200, mode: 'tower', ico: '🗝️', sub: '200층 돌파 · 50층마다 보스 · 보스 HP 100 / 내 HP 100' },
+    2: { nm: '2단계', key: '일반키',   goal: 150, mode: 'tower', ico: '🔑', sub: '150층 돌파 · 50·100·150층 신규 강력 보스 · v111 강화' },
+    3: { nm: '3단계', key: '중간키',   goal: 200, mode: 'tower', ico: '🗝️', sub: '200층 돌파 · 50층마다 보스 · 보스 HP 100→195 / 내 HP 100 · 순서마다 점점 강해짐' },
     4: { nm: '4단계', key: '고난키',   goal: 30,  mode: 'war',   ico: '👑', sub: '공성전 · 아군 성을 지키고 적 마왕성을 부숴라! 보스 30명' },
     5: { nm: '5단계', key: '마스터키', goal: 30,  mode: 'war',   ico: '🛡️', sub: '수성전 · 아군 성문을 지켜라! AI 동료 3명과 보스 30명' }
   };
@@ -31477,23 +31481,23 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   //       _boss3d/boss_s2_50~150.png (1단계 boss_08~10과 겹치지 않는 새 3D 일러스트) + 고유 이름·강화 스탯
   var STAGE2_BOSSES = [
     { id:'s2_50',  name:'심연의 수호룡',    line:'심연의 문을 지키는 자가 왔다',  atk:'심연의 용염',
-      hp:1500, coin:90,  gift:true, c1:'#5b2a9e', c2:'#12042a', aura:'#b07bff' },
+      hp:6520, coin:90,  gift:true, c1:'#5b2a9e', c2:'#12042a', aura:'#b07bff' },
     { id:'s2_100', name:'혹한의 심판자',    line:'모두 얼어붙은 심판을 받아라',  atk:'절대영도 심판',
-      hp:2000, coin:130, gift:true, c1:'#3a8ec9', c2:'#04162a', aura:'#7ff0ff' },
+      hp:8150, coin:130, gift:true, c1:'#3a8ec9', c2:'#04162a', aura:'#7ff0ff' },
     { id:'s2_150', name:'태초의 별빛 패왕', line:'태초의 별빛 앞에 무릎 꿇어라', atk:'태초의 별빛',
-      hp:2600, coin:220, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
+      hp:10190, coin:220, gift:true, c1:'#6a3fa8', c2:'#120726', aura:'#ffd76e' }
   ];
   // v95 — 3단계(중간키) 50·100·150·200층 전용 3D 다크 판타지 보스 4종
   //       _boss3d/boss_s3_50~200.png (1단계 1~4레벨 보스와 겹치지 않는 새 3D 일러스트) + 고유 이름
   var STAGE3_BOSSES = [
     { id:'s3_50',  name:'적월의 혈기사',   line:'붉은 달 아래, 네 피를 바치리라', atk:'적월혈참',
-      hp:690,  coin:24, gift:false, c1:'#7a1030', c2:'#1a0410', aura:'#ff3b5c' },
+      hp:100,  coin:24, gift:false, c1:'#7a1030', c2:'#1a0410', aura:'#ff3b5c' },
     { id:'s3_100', name:'용암의 화염군주', line:'모든 것이 재가 될 뿐',           atk:'용암분출',
-      hp:840,  coin:27, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff8a2a' },
+      hp:125,  coin:27, gift:true,  c1:'#e0601a', c2:'#3a1206', aura:'#ff8a2a' },
     { id:'s3_150', name:'공허의 시계술사', line:'시간은 내 손안에 있다',         atk:'공허 시계진',
-      hp:1000, coin:31, gift:false, c1:'#4a2a8e', c2:'#120726', aura:'#c9a6ff' },
+      hp:156, coin:31, gift:false, c1:'#4a2a8e', c2:'#120726', aura:'#c9a6ff' },
     { id:'s3_200', name:'종언의 차원황제', line:'차원의 끝에서 종언을 선고한다', atk:'차원붕괴',
-      hp:1170, coin:36, gift:true,  c1:'#3a2460', c2:'#08040f', aura:'#ffd76e' }
+      hp:195, coin:36, gift:true,  c1:'#3a2460', c2:'#08040f', aura:'#ffd76e' }
   ];
 
   /* v95 — 2·3단계 신규 보스 7종 3D 스프라이트를 메인 스크립트의 BOSS3D 표에 등록한다.
@@ -31728,6 +31732,8 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
   var ESC0 = {
     get active(){ return true; },
     get stage(){ return ESC.stage; },
+    // v111 — 결투 전체 순번: 1단계 레벨(1~10) → 2단계 보스는 11~13으로 이어 계산한다(3단계는 본판 100/100 스케일이라 그대로)
+    ordOf: function(lv){ return (ESC.stage === 2) ? (10 + lv) : lv; },
     // 1단계: 10층마다 보스(10·20·…·100층 = 1~10레벨, 100층 = 10레벨 최종보스)
     // 2단계: 50·100·150층마다 신규 강력 보스(1~3) · 3단계: 50층마다 보스(1~4)
     bossOrdinal: function(){
@@ -31747,20 +31753,26 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
         // 2단계 신규 강력 보스 — 완성형(s3) 고티어 스프라이트 + 보라/금빛 오라 + HP·공격력 강화
         B.evo = { stage: 10, k: 's3', label: '강림형', scale: 1.0, grade: B.grow ? B.grow.grade : 5,
                   stars: B.grow ? B.grow.stars : '★★★★★', lv: ord, tier: 9, skills: 5 };
-        B.hpMax = Math.max(1, Math.round(B.hpMax * 1.2)); B.hp = B.hpMax;   // 추가 강화(×1.2)
+        // v111 — 옛 강림형 추가 강화(×1.2)는 곡선에 흡수했다(2단계 보스 HP가 곡선값 그대로)
         document.body.classList.add('esc-s2-boss');
       }
-      if (ESC.stage === 3){
-        B.hpMax = 100; B.hp = 100; B.phpMax = 100; B.php = 100; B.escHp100 = true;
+      if (ESC.stage === 3){   // v111 — 보스 HP는 곡선 표(100·125·156·195)를 따르고, 내 HP 100 규칙은 그대로
+        B.phpMax = 100; B.php = 100; B.escHp100 = true;
       }
     },
     scaleMonDmg: function(B, dmg){
-      if (ESC.stage === 3 && B && B.phpMax === 100) return Math.max(1, Math.round(dmg * 0.2));
-      if (ESC.stage === 2) return Math.round(dmg * 1.35);     // 2단계 신규 강력 보스 — 공격력 +35%
+      if (ESC.stage === 3 && B && B.phpMax === 100){   // v111 — 3단계는 순서(1~4)마다 점진: 9/18 → 13.5/27
+        var k3 = 0.18 + 0.03 * Math.max(0, (B.escOrd || 1) - 1);
+        return Math.max(1, Math.round(dmg * k3));
+      }
+      if (ESC.stage === 2) return Math.round(dmg * 1.20);     // v111 — 2단계 강공격 +20%(50→60 · 강 100→120 상한)
       return dmg;
     },
-    // v95 — 보스 방어력 상승: 보스가 받는 피해를 18% 덜 받게(0.82배). 1타 최소 1 피해는 호출부에서 보장한다
-    bossDefMul: function(B){ return 0.82; },
+    // v111 — 보스 방어력: 받는 피해 22%↓(0.78배) · 3단계는 순서(1~4)마다 ×0.95 점진(0.78→0.67)
+    bossDefMul: function(B){
+      if (ESC.stage === 3 && B && B.phpMax === 100) return 0.78 * Math.pow(0.95, Math.max(0, (B.escOrd || 1) - 1));
+      return 0.78;
+    },
     onDuelWin: function(B){
       var st = ESC.stage;
       if (st <= 3){
@@ -32161,12 +32173,14 @@ var SKY_PHOTO = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQE
       var wv = clamp(w || wave || 1, 1, 6);
       var k = (wv - 1) / 5;                 // 0(1웨이브) → 1(6웨이브)
       var dg = 1 + 0.04 * (wv - 1);         // 웨이브마다 공격력 +4%
+      // v111 — 전쟁터 보스도 전체 상향(체력·공격 ×1.15, 웨이브 곡선 모양은 그대로)
+      var WB = 1.15;
       if (solo){
-        return { bossHp: Math.round(130 + (205 - 130) * k), spd: [58, 86],
-                 dmg: [Math.round(15 * dg), Math.round(22 * dg)], cd: [0.95, 1.45], windT: 0.30 };
+        return { bossHp: Math.round((130 + (205 - 130) * k) * WB), spd: [58, 86],
+                 dmg: [Math.round(15 * dg * WB), Math.round(22 * dg * WB)], cd: [0.95, 1.45], windT: 0.30 };
       }
-      return { bossHp: Math.round(160 + (250 - 160) * k), spd: [52, 78],
-               dmg: [Math.round(13 * dg), Math.round(19 * dg)], cd: [1.1, 1.6], windT: 0.32 };
+      return { bossHp: Math.round((160 + (250 - 160) * k) * WB), spd: [52, 78],
+               dmg: [Math.round(13 * dg * WB), Math.round(19 * dg * WB)], cd: [1.1, 1.6], windT: 0.32 };
     }
 
     /* ---------------- 캐릭터 그림 만들기 ---------------- */

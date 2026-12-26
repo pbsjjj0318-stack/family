@@ -61,14 +61,26 @@
       rating: '👍 98%', difficulty: '보통', art: 'fashion',
       descShort: '20층 부티크를 오르며 코디하고 런웨이로!',
       desc: '오늘의 테마에 맞는 옷을 골라 입고 20층 부티크 타워를 올라 그랜드 런웨이 피날레까지! 꾸민 코디는 허브 아바타로도 저장할 수 있어요.'
-    }
+    },
+    treasure: { id:'treasure', title:'보물섬 대모험', emoji:'🏝️', genre:'미니', genreLabel:'보물 수집 액션', rating:'👍 97%', difficulty:'보통', art:'treasure',
+      descShort:'보석을 모으고 게를 피해라', desc:'보물섬에서 보석과 별을 모으는 대모험. 화난 게들이 쫓아오니 대시로 빠져나가세요.' },
+    haunted: { id:'haunted', title:'유령 저택 탈출', emoji:'👻', genre:'미니', genreLabel:'어둠 속 열쇠 수집', rating:'👍 96%', difficulty:'어려움', art:'haunted',
+      descShort:'열쇠를 모아 저택을 탈출하라', desc:'어두운 저택에서 열쇠를 모으는 탈출 게임. 손전등 불빛 밖은 보이지 않아요.' },
+    snowball: { id:'snowball', title:'눈싸움 아레나', emoji:'⛄', genre:'미니', genreLabel:'눈덩이 배틀 아레나', rating:'👍 98%', difficulty:'보통', art:'snowball',
+      descShort:'선물을 모으고 눈사람을 맞춰라', desc:'눈밭 아레나에서 선물을 모으고, 쫓아오는 눈사람에게 눈덩이를 던져 얼리세요.' },
+    racing: { id:'racing', title:'블록 카트 레이싱', emoji:'🏎️', genre:'미니', genreLabel:'3차선 카트 레이싱', rating:'👍 97%', difficulty:'보통', art:'racing',
+      descShort:'장애물을 피해 질주하라', desc:'3차선 도로를 질주하는 카트 레이싱. 차선을 바꾸고 코인을 모으세요.' },
+    pizza: { id:'pizza', title:'피자 가게 타이쿤', emoji:'🍕', genre:'미니', genreLabel:'주문 완성 타이쿤', rating:'👍 98%', difficulty:'보통', art:'pizza',
+      descShort:'주문 순서대로 피자를 완성하라', desc:'손님 주문 순서대로 재료를 눌러 피자를 완성하는 가게 타이쿤.' },
+    fishing: { id:'fishing', title:'황혼 호수 낚시', emoji:'🎣', genre:'미니', genreLabel:'타이밍 낚시', rating:'👍 96%', difficulty:'쉬움', art:'fishing',
+      descShort:'노을 호수에서 큰 물고기를 낚아라', desc:'노을 지는 호수에서 타이밍으로 던지고 입질에 맞춰 낚는 낚시 게임.' }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
+  var GAME_LIST = [GAMES.forest, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
     { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
-    { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }
+    { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }, { id: 'mini', label: '미니 맵' }
   ];
-  var FILTER_GENRE = { coop: '협동', tower: '타워·오비', survival: '생존', escape: '탈출', trap: '함정', fashion: '코디' };
+  var FILTER_GENRE = { coop: '협동', tower: '타워·오비', survival: '생존', escape: '탈출', trap: '함정', fashion: '코디', mini: '미니' };
 
   /* ============================================================
      ORIENTATION — 기본은 세로(창 모양 그대로). '가로'를 탭해 저장한 경우에만 가로(세로 창이면 90° 회전)
@@ -1031,7 +1043,26 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
   }
 
-  var ART = { forest: paintForest, obby: paintObby, prison: paintPrison, rage: paintRage, wallhop: paintWallhop, teamwork: paintTeamwork, keyboard: paintKeyboard, fashion: paintFashion };
+  function paintMini(c, cols, ico) {
+    var f = fitCanvas(c); if (!f) return; var ctx = f.ctx, w = f.w, h = f.h; ctx.clearRect(0,0,w,h);
+    var g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = '#fff';
+    for (var i = 0; i < 22; i++) { ctx.beginPath(); ctx.arc((i * 67) % w, (i * 41) % h, 2 + (i % 3), 0, TAU); ctx.fill(); }
+    ctx.restore();
+    ctx.font = Math.round(Math.min(w, h) * 0.52) + 'px sans-serif'; ctx.textAlign = 'center';
+    ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18;
+    ctx.fillText(ico, w / 2, h * 0.68);
+    var sc = Math.max(16, Math.min(30, Math.min(w, h) * 0.24));
+    PBAvatar.render(ctx, { avatar: avatar, x: w * 0.78, y: h * 0.84, scale: sc, yaw: 0.24, pitch: 0.14, outline: 'rgba(0,0,0,.4)', lineWidth: 0.8 });
+  }
+  var ART = { forest: paintForest, obby: paintObby, prison: paintPrison, rage: paintRage, wallhop: paintWallhop, teamwork: paintTeamwork, keyboard: paintKeyboard, fashion: paintFashion,
+    treasure: function(c){ paintMini(c, ['#0e3a5c','#b45309'], '🏝️'); },
+    haunted: function(c){ paintMini(c, ['#14102a','#3b2a63'], '👻'); },
+    snowball: function(c){ paintMini(c, ['#274b73','#93c5fd'], '⛄'); },
+    racing: function(c){ paintMini(c, ['#1b2a52','#7c3aed'], '🏎️'); },
+    pizza: function(c){ paintMini(c, ['#4a2410','#b45309'], '🍕'); },
+    fishing: function(c){ paintMini(c, ['#2b1e4f','#ea580c'], '🎣'); } };
   function paintDetailArt() {
     var c = $('detailArt');
     if (!c || !detailGame) return;
@@ -1173,6 +1204,7 @@
     if (id === 'teamwork') return rec.teamworkBestMs ? '🏆 ' + fmtTime(rec.teamworkBestMs) : '';
     if (id === 'keyboard') return rec.keyboardBestMs ? '🏆 ' + fmtTime(rec.keyboardBestMs) : '';
     if (id === 'fashion') return rec.fashionScore > 0 ? '🏆 ' + rec.fashionScore + '점' : '';
+    try { var mb = parseInt(localStorage.getItem('pb_mini_' + id) || '0', 10) || 0; if (mb > 0) return '🏆 ' + mb + '점'; } catch (e) {}
     return '';
   }
   function refreshRecords() {
@@ -1560,7 +1592,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');

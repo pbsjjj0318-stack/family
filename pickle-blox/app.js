@@ -52,17 +52,24 @@
   var FILTER_GENRE = { tower: '타워·오비', survival: '생존', escape: '탈출', trap: '함정' };
 
   /* ============================================================
-     ORIENTATION — 기본 자동 가로(세로 창이면 90° 회전), 토글 시 pb_orient 저장
+     ORIENTATION — 기본은 세로(창 모양 그대로). '가로'를 탭해 저장한 경우에만 가로(세로 창이면 90° 회전)
      ============================================================ */
   var K_ORIENT = 'pb_orient';
   var orientPref = null;
   try { var oo = localStorage.getItem(K_ORIENT); if (oo === 'land' || oo === 'port') orientPref = oo; } catch (e) {}
-  var ORIENT = { vw: 0, vh: 0, w: 0, h: 0, rot: 0, land: true };
+  var ORIENT = { vw: 0, vh: 0, w: 0, h: 0, rot: 0, land: false };
+
+  function wantLandscape() {
+    if (orientPref === 'land') return true;
+    if (orientPref === 'port') return false;
+    // 저장된 선택이 없으면 화면 모양 그대로 — 세로 휴대폰은 세로 로비(기본), 가로 창은 가로
+    return window.innerWidth >= window.innerHeight;
+  }
 
   function applyOrientation() {
     var vw = Math.max(1, window.innerWidth), vh = Math.max(1, window.innerHeight);
     var vpLand = vw >= vh;
-    var land = orientPref !== 'port';
+    var land = wantLandscape();
     var rot = 0;
     if (land && !vpLand) rot = 90;
     else if (!land && vpLand) rot = -90;
@@ -77,13 +84,27 @@
     st.setProperty('--sx', rot === 90 ? vw + 'px' : '0px');
     st.setProperty('--sy', rot === -90 ? vh + 'px' : '0px');
     st.setProperty('--rot', rot + 'deg');
-    var tgl = $('orientToggle');
-    if (tgl) {
-      var label = land ? '세로' : '가로';
+    var label = land ? '세로' : '가로';
+    var aria = land ? '세로 화면으로 전환' : '가로 화면으로 전환';
+    var tg = [$('orientToggle'), $('orientToggleTop')];
+    for (var ti = 0; ti < tg.length; ti++) {
+      var tgl = tg[ti];
+      if (!tgl) continue;
       if (tgl.textContent !== label) tgl.textContent = label;
-      tgl.setAttribute('aria-label', land ? '세로 화면으로 전환' : '가로 화면으로 전환');
+      tgl.setAttribute('aria-label', aria);
     }
     return ORIENT;
+  }
+
+  function toggleOrientation() {
+    orientPref = ORIENT.land ? 'port' : 'land';
+    try { localStorage.setItem(K_ORIENT, orientPref); } catch (e) {}
+    applyOrientation();
+    if (currentGame) sendOrientToFrame();
+    requestAnimationFrame(function () {
+      if (activeTab === 'avatar') buildItemsPanel();
+      else redrawAllArt();
+    });
   }
 
   /* ============================================================
@@ -1134,6 +1155,58 @@
   }
 
   /* ============================================================
+     FRIENDS / MULTIPLAYER — pb-net.js (PBNet) + pb-net-ui.js (PBNetUI)
+     불러오기만 하면 외부 요청 0건 · 사용자가 친구/방을 열 때에만 PeerJS 로드
+     ============================================================ */
+  function netAvailable() { return !!(window.PBNet && window.PBNetUI); }
+  function netOpts(gameId, extra) {
+    var known = !!(gameId && GAMES[gameId]);
+    var o = {
+      gameId: (gameId || 'hub'),
+      gameName: known ? GAMES[gameId].title : '피클 블록스',
+      avatar: avatar,
+      name: nickname
+    };
+    if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k];
+    return o;
+  }
+  function openFriends() {
+    if (!netAvailable()) { showToast('친구 기능을 불러오지 못했어요.'); return; }
+    try { PBNetUI.open(netOpts('hub', { view: 'friends' })); }
+    catch (e) { showToast('오류: ' + String((e && e.message) || e).slice(0, 60)); }
+  }
+  function openGameMulti(gameId) {
+    if (!netAvailable()) { showToast('친구 기능을 불러오지 못했어요.'); return; }
+    var gid = (gameId && GAMES[gameId]) ? gameId : 'hub';
+    try { PBNetUI.open(netOpts(gid, { view: 'menu' })); }
+    catch (e) { showToast('오류: ' + String((e && e.message) || e).slice(0, 60)); }
+  }
+
+  /* URL 처리 — ?addfriend=태그&name=이름 (1탭 친구 추가) · ?game=게임&room=4자리 (초대 링크 → 게임 모달 + 자동 입장) */
+  var netPendingInvite = null;
+  function handleNetUrl() {
+    if (!netAvailable()) return;
+    var added = null;
+    try { added = PBNet.consumeUrlAddFriend(); } catch (e) {}
+    if (added && added.ok && added.friend) {
+      showToast('👥 친구 추가됨: ' + added.friend.name + ' (#' + added.friend.tag + ')');
+    } else if (added && added.reason === 'self') {
+      showToast('그건 내 친구 태그야!');
+    }
+    var inv = null;
+    try { inv = PBNet.getUrlInvite(); } catch (e) {}
+    if (inv && inv.game && inv.room) {
+      netPendingInvite = inv;
+      var openInv = function () {
+        if (!netAvailable()) return;
+        try { PBNetUI.open(netOpts(inv.game, { view: 'menu', autoJoin: inv.room })); } catch (e) {}
+      };
+      if (GAMES[inv.game]) { openDetail(inv.game); setTimeout(openInv, 260); }
+      else openInv();
+    }
+  }
+
+  /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
   var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워' };
@@ -1229,17 +1302,14 @@
     bindTap($('homeAvatarBtn'), function () { switchTab('avatar'); });
     bindTap($('moreAvatarBtn'), function () { switchTab('avatar'); });
 
-    // orientation toggle (More tab)
-    bindTap($('orientToggle'), function () {
-      orientPref = ORIENT.land ? 'port' : 'land';
-      try { localStorage.setItem(K_ORIENT, orientPref); } catch (e) {}
-      applyOrientation();
-      if (currentGame) sendOrientToFrame();
-      requestAnimationFrame(function () {
-        if (activeTab === 'avatar') buildItemsPanel();
-        else redrawAllArt();
-      });
-    });
+    // orientation toggle (More tab + top bar)
+    bindTap($('orientToggle'), toggleOrientation);
+    bindTap($('orientToggleTop'), toggleOrientation);
+
+    // friends / multiplayer
+    bindTap($('friendsBtn'), openFriends);
+    bindTap($('friendsBtnMore'), openFriends);
+    bindTap($('detailMultiBtn'), function () { openGameMulti(detailGame); });
 
     // nickname
     var ni = $('nickInput');
@@ -1361,6 +1431,7 @@
       drawBackground();
     });
     requestAnimationFrame(frame);
+    handleNetUrl();
     window.__pbHubReady = true;
   }
 
@@ -1383,7 +1454,23 @@
     switchTab: switchTab, openShop: function () { switchTab('avatar'); }, closeShop: function () { switchTab('home'); },
     openDetail: openDetail, closeDetail: closeDetail,
     enterGame: enterGame, exitGame: exitGame,
-    applyOrientation: applyOrientation,
+    applyOrientation: applyOrientation, toggleOrientation: toggleOrientation,
+    openFriends: openFriends, openGameMulti: openGameMulti,
+    net: function () {
+      var out = { available: false, reason: null, profile: null, friends: 0, uiOpen: false, view: null, invite: netPendingInvite, state: null };
+      if (!netAvailable()) return out;
+      try {
+        var av = PBNet.isAvailable();
+        out.available = !!av.ok; out.reason = av.reason || null;
+        out.profile = PBNet.getProfile();
+        out.friends = PBNet.getFriends().length;
+        out.uiOpen = PBNetUI.isOpen();
+        var ov = document.querySelector('.pbn-overlay');
+        out.view = ov ? ov.dataset.view : null;
+        out.state = PBNet.getState();
+      } catch (e) { out.error = String((e && e.message) || e); }
+      return out;
+    },
     orient: ORIENT,
     showToast: showToast
   };

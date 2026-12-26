@@ -7,12 +7,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>피클 블록스</title>
 <script>
-/* 첫 페인트 전에 무대 방향 결정 — 기본은 가로(세로 창이면 90° 회전), 토글 탭 시에만 pb_orient 저장 */
+/* 첫 페인트 전에 무대 방향 결정 — 기본은 세로(휴대폰 세로 창 그대로, 가로 창이면 가로 그대로).
+   '가로'를 탭해 pb_orient='land' 로 저장한 경우에만 세로 창에서 90° 회전(가로 무대)한다. */
 (function(){
   try{
     var p = localStorage.getItem('pb_orient');
-    var land = p !== 'port';
     var vw = window.innerWidth, vh = window.innerHeight, vpLand = vw >= vh;
+    var land = (p === 'land') ? true : ((p === 'port') ? false : vpLand);
     var rot = (land && !vpLand) ? 90 : ((!land && vpLand) ? -90 : 0);
     var r = document.documentElement, st = r.style;
     r.setAttribute('data-o', land ? 'land' : 'port');
@@ -49,6 +50,8 @@
         <h1>피클 블록스</h1>
       </div>
       <div class="appbar-right">
+        <button id="friendsBtn" class="neutral-btn top-btn" type="button" aria-label="친구 · 같이하기">👥 친구</button>
+        <button id="orientToggleTop" class="neutral-btn top-btn orient-btn" type="button" aria-label="가로 화면으로 전환">가로</button>
         <span class="free-chip top-free"><b>100%</b> 무료</span>
       </div>
     </header>
@@ -133,7 +136,11 @@
             </div>
             <div class="setting-row">
               <div class="setting-text"><b>화면 방향</b><span>게임에도 그대로 적용돼요</span></div>
-              <button id="orientToggle" class="neutral-btn" type="button" aria-label="세로 화면으로 전환">세로</button>
+              <button id="orientToggle" class="neutral-btn" type="button" aria-label="세로 화면으로 전환">가로</button>
+            </div>
+            <div class="setting-row">
+              <div class="setting-text"><b>친구랑 같이하기</b><span>4자리 방 코드 · 친구 추가 · 초대 링크</span></div>
+              <button id="friendsBtnMore" class="neutral-btn" type="button">👥 친구</button>
             </div>
             <button id="moreAvatarBtn" class="green-btn" type="button">👕 아바타 편집</button>
           </section>
@@ -196,6 +203,7 @@
         </div>
         <p id="detailDesc"></p>
         <button id="detailPlayBtn" class="green-btn play-btn" type="button"><span class="play-tri">▶</span> 플레이</button>
+        <button id="detailMultiBtn" class="neutral-btn multi-btn" type="button">🤝 친구랑 방 만들기 / 들어가기</button>
         <span class="play-hint">들어가기 · 꾸민 아바타가 게임에 그대로 적용돼요</span>
       </div>
     </div>
@@ -219,6 +227,8 @@
 <script src="games/prison/page.js"></script>
 <script src="games/rage/page.js"></script>
 <script src="games/wallhop/page.js"></script>
+<script src="pb-net.js"></script>
+<script src="pb-net-ui.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -146,21 +146,17 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .qpill.on{border-color:var(--line-warm);background:rgba(60,40,16,.9);color:#ffe7b8;}
 .qpill .cdbar{position:absolute;left:0;bottom:0;height:2.5px;background:rgba(140,190,255,.75);width:0%;}
 
-#actBtn{pointer-events:auto;width:92px;height:92px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
-  background:radial-gradient(circle at 50% 32%, rgba(64,46,26,.88), rgba(18,22,32,.9) 72%);
-  border:2px solid rgba(255,180,90,.5);box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 24px rgba(255,140,50,.22), inset 0 2px 0 rgba(255,255,255,.08);
-  color:var(--ink);transition:transform .08s, border-color .2s, opacity .2s, box-shadow .2s;touch-action:manipulation;}
-#actBtn #actIco{font-size:24px;line-height:1;}
-#actBtn #actLabel{font-size:11px;font-weight:800;letter-spacing:.4px;}
-#actBtn.ready{border-color:rgba(255,205,120,.9);box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 30px rgba(255,160,60,.45), inset 0 2px 0 rgba(255,255,255,.1);}
-#actBtn:active,#actBtn.held{transform:scale(.93);}
-#actBtn.off{opacity:.45;}
-#actBtn.pop{animation:actPop .22s ease-out;}
-@keyframes actPop{0%{transform:scale(.9)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
-/* 터치하면 즉시 반응이 보이도록 바깥으로 번지는 고리 (action 버튼) */
-#actBtn.hit{animation:actHit .42s ease-out;}
-@keyframes actHit{0%{box-shadow:0 0 0 0 rgba(255,190,110,.6), 0 8px 24px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.08);}
-  100%{box-shadow:0 0 0 16px rgba(255,190,110,0), 0 8px 24px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.08);}}
+/* 점프 버튼 (행동 버튼 없음 — 공격은 화면 터치, 화면 돌리기는 드래그) */
+#jumpBtn{pointer-events:auto;width:88px;height:88px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+  background:radial-gradient(circle at 50% 30%, rgba(74,222,128,.92), rgba(22,101,52,.92) 74%);
+  border:2px solid rgba(187,247,208,.85);box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 26px rgba(74,222,128,.4), inset 0 2px 0 rgba(255,255,255,.35);
+  color:#052e16;transition:transform .08s;touch-action:manipulation;cursor:pointer;}
+#jumpBtn .jb-ico{font-size:27px;line-height:1;font-weight:900;}
+#jumpBtn .jb-label{font-size:12px;font-weight:900;letter-spacing:.5px;}
+#jumpBtn:active{transform:scale(.92);}
+#targetHint{position:absolute;left:50%;bottom:calc(76px + var(--safe-b));transform:translateX(-50%);
+  background:rgba(8,12,24,.72);border:1px solid rgba(255,211,77,.65);color:#ffe9a8;border-radius:999px;
+  padding:7px 16px;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;z-index:6;}
 
 #orientBtn{position:absolute;z-index:40;top:calc(var(--safe-t) + 10px);right:calc(var(--safe-r) + 12px);width:46px;height:38px;border-radius:12px;
   background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -270,9 +266,9 @@ html[data-o="land"] #joyKnob{width:48px;height:48px;}
 html[data-o="land"] #rightCol{right:calc(var(--safe-r) + 14px);bottom:calc(var(--safe-b) + 14px);flex-direction:row;align-items:flex-end;gap:10px;}
 html[data-o="land"] #quick{flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:center;gap:6px;max-width:296px;}
 html[data-o="land"] .qpill{height:36px;padding:0 12px 0 10px;font-size:12px;}
-html[data-o="land"] #actBtn{width:88px;height:88px;}
-html[data-o="land"] #actBtn #actIco{font-size:23px;}
-html[data-o="land"] #actBtn #actLabel{font-size:10.5px;}
+html[data-o="land"] #jumpBtn{width:84px;height:84px;}
+html[data-o="land"] #jumpBtn .jb-ico{font-size:25px;}
+html[data-o="land"] #jumpBtn .jb-label{font-size:11px;}
 html[data-o="land"] #kbdHint{bottom:calc(8px + var(--safe-b));}
 
 /* title — 왼쪽 기둥 카드, 가운데 불빛은 비워 둔다 */
@@ -306,7 +302,7 @@ html[data-o="land"] #retryBtn{height:46px;max-width:240px;border-radius:14px;fon
    ANDROID WEBVIEW TAP HARDENING + 오류 표시
    (터치 조작 버튼은 manipulation — 두 번 탭 확대/지연 없이 바로 탭. #scene·#joyZone은 none 유지)
    ============================================================ */
-button, #startBtn, #retryBtn, #orientBtn, #muteBtn, #actBtn, .qpill{
+button, #startBtn, #retryBtn, #orientBtn, #muteBtn, #jumpBtn, .qpill{
   touch-action:manipulation;
   -webkit-user-select:none;user-select:none;
   -webkit-touch-callout:none;

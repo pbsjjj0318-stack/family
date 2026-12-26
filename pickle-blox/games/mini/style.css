@@ -18,3 +18,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hidden{display:none!important}
 #toast{position:absolute;left:50%;top:64px;transform:translateX(-50%);background:rgba(8,12,24,.78);border:1px solid rgba(255,211,77,.6);color:#ffe9a8;border-radius:999px;padding:8px 20px;font-weight:800;z-index:6;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 #toast.show{opacity:1}
+#jumpBtn{position:absolute;right:34px;bottom:142px;width:76px;height:76px;border-radius:50%;border:2px solid rgba(187,247,208,.9);background:linear-gradient(180deg,#4ade80,#16a34a);color:#052e16;font-weight:900;font-size:24px;line-height:1;z-index:5;box-shadow:0 8px 22px rgba(0,0,0,.45);cursor:pointer;touch-action:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#jumpBtn span{font-size:12px}
+#jumpBtn:active{transform:scale(.92)}

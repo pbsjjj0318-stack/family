@@ -1,0 +1,2780 @@
+/* ============================================================
+   숲속 99밤 — 2D Canvas 입체(2.5D) 숲속 생존 mini-app
+   순수 HTML5 Canvas 2D(getContext('2d')) — WebGL · Three.js · 외부 요청 없음
+   ============================================================ */
+(function () {
+'use strict';
+
+/* ---------- tiny helpers ---------- */
+const $ = (id) => document.getElementById(id);
+
+/* ---------- 오류 표시 도우미 ---------- */
+function errToast(msg) { try { if (window.__f99Toast) window.__f99Toast(msg); } catch (e) {} }
+function showFatal(title, msg) {
+  try {
+    const hd = document.getElementById('hud');
+    if (hd) hd.classList.add('hide');
+    if (window.__f99Fatal) { window.__f99Fatal(title, msg); return; }
+    errToast(title + ' — ' + msg);
+  } catch (e) {}
+}
+/* click + pointerup + touchend 를 350ms 디두프 가드로 묶은 멀티이벤트 탭 핸들러 (Android WebView 보강) */
+function bindTap(node, fn) {
+  if (!node) return;
+  let last = 0;
+  const fire = (e) => {
+    const now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (now - last < 350) return;
+    last = now;
+    try { fn(e); } catch (err) { try { console.error(err); } catch (e2) {} errToast(err && err.message ? err.message : String(err)); }
+  };
+  node.addEventListener('click', fire);
+  node.addEventListener('pointerup', fire);
+  node.addEventListener('touchend', fire, { passive: true });
+  node.onclick = fire; /* 최후의 폴백: addEventListener가 늦게 붙거나 눌리지 않는 환경용 */
+}
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+const sstep = (e0, e1, x) => { const t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); };
+const rand = (a, b) => a + Math.random() * (b - a);
+const TAU = Math.PI * 2;
+const angDiff = (a, b) => { let d = (a - b) % TAU; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU; return d; };
+
+/* ---------- persistence (event-driven only) ---------- */
+const K_BEST = 'f99_best_night', K_MUTE = 'f99_muted';
+let bestNight = 0, muted = false;
+try {
+  bestNight = parseInt(localStorage.getItem(K_BEST) || '0', 10) || 0;
+  muted = localStorage.getItem(K_MUTE) === '1';
+} catch (e) { /* storage unavailable */ }
+
+/* ---------- orientation: landscape stage (default auto-landscape) ----------
+   세로 창(innerHeight > innerWidth)이면 #app 무대를 90° 돌려 가로(W=innerHeight, H=innerWidth)로 보여 준다.
+   이미 가로 창이면 그대로. 사용자가 토글을 탭할 때만 f99_orient에 저장한다. */
+const K_ORIENT = 'f99_orient';      // 'land' | 'port' — 기본(없음)은 가로
+let orientPref = null;
+try {
+  const forced = window.__pbGameOrient;
+  const qp = new URLSearchParams(location.search).get('o');
+  if (forced === 'land' || forced === 'port') orientPref = forced;
+  else if (qp === 'land' || qp === 'port') orientPref = qp;
+  else { const o = localStorage.getItem(K_ORIENT); if (o === 'land' || o === 'port') orientPref = o; }
+} catch (e) {}
+
+/* ---------- 피클 블록스 공용 아바타 (pb_avatar) ---------- */
+let pbAvatar = (window.PBAvatar ? window.PBAvatar.load() : null);
+function pbApplyAvatar(a) {
+  if (!window.PBAvatar) return;
+  pbAvatar = window.PBAvatar.normalize(a);
+  if (pbPaused) pbDrawMiniAvatar();
+}
+window.addEventListener('message', (e) => {
+  const d = e && e.data; if (!d || typeof d !== 'object') return;
+  if (d.type === 'pb_avatar') pbApplyAvatar(d.avatar);
+  else if (d.type === 'pb_orient' && (d.mode === 'land' || d.mode === 'port')) { orientPref = d.mode; resize(); }
+});
+window.addEventListener('storage', (e) => { if (e.key === 'pb_avatar' && window.PBAvatar) pbApplyAvatar(PBAvatar.load()); });
+
+const ORIENT = { vw: 0, vh: 0, w: 0, h: 0, rot: 0, land: true };
+
+function applyOrientation() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const vpLand = vw >= vh;
+  const land = orientPref !== 'port';
+  let rot = 0;
+  if (land && !vpLand) rot = 90;          // 세로 창 → 무대를 시계 방향 90° 회전
+  else if (!land && vpLand) rot = -90;    // 가로 창에서 세로 선택 → 반시계 방향 90°
+  const w = rot ? vh : vw, h = rot ? vw : vh;
+  ORIENT.vw = vw; ORIENT.vh = vh; ORIENT.w = w; ORIENT.h = h; ORIENT.rot = rot; ORIENT.land = land;
+  const root = document.documentElement, st = root.style;
+  root.setAttribute('data-o', land ? 'land' : 'port');
+  root.classList.toggle('rot90', rot === 90);
+  root.classList.toggle('rot270', rot === -90);
+  st.setProperty('--sw', w + 'px'); st.setProperty('--sh', h + 'px');
+  st.setProperty('--sx', rot === 90 ? vw + 'px' : '0px');
+  st.setProperty('--sy', rot === -90 ? vh + 'px' : '0px');
+  st.setProperty('--rot', rot + 'deg');
+  const btn = document.getElementById('orientBtn');
+  if (btn) {
+    const toPort = land;
+    const label = toPort ? '세로' : '가로';
+    if (btn.textContent !== label) btn.textContent = label;
+    btn.setAttribute('aria-label', toPort ? '세로 화면으로 전환' : '가로 화면으로 전환');
+  }
+  return ORIENT;
+}
+
+/* 화면(client) 좌표 → 무대(로컬) 좌표. */
+function stagePoint(cx, cy) {
+  if (ORIENT.rot === 90) return { x: cy, y: ORIENT.vw - cx };
+  if (ORIENT.rot === -90) return { x: ORIENT.vh - cy, y: cx };
+  return { x: cx, y: cy };
+}
+
+/* ---------- balance constants ---------- */
+const DAY_LEN = 25, NIGHT_LEN = 20, CYCLE = DAY_LEN + NIGHT_LEN;
+const DAY_FRAC = DAY_LEN / CYCLE;            // 0.5556
+const TARGET_NIGHTS = 99;
+const MAX_HP = 100;
+const WOOD_FUEL = 24, BERRY_HEAL = 22;
+const CAMP_COSTS = [3, 5, 8, 12];            // → Lv2..Lv5
+const LAMP_COSTS = [2, 4];                   // → Lv2..Lv3
+const RING_BASE = 5.2, RING_LV = 0.13;
+const BURN_BASE = 1.35, BURN_LV = 0.12;      // % per second
+const LANTERN_RANGE = [7, 9.5, 12];
+const FLASH_CD = 3.5, FLASH_DUR = 0.55;
+const MAX_TREES = 22, MAX_BUSHES = 15, MAX_SCRAPS = 9;
+const WORLD_R = 25.5;
+const GROUND_R = 30, GPX = 24;               // 지면 텍스처 반경(월드 단위) · 월드 단위당 픽셀
+
+/* ---------- game state ---------- */
+const G = {
+  state: 'title',            // title | playing | over | victory
+  cycleT: 0.06,              // 0..1 through a day-night cycle
+  phase: 'day',
+  night: 1,
+  daysSurvived: 0,
+  hp: MAX_HP, fuel: 100,
+  wood: 0, berry: 0, scrap: 0,
+  campLv: 1, lampLv: 1,
+  woodTotal: 0, scrapTotal: 0,
+  lanternCd: 0,
+  fastDay: false,
+  darkWarned: false,
+  lastHit: -99,
+  inRing: true,
+  ringPulse: 0,
+};
+
+let T = 0;                   // global visual clock
+let curNf = 0, curDarkA = 0, fireGlow = 1;
+let ringRShown = RING_BASE;
+let flashT = 0, flashRange = 7, flashX = 0, flashZ = 0, lanternBoost = 0, hurtT = 0;
+let camShake = 0;
+
+/* ============================================================
+   VIEW / CANVAS
+   ============================================================ */
+const canvas = $('scene');
+const g2d = (function () {
+  try { return canvas.getContext('2d'); } catch (e) { return null; }
+})();
+if (!g2d) {
+  showFatal('게임을 시작하지 못했어요', '이 기기에서 2D 캔버스를 열 수 없어 게임 화면을 만들지 못했어요. Pickle 앱을 최신 버전으로 업데이트해 주세요.');
+  return;
+}
+const darkCanvas = document.createElement('canvas');
+const darkCtx = darkCanvas.getContext('2d');
+const DK_SCALE = 0.5;   // 어둠 층은 부드러운 그라디언트뿐이라 반해상도로 그려 합성한다 (성능)
+
+const view = { W: 390, H: 844, dpr: 1, PX: 26, SY: 0.72 };
+const cam = { x: 0, z: 0, sx: 0, sy: 0 };
+const lights = { lanternX: 0, lanternY: 0, playerX: 0, playerY: 0 };
+const eyeGlows = [];
+
+const projX = (wx) => view.W * 0.5 + cam.sx + (wx - cam.x) * view.PX;
+const projY = (wz) => view.H * 0.5 + cam.sy + (wz - cam.z) * view.PX * view.SY;
+
+/* ---------- cached sprites (glow / shadow / mist) ---------- */
+function makeGlow(r, g, b) {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+  gr.addColorStop(0.26, 'rgba(' + r + ',' + g + ',' + b + ',0.55)');
+  gr.addColorStop(0.60, 'rgba(' + r + ',' + g + ',' + b + ',0.16)');
+  gr.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  return c;
+}
+function makeShadowSprite() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const x = c.getContext('2d');
+  const gr = x.createRadialGradient(64, 64, 4, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(0,0,0,0.82)'); gr.addColorStop(0.5, 'rgba(0,0,0,0.46)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
+  return c;
+}
+function makeMistSprite() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+  const x = c.getContext('2d');
+  x.save(); x.translate(128, 64); x.scale(1, 0.5);
+  const gr = x.createRadialGradient(0, 0, 4, 0, 0, 124);
+  gr.addColorStop(0, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.26)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.06)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = gr; x.beginPath(); x.arc(0, 0, 124, 0, TAU); x.fill(); x.restore();
+  return c;
+}
+const shadowSpr = makeShadowSprite();
+const mistSpr = makeMistSprite();
+const glowWarm = makeGlow(255, 150, 60);
+const glowBright = makeGlow(255, 214, 140);
+const glowEmber = makeGlow(255, 160, 70);
+const glowRed = makeGlow(255, 60, 74);
+const glowCyan = makeGlow(80, 210, 255);
+const glowBlue = makeGlow(170, 205, 255);
+const glowBlueDark = makeGlow(34, 48, 86);
+const glowFirefly = makeGlow(200, 255, 130);
+
+/* ---------- canvas helpers ---------- */
+function rrPath(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.arcTo(x + w, y, x + w, y + rr, rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+  ctx.lineTo(x + rr, y + h);
+  ctx.arcTo(x, y + h, x, y + h - rr, rr);
+  ctx.lineTo(x, y + rr);
+  ctx.arcTo(x, y, x + rr, y, rr);
+  ctx.closePath();
+}
+function drawGlowEll(ctx, spr, x, y, rx, ry, alpha) {
+  if (alpha <= 0.004) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.drawImage(spr, x - rx, y - ry, rx * 2, ry * 2);
+  ctx.restore();
+}
+function drawSparkle(ctx, x, y, r, a, color) {
+  if (a <= 0.02 || r <= 0.2) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = clamp(a, 0, 1);
+  ctx.fillStyle = color || '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r);
+  ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ============================================================
+   PALETTE (time-of-day keyframes)
+   ============================================================ */
+const KP = [
+  { t: 0.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
+  { t: 0.34, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
+  { t: 0.45, nf: 0.32, a: 0.34, mk: 0.34, dk: 0.15, fire: 1.15, fog: 0.48, dark: [30, 22, 48], mult: [255, 186, 142], dusk: [255, 126, 62] },
+  { t: 0.5556, nf: 1.00, a: 0.88, mk: 0.42, dk: 0.00, fire: 1.45, fog: 0.66, dark: [10, 14, 34], mult: [122, 146, 200], dusk: [80, 84, 160] },
+  { t: 0.78, nf: 1.00, a: 0.92, mk: 0.50, dk: 0.00, fire: 1.65, fog: 0.80, dark: [6, 9, 24], mult: [104, 124, 184], dusk: [60, 70, 140] },
+  { t: 0.92, nf: 0.35, a: 0.36, mk: 0.32, dk: 0.14, fire: 1.15, fog: 0.50, dark: [32, 26, 54], mult: [255, 192, 166], dusk: [255, 142, 112] },
+  { t: 1.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] }
+];
+const pal = { nf: 0, a: 0, mk: 0, dk: 0, fire: 1, fog: 0.3, dark: [14, 20, 40], mult: [255, 255, 255], dusk: [255, 255, 255] };
+function samplePalette(tod) {
+  tod = ((tod % 1) + 1) % 1;
+  let i = 0;
+  while (i < KP.length - 2 && tod >= KP[i + 1].t) i++;
+  const A = KP[i], B = KP[i + 1];
+  const f = clamp((tod - A.t) / ((B.t - A.t) || 1), 0, 1);
+  pal.nf = lerp(A.nf, B.nf, f);
+  pal.a = lerp(A.a, B.a, f);
+  pal.mk = lerp(A.mk, B.mk, f);
+  pal.dk = lerp(A.dk, B.dk, f);
+  pal.fire = lerp(A.fire, B.fire, f);
+  pal.fog = lerp(A.fog, B.fog, f);
+  for (let k = 0; k < 3; k++) {
+    pal.dark[k] = lerp(A.dark[k], B.dark[k], f);
+    pal.mult[k] = lerp(A.mult[k], B.mult[k], f);
+    pal.dusk[k] = lerp(A.dusk[k], B.dusk[k], f);
+  }
+}
+
+/* ============================================================
+   GROUND TEXTURE (pre-rendered, world space)
+   ============================================================ */
+function makeGround() {
+  const S = GROUND_R * 2 * GPX;
+  const c = document.createElement('canvas'); c.width = S; c.height = S;
+  const g = c.getContext('2d');
+  const cx = S / 2, U2 = GPX;
+  g.fillStyle = '#1d2b1b'; g.fillRect(0, 0, S, S);
+  const moss = ['#172414', '#1f3019', '#263a1f', '#2c4424', '#142010', '#31492a', '#1a2a16', '#213619'];
+  for (let i = 0; i < 2600; i++) {
+    g.fillStyle = moss[(Math.random() * moss.length) | 0];
+    g.globalAlpha = rand(0.12, 0.42);
+    const x = Math.random() * S, y = Math.random() * S, r = rand(5, 32);
+    g.beginPath(); g.ellipse(x, y, r, r * rand(0.45, 1), rand(0, TAU), 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  // dirt clearing around the campfire
+  const DR = 7.8 * U2;
+  const dirt = g.createRadialGradient(cx, cx, 12, cx, cx, DR);
+  dirt.addColorStop(0, 'rgba(86,64,43,0.97)');
+  dirt.addColorStop(0.5, 'rgba(69,52,34,0.86)');
+  dirt.addColorStop(0.8, 'rgba(50,47,29,0.42)');
+  dirt.addColorStop(1, 'rgba(42,42,26,0)');
+  g.fillStyle = dirt; g.beginPath(); g.arc(cx, cx, DR, 0, TAU); g.fill();
+  for (let i = 0; i < 1500; i++) {
+    const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * DR * 0.98;
+    g.fillStyle = ['#5c4630', '#3c2e1e', '#6d563c', '#2f2518', '#4a3a26', '#77603f'][(Math.random() * 6) | 0];
+    g.globalAlpha = rand(0.25, 0.6);
+    g.beginPath(); g.arc(cx + Math.cos(a) * r, cx + Math.sin(a) * r, rand(1, 4.6), 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  // grass flecks outside the clearing
+  for (let i = 0; i < 2400; i++) {
+    const x = Math.random() * S, y = Math.random() * S;
+    if (Math.hypot(x - cx, y - cx) < DR * 0.95) continue;
+    g.fillStyle = ['#3b5a2f', '#2f4a27', '#48682f', '#25401f', '#365228'][(Math.random() * 5) | 0];
+    g.globalAlpha = rand(0.18, 0.5);
+    g.fillRect(x, y, rand(1.5, 3.2), rand(4, 11));
+  }
+  // grass tufts
+  for (let i = 0; i < 460; i++) {
+    const a = rand(0, TAU), r = rand(8.4, 28.5);
+    const x = cx + Math.cos(a) * r * U2, y = cx + Math.sin(a) * r * U2;
+    g.globalAlpha = rand(0.32, 0.66);
+    for (let k = -1; k <= 1; k++) {
+      g.strokeStyle = ['#3f6a35', '#2f5529', '#4b7a3b'][(Math.random() * 3) | 0];
+      g.lineWidth = rand(1.2, 2.2);
+      g.beginPath(); g.moveTo(x + k * 3, y); g.quadraticCurveTo(x + k * 4, y - 6, x + k * 6 + rand(-2, 2), y - rand(8, 15)); g.stroke();
+    }
+  }
+  // fallen leaves
+  for (let i = 0; i < 340; i++) {
+    const a = rand(0, TAU), r = rand(5.6, 27);
+    const x = cx + Math.cos(a) * r * U2, y = cx + Math.sin(a) * r * U2;
+    g.globalAlpha = rand(0.35, 0.72);
+    g.fillStyle = ['#7a4a22', '#8a5a2a', '#5d3a1c', '#a26a30'][(Math.random() * 4) | 0];
+    g.beginPath(); g.ellipse(x, y, rand(2, 4.2), rand(1, 2.4), rand(0, TAU), 0, TAU); g.fill();
+  }
+  // tiny flowers
+  for (let i = 0; i < 70; i++) {
+    const a = rand(0, TAU), r = rand(8.2, 26);
+    const x = cx + Math.cos(a) * r * U2, y = cx + Math.sin(a) * r * U2;
+    g.globalAlpha = 0.55;
+    g.fillStyle = ['#cfd8e6', '#e8d68a', '#b9c4ee'][(Math.random() * 3) | 0];
+    g.beginPath(); g.arc(x, y, rand(1.4, 2.6), 0, TAU); g.fill();
+  }
+  g.globalAlpha = 1;
+  // soft edge fade
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createRadialGradient(cx, cx, 24.5 * U2, cx, cx, GROUND_R * U2);
+  fade.addColorStop(0, 'rgba(0,0,0,1)');
+  fade.addColorStop(0.72, 'rgba(0,0,0,0.94)');
+  fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade; g.fillRect(0, 0, S, S);
+  return c;
+}
+const groundCanvas = makeGround();
+
+/* ============================================================
+   DECOR ROCKS + BACKGROUND FOREST
+   ============================================================ */
+const rocks = [];
+for (let i = 0; i < 36; i++) {
+  const a = rand(0, TAU), r = rand(5.9, 14.8);
+  rocks.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, s: rand(0.55, 1.25), tone: i % 3, seed: rand(0, TAU) });
+}
+const bgTrees = [];
+(function buildBgForest() {
+  for (let i = 0; i < 104; i++) {
+    const a = (i / 104) * TAU + rand(-0.13, 0.13);
+    const r = (i % 2 ? rand(26.5, 32) : rand(32.5, 41));
+    bgTrees.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, s: rand(1.25, 2.4), tone: i % 3 });
+  }
+})();
+/* 캠프 소품 (장식용 — 충돌 없음): 장작 더미 · 통나무 의자 */
+const campProps = [
+  { x: -1.75, z: -0.55, kind: 'wood', s: 1.0 },
+  { x: 0.55, z: 2.0, kind: 'bench', s: 1.0 }
+];
+
+/* ============================================================
+   WORLD ENTITIES
+   ============================================================ */
+const trees = [], bushes = [], scraps = [];
+
+function findSpot(rMin, rMax, treeClear) {
+  for (let attempt = 0; attempt < 34; attempt++) {
+    const a = rand(0, TAU), r = rand(rMin, rMax);
+    const x = Math.cos(a) * r, z = Math.sin(a) * r;
+    if (Math.hypot(x, z) < 5.3) continue;
+    // keep the south view corridor clear for the title-screen camera
+    if (x > -4.4 && x < 4.6 && z > 5.0 && z < 13.0) continue;
+    let ok = true;
+    for (const t of trees) if (Math.hypot(t.x - x, t.z - z) < (treeClear || 2.3)) { ok = false; break; }
+    if (ok) for (const b of bushes) if (Math.hypot(b.x - x, b.z - z) < 1.7) { ok = false; break; }
+    if (ok) for (const s of scraps) if (Math.hypot(s.x - x, s.z - z) < 1.7) { ok = false; break; }
+    if (ok) return { x, z };
+  }
+  const a = rand(0, TAU), r = rand(rMin, rMax);
+  return { x: Math.cos(a) * r, z: Math.sin(a) * r };
+}
+
+function spawnTree() {
+  const s = rand(0.85, 1.3);
+  const p = findSpot(6.6, 18.5);
+  trees.push({
+    x: p.x, z: p.z, s, r: 0.6 * s, hp: 2, alive: true, shake: 0, falling: 0, dropped: false,
+    fallDir: null, phase: rand(0, TAU), oak: Math.random() < 0.24, tone: (Math.random() * 3) | 0
+  });
+}
+
+function spawnBush() {
+  const p = findSpot(5.5, 15.5);
+  const pts = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * TAU + rand(-0.3, 0.3), rr = rand(0.30, 0.58);
+    pts.push([Math.cos(a) * rr, -(0.46 + rand(0, 0.40))]);
+  }
+  bushes.push({ x: p.x, z: p.z, s: rand(0.9, 1.2), hasBerries: true, phase: rand(0, TAU), berryPts: pts });
+}
+
+function spawnScrap() {
+  const p = findSpot(12.5, 23.5);
+  scraps.push({ x: p.x, z: p.z, rot: rand(0, TAU), alive: true, phase: rand(0, TAU) });
+}
+
+function clearWorldObjects() { trees.length = 0; bushes.length = 0; scraps.length = 0; }
+
+function initWorld() {
+  clearWorldObjects();
+  for (let i = 0; i < MAX_TREES; i++) spawnTree();
+  for (let i = 0; i < 11; i++) spawnBush();
+  for (let i = 0; i < 8; i++) spawnScrap();
+}
+
+/* ---------- pickups (wood / berry / scrap) ---------- */
+const pickups = [];
+const floats = [];
+let floatSeq = 0;
+function spawnPickup(type, x, z, vx, vz) {
+  pickups.push({ type, x, z, vx: vx || 0, vz: vz || 0, age: 0, phase: rand(0, TAU), spin: rand(1.6, 3.2) });
+}
+function addFloat(wx, wz, text, color) {
+  floatSeq++;
+  floats.push({ x: wx, z: wz, h: 1.15, text, color: color || '#ffe2a0', life: 0, max: 1.05, ox: ((floatSeq % 3) - 1) * 17 });
+}
+function updatePickups(dt) {
+  const playing = G.state === 'playing';
+  for (let i = pickups.length - 1; i >= 0; i--) {
+    const p = pickups[i];
+    p.age += dt;
+    if (p.age < 0.45) {
+      p.x += p.vx * dt; p.z += p.vz * dt;
+      const damp = Math.exp(-dt * 5);
+      p.vx *= damp; p.vz *= damp;
+    }
+    if (playing) {
+      const dx = player.x - p.x, dz = player.z - p.z, d = Math.hypot(dx, dz);
+      if (d < 2.5) {
+        const pull = (3.5 + (2.5 - d) * 7) * dt;
+        const step = Math.min(d, pull);
+        p.x += dx / (d || 1) * step; p.z += dz / (d || 1) * step;
+        if (d < 0.62) { collectPickup(p); continue; }
+      }
+    }
+  }
+}
+function collectPickup(p) {
+  pickups.splice(pickups.indexOf(p), 1);
+  if (p.type === 'wood') { G.wood++; G.woodTotal++; popRes('rWood'); sfx.pickup('wood'); addFloat(p.x, p.z, '+1', '#ffd08a'); }
+  else if (p.type === 'berry') { G.berry++; popRes('rBerry'); sfx.pickup('berry'); addFloat(p.x, p.z, '+1', '#ff9daa'); }
+  else { G.scrap++; G.scrapTotal++; popRes('rScrap'); sfx.pickup('scrap'); addFloat(p.x, p.z, '+1', '#9fe6ff'); }
+}
+
+/* ---------- burst particles ---------- */
+const particles = [];
+function spawnBurst(kind, x, h, z, n, spread) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), sp = rand(0.6, spread);
+    const s0 = kind === 'dust' ? rand(0.6, 1.3) : rand(0.7, 1.25);
+    particles.push({
+      kind, x: x + rand(-0.15, 0.15), z: z + rand(-0.15, 0.15), h: h + rand(-0.1, 0.1),
+      vx: Math.cos(a) * sp, vz: Math.sin(a) * sp, vh: rand(1.6, 3.6),
+      life: 0, max: kind === 'dust' ? rand(0.5, 0.9) : rand(0.45, 0.85), s0,
+      rot: rand(0, 3), vr: rand(-8, 8), grav: kind === 'dust' ? 0.15 : 1
+    });
+  }
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.life += dt;
+    if (p.life >= p.max) { particles.splice(i, 1); continue; }
+    p.vh -= 9.8 * p.grav * dt;
+    p.x += p.vx * dt; p.z += p.vz * dt; p.h += p.vh * dt;
+    if (p.h < 0.05) { p.h = 0.05; p.vh *= -0.35; p.vx *= 0.6; p.vz *= 0.6; }
+    p.rot += p.vr * dt;
+  }
+}
+
+/* ---------- ambient embers / fireflies / fog ---------- */
+const EMBER_N = 44;
+const emberData = [];
+for (let i = 0; i < EMBER_N; i++) emberData.push({ x: 0, z: 0, h: -10, vx: 0, vy: 0, vz: 0, life: 0, max: 1 });
+function respawnEmber(e) {
+  e.x = rand(-0.3, 0.3); e.h = rand(0.5, 0.9); e.z = rand(-0.3, 0.3);
+  e.vx = rand(-0.35, 0.35); e.vy = rand(0.9, 2.0); e.vz = rand(-0.35, 0.35);
+  e.max = rand(1.0, 2.2); e.life = 0;
+}
+const fireflies = [];
+for (let i = 0; i < 20; i++) {
+  fireflies.push({ a: rand(0, TAU), r: rand(4.8, 14.5), sp: rand(-0.16, 0.16), ph: rand(0, TAU), x: 0, z: 0 });
+}
+const fogs = [];
+for (let i = 0; i < 7; i++) {
+  fogs.push({ x: rand(-0.3, 1.2), y: rand(0.05, 0.95), rx: rand(0.35, 0.72), ry: rand(0.07, 0.16), vx: rand(0.004, 0.014), ph: rand(0, TAU) });
+}
+
+/* ============================================================
+   PLAYER
+   ============================================================ */
+const player = {
+  x: 2.7, z: 2.9, vx: 0, vz: 0, facing: Math.atan2(-2.7, -2.9), walkT: 0, moving: false,
+  chopT: -1, chopCd: 0, swingDone: true, swingTarget: null,
+  pose: { armR: -0.28, armL: -0.14, legL: 0, legR: 0, bob: 0, lean: 0 }
+};
+
+/* ============================================================
+   STALKERS (shadow deer)
+   ============================================================ */
+const stalkers = [];
+function spawnStalker(idx, count, customAngle) {
+  const isTitle = customAngle !== undefined;
+  const a = isTitle ? customAngle : ((idx + 0.5) / Math.max(1, count)) * TAU + rand(-0.35, 0.35);
+  const r = isTitle ? 7.4 : rand(26, 32);
+  const x = Math.cos(a) * r, z = Math.sin(a) * r;
+  const s = {
+    x, z, state: isTitle ? 'title' : 'lurk', orbitAngle: a, phase: rand(0, TAU), spawnT: 0,
+    timer: 0, attackCd: 0, walk: rand(0, TAU), retreatDir: null, vanishing: false, fade: 1,
+    heading: Math.atan2(x, z)
+  };
+  stalkers.push(s);
+  return s;
+}
+function clearStalkers() { stalkers.length = 0; }
+
+function updateStalkers(dt) {
+  const rr = ringRadius();
+  const playing = G.state === 'playing';
+  for (let i = stalkers.length - 1; i >= 0; i--) {
+    const s = stalkers[i];
+    if (s.vanishing) {
+      s.fade -= dt * 2.0;
+      if (s.fade <= 0) { stalkers.splice(i, 1); }
+      continue;
+    }
+    if (s.spawnT < 1) s.spawnT = Math.min(1, s.spawnT + dt * 1.4);
+
+    const px = player.x, pz = player.z;
+    let tx = s.x, tz = s.z, spd = 0;
+
+    if (s.state === 'title') {
+      const edge = rr + 2.1 + 0.25 * Math.sin(T * 0.7 + s.phase);
+      tx = Math.cos(s.orbitAngle) * edge; tz = Math.sin(s.orbitAngle) * edge; spd = 1.8;
+    } else if (s.state === 'lurk') {
+      if (playing && G.fuel <= 0) { s.state = 'hunt'; }
+      else if (playing) {
+        const pa = Math.atan2(pz, px);
+        s.orbitAngle += angDiff(pa, s.orbitAngle) * Math.min(1, dt * 0.28);
+        const edge = rr + 1.95 + 0.3 * Math.sin(T * 1.1 + s.phase);
+        tx = Math.cos(s.orbitAngle) * edge; tz = Math.sin(s.orbitAngle) * edge; spd = 2.7;
+      }
+    }
+    if (s.state === 'hunt') {
+      if (playing && G.fuel > 0) { s.state = 'lurk'; s.orbitAngle = Math.atan2(s.z, s.x); }
+      else {
+        tx = px; tz = pz; spd = 4.3;
+        const dP = Math.hypot(px - s.x, pz - s.z);
+        if (playing && dP < 1.5 && s.attackCd <= 0) {
+          s.attackCd = 1.7;
+          damagePlayer(20, s, dP);
+          s.state = 'retreat'; s.timer = 1.9;
+          s.retreatDir = { x: (s.x - px) / (dP || 1), z: (s.z - pz) / (dP || 1) };
+        }
+      }
+    }
+    if (s.state === 'retreat') {
+      s.timer -= dt;
+      tx = s.x + s.retreatDir.x * 7; tz = s.z + s.retreatDir.z * 7; spd = 7.2;
+      if (s.timer <= 0) { s.state = (playing && G.fuel <= 0) ? 'hunt' : 'lurk'; s.orbitAngle = Math.atan2(s.z, s.x); }
+    }
+    if (s.attackCd > 0) s.attackCd -= dt;
+
+    const dx = tx - s.x, dz = tz - s.z, dd = Math.hypot(dx, dz);
+    let moving = false;
+    if (dd > 0.06 && spd > 0) {
+      const step = Math.min(dd, spd * dt);
+      s.x += (dx / dd) * step; s.z += (dz / dd) * step; moving = true;
+      const hd = Math.atan2(dx, dz);
+      s.heading += angDiff(hd, s.heading) * Math.min(1, dt * 5);
+    } else if (s.state === 'lurk' || s.state === 'title') {
+      const hd = Math.atan2(px - s.x, pz - s.z);
+      s.heading += angDiff(hd, s.heading) * Math.min(1, dt * 2.5);
+    }
+    // cannot cross the firelight edge while the fire burns
+    if ((s.state === 'lurk' || s.state === 'title') && G.fuel > 0) {
+      const dF = Math.hypot(s.x, s.z), minR = rr + 1.35;
+      if (dF < minR) { s.x = (s.x / (dF || 1)) * minR; s.z = (s.z / (dF || 1)) * minR; }
+    } else if (s.state === 'retreat') {
+      const dF = Math.hypot(s.x, s.z);
+      if (dF > 40) { s.timer = 0; }
+    }
+    s.walk += dt * (moving ? spd * 2.1 + 1.2 : 1.4);
+  }
+}
+
+/* ============================================================
+   AUDIO (procedural Web Audio)
+   ============================================================ */
+const A = { ctx: null, master: null, noise: null, windGain: null };
+function initAudio() {
+  try {
+    if (A.ctx) {
+      if (A.ctx.state === 'suspended') { const pr = A.ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+      return;
+    }
+  } catch (e) { return; }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    A.ctx = new AC();
+    A.master = A.ctx.createGain(); A.master.gain.value = muted ? 0 : 0.85;
+    A.master.connect(A.ctx.destination);
+    const len = Math.floor(A.ctx.sampleRate * 2);
+    const buf = A.ctx.createBuffer(1, len, A.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    A.noise = buf;
+    const src = A.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = A.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 320; lp.Q.value = 0.5;
+    A.windGain = A.ctx.createGain(); A.windGain.gain.value = 0;
+    src.connect(lp); lp.connect(A.windGain); A.windGain.connect(A.master);
+    src.start();
+  } catch (e) { A.ctx = null; }
+}
+function setMuted(m) {
+  muted = m;
+  try { localStorage.setItem(K_MUTE, m ? '1' : '0'); } catch (e) {}
+  $('muteBtn').textContent = m ? '🔇' : '🔊';
+  if (A.master && A.ctx) { try { A.master.gain.setTargetAtTime(m ? 0 : 0.85, A.ctx.currentTime, 0.04); } catch (e) {} }
+}
+function tone(f, f2, dur, type, vol, delay, attack) {
+  const c = A.ctx; if (!c || muted) return;
+  try {
+    const t0 = c.currentTime + (delay || 0);
+    const o = c.createOscillator(); o.type = type || 'sine';
+    o.frequency.setValueAtTime(f, t0);
+    if (f2 != null) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t0 + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.15), t0 + (attack || 0.006));
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(A.master);
+    o.start(t0); o.stop(t0 + dur + 0.06);
+  } catch (e) {}
+}
+function noiseBurst(dur, vol, f, type, f2, delay, q) {
+  const c = A.ctx; if (!c || muted || !A.noise) return;
+  try {
+    const t0 = c.currentTime + (delay || 0);
+    const src = c.createBufferSource(); src.buffer = A.noise;
+    src.playbackRate.value = rand(0.8, 1.2);
+    const flt = c.createBiquadFilter(); flt.type = type || 'lowpass';
+    flt.frequency.setValueAtTime(f || 800, t0);
+    if (f2 != null) flt.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t0 + dur);
+    flt.Q.value = q == null ? 1 : q;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol || 0.2), t0 + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    src.connect(flt); flt.connect(g); g.connect(A.master);
+    src.start(t0, Math.random() * 1.4, dur + 0.08);
+  } catch (e) {}
+}
+const sfx = {
+  chop() { noiseBurst(0.1, 0.34, 720, 'lowpass', 260); tone(175, 70, 0.13, 'sine', 0.3); },
+  treeFall() { noiseBurst(0.45, 0.26, 520, 'lowpass', 120); tone(92, 42, 0.3, 'sine', 0.34, 0.4); noiseBurst(0.18, 0.22, 240, 'lowpass', 60, 0.4); },
+  thud() { tone(80, 38, 0.22, 'sine', 0.24); },
+  berry() { tone(540, 920, 0.09, 'sine', 0.2); tone(920, 1420, 0.08, 'triangle', 0.13, 0.05); },
+  pickup(kind) {
+    if (kind === 'wood') tone(470, 640, 0.08, 'triangle', 0.16);
+    else if (kind === 'berry') tone(880, 1180, 0.08, 'triangle', 0.14);
+    else { tone(1040, 1560, 0.09, 'triangle', 0.13); tone(2090, 2090, 0.05, 'square', 0.035, 0.01); }
+  },
+  addWood() { noiseBurst(0.3, 0.3, 1500, 'bandpass', 700, 0, 0.8); tone(300, 500, 0.2, 'sine', 0.16, 0.04); },
+  eat() { noiseBurst(0.1, 0.2, 1800, 'bandpass', 900, 0, 1.2); tone(680, 960, 0.1, 'sine', 0.12, 0.03); },
+  upgrade() { [523, 659, 784, 1047].forEach((f, i) => tone(f, null, 0.16, 'triangle', 0.15, i * 0.07)); tone(130, null, 0.35, 'sine', 0.12); },
+  lantern() { noiseBurst(0.32, 0.28, 600, 'bandpass', 2800, 0, 0.7); tone(1300, 480, 0.28, 'sine', 0.1); },
+  fizzle() { noiseBurst(0.5, 0.22, 900, 'bandpass', 200, 0, 0.6); tone(220, 70, 0.5, 'sawtooth', 0.08); },
+  hurt() { noiseBurst(0.24, 0.42, 300, 'lowpass', 90); tone(118, 52, 0.28, 'sawtooth', 0.24); },
+  night() { tone(55, 55, 2.4, 'sawtooth', 0.09, 0, 0.6); tone(110, 82, 1.9, 'sine', 0.12, 0.2); noiseBurst(1.6, 0.14, 320, 'lowpass', 140, 0, 0.5); tone(164.8, 164.8, 1.2, 'triangle', 0.07, 0.9); },
+  dawn() {
+    [880, 1320, 1760].forEach((f) => tone(f, null, 1.7, 'sine', 0.16, 0));
+    tone(1320, null, 1.2, 'sine', 0.07, 0.03);
+    [880, 1320].forEach((f) => tone(f, null, 1.5, 'sine', 0.1, 0.55));
+    noiseBurst(1.2, 0.07, 2400, 'bandpass', 5000, 0.1, 0.6);
+  },
+  gameOver() { [392, 330, 262, 196].forEach((f, i) => tone(f, f * 0.94, 0.5, 'sine', 0.19, i * 0.28)); tone(65, 48, 2.2, 'sawtooth', 0.1, 0.1, 0.4); },
+  victory() { [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => tone(f, null, 0.22, 'triangle', 0.17, i * 0.11)); [523, 659, 784, 1047].forEach((f) => tone(f, null, 1.8, 'sine', 0.1, 0.7)); },
+  click() { tone(660, 880, 0.07, 'triangle', 0.12); },
+  pop() { tone(300, 520, 0.08, 'sine', 0.13); }
+};
+
+/* ambient loops (fire crackle, crickets) */
+setInterval(() => {
+  if (!A.ctx || A.ctx.state !== 'running' || muted) return;
+  if (fireGlow > 0.06 && Math.random() < 0.35 + fireGlow * 0.5) {
+    const c = A.ctx; const t0 = c.currentTime;
+    try {
+      const src = c.createBufferSource(); src.buffer = A.noise; src.playbackRate.value = rand(0.6, 1.5);
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rand(900, 3400); bp.Q.value = rand(0.8, 2.6);
+      const g = c.createGain(); const amp = fireGlow * rand(0.035, 0.1);
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(amp, t0 + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0006, t0 + rand(0.03, 0.09));
+      src.connect(bp); bp.connect(g); g.connect(A.master);
+      src.start(t0, Math.random() * 1.5, 0.12);
+    } catch (e) {}
+  }
+}, 110);
+setInterval(() => {
+  if (!A.ctx || A.ctx.state !== 'running' || muted) return;
+  if (curNf > 0.55 && Math.random() < 0.62) {
+    const f = rand(3500, 4500);
+    for (let k = 0; k < 3; k++) tone(f, f * 1.02, 0.03, 'triangle', 0.02, k * 0.055, 0.005);
+  }
+}, 420);
+
+/* ============================================================
+   GAME LOGIC
+   ============================================================ */
+const ringRadius = () => RING_BASE * (1 + RING_LV * (G.campLv - 1));
+function burnRate() { return BURN_BASE * (1 - BURN_LV * (G.campLv - 1)) * (1 + G.night * 0.004); }
+
+let curTarget = null;
+const input = { mx: 0, mz: 0, actHeld: false, keys: {} };
+
+function startSwing() {
+  if (!curTarget || player.chopT >= 0) return;
+  const tgt = curTarget;
+  const dd = Math.hypot(tgt.obj.x - player.x, tgt.obj.z - player.z) || 1;
+  player.facing = Math.atan2(tgt.obj.x - player.x, tgt.obj.z - player.z);
+  player.swingTarget = tgt; player.chopT = 0; player.swingDone = false; player.chopCd = 0.1;
+}
+
+function performHit() {
+  const tgt = player.swingTarget; if (!tgt) return;
+  if (tgt.kind === 'tree') {
+    const t = tgt.obj;
+    if (!t.alive || t.falling > 0) return;
+    t.hp--; t.shake = 0.3;
+    sfx.chop();
+    const dx = t.x - player.x, dz = t.z - player.z, dd = Math.hypot(dx, dz) || 1;
+    spawnBurst('wood', t.x - (dx / dd) * 0.42, 1.1, t.z - (dz / dd) * 0.42, 5, 2.6);
+    if (t.hp <= 0) fellTree(t, dx / dd, dz / dd);
+  } else if (tgt.kind === 'bush') {
+    harvestBush(tgt.obj);
+  } else if (tgt.kind === 'scrap') {
+    collectScrap(tgt.obj);
+  }
+}
+
+function fellTree(t, nx, nz) {
+  t.falling = 0.001;
+  t.fallDir = { x: nx, z: nz };
+  sfx.treeFall();
+}
+
+function updateTrees(dt) {
+  for (let i = trees.length - 1; i >= 0; i--) {
+    const t = trees[i];
+    if (t.shake > 0) t.shake = Math.max(0, t.shake - dt);
+    if (t.falling > 0) {
+      t.falling += dt;
+      const k = Math.min(1, t.falling / 0.85);
+      if (k >= 1 && !t.dropped) {
+        t.dropped = true;
+        const bx = clamp(t.x + t.fallDir.x * 1.7, -25, 25), bz = clamp(t.z + t.fallDir.z * 1.7, -25, 25);
+        spawnBurst('dust', bx, 0.35, bz, 7, 3.2);
+        sfx.thud();
+        for (let n = 0; n < 3; n++) {
+          const along = rand(1.0, 2.5), lat = rand(-0.7, 0.7);
+          const px = clamp(t.x + t.fallDir.x * along - t.fallDir.z * lat, -24, 24);
+          const pz = clamp(t.z + t.fallDir.z * along + t.fallDir.x * lat, -24, 24);
+          spawnPickup('wood', px, pz, rand(-0.9, 0.9), rand(-0.9, 0.9));
+        }
+      }
+      if (t.falling > 1.7) { t.alive = false; trees.splice(i, 1); }
+    }
+  }
+}
+
+function harvestBush(b) {
+  if (!b.hasBerries) return;
+  b.hasBerries = false;
+  sfx.berry();
+  spawnBurst('berry', b.x, 0.75, b.z, 4, 2.2);
+  for (let n = 0; n < 3; n++) {
+    const a = rand(0, TAU);
+    spawnPickup('berry', b.x + Math.cos(a) * 0.3, b.z + Math.sin(a) * 0.3, Math.cos(a) * rand(1.2, 2.2), Math.sin(a) * rand(1.2, 2.2));
+  }
+}
+
+function collectScrap(s) {
+  if (!s.alive) return;
+  s.alive = false;
+  const idx = scraps.indexOf(s); if (idx >= 0) scraps.splice(idx, 1);
+  spawnBurst('spark', s.x, 0.45, s.z, 6, 2.8);
+  spawnPickup('scrap', s.x, s.z, 0, 0);
+  sfx.berry(); tone(740, 1100, 0.08, 'square', 0.05);
+}
+
+function damagePlayer(dmg, s, dP) {
+  G.hp -= dmg; G.lastHit = T;
+  hurtT = 1.0; camShake = 1.0;
+  sfx.hurt();
+  const dx = player.x - s.x, dz = player.z - s.z, dd = Math.hypot(dx, dz) || 1;
+  player.x = clamp(player.x + (dx / dd) * 1.2, -WORLD_R, WORLD_R);
+  player.z = clamp(player.z + (dz / dd) * 1.2, -WORLD_R, WORLD_R);
+  if (G.hp <= 0) { G.hp = 0; gameOver('stalker'); }
+}
+
+function quickPillList() {
+  const list = [];
+  if (G.state !== 'playing') return list;
+  const dFire = Math.hypot(player.x, player.z);
+  const nearFire = dFire < 3.8;
+  if (G.wood >= 1) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
+  if (G.berry >= 1 && G.hp < MAX_HP - 0.5) list.push({ id: 'berry', ico: '🍓', label: '열매 먹기', cls: 'warm', cost: '+' + BERRY_HEAL });
+  if (nearFire && G.campLv < 5) {
+    const cost = CAMP_COSTS[G.campLv - 1];
+    list.push({ id: 'camp', ico: '⛺', label: '캠프 강화', cls: 'warm', cost: '고철 ' + cost, disabled: G.scrap < cost });
+  }
+  if (nearFire && G.lampLv < 3) {
+    const cost = LAMP_COSTS[G.lampLv - 1];
+    list.push({ id: 'lampup', ico: '🔦', label: '손전등 강화', cls: 'lamp', cost: '고철 ' + cost, disabled: G.scrap < cost });
+  }
+  if (G.phase === 'night') list.push({ id: 'flash', ico: '🔦', label: '손전등', cls: 'lamp', cd: G.lanternCd, disabled: G.lanternCd > 0 });
+  if (G.phase === 'day' && nearFire) list.push({ id: 'rest', ico: G.fastDay ? '⏸' : '⏩', label: G.fastDay ? '쉬는 중' : '하루 넘기기', cls: 'warm', active: G.fastDay });
+  return list;
+}
+
+const quickHandlers = {
+  wood() {
+    if (G.wood < 1) return;
+    if (G.fuel >= 99.5) { showToast('🔥 불이 이미 활활 탄다', '', 1100); return; }
+    G.wood--; G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
+    sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);
+    showToast('🔥 장작을 넣었다  +' + WOOD_FUEL, 'gold', 1200);
+  },
+  berry() {
+    if (G.berry < 1 || G.hp >= MAX_HP) return;
+    G.berry--; G.hp = Math.min(MAX_HP, G.hp + BERRY_HEAL);
+    sfx.eat();
+    showToast('🍓 열매를 먹었다  +' + BERRY_HEAL, 'gold', 1100);
+  },
+  camp() {
+    if (G.campLv >= 5) return;
+    const cost = CAMP_COSTS[G.campLv - 1];
+    if (G.scrap < cost) { showToast('⚙️ 고철이 부족하다 (' + cost + '개 필요)', 'warn', 1400); sfx.pop(); return; }
+    G.scrap -= cost; G.campLv++; G.ringPulse = 1;
+    sfx.upgrade();
+    showToast('⛺ 캠프 Lv.' + G.campLv + ' — 불빛이 넓어졌다', 'gold', 1700);
+  },
+  lampup() {
+    if (G.lampLv >= 3) return;
+    const cost = LAMP_COSTS[G.lampLv - 1];
+    if (G.scrap < cost) { showToast('⚙️ 고철이 부족하다 (' + cost + '개 필요)', 'warn', 1400); sfx.pop(); return; }
+    G.scrap -= cost; G.lampLv++;
+    sfx.upgrade();
+    showToast('🔦 손전등 Lv.' + G.lampLv + ' — 밤이 더 밝아졌다', 'gold', 1700);
+  },
+  flash() { doFlash(); },
+  rest() {
+    G.fastDay = !G.fastDay;
+    showToast(G.fastDay ? '⏩ 불가에서 쉬는 중… (낮이 빨리 간다)' : '⏸ 쉬기 멈춤', '', 1300);
+  }
+};
+
+function doFlash() {
+  if (G.lanternCd > 0) return;
+  G.lanternCd = FLASH_CD; flashT = FLASH_DUR; lanternBoost = 0.5;
+  sfx.lantern();
+  flashRange = LANTERN_RANGE[G.lampLv - 1];
+  flashX = player.x; flashZ = player.z;
+  const fx = $('flashFx');
+  fx.style.transition = 'none'; fx.style.opacity = '0.7';
+  requestAnimationFrame(() => { fx.style.transition = 'opacity .6s ease-out'; fx.style.opacity = '0'; });
+  let pushed = 0;
+  for (const s of stalkers) {
+    if (s.vanishing) continue;
+    const dx = s.x - player.x, dz = s.z - player.z, d = Math.hypot(dx, dz);
+    if (d < flashRange + 1.6) {
+      s.state = 'retreat'; s.timer = 2.9;
+      s.retreatDir = { x: dx / (d || 1), z: dz / (d || 1) };
+      pushed++;
+    }
+  }
+  if (pushed > 0) spawnBurst('spark', player.x, 1.3, player.z, 4, 2.2);
+}
+
+function onNightStart() {
+  G.phase = 'night';
+  G.fastDay = false;
+  const count = 1 + Math.floor(G.night / 5);
+  for (let i = 0; i < count; i++) spawnStalker(i, count);
+  sfx.night();
+  showToast('🌙 NIGHT ' + G.night + (count > 1 ? '  ·  그림자 ' + count + '마리' : '  ·  어둠이 몰려온다'), 'night big', 2500);
+}
+
+function onDawn() {
+  const survived = G.night;
+  G.daysSurvived++;
+  if (survived >= TARGET_NIGHTS) {
+    if (bestNight < TARGET_NIGHTS) { bestNight = TARGET_NIGHTS; try { localStorage.setItem(K_BEST, String(bestNight)); } catch (e) {} }
+    victory(); return;
+  }
+  let rec = false;
+  if (survived > bestNight) { bestNight = survived; rec = true; try { localStorage.setItem(K_BEST, String(bestNight)); } catch (e) {} }
+  G.night = survived + 1;
+  G.phase = 'day';
+  G.fastDay = false;
+  for (const s of stalkers) s.vanishing = true;
+  // dawn reward
+  G.hp = Math.min(MAX_HP, G.hp + 15);
+  for (let i = 0; i < 2; i++) { const a = rand(0, TAU), r = rand(2.3, 4.6); spawnPickup('wood', Math.cos(a) * r, Math.sin(a) * r, 0, 0); }
+  { const a = rand(0, TAU), r = rand(2.3, 4.4); spawnPickup('berry', Math.cos(a) * r, Math.sin(a) * r, 0, 0); }
+  for (const b of bushes) if (!b.hasBerries && Math.random() < 0.85) b.hasBerries = true;
+  if (bushes.length < MAX_BUSHES) spawnBush();
+  let tries = 0;
+  while (trees.length < MAX_TREES && tries < 3) { spawnTree(); tries++; }
+  if (scraps.length < MAX_SCRAPS) spawnScrap();
+  sfx.dawn();
+  showToast('☀️ DAY ' + G.night + ' — 해가 떴다' + (rec ? '  ·  신기록!' : ''), 'gold big', 2500);
+}
+
+function updateGame(dt) {
+  // --- time of day ---
+  let adv = dt / CYCLE;
+  if (G.fastDay && G.phase === 'day') adv *= 8;
+  G.cycleT += adv;
+  if (G.cycleT >= 1) {
+    G.cycleT -= 1;
+    onDawn();
+    if (G.state !== 'playing') return;
+  }
+  const nowNight = G.cycleT >= DAY_FRAC;
+  if (nowNight && G.phase === 'day') onNightStart();
+  if (!nowNight && G.phase === 'night') G.phase = 'day';
+
+  // --- movement ---
+  let mx = input.mx, mz = input.mz;
+  const kx = (input.keys.KeyD || input.keys.ArrowRight ? 1 : 0) - (input.keys.KeyA || input.keys.ArrowLeft ? 1 : 0);
+  const kz = (input.keys.KeyS || input.keys.ArrowDown ? 1 : 0) - (input.keys.KeyW || input.keys.ArrowUp ? 1 : 0);
+  if (kx || kz) { const kl = Math.hypot(kx, kz); mx = kx / kl; mz = kz / kl; }
+  const il = Math.hypot(mx, mz);
+  if (il > 1) { mx /= il; mz /= il; }
+  const active = il > 0.12;
+  const SPD = 5.4;
+  player.vx = lerp(player.vx, active ? mx * SPD : 0, 1 - Math.exp(-dt * 15));
+  player.vz = lerp(player.vz, active ? mz * SPD : 0, 1 - Math.exp(-dt * 15));
+  player.x += player.vx * dt; player.z += player.vz * dt;
+  player.moving = active || Math.hypot(player.vx, player.vz) > 0.6;
+  if (active && player.chopT < 0) {
+    const tf = Math.atan2(mx, mz);
+    player.facing += angDiff(tf, player.facing) * Math.min(1, dt * 13);
+  }
+  // collisions: trees + campfire + world edge
+  for (const t of trees) {
+    if (t.falling > 0) continue;
+    const dx = player.x - t.x, dz = player.z - t.z, d = Math.hypot(dx, dz), minD = t.r + 0.38;
+    if (d < minD && d > 0.0001) { player.x = t.x + (dx / d) * minD; player.z = t.z + (dz / d) * minD; }
+  }
+  {
+    const d = Math.hypot(player.x, player.z);
+    if (d < 1.15 && d > 0.0001) { player.x = (player.x / d) * 1.15; player.z = (player.z / d) * 1.15; }
+    if (d > WORLD_R) { player.x = (player.x / d) * WORLD_R; player.z = (player.z / d) * WORLD_R; }
+  }
+
+  // --- campfire fuel / hp ---
+  G.fuel = Math.max(0, G.fuel - burnRate() * dt);
+  const dFire = Math.hypot(player.x, player.z);
+  const inRing = G.fuel > 0.01 && dFire < ringRadius();
+  G.inRing = inRing;
+  if (inRing && G.hp < MAX_HP) G.hp = Math.min(MAX_HP, G.hp + 1.8 * dt);
+  if (G.phase === 'night' && G.state === 'playing') {
+    if (!inRing) G.hp -= (G.fuel > 0 ? 1.4 : 0.8) * dt;
+  }
+  if (G.hp <= 0) {
+    G.hp = 0;
+    const cause = (G.lastHit > 0 && T - G.lastHit < 2.5) ? 'stalker' : (G.fuel <= 0 && G.phase === 'night') ? 'fire' : 'cold';
+    gameOver(cause); return;
+  }
+  if (G.fuel <= 0 && !G.darkWarned) { G.darkWarned = true; showToast('🔥 불이 꺼졌다! 장작을 넣어라!', 'warn big', 2200); sfx.fizzle(); }
+  if (G.fuel > 6) G.darkWarned = false;
+  if (G.lanternCd > 0) G.lanternCd = Math.max(0, G.lanternCd - dt);
+  if (G.fastDay && (dFire > 4.0 || G.phase !== 'day')) G.fastDay = false;
+
+  // --- interaction target ---
+  let target = null, bestD = 1e9;
+  for (const t of trees) {
+    if (t.falling > 0) continue;
+    const d = Math.hypot(player.x - t.x, player.z - t.z) - t.r;
+    if (d < 1.75 && d < bestD) { bestD = d; target = { kind: 'tree', obj: t, r: t.r + 0.45 }; }
+  }
+  for (const b of bushes) {
+    if (!b.hasBerries) continue;
+    const d = Math.hypot(player.x - b.x, player.z - b.z) - 0.55;
+    if (d < 1.75 && d < bestD) { bestD = d; target = { kind: 'bush', obj: b, r: 0.95 }; }
+  }
+  for (const s of scraps) {
+    if (!s.alive) continue;
+    const d = Math.hypot(player.x - s.x, player.z - s.z) - 0.35;
+    if (d < 1.65 && d < bestD) { bestD = d; target = { kind: 'scrap', obj: s, r: 0.8 }; }
+  }
+  curTarget = target;
+
+  // --- swing timeline ---
+  if (player.chopT >= 0) {
+    player.chopT += dt;
+    if (!player.swingDone && player.chopT >= 0.29) { player.swingDone = true; performHit(); }
+    if (player.chopT > 0.48) player.chopT = -1;
+  }
+  if (player.chopCd > 0) player.chopCd -= dt;
+  if (input.actHeld && curTarget && player.chopT < 0 && player.chopCd <= 0) startSwing();
+}
+
+function startGame() {
+  if (G.state === 'playing') return;
+  // 1) 화면 전환을 가장 먼저: 오디오·월드 초기화가 어떤 이유로 실패해도 타이틀은 즉시 닫힌다
+  const tsEl = $('titleScreen'), esEl = $('endScreen');
+  if (tsEl) tsEl.classList.remove('show');
+  if (esEl) esEl.classList.remove('show');
+  $('hud').classList.remove('hide');
+  // reset state
+  G.state = 'playing'; G.cycleT = 0.055; G.phase = 'day'; G.night = 1; G.daysSurvived = 0;
+  G.hp = MAX_HP; G.fuel = 100; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
+  G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0;
+  // 2) 오디오 — 실패해도 게임 시작을 막지 않는다
+  try {
+    initAudio();
+    if (A.ctx && A.ctx.state === 'suspended') { const pr = A.ctx.resume(); if (pr && pr.catch) pr.catch(function () {}); }
+  } catch (e) {}
+  // 3) 월드 초기화 — 실패해도 화면은 이미 playing, 오류만 알린다
+  try {
+    clearStalkers(); clearPickupsAndParticles(); clearWorldObjects(); initWorld();
+    player.x = 2.7; player.z = 2.9; player.vx = 0; player.vz = 0; player.facing = Math.atan2(-2.7, -2.9);
+    player.chopT = -1; player.chopCd = 0; player.swingTarget = null; curTarget = null;
+    ringRShown = ringRadius(); flashT = 0; lanternBoost = 0; hurtT = 0; camShake = 0;
+    snapCamera();
+  } catch (e) { errToast(e && e.message ? e.message : String(e)); }
+  try { sfx.click(); } catch (e) {}
+  try { showToast('☀️ DAY 1 — 나무를 모아 불을 지켜라', 'gold big', 2400); } catch (e) {}
+}
+
+function clearPickupsAndParticles() {
+  pickups.length = 0; particles.length = 0; floats.length = 0;
+}
+
+function fillEndStats() {
+  $('stNight').textContent = String(G.night);
+  $('stDays').textContent = String(G.daysSurvived);
+  $('stWood').textContent = String(G.woodTotal);
+  $('stScrap').textContent = String(G.scrapTotal);
+  $('endBest').textContent = '최고 기록 · ' + bestNight + '일';
+}
+
+function gameOver(cause) {
+  if (G.state !== 'playing') return;
+  G.state = 'over';
+  sfx.gameOver();
+  const end = $('endScreen');
+  end.classList.remove('win');
+  $('endKicker').textContent = 'GAME OVER';
+  $('endTitle').textContent = cause === 'fire' ? '불이 꺼진 밤' : cause === 'stalker' ? '어둠에 삼켜졌다' : '한기에 쓰러졌다';
+  $('endSub').textContent = cause === 'fire' ? '불빛이 사라진 숲에서는 버틸 수 없다' : cause === 'stalker' ? '그림자가 불빛을 빼앗아 갔다' : '밤의 냉기가 뼛속까지 스며들었다';
+  fillEndStats();
+  end.classList.add('show');
+  $('hud').classList.add('hide');
+  G.fastDay = false;
+}
+
+function victory() {
+  if (G.state !== 'playing') return;
+  G.state = 'victory';
+  sfx.victory();
+  const end = $('endScreen');
+  end.classList.add('win');
+  $('endKicker').textContent = 'VICTORY';
+  $('endTitle').textContent = '99일 생존!';
+  $('endSub').textContent = '긴 밤을 넘어 아침이 왔다. 숲이 너를 기억한다.';
+  fillEndStats();
+  end.classList.add('show');
+  $('hud').classList.add('hide');
+  for (const s of stalkers) s.vanishing = true;
+  for (let i = 0; i < 3; i++) spawnBurst('spark', rand(-1, 1), 1.5, rand(-1, 1), 6, 4);
+}
+
+/* ============================================================
+   HUD / UI
+   ============================================================ */
+const el = {
+  nightNum: $('nightNum'), fireFill: $('fireFill'), fireVal: $('fireVal'), hpFill: $('hpFill'), hpVal: $('hpVal'),
+  woodN: $('woodN'), berryN: $('berryN'), scrapN: $('scrapN'), campLvChip: $('campLvChip'), lampLvChip: $('lampLvChip'),
+  phaseFill: $('phaseFill'), phaseKnob: $('phaseKnob'), toast: $('toast'), quick: $('quick'),
+  actBtn: $('actBtn'), actIco: $('actIco'), actLabel: $('actLabel'), joy: $('joy'), joyKnob: $('joyKnob'),
+  joyZone: $('joyZone'), hurt: $('hurtFlash'), vignette: $('vignette'), coldVeil: $('coldVeil'), flashFx: $('flashFx')
+};
+function setTxt(node, v) { if (node._v !== v) { node._v = v; node.textContent = v; } }
+function popRes(id) { const n = $(id); if (!n) return; n.classList.remove('pop'); void n.offsetWidth; n.classList.add('pop'); }
+
+let toastTimer = 0;
+function showToast(text, cls, dur) {
+  el.toast.textContent = text;
+  el.toast.className = 'show ' + (cls || '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.toast.className = ''; }, dur || 1800);
+}
+
+let quickSig = '';
+let quickFlashBar = null;
+function updateQuickPills() {
+  const list = quickPillList();
+  let sig = '';
+  for (const it of list) sig += it.id + '|' + it.label + '|' + (it.cost || '') + '|' + (it.disabled ? 1 : 0) + '|' + (it.active ? 1 : 0) + ';';
+  if (sig !== quickSig) {
+    quickSig = sig;
+    el.quick.innerHTML = '';
+    for (const it of list) {
+      const b = document.createElement('button');
+      b.className = 'qpill ' + (it.cls || '') + (it.disabled ? ' off' : '') + (it.active ? ' on' : '');
+      b.dataset.id = it.id;
+      b.innerHTML = '<span class="qi">' + it.ico + '</span><span>' + it.label + '</span>' + (it.cost ? '<span class="qc">' + it.cost + '</span>' : '') + '<i class="cdbar"></i>';
+      el.quick.appendChild(b);
+    }
+    quickFlashBar = el.quick.querySelector('.qpill[data-id="flash"] .cdbar');
+  }
+  if (quickFlashBar) quickFlashBar.style.width = clamp((G.lanternCd / FLASH_CD) * 100, 0, 100) + '%';
+}
+
+let lastPhaseIcon = '';
+function updateHUD() {
+  if (G.state === 'title') return;
+  setTxt(el.nightNum, String(G.night));
+  const f = Math.round(G.fuel), h = Math.round(G.hp);
+  el.fireFill.style.width = clamp(f, 0, 100) + '%';
+  el.fireFill.classList.toggle('low', f < 25);
+  setTxt(el.fireVal, String(f));
+  el.hpFill.style.width = clamp(h, 0, 100) + '%';
+  setTxt(el.hpVal, String(h));
+  setTxt(el.woodN, String(G.wood)); setTxt(el.berryN, String(G.berry)); setTxt(el.scrapN, String(G.scrap));
+  setTxt(el.campLvChip, '🔥 Lv.' + G.campLv); setTxt(el.lampLvChip, '🔦 Lv.' + G.lampLv);
+  const pct = clamp(G.cycleT * 100, 0, 100);
+  el.phaseKnob.style.left = pct + '%';
+  el.phaseFill.style.width = pct + '%';
+  const icon = G.phase === 'night' ? '🌙' : '☀️';
+  if (icon !== lastPhaseIcon) { lastPhaseIcon = icon; el.phaseKnob.textContent = icon; }
+  // action button label
+  let ico = '✋', label = '행동', ready = false;
+  if (curTarget) {
+    if (curTarget.kind === 'tree') { ico = '🪓'; label = '벌목'; ready = true; }
+    else if (curTarget.kind === 'bush') { ico = '🍓'; label = '열매'; ready = true; }
+    else { ico = '⚙️'; label = '고철'; ready = true; }
+  }
+  setTxt(el.actIco, ico); setTxt(el.actLabel, label);
+  el.actBtn.classList.toggle('ready', ready);
+  el.actBtn.classList.toggle('off', !ready);
+}
+
+/* ---------- input wiring ----------
+   Android WebView는 PointerEvent가 없거나, 회전(rot90) 컨테이너 안에서 setPointerCapture가
+   pointercancel로 끊기거나, 터치가 PointerEvent 대신 touch 이벤트로만 오는 경우가 있다.
+   그래서 조이스틱·행동 버튼·빠른 버튼 모두 터치(touchstart/move/end/cancel) + 포인터 + 클릭을 받는다.
+   손가락 하나는 pointer 이벤트와 touch 이벤트를 함께 발생시키므로, 먼저 온 소스 하나만 채택하고
+   뒤따라온 쌍둥이 이벤트는 무시한다(중복 실행·중복 해제 방지). */
+const nowMs = () => (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+let joyId = null, joySrc = null, joyTouchShadow = null, joyOX = 0, joyOY = 0, joyCX = 0, joyCY = 0;
+const JOY_R = 46;
+function updateJoy(cx, cy) {
+  let dx = cx - joyOX, dy = cy - joyOY;
+  const d = Math.hypot(dx, dy);
+  if (d > JOY_R) { dx = (dx / d) * JOY_R; dy = (dy / d) * JOY_R; }
+  el.joyKnob.style.transform = 'translate(calc(-50% + ' + dx.toFixed(1) + 'px), calc(-50% + ' + dy.toFixed(1) + 'px))';
+  const nx = dx / JOY_R, ny = dy / JOY_R;
+  if (Math.hypot(nx, ny) < 0.14) { input.mx = 0; input.mz = 0; }
+  else { input.mx = nx; input.mz = ny; }
+}
+function joyStart(src, id, cx, cy) {
+  if (G.state !== 'playing') return false;
+  if (joySrc !== null) return false;
+  joySrc = src; joyId = id; joyTouchShadow = null;
+  joyCX = cx; joyCY = cy;
+  const p = stagePoint(cx, cy);
+  joyOX = p.x; joyOY = p.y;
+  const jw = el.joy.offsetWidth || 120;
+  el.joy.style.left = (p.x - jw / 2) + 'px';
+  el.joy.style.top = (p.y - jw / 2) + 'px';
+  el.joy.style.bottom = 'auto';
+  el.joy.classList.remove('pulse'); void el.joy.offsetWidth; el.joy.classList.add('pulse');
+  el.joy.classList.add('active');
+  updateJoy(p.x, p.y);
+  return true;
+}
+function joyMove(src, id, cx, cy) {
+  if (joySrc !== src || joyId !== id) return;
+  const p = stagePoint(cx, cy);
+  updateJoy(p.x, p.y);
+}
+function joyReset() {
+  joySrc = null; joyId = null; joyTouchShadow = null;
+  input.mx = 0; input.mz = 0;
+  el.joy.classList.remove('active');
+  el.joyKnob.style.transform = 'translate(-50%,-50%)';
+  el.joy.style.cssText = '';
+}
+function joyEnd(src, id) {
+  if (joySrc !== src || joyId !== id) return;
+  joyReset();
+}
+
+/* ----- 조이스틱: PointerEvent ----- */
+el.joyZone.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (G.state !== 'playing') return;
+  e.preventDefault();
+  if (joySrc !== null) return;
+  /* setPointerCapture는 회전 컨테이너·구형 WebView에서 실패/pointercancel을 유발할 수 있어 쓰지 않는다.
+     move/up은 window에서 받는다. */
+  joyStart('pointer', e.pointerId, e.clientX, e.clientY);
+});
+window.addEventListener('pointermove', (e) => {
+  if (joySrc !== 'pointer' || e.pointerId !== joyId) return;
+  joyMove('pointer', e.pointerId, e.clientX, e.clientY);
+}, { passive: false });
+window.addEventListener('pointerup', (e) => {
+  if (joySrc === 'pointer' && e.pointerId === joyId) joyEnd('pointer', e.pointerId);
+}, true);
+window.addEventListener('pointercancel', (e) => {
+  if (joySrc !== 'pointer' || e.pointerId !== joyId) return;
+  /* 같은 손가락의 touch 스트림이 살아 있으면 터치 소스로 갈아탄다 */
+  if (joyTouchShadow !== null) { joySrc = 'touch'; joyId = joyTouchShadow; joyTouchShadow = null; return; }
+  joyEnd('pointer', e.pointerId);
+}, true);
+
+/* ----- 조이스틱: TouchEvent (PointerEvent가 없거나 끊기는 WebView용) ----- */
+el.joyZone.addEventListener('touchstart', (e) => {
+  if (G.state !== 'playing') return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (joySrc === null) {
+      if (e.cancelable) e.preventDefault();
+      joyStart('touch', t.identifier, t.clientX, t.clientY);
+      break;
+    }
+    if (joySrc === 'pointer' && joyTouchShadow === null && Math.abs(t.clientX - joyCX) < 40 && Math.abs(t.clientY - joyCY) < 40) {
+      /* 방금 pointerdown을 낸 바로 그 손가락의 쌍둥이 touchstart — 나중에 pointer가 끊기면 이걸로 이어 간다 */
+      joyTouchShadow = t.identifier;
+      break;
+    }
+  }
+}, { passive: false });
+window.addEventListener('touchmove', (e) => {
+  if (joySrc !== 'touch' && joyTouchShadow === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (joySrc === 'touch' && t.identifier === joyId) {
+      if (e.cancelable) e.preventDefault();
+      joyMove('touch', t.identifier, t.clientX, t.clientY);
+    } else if (joySrc === 'pointer' && joyTouchShadow !== null && t.identifier === joyTouchShadow) {
+      if (e.cancelable) e.preventDefault();
+      joyMove('pointer', joyId, t.clientX, t.clientY); /* pointermove가 멈춰도 터치로 계속 따라간다 */
+    }
+  }
+}, { passive: false });
+function onJoyTouchDone(e) {
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    const t = e.changedTouches[i];
+    if (joySrc === 'touch' && t.identifier === joyId) { joyReset(); return; }
+    if (joyTouchShadow !== null && t.identifier === joyTouchShadow) {
+      if (joySrc === 'pointer') joyReset();
+      else joyTouchShadow = null;
+      return;
+    }
+  }
+}
+window.addEventListener('touchend', onJoyTouchDone, true);
+window.addEventListener('touchcancel', onJoyTouchDone, true);
+
+/* ----- 행동 버튼 ----- */
+let actSrc = null, actPointerId = null, actTouchId = null, actHandledAt = 0;
+function actDown(src, id) {
+  if (G.state !== 'playing') return;
+  if (actSrc !== null) return; /* 같은 제스처의 쌍둥이 이벤트 또는 이미 누르고 있는 중 */
+  actSrc = src; actHandledAt = nowMs();
+  if (src === 'pointer') actPointerId = id;
+  if (src === 'touch') actTouchId = id;
+  try { initAudio(); } catch (err) {}
+  input.actHeld = true;
+  el.actBtn.classList.add('held');
+  el.actBtn.classList.remove('hit'); void el.actBtn.offsetWidth; el.actBtn.classList.add('hit');
+  if (curTarget) {
+    if (player.chopT < 0 && player.chopCd <= 0) startSwing();
+  } else {
+    el.actBtn.classList.remove('pop'); void el.actBtn.offsetWidth; el.actBtn.classList.add('pop');
+  }
+}
+function actUp() {
+  actHandledAt = nowMs();
+  if (actSrc === null && !input.actHeld) return;
+  actSrc = null; actPointerId = null; actTouchId = null;
+  input.actHeld = false;
+  el.actBtn.classList.remove('held');
+}
+el.actBtn.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  e.preventDefault();
+  if (G.state !== 'playing') return;
+  actDown('pointer', e.pointerId);
+});
+el.actBtn.addEventListener('touchstart', (e) => {
+  if (G.state !== 'playing') return;
+  if (e.cancelable) e.preventDefault();
+  const t = e.changedTouches && e.changedTouches[0];
+  if (!t) return;
+  actTouchId = t.identifier;
+  if (actSrc === null) actDown('touch', t.identifier);
+}, { passive: false });
+window.addEventListener('pointerup', (e) => {
+  if (actSrc === null) return;
+  if (actSrc === 'pointer' && e.pointerId === actPointerId) {
+    if (actTouchId !== null) { actSrc = 'touch'; actPointerId = null; } /* 터치가 살아 있으면 터치 해제를 기다린다 */
+    else actUp();
+  }
+}, true);
+window.addEventListener('pointercancel', (e) => {
+  if (actSrc !== 'pointer' || e.pointerId !== actPointerId) return;
+  if (actTouchId !== null) { actSrc = 'touch'; actPointerId = null; }
+  else actUp();
+}, true);
+el.actBtn.addEventListener('pointerleave', (e) => {
+  if (e.pointerType === 'touch') return; /* 터치는 touchend/touchcancel로 해제한다 */
+  if (actSrc === 'pointer' || actSrc === 'mouse') actUp();
+});
+function onActTouchDone(e) {
+  if (actTouchId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === actTouchId) { actUp(); return; }
+  }
+}
+window.addEventListener('touchend', onActTouchDone, true);
+window.addEventListener('touchcancel', onActTouchDone, true);
+/* click 폴백: 포인터·터치 이벤트가 전혀 오지 않는 환경에서만 짧은 탭으로 한 번 동작 */
+el.actBtn.addEventListener('click', () => {
+  if (G.state !== 'playing') return;
+  if (actSrc !== null) return;
+  if (nowMs() - actHandledAt < 400) return; /* 방금 down/up으로 이미 처리됨 */
+  actDown('click', 0);
+  setTimeout(() => { if (actSrc === 'click') actUp(); }, 140);
+});
+
+/* ----- 빠른 버튼(장작·열매·강화·손전등·하루 넘기기): 탭 한 번에 정확히 한 번만 ----- */
+const pillFireAt = Object.create(null);
+function firePill(b, e) {
+  if (!b) return;
+  if (e) { if (e.cancelable) { try { e.preventDefault(); } catch (err) {} } if (e.stopPropagation) e.stopPropagation(); }
+  if (G.state !== 'playing') return;
+  const id = b.dataset.id;
+  const t = nowMs();
+  if (pillFireAt[id] && t - pillFireAt[id] < 250) return; /* pointerdown·touchstart·click 중 먼저 온 하나만 */
+  pillFireAt[id] = t;
+  try { initAudio(); } catch (err) {}
+  const fn = quickHandlers[id];
+  if (fn) fn();
+  updateQuickPills();
+}
+function pillFromEvent(e) { return (e.target && e.target.closest) ? e.target.closest('.qpill') : null; }
+el.quick.addEventListener('pointerdown', (e) => { firePill(pillFromEvent(e), e); });
+el.quick.addEventListener('touchstart', (e) => { firePill(pillFromEvent(e), e); }, { passive: false });
+el.quick.addEventListener('click', (e) => { firePill(pillFromEvent(e), e); });
+
+function resetAllInput() {
+  joyReset();
+  actSrc = null; actPointerId = null; actTouchId = null; input.actHeld = false;
+  el.actBtn.classList.remove('held');
+  input.keys = {};
+}
+window.addEventListener('blur', resetAllInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) resetAllInput(); });
+
+$('muteBtn') && bindTap($('muteBtn'), () => { try { initAudio(); } catch (err) {} setMuted(!muted); try { sfx.click(); } catch (err) {} });
+bindTap($('orientBtn'), (e) => {
+  if (e && e.stopPropagation) e.stopPropagation();
+  orientPref = ORIENT.land ? 'port' : 'land';
+  try { localStorage.setItem(K_ORIENT, orientPref); } catch (err) {}
+  try { initAudio(); sfx.click(); } catch (err) {}
+  resize();
+});
+bindTap($('startBtn'), () => { startGame(); });
+bindTap($('retryBtn'), () => { startGame(); });
+
+/* ============================================================
+   피클 블록스 — 로블록스식 인게임 메뉴(≡) · 일시정지 · 나가기
+   ============================================================ */
+let pbPaused = false;
+function pbDrawMiniAvatar() {
+  const cv = document.getElementById('pbPauseAvatar'); if (!cv || !window.PBAvatar) return;
+  const w = cv.clientWidth || 58, h = cv.clientHeight || 58;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const cw = Math.round(w * dpr), ch = Math.round(h * dpr);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  const x = cv.getContext('2d'); if (!x) return;
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.clearRect(0, 0, w, h);
+  const sc = Math.min(w / 2.5, h / 2.15);
+  const feet = h * 0.965;
+  const av = pbAvatar || (window.PBAvatar ? PBAvatar.load() : null);
+  PBAvatar.render(x, { avatar: av, x: w * 0.5, y: feet, scale: sc, yaw: 0.38, pitch: 0.10, outline: 'rgba(4,5,9,.40)', lineWidth: 0.65 });
+}
+function pbSuspendAudio() { try { if (A.ctx && A.ctx.state === 'running') A.ctx.suspend(); } catch (e) {} }
+function pbResumeAudio() { try { if (A.ctx && A.ctx.state === 'suspended' && !document.hidden) A.ctx.resume(); } catch (e) {} }
+function pbSetPaused(on) {
+  on = !!on;
+  if (pbPaused === on) return;
+  pbPaused = on;
+  const overlay = document.getElementById('pbPause');
+  const btn = document.getElementById('pbMenuBtn');
+  if (overlay) { overlay.classList.toggle('show', on); overlay.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+  if (btn) {
+    btn.classList.toggle('open', on);
+    btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    btn.setAttribute('aria-label', on ? '게임 메뉴 닫기' : '게임 메뉴 열기');
+  }
+  if (on) {
+    try { resetAllInput(); } catch (e) {}
+    const pe = document.getElementById('pbPausePlayer');
+    if (pe) { let n = '플레이어'; try { n = (localStorage.getItem('pb_nickname') || '').trim() || '플레이어'; } catch (e) {} pe.textContent = n; }
+    pbDrawMiniAvatar();
+  }
+}
+function pbExitToHub() {
+  try { resetAllInput(); } catch (e) {}
+  pbPaused = false;
+  const overlay = document.getElementById('pbPause'); if (overlay) { overlay.classList.remove('show'); overlay.setAttribute('aria-hidden', 'true'); }
+  if (window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ type: 'pb_exit' }, (location.origin && location.origin !== 'null') ? location.origin : '*');
+    } catch (e) { try { window.parent.postMessage({ type: 'pb_exit' }, '*'); } catch (e2) {} }
+  } else {
+    try { errToast('피클 블록스 허브에서 열어 주세요.'); } catch (e) {}
+  }
+}
+bindTap(document.getElementById('pbMenuBtn'), () => pbSetPaused(!pbPaused));
+bindTap(document.getElementById('pbExitBtn'), pbExitToHub);
+bindTap(document.getElementById('pbResumeBtn'), () => pbSetPaused(false));
+bindTap(document.getElementById('pbRestartBtn'), () => {
+  pbSetPaused(false);
+  try { initAudio(); } catch (e) {}
+  startGame();
+});
+bindTap(document.getElementById('pbLeaveBtn'), pbExitToHub);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') {
+    e.preventDefault();
+    if (pbPaused) pbSetPaused(false);
+    else if (G.state === 'playing') pbSetPaused(true);
+  }
+});
+window.addEventListener('resize', () => { if (pbPaused) pbDrawMiniAvatar(); });
+
+window.addEventListener('keydown', (e) => {
+  const k = e.code;
+  if (k === 'Space' || k === 'KeyE') {
+    e.preventDefault();
+    if (G.state !== 'playing') return;
+    input.keys[k] = true;
+    if (!input.actHeld) { input.actHeld = true; if (curTarget && player.chopT < 0 && player.chopCd <= 0) startSwing(); }
+    return;
+  }
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(k) >= 0) {
+    e.preventDefault(); input.keys[k] = true; return;
+  }
+  if (G.state !== 'playing') return;
+  if (k === 'Digit1') quickHandlers.wood();
+  else if (k === 'Digit2') quickHandlers.berry();
+  else if (k === 'Digit3') quickHandlers.camp();
+  else if (k === 'Digit4') doFlash();
+  else if (k === 'Digit5') quickHandlers.lampup();
+  else if (k === 'KeyR') quickHandlers.rest();
+  updateQuickPills();
+});
+window.addEventListener('keyup', (e) => {
+  input.keys[e.code] = false;
+  if (e.code === 'Space' || e.code === 'KeyE') input.actHeld = false;
+});
+
+/* ============================================================
+   RESIZE / CAMERA
+   ============================================================ */
+function resize() {
+  const o = applyOrientation();
+  const W = o.w, H = o.h;
+  view.W = W; view.H = H;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  view.dpr = dpr;
+  const cw = Math.max(1, Math.round(W * dpr)), ch = Math.max(1, Math.round(H * dpr));
+  if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+  const dw = Math.max(1, Math.round(cw * DK_SCALE)), dh = Math.max(1, Math.round(ch * DK_SCALE));
+  if (darkCanvas.width !== dw || darkCanvas.height !== dh) { darkCanvas.width = dw; darkCanvas.height = dh; }
+  view.PX = clamp(Math.min(W, H) / 14.5, 20, 38);
+  // 방향이 바뀌면 진행 중이던 조이스틱 드래그 좌표계가 달라지므로 초기화
+  if (joySrc !== null) joyReset();
+}
+window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => { setTimeout(resize, 80); setTimeout(resize, 320); });
+
+function snapCamera() {
+  if (G.state === 'title') {
+    cam.x = ORIENT.land ? -3.8 : 0;
+    cam.z = ORIENT.land ? -1.6 : 2.6;
+  } else {
+    cam.x = player.x; cam.z = player.z - 0.9;
+  }
+  cam.sx = 0; cam.sy = 0;
+}
+
+function updateCamera(dt) {
+  if (G.state === 'title') {
+    const sw = Math.sin(T * 0.16) * 0.6;
+    const tx = (ORIENT.land ? -3.8 : 0) + sw;
+    const tz = ORIENT.land ? -1.6 : 2.6;
+    cam.x = lerp(cam.x, tx, 1 - Math.exp(-dt * 1.8));
+    cam.z = lerp(cam.z, tz, 1 - Math.exp(-dt * 1.8));
+    cam.sx = 0; cam.sy = 0;
+    return;
+  }
+  const tx = player.x + player.vx * 0.10;
+  const tz = player.z - 0.9 + player.vz * 0.08;
+  cam.x = lerp(cam.x, tx, 1 - Math.exp(-dt * 4.8));
+  cam.z = lerp(cam.z, tz, 1 - Math.exp(-dt * 4.8));
+  if (camShake > 0) {
+    camShake = Math.max(0, camShake - dt * 2.6);
+    cam.sx = rand(-1, 1) * camShake * 9;
+    cam.sy = rand(-1, 1) * camShake * 7;
+  } else { cam.sx = 0; cam.sy = 0; }
+}
+
+/* ============================================================
+   VISUAL UPDATE (per frame)
+   ============================================================ */
+function updatePlayerVisual(dt) {
+  const spdN = clamp(Math.hypot(player.vx, player.vz) / 5.4, 0, 1.3);
+  if (player.moving) player.walkT += dt * (6.0 + spdN * 4.6);
+  const w = player.walkT;
+  const amp = player.moving ? 0.72 * Math.min(1, 0.4 + spdN) : 0;
+  const P = player.pose;
+  P.legL += (Math.sin(w) * amp - P.legL) * Math.min(1, dt * 18);
+  P.legR += (-Math.sin(w) * amp - P.legR) * Math.min(1, dt * 18);
+  P.bob = player.moving ? Math.abs(Math.sin(w)) * 0.075 : 0.02 + Math.sin(T * 2.2) * 0.016;
+  let armR = -0.28 + Math.sin(w + Math.PI) * 0.34 * (player.moving ? 1 : 0);
+  let armL = -0.14 + Math.sin(w) * 0.48 * (player.moving ? 1 : 0) + Math.sin(T * 2.2) * 0.03;
+  let leanT = 0;
+  if (player.chopT >= 0) {
+    const t = player.chopT; let a;
+    if (t < 0.2) a = lerp(armR, -2.55, smooth(t / 0.2));
+    else if (t < 0.31) a = lerp(-2.55, 0.95, smooth((t - 0.2) / 0.11));
+    else a = lerp(0.95, armR, smooth((t - 0.31) / 0.17));
+    armR = a;
+    leanT = t < 0.2 ? -0.07 * (t / 0.2) : 0.09 * (1 - clamp((t - 0.2) / 0.28, 0, 1));
+  } else P.lean *= Math.max(0, 1 - dt * 12);
+  if (player.chopT >= 0) P.lean = leanT;
+  P.armR += (armR - P.armR) * Math.min(1, dt * 30);
+  P.armL += (armL - P.armL) * Math.min(1, dt * 16);
+}
+
+function updateAmbient(dt) {
+  const tod = G.state === 'title' ? 0.472 : G.cycleT;
+  samplePalette(tod);
+  curNf = pal.nf;
+  curDarkA = pal.a;
+
+  // fire glow (0..1) — title is always bright
+  const fuelN = clamp(G.fuel / 100, 0, 1);
+  fireGlow = G.state === 'title' ? 1 : (0.16 + 0.84 * Math.pow(fuelN, 0.55));
+  ringRShown = lerp(ringRShown, ringRadius(), 1 - Math.exp(-dt * 4.5));
+  if (G.ringPulse > 0) G.ringPulse = Math.max(0, G.ringPulse - dt * 1.8);
+  lanternBoost = Math.max(0, lanternBoost - dt);
+  if (flashT > 0) flashT = Math.max(0, flashT - dt);
+
+  // embers
+  for (let i = 0; i < EMBER_N; i++) {
+    const e = emberData[i];
+    e.life += dt;
+    if (e.life > e.max) {
+      if (Math.random() < fireGlow * 0.9) respawnEmber(e);
+      else { e.h = -10; e.life = 0; e.max = 0.001; continue; }
+    }
+    e.x += e.vx * dt + Math.sin(T * 2 + i) * 0.12 * dt;
+    e.h += e.vy * dt; e.z += e.vz * dt;
+    if (e.h > 4.5) e.life = e.max + 1;
+  }
+
+  // fireflies
+  for (const f of fireflies) {
+    f.a += f.sp * dt;
+    const r = f.r + Math.sin(T * 0.5 + f.ph) * 0.9;
+    f.x = Math.cos(f.a) * r + Math.sin(T * 0.7 + f.ph) * 0.7;
+    f.z = Math.sin(f.a) * r * 0.85 + Math.cos(T * 0.6 + f.ph) * 0.7;
+  }
+
+  // fog
+  for (const f of fogs) {
+    f.x += f.vx * dt;
+    if (f.x > 1.35) f.x = -0.35;
+  }
+
+  // floating pickup texts
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i];
+    f.life += dt; f.h += dt * 0.85;
+    if (f.life >= f.max) floats.splice(i, 1);
+  }
+
+  // DOM overlays
+  el.vignette.style.opacity = (0.42 + curNf * 0.28).toFixed(2);
+  const cold = (G.state === 'playing' && G.phase === 'night' && !G.inRing) ? 1 : 0;
+  el.coldVeil.style.opacity = cold ? (0.75 + 0.15 * Math.sin(T * 3)).toFixed(2) : '0';
+  if (hurtT > 0) { hurtT = Math.max(0, hurtT - dt * 1.9); el.hurt.style.opacity = (hurtT * 0.85).toFixed(2); }
+  else if (el.hurt.style.opacity !== '0') el.hurt.style.opacity = '0';
+
+  // wind ambience level
+  if (A.windGain && A.ctx) {
+    const target = (G.state === 'playing' || G.state === 'title') ? 0.018 + curNf * 0.065 * (0.8 + 0.2 * Math.sin(T * 0.4)) : 0;
+    try { A.windGain.gain.setTargetAtTime(target, A.ctx.currentTime, 0.4); } catch (e) {}
+  }
+}
+
+/* ============================================================
+   RENDER — ground
+   ============================================================ */
+function drawGround(ctx) {
+  const U = view.PX, SY = view.SY, W = view.W, H = view.H;
+  ctx.fillStyle = '#0a130e';
+  ctx.fillRect(0, 0, W, H);
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.translate(W * 0.5 + cam.sx, H * 0.5 + cam.sy);
+  ctx.scale(U / GPX, (U * SY) / GPX);
+  ctx.translate(-cam.x * GPX, -cam.z * GPX);
+  ctx.drawImage(groundCanvas, -GROUND_R * GPX, -GROUND_R * GPX);
+  ctx.restore();
+}
+
+function drawGroundLights(ctx) {
+  const U = view.PX, SY = view.SY;
+  const fx = projX(0), fy = projY(0);
+  const glowRaw = fireGlow;
+
+  // warm fire pool
+  const poolR = ringRShown * U * 1.14;
+  drawGlowEll(ctx, glowWarm, fx, fy, poolR, poolR * SY, (0.08 + 0.20 * glowRaw) * (0.45 + 0.55 * curNf) * (0.9 + 0.1 * Math.sin(T * 8.3)));
+
+  // safe ring
+  if ((G.fuel > 0.3 || G.state === 'title') && glowRaw > 0.03) {
+    const pulse = G.ringPulse * G.ringPulse;
+    const rr = ringRShown * (1 + pulse * 0.1);
+    const R = rr * U;
+    const a = (G.state === 'title' ? 1 : clamp(G.fuel / 22, 0.35, 1)) * (0.62 + 0.14 * Math.sin(T * 2.4)) + pulse * 0.4;
+    ctx.save();
+    ctx.translate(fx, fy);
+    ctx.scale(1, SY);
+    const grad = ctx.createRadialGradient(0, 0, R * 0.78, 0, 0, R);
+    grad.addColorStop(0, 'rgba(255,170,80,0)');
+    grad.addColorStop(0.72, 'rgba(255,186,96,' + (0.06 * a).toFixed(3) + ')');
+    grad.addColorStop(0.92, 'rgba(255,200,115,' + (0.22 * a).toFixed(3) + ')');
+    grad.addColorStop(0.972, 'rgba(255,226,160,' + (0.85 * a).toFixed(3) + ')');
+    grad.addColorStop(1, 'rgba(255,190,100,0)');
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  // flash ring (when the flashlight bursts)
+  if (flashT > 0) {
+    const k = 1 - flashT / FLASH_DUR;
+    const fs = (0.6 + k * flashRange) * U;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(190,228,255,' + ((1 - k) * 0.85).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(2, 0.12 * U);
+    ctx.beginPath(); ctx.ellipse(projX(flashX), projY(flashZ), fs, fs * SY, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(210,238,255,' + ((1 - k) * 0.35).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(5, 0.4 * U);
+    ctx.beginPath(); ctx.ellipse(projX(flashX), projY(flashZ), fs, fs * SY, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  // focus ring under the current target
+  if (curTarget && G.state === 'playing') {
+    const o = curTarget.obj;
+    const fs = curTarget.r * U * (1 + 0.05 * Math.sin(T * 6));
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = 'rgba(255,226,160,' + (0.22 + 0.14 * Math.sin(T * 6)).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(4, 0.22 * U);
+    ctx.beginPath(); ctx.ellipse(projX(o.x), projY(o.z), fs, fs * SY, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,232,175,' + (0.55 + 0.3 * Math.sin(T * 6)).toFixed(3) + ')';
+    ctx.lineWidth = Math.max(1.6, 0.075 * U);
+    ctx.beginPath(); ctx.ellipse(projX(o.x), projY(o.z), fs, fs * SY, 0, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+}
+
+/* ---------- shadows ---------- */
+function shadowOffset(wx, wz, h) {
+  const U = view.PX, SY = view.SY;
+  if (curNf > 0.4) {
+    const d = Math.hypot(wx, wz) || 1;
+    const k = lerp(0.36, 0.42, curNf) * h * U * 0.62;
+    return [(wx / d) * k, (wz / d) * k * SY];
+  }
+  return [0.36 * h * U * 0.62, 0.20 * h * U * SY * 0.62];
+}
+function drawShadow(ctx, wx, wz, rxWorld, hWorld, alpha) {
+  const U = view.PX, SY = view.SY;
+  const off = shadowOffset(wx, wz, hWorld);
+  const x = projX(wx) + off[0], y = projY(wz) + off[1];
+  const rx = rxWorld * U, ry = rxWorld * U * SY;
+  ctx.save();
+  ctx.globalAlpha = clamp(alpha, 0, 1);
+  ctx.drawImage(shadowSpr, x - rx, y - ry, rx * 2, ry * 2);
+  ctx.restore();
+}
+
+/* ============================================================
+   RENDER — entity sprites
+   ============================================================ */
+const TREE_COLS = [
+  { mid: '#1c4433', light: '#2f684c', dark: '#0f2a1e', trunk: '#3f2e22' },
+  { mid: '#1a4030', light: '#2b6046', dark: '#0d271c', trunk: '#463325' },
+  { mid: '#1f4634', light: '#336f51', dark: '#112c20', trunk: '#392a1e' }
+];
+const OAK_COLS = [
+  { mid: '#1f4a2b', light: '#387645', dark: '#0f2c18', trunk: '#3f2c1f' },
+  { mid: '#244f2f', light: '#3f7f4d', dark: '#12301b', trunk: '#37261b' }
+];
+const BUSH_PAL = { dark: '#183721', mid: '#255430', light: '#3a7a43', hi: '#559e5c' };
+const BG_TONES = [['#0a1a13', '#0d2218', '#102a1d'], ['#0b1c15', '#0e251a', '#112d20'], ['#091711', '#0c2016', '#0f2719']];
+
+function drawPineShape(ctx, u, t) {
+  const c = TREE_COLS[t.tone % 3];
+  // trunk
+  const tw = 0.30 * u, th = 1.80 * u;
+  ctx.fillStyle = c.trunk;
+  ctx.beginPath();
+  ctx.moveTo(-tw * 1.45, 0.06 * u);
+  ctx.quadraticCurveTo(-tw * 0.8, -th * 0.12, -tw * 0.52, -th * 0.30);
+  ctx.lineTo(-tw * 0.44, -th);
+  ctx.lineTo(tw * 0.44, -th);
+  ctx.lineTo(tw * 0.52, -th * 0.30);
+  ctx.quadraticCurveTo(tw * 0.8, -th * 0.12, tw * 1.45, 0.06 * u);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,170,0.12)';
+  ctx.beginPath();
+  ctx.moveTo(-tw * 1.1, 0); ctx.quadraticCurveTo(-tw * 0.6, -th * 0.12, -tw * 0.42, -th * 0.45);
+  ctx.lineTo(-tw * 0.30, -th * 0.45); ctx.quadraticCurveTo(-tw * 0.48, -th * 0.10, -tw * 0.72, 0);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.28)';
+  ctx.beginPath();
+  ctx.moveTo(tw * 0.9, 0); ctx.quadraticCurveTo(tw * 0.5, -th * 0.12, tw * 0.38, -th * 0.45);
+  ctx.lineTo(tw * 0.46, -th * 0.45); ctx.quadraticCurveTo(tw * 0.6, -th * 0.1, tw * 1.2, 0);
+  ctx.closePath(); ctx.fill();
+
+  // tiers bottom → top: [baseY, topY, halfW] in world units
+  const tiers = [
+    [-1.22, -2.92, 1.36],
+    [-2.10, -3.60, 1.05],
+    [-2.95, -4.30, 0.70]
+  ];
+  for (let i = 0; i < 3; i++) {
+    const by = tiers[i][0] * u, ty = tiers[i][1] * u, hw = tiers[i][2] * u;
+    const sag = 0.27 * u;
+    ctx.beginPath();
+    ctx.moveTo(0, ty);
+    ctx.quadraticCurveTo(hw * 0.58, ty + (by - ty) * 0.60, hw, by - 0.10 * u);
+    ctx.quadraticCurveTo(hw * 0.56, by + 0.12 * u, 0, by + sag);
+    ctx.quadraticCurveTo(-hw * 0.56, by + 0.12 * u, -hw, by - 0.10 * u);
+    ctx.quadraticCurveTo(-hw * 0.58, ty + (by - ty) * 0.60, 0, ty);
+    ctx.closePath();
+    ctx.fillStyle = c.mid; ctx.fill();
+    // right (shaded) facet
+    ctx.beginPath();
+    ctx.moveTo(0, ty);
+    ctx.quadraticCurveTo(hw * 0.58, ty + (by - ty) * 0.60, hw, by - 0.10 * u);
+    ctx.quadraticCurveTo(hw * 0.56, by + 0.12 * u, 0, by + sag);
+    ctx.lineTo(0, ty);
+    ctx.closePath();
+    ctx.fillStyle = c.dark; ctx.fill();
+    // left (lit) facet
+    ctx.beginPath();
+    ctx.moveTo(0, ty);
+    ctx.quadraticCurveTo(-hw * 0.58, ty + (by - ty) * 0.60, -hw, by - 0.10 * u);
+    ctx.quadraticCurveTo(-hw * 0.56, by + 0.12 * u, 0, by + sag);
+    ctx.lineTo(0, ty);
+    ctx.closePath();
+    ctx.fillStyle = c.light; ctx.fill();
+    // narrow highlight stripe on the lit facet
+    ctx.beginPath();
+    ctx.moveTo(-hw * 0.10, ty + (by - ty) * 0.16);
+    ctx.quadraticCurveTo(-hw * 0.42, ty + (by - ty) * 0.68, -hw * 0.72, by - 0.02 * u);
+    ctx.lineTo(-hw * 0.5, by + 0.04 * u);
+    ctx.quadraticCurveTo(-hw * 0.26, ty + (by - ty) * 0.66, -hw * 0.02, ty + (by - ty) * 0.24);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(190,240,200,0.10)'; ctx.fill();
+  }
+}
+
+function drawOakShape(ctx, u, t) {
+  const c = OAK_COLS[t.tone % 2];
+  const tw = 0.38 * u, th = 2.15 * u;
+  ctx.fillStyle = c.trunk;
+  ctx.beginPath();
+  ctx.moveTo(-tw * 1.5, 0.06 * u);
+  ctx.quadraticCurveTo(-tw * 0.75, -th * 0.14, -tw * 0.55, -th * 0.5);
+  ctx.lineTo(-tw * 0.48, -th);
+  ctx.lineTo(tw * 0.48, -th);
+  ctx.lineTo(tw * 0.55, -th * 0.5);
+  ctx.quadraticCurveTo(tw * 0.75, -th * 0.14, tw * 1.5, 0.06 * u);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,220,170,0.12)';
+  ctx.beginPath();
+  ctx.moveTo(-tw * 1.15, 0); ctx.quadraticCurveTo(-tw * 0.6, -th * 0.14, -tw * 0.42, -th * 0.5);
+  ctx.lineTo(-tw * 0.31, -th * 0.5); ctx.quadraticCurveTo(-tw * 0.5, -th * 0.12, -tw * 0.72, 0);
+  ctx.closePath(); ctx.fill();
+  // branches
+  ctx.strokeStyle = c.trunk; ctx.lineWidth = 0.14 * u; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -th * 0.72); ctx.lineTo(-0.6 * u, -th - 0.28 * u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, -th * 0.78); ctx.lineTo(0.62 * u, -th - 0.32 * u); ctx.stroke();
+  // canopy clumps [cx, cy, r]
+  const clumps = [[0, -3.62, 1.16], [-0.88, -3.10, 0.84], [0.9, -3.15, 0.82], [0.38, -4.2, 0.74], [-0.46, -4.1, 0.68]];
+  for (const cl of clumps) {
+    const x = cl[0] * u, y = cl[1] * u, R = cl[2] * u;
+    ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fillStyle = c.mid; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - R * 0.14, y - R * 0.18, R * 0.82, 0, TAU); ctx.fillStyle = c.light; ctx.fill();
+    ctx.beginPath(); ctx.arc(x - R * 0.12, y - R * 0.14, R * 0.56, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip();
+    ctx.beginPath(); ctx.arc(x + R * 0.56, y + R * 0.62, R * 0.96, 0, TAU); ctx.fillStyle = c.dark; ctx.fill();
+    ctx.restore();
+  }
+}
+
+function drawTree(ctx, t) {
+  const U = view.PX, SY = view.SY;
+  const sx = projX(t.x), sy = projY(t.z);
+  ctx.save();
+  ctx.translate(sx, sy);
+  let rot = 0;
+  if (t.shake > 0) rot += Math.sin(T * 64 + t.phase) * 0.055 * (t.shake / 0.3);
+  else rot += Math.sin(T * 1.25 + t.phase) * 0.012;
+  let alpha = 1;
+  if (t.falling > 0) {
+    const k = Math.min(1, t.falling / 0.85);
+    const dxs = t.fallDir.x, dys = t.fallDir.z * SY;
+    const dirA = Math.atan2(dxs, -dys);
+    rot += dirA * Math.min(1, k * k * 1.22);
+    if (t.falling > 1.12) alpha = 1 - clamp((t.falling - 1.12) / 0.55, 0, 1);
+  }
+  if (alpha <= 0.02) { ctx.restore(); return; }
+  ctx.globalAlpha = alpha;
+  ctx.rotate(rot);
+  const u = U * t.s;
+  if (t.oak) drawOakShape(ctx, u, t);
+  else drawPineShape(ctx, u, t);
+  ctx.restore();
+}
+
+function drawBgTree(ctx, t) {
+  const U = view.PX;
+  const sx = projX(t.x), sy = projY(t.z);
+  const u = U * t.s;
+  const c = BG_TONES[t.tone % 3];
+  ctx.save(); ctx.translate(sx, sy);
+  ctx.fillStyle = '#120d0a';
+  rrPath(ctx, -0.3 * u, -1.6 * u, 0.6 * u, 1.65 * u, 0.05 * u); ctx.fill();
+  ctx.fillStyle = c[0];
+  ctx.beginPath(); ctx.moveTo(0, -3.1 * u); ctx.lineTo(1.36 * u, -1.2 * u); ctx.lineTo(-1.36 * u, -1.2 * u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c[1];
+  ctx.beginPath(); ctx.moveTo(0, -3.95 * u); ctx.lineTo(1.02 * u, -1.95 * u); ctx.lineTo(-1.02 * u, -1.95 * u); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = c[2];
+  ctx.beginPath(); ctx.moveTo(0, -4.65 * u); ctx.lineTo(0.64 * u, -2.75 * u); ctx.lineTo(-0.64 * u, -2.75 * u); ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- camp props (decor) ---------- */
+function drawCampProp(ctx, p) {
+  const U = view.PX;
+  const sx = projX(p.x), sy = projY(p.z);
+  const u = U * p.s;
+  ctx.save(); ctx.translate(sx, sy);
+  if (p.kind === 'wood') {
+    // 장작 더미: 통나무 단면이 보이는 피라미드 쌓기
+    const rows = [[[-0.34, 0], [0, 0], [0.34, 0]], [[-0.17, 1], [0.17, 1]], [[0, 2]]];
+    for (let r = 0; r < rows.length; r++) {
+      for (let i = 0; i < rows[r].length; i++) {
+        const lx = rows[r][i][0] * u, cy = (-0.17 - rows[r][i][1] * 0.27) * u;
+        // bark body extends back (up-right) for depth
+        ctx.fillStyle = '#3a2617';
+        ctx.beginPath(); ctx.ellipse(lx + 0.26 * u, cy - 0.10 * u, 0.17 * u, 0.17 * u, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = '#3a2617'; ctx.lineWidth = 0.30 * u;
+        ctx.beginPath(); ctx.moveTo(lx, cy); ctx.lineTo(lx + 0.26 * u, cy - 0.10 * u); ctx.stroke();
+        ctx.fillStyle = '#8a5a30';
+        ctx.beginPath(); ctx.arc(lx, cy, 0.17 * u, 0, TAU); ctx.fill();
+        ctx.fillStyle = '#d39c5f';
+        ctx.beginPath(); ctx.arc(lx, cy, 0.125 * u, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(110,66,30,0.7)'; ctx.lineWidth = 0.022 * u;
+        ctx.beginPath(); ctx.arc(lx, cy, 0.085 * u, 0, TAU); ctx.stroke();
+        ctx.fillStyle = '#f0c486';
+        ctx.beginPath(); ctx.arc(lx - 0.01 * u, cy - 0.01 * u, 0.035 * u, 0, TAU); ctx.fill();
+      }
+    }
+  } else {
+    // 통나무 의자
+    ctx.fillStyle = '#3a2617';
+    rrPath(ctx, -0.62 * u, -0.36 * u, 1.24 * u, 0.34 * u, 0.14 * u); ctx.fill();
+    ctx.fillStyle = '#5b3f28';
+    rrPath(ctx, -0.62 * u, -0.36 * u, 1.24 * u, 0.16 * u, 0.08 * u); ctx.fill();
+    ctx.fillStyle = 'rgba(255,220,170,0.14)';
+    rrPath(ctx, -0.56 * u, -0.35 * u, 0.9 * u, 0.06 * u, 0.03 * u); ctx.fill();
+    // cut end
+    ctx.fillStyle = '#c9925a'; ctx.beginPath(); ctx.ellipse(0.62 * u, -0.19 * u, 0.09 * u, 0.17 * u, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(110,66,30,0.7)'; ctx.lineWidth = 0.022 * u;
+    ctx.beginPath(); ctx.ellipse(0.62 * u, -0.19 * u, 0.05 * u, 0.10 * u, 0, 0, TAU); ctx.stroke();
+    // stub branch
+    ctx.fillStyle = '#3a2617';
+    rrPath(ctx, -0.30 * u, -0.52 * u, 0.12 * u, 0.20 * u, 0.05 * u); ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawRock(ctx, r) {
+  const U = view.PX;
+  const sx = projX(r.x), sy = projY(r.z);
+  const u = U * r.s;
+  const tones = [['#2e3338', '#4d535a', '#767d85'], ['#2c332e', '#454b46', '#666d64'], ['#30343a', '#51565d', '#7c838b']][r.tone % 3];
+  const h = 0.42 * u, w = 0.40 * u;
+  ctx.save(); ctx.translate(sx, sy);
+  ctx.fillStyle = tones[0];
+  ctx.beginPath();
+  ctx.moveTo(-w, 0); ctx.lineTo(-w * 0.86, -h * 0.72); ctx.lineTo(-w * 0.28, -h * 1.05); ctx.lineTo(w * 0.36, -h * 0.95);
+  ctx.lineTo(w * 0.92, -h * 0.5); ctx.lineTo(w, 0); ctx.lineTo(w * 0.4, 0.07 * u); ctx.lineTo(-w * 0.45, 0.07 * u);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = tones[1];
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.86, -h * 0.72); ctx.lineTo(-w * 0.28, -h * 1.05); ctx.lineTo(w * 0.36, -h * 0.95); ctx.lineTo(w * 0.1, -h * 0.42);
+  ctx.lineTo(-w * 0.4, -h * 0.34); ctx.lineTo(-w, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = tones[2];
+  ctx.beginPath();
+  ctx.moveTo(-w * 0.86, -h * 0.72); ctx.lineTo(-w * 0.28, -h * 1.05); ctx.lineTo(-w * 0.1, -h * 0.6); ctx.lineTo(-w * 0.48, -h * 0.42);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(60,110,60,0.35)';
+  ctx.beginPath(); ctx.ellipse(w * 0.32, -h * 0.82, w * 0.3, h * 0.16, -0.2, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
+function drawBush(ctx, b) {
+  const U = view.PX;
+  const sx = projX(b.x), sy = projY(b.z);
+  const u = U * b.s;
+  ctx.save(); ctx.translate(sx, sy);
+  ctx.rotate(Math.sin(T * 1.6 + b.phase) * 0.025);
+  const blobs = [[-0.44, -0.34, 0.50], [0.44, -0.36, 0.46], [0.02, -0.62, 0.52], [0.04, -0.16, 0.44]];
+  for (const bl of blobs) {
+    const x = bl[0] * u, y = bl[1] * u, R = bl[2] * u;
+    ctx.fillStyle = BUSH_PAL.mid; ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.fill();
+    ctx.fillStyle = BUSH_PAL.light; ctx.beginPath(); ctx.arc(x - R * 0.20, y - R * 0.24, R * 0.68, 0, TAU); ctx.fill();
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, R, 0, TAU); ctx.clip();
+    ctx.fillStyle = BUSH_PAL.dark; ctx.beginPath(); ctx.arc(x + R * 0.5, y + R * 0.72, R * 1.0, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = BUSH_PAL.hi; ctx.beginPath(); ctx.arc(x - R * 0.32, y - R * 0.38, R * 0.24, 0, TAU); ctx.fill();
+  }
+  if (b.hasBerries) {
+    const pulse = 0.8 + 0.2 * Math.sin(T * 2.6 + b.phase);
+    for (let i = 0; i < b.berryPts.length; i++) {
+      const pt = b.berryPts[i];
+      const x = pt[0] * u, y = pt[1] * u, r = 0.105 * u * (0.9 + 0.15 * (i % 3));
+      drawGlowEll(ctx, glowRed, x, y, r * 3.2, r * 3.2, 0.34 * pulse);
+      ctx.fillStyle = '#b3122a'; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#ff415c'; ctx.beginPath(); ctx.arc(x - r * 0.18, y - r * 0.2, r * 0.78, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,220,225,0.85)'; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.38, r * 0.28, 0, TAU); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function drawScrap(ctx, s) {
+  const U = view.PX;
+  const sx = projX(s.x), sy = projY(s.z);
+  const u = U;
+  const bob = Math.sin(T * 2.1 + s.phase) * 0.02 * u;
+  drawGlowEll(ctx, glowCyan, sx, sy, 0.72 * u, 0.72 * u * view.SY, 0.30 + 0.14 * Math.sin(T * 2.4 + s.phase));
+  ctx.save(); ctx.translate(sx, sy - 0.24 * u + bob); ctx.rotate(s.rot * 0.3 + Math.sin(T * 0.7 + s.phase) * 0.03);
+  ctx.fillStyle = '#6f7a86'; rrPath(ctx, -0.34 * u, -0.06 * u, 0.68 * u, 0.15 * u, 0.03 * u); ctx.fill();
+  ctx.fillStyle = '#a9b6c3'; rrPath(ctx, -0.34 * u, -0.06 * u, 0.68 * u, 0.055 * u, 0.025 * u); ctx.fill();
+  ctx.fillStyle = '#3d4751'; rrPath(ctx, -0.34 * u, 0.05 * u, 0.68 * u, 0.045 * u, 0.02 * u); ctx.fill();
+  ctx.save(); ctx.translate(0.06 * u, -0.14 * u); ctx.rotate(-0.32);
+  ctx.fillStyle = '#7d8a97'; rrPath(ctx, -0.24 * u, -0.08 * u, 0.48 * u, 0.15 * u, 0.03 * u); ctx.fill();
+  ctx.fillStyle = '#c2cfdb'; rrPath(ctx, -0.24 * u, -0.08 * u, 0.48 * u, 0.055 * u, 0.025 * u); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(-0.18 * u, -0.16 * u); ctx.rotate(0.9);
+  ctx.fillStyle = '#5a6672'; rrPath(ctx, -0.07 * u, -0.34 * u, 0.14 * u, 0.68 * u, 0.05 * u); ctx.fill();
+  ctx.fillStyle = '#93a1b0'; rrPath(ctx, -0.07 * u, -0.34 * u, 0.05 * u, 0.68 * u, 0.025 * u); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.translate(0.26 * u, -0.02 * u); ctx.rotate(T * 0.3 + s.phase);
+  ctx.fillStyle = '#8b98a6';
+  for (let i = 0; i < 8; i++) { ctx.save(); ctx.rotate(i / 8 * TAU); rrPath(ctx, -0.035 * u, -0.15 * u, 0.07 * u, 0.08 * u, 0.015 * u); ctx.fill(); ctx.restore(); }
+  ctx.beginPath(); ctx.arc(0, 0, 0.11 * u, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#39424c'; ctx.beginPath(); ctx.arc(0, 0, 0.045 * u, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.restore();
+  const tw = Math.max(0, Math.sin(T * 3.1 + s.phase * 2));
+  if (tw > 0.55) drawSparkle(ctx, sx + 0.22 * u, sy - 0.54 * u, 0.22 * u * tw, 0.9 * tw, '#c8f2ff');
+}
+
+function drawPickup(ctx, p) {
+  const U = view.PX;
+  const bob = Math.sin(p.age * 3.2 + p.phase) * 0.08;
+  const sx = projX(p.x), sy = projY(p.z) - (0.42 + bob) * U;
+  if (p.type === 'wood') {
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(-0.2);
+    ctx.fillStyle = '#8a5a30'; rrPath(ctx, -0.30 * U, -0.065 * U, 0.60 * U, 0.13 * U, 0.05 * U); ctx.fill();
+    ctx.fillStyle = '#b77e4a'; rrPath(ctx, -0.30 * U, -0.065 * U, 0.60 * U, 0.05 * U, 0.025 * U); ctx.fill();
+    ctx.fillStyle = '#e8b06a'; ctx.beginPath(); ctx.ellipse(0.28 * U, 0, 0.05 * U, 0.065 * U, 0, 0, TAU); ctx.fill();
+    ctx.save(); ctx.translate(0.03 * U, -0.10 * U); ctx.rotate(0.42);
+    ctx.fillStyle = '#774b27'; rrPath(ctx, -0.27 * U, -0.06 * U, 0.54 * U, 0.12 * U, 0.05 * U); ctx.fill();
+    ctx.fillStyle = '#a06c3d'; rrPath(ctx, -0.27 * U, -0.06 * U, 0.54 * U, 0.045 * U, 0.02 * U); ctx.fill();
+    ctx.restore();
+    ctx.restore();
+  } else if (p.type === 'berry') {
+    drawGlowEll(ctx, glowRed, sx, sy, 0.42 * U, 0.42 * U, 0.42);
+    ctx.fillStyle = '#b3122a'; ctx.beginPath(); ctx.arc(sx, sy, 0.16 * U, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ff415c'; ctx.beginPath(); ctx.arc(sx - 0.025 * U, sy - 0.03 * U, 0.125 * U, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(255,225,230,0.9)'; ctx.beginPath(); ctx.arc(sx - 0.06 * U, sy - 0.07 * U, 0.04 * U, 0, TAU); ctx.fill();
+  } else {
+    drawGlowEll(ctx, glowCyan, sx, sy, 0.44 * U, 0.44 * U, 0.45);
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.sin(T * 2 + p.phase) * 0.3);
+    ctx.fillStyle = '#6f8597';
+    ctx.beginPath(); ctx.moveTo(0, -0.24 * U); ctx.lineTo(0.16 * U, -0.04 * U); ctx.lineTo(0, 0.17 * U); ctx.lineTo(-0.16 * U, -0.04 * U); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#cad9e6';
+    ctx.beginPath(); ctx.moveTo(0, -0.24 * U); ctx.lineTo(0.16 * U, -0.04 * U); ctx.lineTo(0, 0.02 * U); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#93a7b8';
+    ctx.beginPath(); ctx.moveTo(0, -0.24 * U); ctx.lineTo(-0.16 * U, -0.04 * U); ctx.lineTo(0, 0.02 * U); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+}
+
+/* ---------- campfire ---------- */
+function flameLayer(ctx, x, by, w, h, cols, ph) {
+  const g = ctx.createRadialGradient(x, by - h * 0.30, Math.max(1, h * 0.04), x, by - h * 0.30, Math.max(2, h * 0.72));
+  g.addColorStop(0, cols[0]); g.addColorStop(1, cols[1]);
+  ctx.fillStyle = g;
+  const tipX = x + Math.sin(T * 9 + ph) * w * 0.20;
+  ctx.beginPath();
+  ctx.moveTo(tipX, by - h);
+  ctx.bezierCurveTo(x + w * 0.85, by - h * 0.55, x + w * 0.95, by - h * 0.10, x + w * 0.42, by);
+  ctx.quadraticCurveTo(x, by + h * 0.10, x - w * 0.42, by);
+  ctx.bezierCurveTo(x - w * 0.95, by - h * 0.10, x - w * 0.85, by - h * 0.55, tipX, by - h);
+  ctx.closePath(); ctx.fill();
+}
+
+function drawCampfire(ctx) {
+  const U = view.PX, SY = view.SY;
+  const fx = projX(0), fy = projY(0);
+  const lv = G.campLv;
+  const glowRaw = fireGlow;
+  const R = 0.98 + 0.05 * (lv - 1);
+  const fl = (0.78 + 0.42 * glowRaw) * (1 + (lv - 1) * 0.08);
+
+  // ash glow disc on the ground
+  if (glowRaw > 0.05) drawGlowEll(ctx, glowEmber, fx, fy, 0.98 * U, 0.98 * U * SY, (0.22 + 0.46 * glowRaw) * (0.8 + 0.2 * Math.sin(T * 6.1)));
+
+  // upgrade runes around the fire ring (Lv 2+)
+  if (lv >= 2) {
+    const nR = (lv - 1) * 3;
+    for (let i = 0; i < nR; i++) {
+      const a = (i / nR) * TAU + T * 0.15;
+      const rx2 = (R + 0.34) * U;
+      const x = fx + Math.cos(a) * rx2, y = fy + Math.sin(a) * rx2 * SY;
+      const tw = 0.6 + 0.4 * Math.sin(T * 3.4 + i * 1.3);
+      drawGlowEll(ctx, glowWarm, x, y, 0.34 * U, 0.34 * U * SY, 0.5 * tw);
+      ctx.save(); ctx.translate(x, y); ctx.scale(1, SY); ctx.rotate(a + Math.PI / 4);
+      ctx.fillStyle = 'rgba(255,214,140,' + (0.65 + 0.3 * tw).toFixed(2) + ')';
+      const d = 0.10 * U;
+      ctx.beginPath(); ctx.moveTo(0, -d); ctx.lineTo(d, 0); ctx.lineTo(0, d); ctx.lineTo(-d, 0); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  const N = 9 + (lv - 1) * 2;
+  for (let pass = 0; pass < 2; pass++) {
+    if (pass === 1) {
+      // teepee logs
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU + 0.3;
+        const bx = fx + Math.cos(a) * 0.52 * U, by = fy + Math.sin(a) * 0.52 * U * SY;
+        const tx = fx + Math.cos(a) * 0.10 * U, ty = fy - 0.62 * U;
+        ctx.strokeStyle = i % 2 ? '#4a3222' : '#2e1e14';
+        ctx.lineWidth = 0.15 * U;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(tx, ty); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,150,60,0.22)';
+        ctx.lineWidth = 0.04 * U;
+        ctx.beginPath(); ctx.moveTo(bx - 0.03 * U, by); ctx.lineTo(tx - 0.03 * U, ty); ctx.stroke();
+      }
+      ctx.restore();
+      // ember bed
+      if (glowRaw > 0.05) drawGlowEll(ctx, glowBright, fx, fy - 0.12 * U, 0.52 * U, 0.24 * U, 0.35 + 0.4 * glowRaw);
+      // multi-layer flames
+      if (glowRaw > 0.08) {
+        const bx = fx, by = fy - 0.10 * U;
+        const flickH = 0.86 + 0.20 * Math.sin(T * 12) + 0.06 * Math.sin(T * 31 + 0.7);
+        const flickW = 0.92 + 0.08 * Math.sin(T * 7);
+        const sway = 0.05 * Math.sin(T * 7.3) * U;
+        flameLayer(ctx, bx + sway * 0.3, by, 0.64 * U * fl * flickW, 1.60 * U * fl * flickH, ['rgba(255,124,32,0.80)', 'rgba(255,64,8,0)'], 0.06);
+        flameLayer(ctx, bx + sway * 0.6, by, 0.46 * U * fl * flickW, 1.24 * U * fl * flickH, ['rgba(255,182,72,0.92)', 'rgba(255,120,20,0)'], 0.05);
+        flameLayer(ctx, bx + sway * 0.9, by, 0.29 * U * fl * flickW, 0.88 * U * fl * flickH, ['rgba(255,238,172,0.96)', 'rgba(255,190,70,0)'], 0.04);
+        flameLayer(ctx, bx + sway * 1.1, by, 0.145 * U * fl * flickW, 0.52 * U * fl * flickH, ['rgba(255,252,235,0.98)', 'rgba(255,230,150,0)'], 0.0);
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * TAU + 0.2;
+      const wx = Math.cos(a) * R, wz = Math.sin(a) * R;
+      if ((pass === 0) !== (wz <= 0)) continue;
+      const sx = fx + wx * U, sy = fy + wz * U * SY;
+      const sz = 0.85 + 0.3 * (((i * 37) % 10) / 10);
+      ctx.fillStyle = '#3f454b';
+      ctx.beginPath(); ctx.ellipse(sx, sy + 0.03 * U, 0.25 * U * sz, 0.17 * U * sz, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#6b7178';
+      ctx.beginPath(); ctx.ellipse(sx - 0.03 * U, sy - 0.05 * U * sz, 0.20 * U * sz, 0.12 * U * sz, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(255,150,70,' + (0.16 + 0.32 * glowRaw).toFixed(2) + ')';
+      ctx.beginPath(); ctx.ellipse(sx, sy - 0.08 * U * sz, 0.12 * U * sz, 0.06 * U * sz, 0, 0, TAU); ctx.fill();
+    }
+  }
+}
+
+/* ---------- player (피클 블록스 공용 아바타) ---------- */
+function drawPlayer(ctx) {
+  const U = view.PX, SY = view.SY;
+  const sx = projX(player.x), sy = projY(player.z);
+  const P = player.pose;
+  lights.playerX = sx; lights.playerY = sy - 0.92 * U;
+
+  // ground contact shadow
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(sx, sy, 0.46 * U, 0.17 * U, 0, 0, TAU);
+  ctx.fillStyle = 'rgba(0,0,0,.36)'; ctx.fill();
+  ctx.restore();
+
+  const pose = {
+    legL: (P.legL || 0) * 0.9, legR: (P.legR || 0) * 0.9,
+    armL: P.armL || 0, armR: P.armR || 0, armLz: 0.10, armRz: -0.10
+  };
+  const pbA = pbAvatar || (window.PBAvatar ? PBAvatar.load() : null);
+  if (window.PBAvatar && pbA) {
+    PBAvatar.render(ctx, {
+      avatar: pbA, x: sx, y: sy, scale: U, yaw: player.facing, pitch: 0.16,
+      bob: (P.bob || 0) * U, pose: pose,
+      outline: 'rgba(4,7,12,.55)', lineWidth: Math.max(0.7, U * 0.017)
+    });
+  }
+
+  // local character point -> screen (matches PBAvatar render yaw/pitch)
+  const cyw = Math.cos(player.facing), syw = Math.sin(player.facing);
+  const cp = Math.cos(0.16), sp = Math.sin(0.16);
+  function localToScreen(lx, ly, lz) {
+    const x1 = lx * cyw + lz * syw;
+    const z1 = -lx * syw + lz * cyw;
+    const y2 = ly * cp - z1 * sp;
+    return { x: sx + x1 * U, y: sy - y2 * U - (P.bob || 0) * U };
+  }
+  function handPos(side, ax, az) {
+    const c = Math.cos(ax), s = Math.sin(ax);
+    const offY = -0.66 * c, offZ = -0.66 * s;
+    const xoff = Math.sin(az) * 0.66 * c;
+    return localToScreen(side * 0.52 + xoff, 1.30 + Math.cos(az) * offY, offZ);
+  }
+  const sgn = Math.sin(player.facing) >= 0 ? 1 : -1;
+
+  // lantern (left hand)
+  const lh = handPos(-1, P.armL || 0, 0.10);
+  const lit = (curNf > 0.3 || lanternBoost > 0);
+  const lantX = lh.x, lantY = lh.y + 0.15 * U;
+  lights.lanternX = lantX; lights.lanternY = lantY;
+  ctx.save();
+  ctx.translate(lantX, lantY);
+  ctx.fillStyle = 'rgba(0,0,0,.45)';
+  rrPath(ctx, -0.12 * U, -0.14 * U, 0.24 * U, 0.34 * U, 0.05 * U); ctx.fill();
+  ctx.strokeStyle = '#c8b28a'; ctx.lineWidth = Math.max(1, U * 0.035);
+  ctx.beginPath(); ctx.moveTo(-0.07 * U, -0.24 * U); ctx.lineTo(-0.10 * U, -0.13 * U); ctx.moveTo(0.07 * U, -0.24 * U); ctx.lineTo(0.10 * U, -0.13 * U); ctx.stroke();
+  ctx.strokeStyle = '#d6c39e'; ctx.lineWidth = Math.max(1.2, U * 0.045);
+  rrPath(ctx, -0.12 * U, -0.13 * U, 0.24 * U, 0.33 * U, 0.045 * U); ctx.stroke();
+  ctx.strokeStyle = 'rgba(240,225,195,.55)'; ctx.lineWidth = Math.max(0.8, U * 0.025);
+  ctx.beginPath(); ctx.moveTo(-0.12 * U, 0.0); ctx.lineTo(0.12 * U, 0.0); ctx.moveTo(-0.12 * U, 0.11 * U); ctx.lineTo(0.12 * U, 0.11 * U); ctx.stroke();
+  ctx.fillStyle = lit ? '#ffe2a2' : '#8b7a5e';
+  rrPath(ctx, -0.065 * U, -0.05 * U, 0.13 * U, 0.20 * U, 0.035 * U); ctx.fill();
+  if (lit) {
+    ctx.fillStyle = 'rgba(255,248,220,.85)';
+    ctx.beginPath(); ctx.moveTo(0, -0.02 * U); ctx.quadraticCurveTo(0.055 * U, 0.06 * U, 0, 0.11 * U); ctx.quadraticCurveTo(-0.055 * U, 0.06 * U, 0, -0.02 * U); ctx.fill();
+  }
+  ctx.restore();
+
+  // axe (right hand)
+  const rh = handPos(1, P.armR || 0, -0.10);
+  ctx.save();
+  ctx.translate(rh.x, rh.y);
+  ctx.rotate((-(P.armR || 0) - 0.2) * 0.55 * sgn);
+  ctx.fillStyle = '#6b4528';
+  rrPath(ctx, -0.04 * U, -0.02 * U, 0.08 * U, 0.78 * U, 0.025 * U); ctx.fill();
+  ctx.fillStyle = '#d4dde7';
+  ctx.beginPath();
+  ctx.moveTo(-0.05 * U, 0.66 * U); ctx.lineTo(0.26 * U, 0.60 * U); ctx.lineTo(0.32 * U, 0.88 * U); ctx.lineTo(0.20 * U, 1.00 * U); ctx.lineTo(-0.05 * U, 0.94 * U);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.40)';
+  ctx.beginPath();
+  ctx.moveTo(0.15 * U, 0.62 * U); ctx.lineTo(0.26 * U, 0.60 * U); ctx.lineTo(0.32 * U, 0.88 * U); ctx.lineTo(0.24 * U, 0.94 * U);
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- shadow deer ---------- */
+function drawStalker(ctx, s) {
+  const U = view.PX, SY = view.SY;
+  const sx = projX(s.x), sy = projY(s.z);
+  const sc = smooth(s.spawnT) * (s.vanishing ? Math.max(0, s.fade) : 1);
+  if (sc <= 0.015) return;
+  const u = U;
+  const sink = s.vanishing ? (1 - Math.max(0, s.fade)) * 1.2 * u : 0;
+  const bob = 0.035 * u * Math.abs(Math.sin(s.walk * 1.15));
+  const dirX = Math.sin(s.heading), dirZ = Math.cos(s.heading);
+  const flip = dirX < -0.02 ? -1 : 1;
+  const hunt = s.state === 'hunt';
+  const amp = (s.state === 'hunt' || s.state === 'retreat' || s.state === 'title' || s.state === 'lurk') ? 0.40 : 0.06;
+
+  ctx.save();
+  ctx.translate(sx, sy + sink);
+  ctx.scale(sc, sc);
+  ctx.globalAlpha = clamp(sc, 0, 1);
+
+  // dark mist aura
+  drawGlowEll(ctx, glowBlueDark, 0, -0.95 * u, 2.0 * u, 1.55 * u, 0.30 + 0.08 * Math.sin(T * 2 + s.phase));
+
+  ctx.save();
+  ctx.scale(flip, 1);
+  ctx.translate(0, -bob);
+
+  // legs
+  const legsX = [-0.42, -0.22, 0.26, 0.44];
+  for (let i = 0; i < 4; i++) {
+    const lx = legsX[i] * u, ph = i * 1.7 + s.phase;
+    const ang = Math.sin(s.walk + ph) * amp * (i < 2 ? -1 : 1);
+    ctx.save(); ctx.translate(lx, -1.02 * u); ctx.rotate(ang);
+    ctx.fillStyle = '#07090f';
+    rrPath(ctx, -0.075 * u, 0, 0.15 * u, 1.02 * u, 0.04 * u); ctx.fill();
+    ctx.fillStyle = '#030408';
+    rrPath(ctx, -0.09 * u, 0.90 * u, 0.18 * u, 0.13 * u, 0.04 * u); ctx.fill();
+    ctx.restore();
+  }
+
+  // body
+  ctx.fillStyle = '#0b0e15';
+  ctx.beginPath(); ctx.ellipse(-0.05 * u, -1.28 * u, 0.60 * u, 0.33 * u, -0.05, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(-0.48 * u, -1.26 * u, 0.32 * u, 0.36 * u, 0.15, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0.33 * u, -1.34 * u, 0.34 * u, 0.36 * u, -0.1, 0, TAU); ctx.fill();
+  // rim light
+  ctx.strokeStyle = hunt ? 'rgba(130,170,240,0.45)' : 'rgba(90,120,180,0.30)';
+  ctx.lineWidth = 0.045 * u; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-0.68 * u, -1.42 * u); ctx.quadraticCurveTo(-0.1 * u, -1.62 * u, 0.42 * u, -1.58 * u); ctx.stroke();
+  // tail
+  ctx.fillStyle = '#080b11';
+  ctx.beginPath(); ctx.moveTo(-0.72 * u, -1.3 * u); ctx.lineTo(-0.94 * u, -1.5 * u); ctx.lineTo(-0.78 * u, -1.16 * u); ctx.closePath(); ctx.fill();
+  // neck
+  ctx.fillStyle = '#0b0e15';
+  ctx.save(); ctx.translate(0.44 * u, -1.5 * u); ctx.rotate(0.42 + dirX * 0.22);
+  rrPath(ctx, -0.15 * u, -0.72 * u, 0.30 * u, 0.80 * u, 0.12 * u); ctx.fill();
+  ctx.restore();
+
+  // head
+  const hx = (0.68 + dirX * 0.10) * u, hy = (-2.08 + dirZ * 0.03) * u;
+  ctx.fillStyle = '#0b0e15';
+  rrPath(ctx, hx - 0.20 * u, hy - 0.17 * u, 0.40 * u, 0.34 * u, 0.10 * u); ctx.fill();
+  ctx.fillStyle = '#080b11';
+  rrPath(ctx, hx + 0.14 * u, hy, 0.26 * u, 0.17 * u, 0.07 * u); ctx.fill();
+  // ears
+  ctx.beginPath(); ctx.moveTo(hx - 0.16 * u, hy - 0.12 * u); ctx.lineTo(hx - 0.34 * u, hy - 0.38 * u); ctx.lineTo(hx - 0.08 * u, hy - 0.2 * u); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(hx - 0.02 * u, hy - 0.16 * u); ctx.lineTo(hx - 0.02 * u, hy - 0.44 * u); ctx.lineTo(hx + 0.10 * u, hy - 0.18 * u); ctx.closePath(); ctx.fill();
+
+  // antlers
+  ctx.strokeStyle = '#2a3648'; ctx.lineCap = 'round';
+  ctx.lineWidth = 0.050 * u;
+  ctx.beginPath(); ctx.moveTo(hx + 0.06 * u, hy - 0.14 * u); ctx.lineTo(hx + 0.28 * u, hy - 0.62 * u); ctx.lineTo(hx + 0.32 * u, hy - 0.98 * u); ctx.stroke();
+  ctx.lineWidth = 0.040 * u;
+  ctx.beginPath(); ctx.moveTo(hx + 0.22 * u, hy - 0.50 * u); ctx.lineTo(hx + 0.05 * u, hy - 0.78 * u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx + 0.29 * u, hy - 0.72 * u); ctx.lineTo(hx + 0.50 * u, hy - 0.90 * u); ctx.stroke();
+  ctx.lineWidth = 0.055 * u;
+  ctx.beginPath(); ctx.moveTo(hx - 0.06 * u, hy - 0.14 * u); ctx.lineTo(hx - 0.12 * u, hy - 0.66 * u); ctx.lineTo(hx - 0.04 * u, hy - 1.08 * u); ctx.stroke();
+  ctx.lineWidth = 0.045 * u;
+  ctx.beginPath(); ctx.moveTo(hx - 0.11 * u, hy - 0.52 * u); ctx.lineTo(hx - 0.34 * u, hy - 0.78 * u); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(hx - 0.10 * u, hy - 0.78 * u); ctx.lineTo(hx + 0.08 * u, hy - 1.02 * u); ctx.stroke();
+
+  // eyes
+  const ep = 0.72 + 0.28 * Math.sin(T * 5.1 + s.phase) + (hunt ? 0.2 : 0);
+  const eyeA = clamp(ep, 0.3, 1) * clamp(s.spawnT * 1.4, 0, 1);
+  const spread = (0.055 + 0.05 * Math.max(0, dirZ)) * u;
+  const eyeX = hx + 0.14 * u + dirX * 0.08 * u;
+  const eyeY = hy - 0.02 * u;
+  ctx.fillStyle = '#e2f4ff';
+  ctx.beginPath(); ctx.arc(eyeX - spread, eyeY, 0.052 * u, 0, TAU); ctx.fill();
+  ctx.beginPath(); ctx.arc(eyeX + spread, eyeY, 0.052 * u, 0, TAU); ctx.fill();
+  // stage-space eye glow for the post-darkness bloom
+  try {
+    const m = ctx.getTransform(), d = view.dpr;
+    const p1 = new DOMPoint(eyeX - spread, eyeY).matrixTransform(m);
+    const p2 = new DOMPoint(eyeX + spread, eyeY).matrixTransform(m);
+    eyeGlows.push({ x: p1.x / d, y: p1.y / d, a: eyeA }, { x: p2.x / d, y: p2.y / d, a: eyeA });
+  } catch (e) {}
+
+  ctx.restore(); // flip
+  ctx.restore(); // translate/scale
+}
+
+/* ---------- burst particles ---------- */
+function drawParticles(ctx) {
+  const U = view.PX;
+  for (const p of particles) {
+    const k = clamp(1 - p.life / p.max, 0, 1);
+    const sx = projX(p.x), sy = projY(p.z) - p.h * U;
+    if (p.kind === 'wood') {
+      ctx.save(); ctx.translate(sx, sy); ctx.rotate(p.rot);
+      ctx.fillStyle = '#c28a4c'; rrPath(ctx, -0.09 * U * k, -0.04 * U * k, 0.18 * U * k, 0.08 * U * k, 0.01 * U); ctx.fill();
+      ctx.restore();
+    } else if (p.kind === 'berry') {
+      ctx.fillStyle = 'rgba(255,74,92,' + clamp(k + 0.2, 0, 1).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy, 0.075 * U * Math.max(0.3, k), 0, TAU); ctx.fill();
+    } else if (p.kind === 'spark') {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = clamp(k + 0.15, 0, 1);
+      ctx.fillStyle = '#a8e6ff';
+      ctx.beginPath(); ctx.moveTo(sx, sy - 0.11 * U * k); ctx.lineTo(sx + 0.07 * U * k, sy); ctx.lineTo(sx, sy + 0.11 * U * k); ctx.lineTo(sx - 0.07 * U * k, sy); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    } else {
+      ctx.fillStyle = 'rgba(154,139,116,' + (0.55 * k).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(sx, sy, 0.12 * U * (1 + (1 - k) * 1.6), 0, TAU); ctx.fill();
+    }
+  }
+}
+
+/* ---------- tint + darkness + post light ---------- */
+function drawTint(ctx) {
+  const W = view.W, H = view.H;
+  if (pal.mk > 0.005) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'multiply';
+    ctx.globalAlpha = pal.mk;
+    ctx.fillStyle = 'rgb(' + Math.round(pal.mult[0]) + ',' + Math.round(pal.mult[1]) + ',' + Math.round(pal.mult[2]) + ')';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+  if (pal.dk > 0.005) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = pal.dk;
+    ctx.fillStyle = 'rgb(' + Math.round(pal.dusk[0]) + ',' + Math.round(pal.dusk[1]) + ',' + Math.round(pal.dusk[2]) + ')';
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+  }
+}
+
+function drawDarkness(ctx) {
+  const W = view.W, H = view.H, U = view.PX, SY = view.SY;
+  const a = curDarkA;
+  if (a <= 0.01) return;
+  const d = darkCtx;
+  d.setTransform(view.dpr * DK_SCALE, 0, 0, view.dpr * DK_SCALE, 0, 0);
+  d.globalCompositeOperation = 'source-over';
+  d.globalAlpha = 1;
+  d.clearRect(0, 0, W, H);
+  d.fillStyle = 'rgba(' + Math.round(pal.dark[0]) + ',' + Math.round(pal.dark[1]) + ',' + Math.round(pal.dark[2]) + ',' + a.toFixed(3) + ')';
+  d.fillRect(0, 0, W, H);
+  d.globalCompositeOperation = 'destination-out';
+
+  // --- campfire light carve ---
+  const fx = projX(0), fy = projY(0);
+  const glowRaw = fireGlow;
+  const R = ringRShown * U * (1.24 + 0.05 * (G.campLv - 1));
+  const ca = clamp(0.30 + 0.70 * glowRaw, 0, 1);
+  if (R > 2 && ca > 0.01) {
+    d.save(); d.translate(fx, fy); d.scale(1, SY);
+    const g = d.createRadialGradient(0, 0, R * 0.15, 0, 0, R);
+    g.addColorStop(0, 'rgba(0,0,0,' + ca.toFixed(3) + ')');
+    g.addColorStop(0.76, 'rgba(0,0,0,' + (ca * 0.97).toFixed(3) + ')');
+    g.addColorStop(0.86, 'rgba(0,0,0,' + (ca * 0.52).toFixed(3) + ')');
+    g.addColorStop(0.94, 'rgba(0,0,0,' + (ca * 0.16).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g; d.beginPath(); d.arc(0, 0, R, 0, TAU); d.fill();
+    d.restore();
+  }
+
+  // --- lantern glow + flashlight cone ---
+  const nfk = clamp(curNf * 1.25, 0, 1);
+  if (nfk > 0.02) {
+    const lx = lights.lanternX || projX(player.x), ly = lights.lanternY || (projY(player.z) - 0.9 * U);
+    const LR = (LANTERN_RANGE[G.lampLv - 1] || 7) * U * 0.88 * (1 + (lanternBoost > 0 ? 0.35 : 0));
+    const la = Math.min(1, 0.80 * nfk + (lanternBoost > 0 ? 0.20 : 0));
+    const g2 = d.createRadialGradient(lx, ly, LR * 0.08, lx, ly, LR);
+    g2.addColorStop(0, 'rgba(0,0,0,' + la.toFixed(3) + ')');
+    g2.addColorStop(0.5, 'rgba(0,0,0,' + (la * 0.82).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g2; d.beginPath(); d.arc(lx, ly, LR, 0, TAU); d.fill();
+
+    const fdx = Math.sin(player.facing), fdz = Math.cos(player.facing);
+    const ang = Math.atan2(fdz * SY, fdx);
+    const len = LR * (1.30 + (lanternBoost > 0 ? 0.30 : 0));
+    const half = 0.40 + (lanternBoost > 0 ? 0.22 : 0) + 0.02 * Math.sin(T * 11);
+    const ex = lx + Math.cos(ang) * len, ey = ly + Math.sin(ang) * len;
+    const g3 = d.createLinearGradient(lx, ly, ex, ey);
+    const la2 = Math.min(1, 0.90 * nfk + (lanternBoost > 0 ? 0.10 : 0));
+    g3.addColorStop(0, 'rgba(0,0,0,' + la2.toFixed(3) + ')');
+    g3.addColorStop(0.55, 'rgba(0,0,0,' + (la2 * 0.72).toFixed(3) + ')');
+    g3.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = g3;
+    d.beginPath(); d.moveTo(lx, ly); d.arc(lx, ly, len, ang - half, ang + half); d.closePath(); d.fill();
+  }
+
+  // --- flash burst carve ---
+  if (flashT > 0) {
+    const k = 1 - flashT / FLASH_DUR;
+    const fpx = projX(flashX), fpy = projY(flashZ);
+    const fs = (0.6 + k * flashRange) * U * 1.15;
+    const fa = clamp((1 - k) * 0.92, 0, 1);
+    if (fs > 2 && fa > 0.01) {
+      const g4 = d.createRadialGradient(fpx, fpy, fs * 0.15, fpx, fpy, fs);
+      g4.addColorStop(0, 'rgba(0,0,0,' + fa.toFixed(3) + ')');
+      g4.addColorStop(0.7, 'rgba(0,0,0,' + (fa * 0.7).toFixed(3) + ')');
+      g4.addColorStop(1, 'rgba(0,0,0,0)');
+      d.fillStyle = g4; d.beginPath(); d.arc(fpx, fpy, fs, 0, TAU); d.fill();
+    }
+  }
+
+  // --- pickup glints carve small holes ---
+  for (const p of pickups) {
+    const px2 = projX(p.x), py2 = projY(p.z) - 0.42 * U;
+    const pr = 0.85 * U;
+    const gp = d.createRadialGradient(px2, py2, 1, px2, py2, pr);
+    gp.addColorStop(0, 'rgba(0,0,0,0.55)');
+    gp.addColorStop(1, 'rgba(0,0,0,0)');
+    d.fillStyle = gp; d.beginPath(); d.arc(px2, py2, pr, 0, TAU); d.fill();
+  }
+
+  d.globalCompositeOperation = 'source-over';
+  ctx.drawImage(darkCanvas, 0, 0, W, H);
+}
+
+function drawPostLight(ctx) {
+  const U = view.PX, SY = view.SY;
+  const fx = projX(0), fy = projY(0);
+  const glowRaw = fireGlow;
+  const fdx = Math.sin(player.facing), fdz = Math.cos(player.facing);
+
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+
+  // fire bloom (bleeds over the darkness edge)
+  if (glowRaw > 0.05) {
+    const flick = 0.9 + 0.08 * Math.sin(T * 9.7) + 0.06 * Math.sin(T * 17.3 + 2.1) + 0.035 * Math.sin(T * 29 + 0.7);
+    const fl = (0.78 + 0.42 * glowRaw) * (1 + (G.campLv - 1) * 0.08);
+    drawGlowEll(ctx, glowWarm, fx, fy - 0.75 * U, 2.9 * U * fl * flick, 2.2 * U * fl * flick, 0.14 + 0.16 * glowRaw);
+    drawGlowEll(ctx, glowBright, fx, fy - 0.62 * U, 1.25 * U * fl * flick, 1.15 * U * fl * flick, 0.32 * glowRaw * flick);
+  }
+
+  // lantern + flashlight beam tint
+  const nfk = clamp(curNf * 1.25, 0, 1);
+  if (nfk > 0.02 || lanternBoost > 0) {
+    const lx = lights.lanternX || projX(player.x), ly = lights.lanternY || (projY(player.z) - 0.9 * U);
+    const boost = lanternBoost > 0 ? 1 : 0;
+    const LR = (LANTERN_RANGE[G.lampLv - 1] || 7) * U * (1 + boost * 0.35);
+    const ang = Math.atan2(fdz * SY, fdx);
+    const len = LR * (1.30 + boost * 0.30);
+    const half = 0.40 + boost * 0.22;
+    const ex = lx + Math.cos(ang) * len, ey = ly + Math.sin(ang) * len;
+    const g = ctx.createLinearGradient(lx, ly, ex, ey);
+    const a0 = (0.10 + 0.20 * boost) * Math.max(nfk, boost ? 1 : 0);
+    g.addColorStop(0, 'rgba(255,222,164,' + a0.toFixed(3) + ')');
+    g.addColorStop(0.55, 'rgba(255,214,150,' + (a0 * 0.55).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,210,140,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.arc(lx, ly, len, ang - half, ang + half); ctx.closePath(); ctx.fill();
+    const ga = Math.min(1, 0.30 * nfk + 0.35 * boost);
+    drawGlowEll(ctx, glowBright, lx, ly, (1.3 + boost * 1.1) * U, (1.3 + boost * 1.1) * U, ga);
+  }
+
+  // ambient embers
+  for (let i = 0; i < EMBER_N; i++) {
+    const e = emberData[i];
+    if (e.h < 0) continue;
+    const k = 1 - e.life / e.max;
+    if (k <= 0) continue;
+    const x = projX(e.x), y = projY(e.z) - e.h * U;
+    const r = 0.15 * U * (0.7 + 0.3 * k);
+    ctx.fillStyle = 'rgba(255,' + Math.round(150 + 70 * k) + ',70,' + ((0.35 + 0.65 * k) * (0.4 + 0.6 * glowRaw)).toFixed(3) + ')';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+
+  // fireflies (night)
+  const ffk = sstep(0.22, 0.7, curNf);
+  if (ffk > 0.02) {
+    for (const f of fireflies) {
+      const a = ffk * (0.25 + 0.75 * Math.max(0, Math.sin(T * 1.6 + f.ph)));
+      if (a <= 0.03) continue;
+      drawGlowEll(ctx, glowFirefly, projX(f.x), projY(f.z) - (0.3 + 0.15 * Math.sin(T * 0.9 + f.ph)) * U, 0.42 * U, 0.42 * U, 0.55 * a);
+      ctx.fillStyle = 'rgba(235,255,170,' + (0.9 * a).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(projX(f.x), projY(f.z) - 0.3 * U, 0.045 * U, 0, TAU); ctx.fill();
+    }
+  }
+
+  // shadow-deer eye bloom
+  for (const g of eyeGlows) {
+    drawGlowEll(ctx, glowBlue, g.x, g.y, 0.46 * U, 0.46 * U, 0.62 * g.a);
+  }
+
+  ctx.restore();
+}
+
+function drawFloats(ctx) {
+  if (!floats.length) return;
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '800 13px Pretendard, system-ui, sans-serif';
+  for (const f of floats) {
+    const k = f.life / f.max;
+    const a = clamp(1.35 - k * 1.35, 0, 1);
+    const sx = projX(f.x) + (f.ox || 0), sy = projY(f.z) - f.h * view.PX;
+    ctx.globalAlpha = a;
+    ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+    ctx.strokeText(f.text, sx, sy);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, sx, sy);
+  }
+  ctx.restore();
+}
+
+function drawFog(ctx) {
+  const W = view.W, H = view.H;
+  const fa = pal.fog * 0.24;
+  if (fa <= 0.01) return;
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  for (const f of fogs) {
+    const x = f.x * W, y = (f.y + 0.02 * Math.sin(T * 0.3 + f.ph)) * H;
+    const rx = f.rx * W, ry = f.ry * H;
+    ctx.globalAlpha = fa * (0.65 + 0.35 * Math.sin(T * 0.25 + f.ph));
+    ctx.drawImage(mistSpr, x - rx, y - ry, rx * 2, ry * 2);
+  }
+  ctx.restore();
+}
+
+/* ============================================================
+   RENDER — assemble the frame
+   ============================================================ */
+const K_BGT = 1, K_ROCK = 2, K_TREE = 3, K_BUSH = 4, K_SCRAP = 5, K_PICK = 6, K_FIRE = 7, K_PLAYER = 8, K_STALKER = 9, K_CAMP = 10;
+const drawList = [];
+function pushDL(z, k, o) { drawList.push({ z, k, o }); }
+
+function render() {
+  const ctx = g2d, W = view.W, H = view.H, U = view.PX, SY = view.SY;
+  ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, W, H);
+
+  // 1) ground + ground-level lights
+  drawGround(ctx);
+  drawGroundLights(ctx);
+
+  // 2) shadows
+  for (const t of bgTrees) { /* far dark trees cast no visible shadow */ }
+  for (const r of rocks) {
+    const sx = projX(r.x), sy = projY(r.z);
+    if (sx < -80 || sx > W + 80 || sy < -60 || sy > H + 60) continue;
+    drawShadow(ctx, r.x, r.z, 0.42 * r.s, 0.4 * r.s, 0.42);
+  }
+  for (const t of trees) {
+    if (t.falling > 0) continue;
+    const sx = projX(t.x), sy = projY(t.z);
+    if (sx < -200 || sx > W + 200 || sy < -380 || sy > H + 120) continue;
+    drawShadow(ctx, t.x, t.z, 1.15 * t.s, 2.2 * t.s, 0.55);
+  }
+  for (const b of bushes) {
+    const sx = projX(b.x), sy = projY(b.z);
+    if (sx < -100 || sx > W + 100 || sy < -100 || sy > H + 80) continue;
+    drawShadow(ctx, b.x, b.z, 0.76 * b.s, 0.7 * b.s, 0.48);
+  }
+  for (const s of scraps) {
+    const sx = projX(s.x), sy = projY(s.z);
+    if (sx < -100 || sx > W + 100 || sy < -100 || sy > H + 80) continue;
+    drawShadow(ctx, s.x, s.z, 0.52, 0.42, 0.42);
+  }
+  for (const p of pickups) drawShadow(ctx, p.x, p.z, 0.26, 0.25, 0.36);
+  for (const p of campProps) drawShadow(ctx, p.x, p.z, p.kind === 'wood' ? 0.56 : 0.72, 0.45, 0.45);
+  for (const s of stalkers) {
+    const sc = smooth(s.spawnT) * (s.vanishing ? Math.max(0, s.fade) : 1);
+    if (sc > 0.05) drawShadow(ctx, s.x, s.z, 0.72 * sc, 1.3 * sc, 0.5 * clamp(sc, 0, 1));
+  }
+  drawShadow(ctx, player.x, player.z, 0.56, 1.1, 0.52);
+
+  // 3) depth-sorted entities
+  drawList.length = 0;
+  for (const t of bgTrees) {
+    const sx = projX(t.x), sy = projY(t.z);
+    if (sx < -170 || sx > W + 170 || sy < -340 || sy > H + 60) continue;
+    pushDL(t.z, K_BGT, t);
+  }
+  for (const r of rocks) {
+    const sx = projX(r.x), sy = projY(r.z);
+    if (sx < -80 || sx > W + 80 || sy < -80 || sy > H + 60) continue;
+    pushDL(r.z, K_ROCK, r);
+  }
+  for (const t of trees) {
+    const sx = projX(t.x), sy = projY(t.z);
+    if (sx < -200 || sx > W + 200 || sy < -380 || sy > H + 120) continue;
+    pushDL(t.z, K_TREE, t);
+  }
+  for (const b of bushes) {
+    const sx = projX(b.x), sy = projY(b.z);
+    if (sx < -100 || sx > W + 100 || sy < -120 || sy > H + 80) continue;
+    pushDL(b.z, K_BUSH, b);
+  }
+  for (const s of scraps) {
+    const sx = projX(s.x), sy = projY(s.z);
+    if (sx < -100 || sx > W + 100 || sy < -100 || sy > H + 80) continue;
+    pushDL(s.z, K_SCRAP, s);
+  }
+  for (const p of pickups) pushDL(p.z, K_PICK, p);
+  for (const p of campProps) pushDL(p.z, K_CAMP, p);
+  pushDL(0, K_FIRE, null);
+  pushDL(player.z, K_PLAYER, null);
+  for (const s of stalkers) pushDL(s.z, K_STALKER, s);
+
+  drawList.sort((a, b) => a.z - b.z);
+  eyeGlows.length = 0;
+  for (const e of drawList) {
+    switch (e.k) {
+      case K_BGT: drawBgTree(ctx, e.o); break;
+      case K_ROCK: drawRock(ctx, e.o); break;
+      case K_TREE: drawTree(ctx, e.o); break;
+      case K_BUSH: drawBush(ctx, e.o); break;
+      case K_SCRAP: drawScrap(ctx, e.o); break;
+      case K_PICK: drawPickup(ctx, e.o); break;
+      case K_CAMP: drawCampProp(ctx, e.o); break;
+      case K_FIRE: drawCampfire(ctx); break;
+      case K_PLAYER: drawPlayer(ctx); break;
+      case K_STALKER: drawStalker(ctx, e.o); break;
+    }
+  }
+
+  // 4) burst particles
+  drawParticles(ctx);
+
+  // 5) temperature tint (dusk / night multiply)
+  drawTint(ctx);
+
+  // 6) darkness with carved light
+  drawDarkness(ctx);
+
+  // 7) light blooms, eyes, fireflies, embers, floating text, fog
+  drawPostLight(ctx);
+  drawFloats(ctx);
+  drawFog(ctx);
+}
+
+/* ============================================================
+   MAIN LOOP
+   ============================================================ */
+let lastT = performance.now();
+let _frameErrAt = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (pbPaused) { lastT = now; try { render(); } catch (e) {} return; }
+  try {
+    let dt = (now - lastT) / 1000; lastT = now;
+    if (!(dt > 0)) dt = 0.016;
+    dt = Math.min(dt, 0.05);
+    T += dt;
+
+    if (G.state === 'playing') updateGame(dt);
+    updatePlayerVisual(dt);
+    updateTrees(dt);
+    updatePickups(dt);
+    updateParticles(dt);
+    updateStalkers(dt);
+    updateAmbient(dt);
+    updateCamera(dt);
+    render();
+    if (G.state !== 'title') { updateHUD(); updateQuickPills(); }
+  } catch (e) {
+    const t = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+    if (t - _frameErrAt > 4000) { _frameErrAt = t; errToast(e && e.message ? e.message : String(e)); }
+  }
+}
+
+/* ============================================================
+   BOOT / TITLE WORLD
+   ============================================================ */
+function initTitle() {
+  initWorld();
+  clearStalkers();
+  spawnStalker(0, 2, -1.25);
+  spawnStalker(1, 2, -1.92);
+  $('bestBadge').textContent = bestNight > 0 ? '최고 기록 · ' + bestNight + '일 생존' : '첫 도전';
+  $('bestBadge').classList.toggle('fresh', bestNight > 0);
+  $('muteBtn').textContent = muted ? '🔇' : '🔊';
+  $('hud').classList.add('hide');
+  $('endScreen').classList.remove('show');
+  $('titleScreen').classList.add('show');
+  player.x = 1.75; player.z = -2.7; player.facing = 0.04;
+  G.state = 'title';
+  resize();
+  snapCamera();
+}
+
+document.addEventListener('pointerdown', function once() { try { initAudio(); } catch (e) {} document.removeEventListener('pointerdown', once); }, { once: true });
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () {
+    try { initTitle(); requestAnimationFrame((t) => { lastT = t; frame(t); }); } catch (e) { errToast(e && e.message ? e.message : String(e)); }
+  }, { once: true });
+} else {
+  try { initTitle(); requestAnimationFrame((t) => { lastT = t; frame(t); }); } catch (e) { errToast(e && e.message ? e.message : String(e)); }
+}
+
+/* debug hook (does not persist anything) */
+window.__f99 = {
+  ready: true,
+  G, player, stalkers, trees, bushes, scraps, pickups, floats, rocks, bgTrees, orient: ORIENT, stagePoint, cam, input,
+  pbSetPaused, pbExitToHub, paused: () => pbPaused, avatar: () => pbAvatar,
+  inputState() { return { joySrc, joyId, actSrc, actHeld: input.actHeld, mx: input.mx, mz: input.mz, held: el.actBtn.classList.contains('held'), joyActive: el.joy.classList.contains('active') }; },
+  corridorTrees() { return trees.filter(t => t.x > -4.4 && t.x < 4.6 && t.z > 5.0 && t.z < 13.0).length; },
+  start: startGame,
+  setTod(t) { G.cycleT = t; },
+  addRes(w, b, s) { G.wood += w || 0; G.berry += b || 0; G.scrap += s || 0; },
+  jumpTo(x, z) { player.x = x; player.z = z; player.vx = 0; player.vz = 0; snapCamera(); },
+  nearestTree() { let best = null, bd = 1e9; for (const t of trees) { const d = Math.hypot(t.x - player.x, t.z - player.z); if (d < bd) { bd = d; best = t; } } return best; },
+  nearestBush() { let best = null, bd = 1e9; for (const b of bushes) { if (!b.hasBerries) continue; const d = Math.hypot(b.x - player.x, b.z - player.z); if (d < bd) { bd = d; best = b; } } return best; },
+  nearestScrap() { let best = null, bd = 1e9; for (const s of scraps) { const d = Math.hypot(s.x - player.x, s.z - player.z); if (d < bd) { bd = d; best = s; } } return best; },
+  spawnStalkersNow() { const c = 1 + Math.floor(G.night / 5); for (let i = 0; i < c; i++) { const s = spawnStalker(i, c); s.x = Math.cos(s.orbitAngle) * 12; s.z = Math.sin(s.orbitAngle) * 12; } },
+  info() {
+    return {
+      state: G.state, night: G.night, phase: G.phase, cycleT: +G.cycleT.toFixed(3), hp: +G.hp.toFixed(1), fuel: +G.fuel.toFixed(1),
+      wood: G.wood, berry: G.berry, scrap: G.scrap, campLv: G.campLv, lampLv: G.lampLv,
+      trees: trees.length, bushes: bushes.length, scraps: scraps.length, stalkers: stalkers.length, best: bestNight,
+      nf: +curNf.toFixed(2), darkA: +curDarkA.toFixed(2), ctx: g2d ? '2d' : 'none', W: view.W, H: view.H, px: +view.PX.toFixed(1),
+      rot: ORIENT.rot, land: ORIENT.land, webgl: false
+    };
+  }
+};
+})();

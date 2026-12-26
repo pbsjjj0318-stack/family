@@ -78,9 +78,17 @@
     cave: { id:'cave', title:'용암 동굴 탐험', emoji:'🌋', genre:'미니', genreLabel:'어둠 속 보석 탐험', rating:'👍 96%', difficulty:'어려움', art:'cave', descShort:'보석을 모으고 박쥐를 피해라', desc:'어두운 용암 동굴에서 보석을 모으는 탐험.' },
     candy: { id:'candy', title:'사탕 마을 대소동', emoji:'🍭', genre:'미니', genreLabel:'사탕 수집 액션', rating:'👍 97%', difficulty:'보통', art:'candy', descShort:'사탕을 모으고 벌을 피해라', desc:'달콤한 사탕 마을에서 사탕을 모으는 대소동.' },
     space: { id:'space', title:'우주 정거장 구조대', emoji:'🚀', genre:'미니', genreLabel:'배터리 구조 작전', rating:'👍 96%', difficulty:'어려움', art:'space', descShort:'배터리를 모아 전력을 살려라', desc:'어두운 우주 정거장에서 배터리를 모으는 구조 작전.' },
-    pirate: { id:'pirate', title:'해적선 보물 쟁탈전', emoji:'🏴‍☠️', genre:'미니', genreLabel:'금화 쟁탈 배틀', rating:'👍 98%', difficulty:'보통', art:'pirate', descShort:'금화를 모으고 앵무새를 맞춰라', desc:'해적선 갑판에서 금화를 모으고 대포알을 던지세요.' }
+    pirate: { id:'pirate', title:'해적선 보물 쟁탈전', emoji:'🏴‍☠️', genre:'미니', genreLabel:'금화 쟁탈 배틀', rating:'👍 98%', difficulty:'보통', art:'pirate', descShort:'금화를 모으고 앵무새를 맞춰라', desc:'해적선 갑판에서 금화를 모으고 대포알을 던지세요.' },
+    zombie: { id:'zombie', title:'네온 좀비 웨이브', emoji:'🧟', genre:'미니', genreLabel:'자동 발사 웨이브 슈팅', rating:'👍 97%', difficulty:'어려움', art:'zombie', descShort:'몰려오는 좀비를 자동 사격으로 막아라', desc:'네온 골목에서 몰려오는 좀비 웨이브를 버티는 슈팅. 움직이기만 하면 가장 가까운 좀비를 자동으로 쏩니다.' },
+    mine: { id:'mine', title:'황금 광산 파기', emoji:'⛏️', genre:'미니', genreLabel:'블록 캐기 보물 탐험', rating:'👍 97%', difficulty:'보통', art:'mine', descShort:'블록을 캐서 보석과 금을 찾아라', desc:'광산 블록을 눌러 캐는 보물 탐험. 보석과 금덩이를 찾되 용암 블록은 조심하세요.' },
+    rhythm: { id:'rhythm', title:'네온 비트 스테이지', emoji:'🎵', genre:'미니', genreLabel:'4레인 리듬 탭', rating:'👍 97%', difficulty:'보통', art:'rhythm', descShort:'비트에 맞춰 노트를 정확히 눌러라', desc:'떨어지는 노트가 동그라미에 닿을 때 레인을 누르는 리듬 게임. 콤보를 이어 퍼펙트를 노리세요.' },
+    soccer: { id:'soccer', title:'챔피언 축구 슛', emoji:'⚽', genre:'미니', genreLabel:'드리블 골 챌린지', rating:'👍 97%', difficulty:'보통', art:'soccer', descShort:'수비를 제치고 골을 넣어라', desc:'공을 몰고 수비를 피해 골대에 넣는 축구 챌린지. 수비에게 닿으면 공을 뺏깁니다.' },
+    defense: { id:'defense', title:'크리스탈 타워 디펜스', emoji:'🏰', genre:'미니', genreLabel:'포탑 설치 디펜스', rating:'👍 97%', difficulty:'어려움', art:'defense', descShort:'포탑을 세워 크리스탈을 지켜라', desc:'길을 따라 오는 몬스터를 포탑으로 막는 타워 디펜스. 빈 곳을 눌러 포탑을 설치하세요.' },
+    meteor: { id:'meteor', title:'운석 폭풍 서바이벌', emoji:'☄️', genre:'미니', genreLabel:'운석 피하기 서바이벌', rating:'👍 97%', difficulty:'어려움', art:'meteor', descShort:'운석을 피하고 별을 모아라', desc:'쏟아지는 운석을 피하며 별을 모으는 서바이벌. 대시 버튼으로 순간 이동하세요.' },
+    burger: { id:'burger', title:'스카이 버거 타워', emoji:'🍔', genre:'미니', genreLabel:'타이밍 쌓기 타워', rating:'👍 97%', difficulty:'보통', art:'burger', descShort:'떨어뜨려서 버거 타워를 쌓아라', desc:'좌우로 움직이는 재료를 정확한 순간에 떨어뜨려 쌓는 타이밍 게임. 퍼펙트면 보너스!' },
+    archery: { id:'archery', title:'명궁 양궁 챌린지', emoji:'🏹', genre:'미니', genreLabel:'바람 읽는 양궁', rating:'👍 97%', difficulty:'보통', art:'archery', descShort:'바람을 읽고 정중앙을 맞혀라', desc:'흔들리는 조준점과 바람을 읽어 과녁 정중앙을 맞히는 양궁 챌린지.' }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
+  var GAME_LIST = [GAMES.forest, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
     { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
     { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }, { id: 'mini', label: '미니 맵' }
@@ -1071,7 +1079,15 @@
     cave: function(c){ paintMini(c, ['#1a0d08','#ea580c'], '🌋'); },
     candy: function(c){ paintMini(c, ['#5b2a63','#ec4899'], '🍭'); },
     space: function(c){ paintMini(c, ['#050816','#2563eb'], '🚀'); },
-    pirate: function(c){ paintMini(c, ['#0c2d48','#b45309'], '🏴‍☠️'); } };
+    pirate: function(c){ paintMini(c, ['#0c2d48','#b45309'], '🏴‍☠️'); },
+    zombie: function(c){ paintMini(c, ['#0b1026','#365314'], '🧟'); },
+    mine: function(c){ paintMini(c, ['#1c1410','#b45309'], '⛏️'); },
+    rhythm: function(c){ paintMini(c, ['#1e1033','#db2777'], '🎵'); },
+    soccer: function(c){ paintMini(c, ['#052e16','#16a34a'], '⚽'); },
+    defense: function(c){ paintMini(c, ['#0f2a1d','#0ea5e9'], '🏰'); },
+    meteor: function(c){ paintMini(c, ['#050816','#7c2d12'], '☄️'); },
+    burger: function(c){ paintMini(c, ['#2b1608','#ea580c'], '🍔'); },
+    archery: function(c){ paintMini(c, ['#0c2d48','#16a34a'], '🏹'); } };
   function paintDetailArt() {
     var c = $('detailArt');
     if (!c || !detailGame) return;
@@ -1601,7 +1617,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');

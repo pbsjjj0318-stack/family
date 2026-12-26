@@ -74,8 +74,13 @@
       descShort:'주문 순서대로 피자를 완성하라', desc:'손님 주문 순서대로 재료를 눌러 피자를 완성하는 가게 타이쿤.' },
     fishing: { id:'fishing', title:'황혼 호수 낚시', emoji:'🎣', genre:'미니', genreLabel:'타이밍 낚시', rating:'👍 96%', difficulty:'쉬움', art:'fishing',
       descShort:'노을 호수에서 큰 물고기를 낚아라', desc:'노을 지는 호수에서 타이밍으로 던지고 입질에 맞춰 낚는 낚시 게임.' }
+,
+    cave: { id:'cave', title:'용암 동굴 탐험', emoji:'🌋', genre:'미니', genreLabel:'어둠 속 보석 탐험', rating:'👍 96%', difficulty:'어려움', art:'cave', descShort:'보석을 모으고 박쥐를 피해라', desc:'어두운 용암 동굴에서 보석을 모으는 탐험.' },
+    candy: { id:'candy', title:'사탕 마을 대소동', emoji:'🍭', genre:'미니', genreLabel:'사탕 수집 액션', rating:'👍 97%', difficulty:'보통', art:'candy', descShort:'사탕을 모으고 벌을 피해라', desc:'달콤한 사탕 마을에서 사탕을 모으는 대소동.' },
+    space: { id:'space', title:'우주 정거장 구조대', emoji:'🚀', genre:'미니', genreLabel:'배터리 구조 작전', rating:'👍 96%', difficulty:'어려움', art:'space', descShort:'배터리를 모아 전력을 살려라', desc:'어두운 우주 정거장에서 배터리를 모으는 구조 작전.' },
+    pirate: { id:'pirate', title:'해적선 보물 쟁탈전', emoji:'🏴‍☠️', genre:'미니', genreLabel:'금화 쟁탈 배틀', rating:'👍 98%', difficulty:'보통', art:'pirate', descShort:'금화를 모으고 앵무새를 맞춰라', desc:'해적선 갑판에서 금화를 모으고 대포알을 던지세요.' }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
+  var GAME_LIST = [GAMES.forest, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
     { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
     { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }, { id: 'mini', label: '미니 맵' }
@@ -1062,7 +1067,11 @@
     snowball: function(c){ paintMini(c, ['#274b73','#93c5fd'], '⛄'); },
     racing: function(c){ paintMini(c, ['#1b2a52','#7c3aed'], '🏎️'); },
     pizza: function(c){ paintMini(c, ['#4a2410','#b45309'], '🍕'); },
-    fishing: function(c){ paintMini(c, ['#2b1e4f','#ea580c'], '🎣'); } };
+    fishing: function(c){ paintMini(c, ['#2b1e4f','#ea580c'], '🎣'); },
+    cave: function(c){ paintMini(c, ['#1a0d08','#ea580c'], '🌋'); },
+    candy: function(c){ paintMini(c, ['#5b2a63','#ec4899'], '🍭'); },
+    space: function(c){ paintMini(c, ['#050816','#2563eb'], '🚀'); },
+    pirate: function(c){ paintMini(c, ['#0c2d48','#b45309'], '🏴‍☠️'); } };
   function paintDetailArt() {
     var c = $('detailArt');
     if (!c || !detailGame) return;
@@ -1592,7 +1601,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');

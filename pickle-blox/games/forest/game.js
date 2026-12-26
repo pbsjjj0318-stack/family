@@ -94,7 +94,7 @@ window.addEventListener('message',(e)=>{
     else if(m.type==='forest_hello'){ if(G.state==='playing') pbNetSend({type:'forest_start'}); }
     else if(m.type==='forest_event'){ showToast('🤝 '+m.text,'gold',1800); }
     else if(m.type==='forest_wood'){ G.fuel=Math.min(100,G.fuel+(m.v||18)); G.ringPulse=1; showToast('🔥 친구가 장작을 넣었다!','gold',1400); }
-    else if(m.type==='forest_revive'){ if(G.down){ G.down=false; G.hp=55; G.hunger=Math.max(G.hunger,40); showToast('🩹 친구가 붕대로 살려줬다!','gold big',3000); sfx.upgrade(); } }
+    else if(m.type==='forest_revive'){ if(G.down){ G.down=false; G.downT=0; G.reviveGraceUntil=T+3; G.hp=55; G.hunger=Math.max(G.hunger,40); showToast('🩹 친구가 붕대로 살려줬다!','gold big',3000); sfx.upgrade(); } }
   }
 });
 setInterval(()=>{ if(pbFriend.connected) pbNetSend({type:'forest_pos',x:+player.x.toFixed(2),z:+player.z.toFixed(2),f:+player.facing.toFixed(2),m:player.moving?1:0,hp:Math.round(G.hp),fuel:Math.round(G.fuel),campLv:G.campLv,st:G.state,down:G.down?1:0,j:+player.jumpH.toFixed(2)}); },120);
@@ -160,7 +160,7 @@ const G = {
   phase: 'day',
   night: 1,
   daysSurvived: 0,
-  hp: MAX_HP, fuel: 100, hunger: 100, down: false, downT: 0,
+  hp: MAX_HP, fuel: 100, hunger: 100, down: false, downT: 0, downCause: 'stalker', reviveGraceUntil: 0,
   wood: 0, berry: 0, scrap: 0, iron: 0, storedIron: 0, meat: 0, pelt: 0, foot: 0, bandage: 0, rescued: 0,
   shelf: false, bed: false, bench: false, axeLv: 1, bagLv: 0, weapon: 'axe',
   stored: { wood: 0, berry: 0, scrap: 0, meat: 0, pelt: 0, foot: 0, bandage: 0 }, /* 모닥불에 놔둔 물건 (철은 storedIron) */
@@ -520,7 +520,7 @@ function canUseRes(t){return G[t]>=1||(nearFireNow()&&storedOf(t)>=1);}
 function shopHere(){return SHOP_DAYS.indexOf(G.night)>=0;}
 function nextShopItem(){for(const id of SHOP_SEQ)if(!G.owned[id])return id;return 'bandage';}
 function shopChoices(){const c=SHOP_SEQ.filter(id=>!G.owned[id]).slice(0,3);if(c.length<3)c.push('bandage');return c;}
-const ITEM_DESC={spear:'토끼 2번 · 늑대 3번',goodAxe:'작은 나무 10번',goodBag:'물건 15개까지',flashlight:'밤이 더 밝아져',pistol:'멀리서 쏘기 · 동물 4번',strongAxe:'큰 나무 5번 · 작은 나무 1번',strongBag:'물건 30개까지',strongFlash:'밤이 훨씬 밝아져',rifle:'멀리서 쏘기 · 동물 3번',strongSpear:'무엇이든 1번!',strongGun:'멀리서 · 무엇이든 1번!',bandage:'체력 +50 · 친구 살리기'};
+const ITEM_DESC={spear:'토끼 2번 · 늑대 3번',goodAxe:'작은 나무 10번',goodBag:'물건 15개까지',flashlight:'밤이 더 밝아져',pistol:'멀리서 쏘기 · 동물 4번',strongAxe:'큰 나무 5번 · 작은 나무 1번',strongBag:'물건 30개까지',strongFlash:'밤이 훨씬 밝아져',rifle:'멀리서 쏘기 · 동물 3번',strongSpear:'무엇이든 1번!',strongGun:'멀리서 · 무엇이든 1번!',bandage:'체력 +50 · 죽으면 스스로 살리기'};
 function ownedWeapons(){return ['axe'].concat(['spear','strongSpear','pistol','rifle','strongGun'].filter(id=>G.owned[id]));}
 function weaponName(id){return id==='axe'?(G.axeLv>=3?'강력한 도끼':G.axeLv===2?'좋은 도끼':'도끼'):WEAPONS[id].name;}
 function equipWeapon(id){
@@ -578,7 +578,7 @@ function openChest(c){if(c.opened)return;c.opened=true;sfx.upgrade();spawnBurst(
  else if(roll<0.72){const n=strong?6:3;for(let i=0;i<n;i++)spawnPickup('iron',c.x+rand(-.6,.6),c.z+rand(-.6,.6),rand(-1,1),rand(-1,1));
    ico='⛏️';name='철 '+n+'개';desc='모닥불 저장소에 넣어 선반·침대 구매';}
  else if(roll<0.84){spawnPickup('bandage',c.x,c.z,0,0);if(strong)spawnPickup('bandage',c.x+0.5,c.z,0,0);
-   ico='🩹';name='붕대 '+(strong?2:1)+'개';desc='체력 +50 · 친구 살리기';}
+   ico='🩹';name='붕대 '+(strong?2:1)+'개';desc='체력 +50 · 죽으면 스스로 살리기';}
  else if(roll<0.93){spawnPickup('meat',c.x,c.z,0,0);spawnPickup('berry',c.x+0.5,c.z,0,0);
    ico='🍖';name='고기와 열매';desc='먹으면 음식피 회복';}
  else{spawnPickup('foot',c.x,c.z,0,0);ico='🐰';name='행운의 토끼발';desc='모피상점에서 아이템 교환';}
@@ -1087,7 +1087,7 @@ function collectScrap(s) {
 }
 
 function damagePlayer(dmg, s, dP) {
-  if (G.down) return;
+  if (G.down || T < G.reviveGraceUntil) return;
   G.hp -= dmg; G.lastHit = T;
   hurtT = 1.0; camShake = 1.0;
   sfx.hurt();
@@ -1097,16 +1097,36 @@ function damagePlayer(dmg, s, dP) {
   if (G.hp <= 0) { G.hp = 0; playerDown('stalker'); }
 }
 function playerDown(cause) {
-  if (pbFriend.connected && !G.down) {
-    G.down = true; G.downT = 90;
-    showToast('🩹 쓰러졌다! 친구가 붕대로 살려주길 기다려…','warn big',3400); sfx.hurt();
-    pbNetSend({type:'forest_event',text:'친구가 쓰러졌다! 붕대로 살려줘!'});
-  } else if (!G.down) gameOver(cause);
+  if (G.down) return;
+  const hasBandage = totalOf('bandage') >= 1; /* 자루 + 모닥불에 놔둔 붕대 */
+  if (pbFriend.connected || hasBandage) {
+    G.down = true; G.downCause = cause || 'stalker';
+    G.downT = pbFriend.connected ? 90 : 60;
+    if (hasBandage) showToast('🩹 쓰러졌다! [붕대로 스스로 살리기] 버튼을 눌러줘!','warn big',4200);
+    else showToast('🩹 쓰러졌다! 친구가 붕대로 살려주길 기다려…','warn big',3400);
+    sfx.hurt();
+    if (pbFriend.connected) pbNetSend({type:'forest_event',text:'친구가 쓰러졌다! 붕대로 살려줘!'});
+    updateQuickPills();
+  } else gameOver(cause);
+}
+function selfRevive() {
+  if (!G.down || totalOf('bandage') < 1) return;
+  spendRes('bandage',1);
+  G.down = false; G.downT = 0; G.hp = 55; G.hunger = Math.max(G.hunger, 40);
+  G.reviveGraceUntil = T + 3; /* 살아나자마자 또 물리지 않게 3초 보호 */
+  hurtT = 0; sfx.upgrade();
+  showToast('🩹 붕대로 스스로 살아났다! 체력 55 (붕대 '+totalOf('bandage')+'개 남음)','gold big',3200);
+  if (pbFriend.connected) pbNetSend({type:'forest_event',text:'친구가 붕대로 스스로 살아났다!'});
+  updateQuickPills();
 }
 
 function quickPillList() {
   const list = [];
   if (G.state !== 'playing') return list;
+  if (G.down && totalOf('bandage') >= 1) {
+    list.push({ id:'selfRevive', ico:'🩹', label:'붕대로 스스로 살리기', cls:'warm self-revive', cost:'붕대 '+totalOf('bandage')+'개' });
+    return list;
+  }
   const dFire = Math.hypot(player.x, player.z);
   const nearFire = dFire < 3.8;
   const nearShop = shopHere() && Math.hypot(player.x-SHOP_POS.x, player.z-SHOP_POS.z) < 3.6;
@@ -1256,6 +1276,7 @@ const quickHandlers = {
     spendRes('bandage',1); G.hp = Math.min(MAX_HP, G.hp + 50); sfx.eat();
     showToast('🩹 붕대를 감았다  체력 +50','gold',1400);
   },
+  selfRevive() { selfRevive(); },
   revive() {
     if (G.bandage < 1 || !pbFriend.down) return;
     if (Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z) >= 2.8) { showToast('🩹 친구 가까이 가야 살릴 수 있어','warn',1500); return; }
@@ -1414,7 +1435,7 @@ function updateGame(dt) {
   // --- 음식피(허기) / 체력 재생 / 쓰러짐 ---
   if (G.down) {
     G.downT -= dt;
-    if (G.downT <= 0) { G.down = false; gameOver('stalker'); return; }
+    if (G.downT <= 0) { G.down = false; gameOver(G.downCause || 'stalker'); return; }
   } else {
     G.hunger = Math.max(0, G.hunger - dt * 0.55);
     if (G.hunger <= 0) { G.hp -= dt * 1.6; if (!G._hungerWarn || T-G._hungerWarn>6){G._hungerWarn=T;showToast('🍖 배가 고파 체력이 닳고 있어! 열매나 고기를 먹어줘','warn big',2400);} }
@@ -1490,7 +1511,7 @@ function startGame() {
   $('hud').classList.remove('hide');
   // reset state
   G.state = 'playing'; G.cycleT = 0.055; G.phase = 'day'; G.night = 1; G.daysSurvived = 0;
-  G.hp = MAX_HP; G.fuel = 100; G.hunger = 100; G.down = false; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
+  G.hp = MAX_HP; G.fuel = 100; G.hunger = 100; G.down = false; G.downT = 0; G.reviveGraceUntil = 0; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
   G.iron=0;G.storedIron=0;G.stored={wood:0,berry:0,scrap:0,meat:0,pelt:0,foot:0,bandage:0};G.meat=0;G.pelt=0;G.foot=0;G.bandage=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
   G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;closeShopPanel();closeDressPanel();weaponBarSig='';
   G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0;

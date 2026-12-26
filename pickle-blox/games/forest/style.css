@@ -339,7 +339,7 @@ html[data-o="land"] #errMsg{font-size:12px;line-height:1.45;}
 html[data-o="land"] #errRetry{height:42px;font-size:17px;}
 
 /* ============================================================
-   피클 블록스 — 로블록스식 인게임 메뉴 (≡) · 빠른 나가기 · 일시정지
+   짭블록스 — 로블록스식 인게임 메뉴 (≡) · 빠른 나가기 · 일시정지
    ============================================================ */
 #pbMenuBtn{
   position:absolute;z-index:66;top:calc(var(--safe-t) + 8px);left:calc(var(--safe-l) + 10px);

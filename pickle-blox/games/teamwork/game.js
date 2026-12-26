@@ -291,7 +291,7 @@
   })();
 
   // ===================================================================
-  // 6. AVATAR — pb_avatar 읽기 + 블록 캐릭터 (피클 블록스 아바타 규격)
+  // 6. AVATAR — pb_avatar 읽기 + 블록 캐릭터 (짭블록스 아바타 규격)
   // ===================================================================
   const AV_DEF = {
     skin: '#f0c6a2', hair: 'short', hairColor: '#4a2f20', face: 'smile', acc: 'none', acc2: 'none',
@@ -1054,7 +1054,7 @@
   function clearParticles(){ particles.length = 0; }
 
   // ===================================================================
-  // 8.5 NET — 친구와 실시간 2인 협동 (피클 블록스 PBNet ↔ postMessage 브리지)
+  // 8.5 NET — 친구와 실시간 2인 협동 (짭블록스 PBNet ↔ postMessage 브리지)
   //   허브(pb-net.js)가 PBNet을 소유, 이 게임은 postMessage 로만 이야기한다.
   //     허브 → 게임 : {type:'pb_net_state', connected, role, partnerName}
   //                   {type:'pb_net_msg', msg}

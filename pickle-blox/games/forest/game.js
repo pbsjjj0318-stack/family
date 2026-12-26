@@ -62,7 +62,7 @@ try {
   else { const o = localStorage.getItem(K_ORIENT); if (o === 'land' || o === 'port') orientPref = o; }
 } catch (e) {}
 
-/* ---------- 피클 블록스 공용 아바타 (pb_avatar) ---------- */
+/* ---------- 짭블록스 공용 아바타 (pb_avatar) ---------- */
 let pbAvatar = (window.PBAvatar ? window.PBAvatar.load() : null);
 function pbApplyAvatar(a) {
   if (!window.PBAvatar) return;
@@ -189,7 +189,7 @@ const g2d = (function () {
   try { return canvas.getContext('2d'); } catch (e) { return null; }
 })();
 if (!g2d) {
-  showFatal('게임을 시작하지 못했어요', '이 기기에서 2D 캔버스를 열 수 없어 게임 화면을 만들지 못했어요. Pickle 앱을 최신 버전으로 업데이트해 주세요.');
+  showFatal('게임을 시작하지 못했어요', '이 기기에서 2D 캔버스를 열 수 없어 게임 화면을 만들지 못했어요. 짭블록스 앱을 최신 버전으로 업데이트해 주세요.');
   return;
 }
 const darkCanvas = document.createElement('canvas');
@@ -1944,7 +1944,7 @@ bindTap($('startBtn'), () => { startGame(); });
 bindTap($('retryBtn'), () => { startGame(); });
 
 /* ============================================================
-   피클 블록스 — 로블록스식 인게임 메뉴(≡) · 일시정지 · 나가기
+   짭블록스 — 로블록스식 인게임 메뉴(≡) · 일시정지 · 나가기
    ============================================================ */
 let pbPaused = false;
 function pbDrawMiniAvatar() {
@@ -1991,7 +1991,7 @@ function pbExitToHub() {
       window.parent.postMessage({ type: 'pb_exit' }, (location.origin && location.origin !== 'null') ? location.origin : '*');
     } catch (e) { try { window.parent.postMessage({ type: 'pb_exit' }, '*'); } catch (e2) {} }
   } else {
-    try { errToast('피클 블록스 허브에서 열어 주세요.'); } catch (e) {}
+    try { errToast('짭블록스 허브에서 열어 주세요.'); } catch (e) {}
   }
 }
 bindTap(document.getElementById('pbMenuBtn'), () => pbSetPaused(!pbPaused));
@@ -2845,7 +2845,7 @@ function drawFriend(ctx){
   ctx.fillStyle='#4ade80'; rrPath(ctx,sx-0.45*U,sy-fj-1.78*U,0.9*U*Math.max(0,Math.min(1,pbFriend.hp/100)),0.11*U,0.05*U); ctx.fill();
   ctx.restore();
 }
-/* ---------- player (피클 블록스 공용 아바타) ---------- */
+/* ---------- player (짭블록스 공용 아바타) ---------- */
 function drawPlayer(ctx) {
   const U = view.PX, SY = view.SY;
   const sx = projX(player.x, player.z), sy = projY(player.x, player.z);

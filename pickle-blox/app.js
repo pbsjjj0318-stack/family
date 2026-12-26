@@ -1,5 +1,5 @@
 /* =====================================================================
-   피클 블록스 — 로블록스 스타일 통합 게임 허브 (순수 Canvas 2D · 외부 요청 0)
+   짭블록스 — 로블록스 스타일 통합 게임 허브 (순수 Canvas 2D · 외부 요청 0)
    WebGL · Three.js 없음. 허브 화면·아바타·게임 카드 아트 모두 2D 캔버스.
    ===================================================================== */
 (function () {
@@ -1536,7 +1536,7 @@
     var known = !!(gameId && GAMES[gameId]);
     var o = {
       gameId: (gameId || 'hub'),
-      gameName: known ? GAMES[gameId].title : '피클 블록스',
+      gameName: known ? GAMES[gameId].title : '짭블록스',
       avatar: avatar,
       name: nickname,
       onStart: handleNetStart

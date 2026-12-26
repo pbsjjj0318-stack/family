@@ -1,5 +1,5 @@
 /*!
- * 피클 블록스 — 친구랑 같이하기 · 친구 목록 UI (PBNetUI) v1.0.0
+ * 짭블록스 — 친구랑 같이하기 · 친구 목록 UI (PBNetUI) v1.0.0
  * ---------------------------------------------------------------------------
  * pb-net.js (window.PBNet) 가 먼저 로드돼 있어야 한다.
  * 이 파일은 CSS 를 스스로 <style> 로 주입하므로 게임/허브의 HTML·CSS 를 고칠 필요가 없다.
@@ -201,7 +201,7 @@
   <div class="pbn-head">
     <div class="pbn-head-ico" aria-hidden="true">👥</div>
     <div class="pbn-head-text">
-      <span class="pbn-kicker">피클 블록스 멀티</span>
+      <span class="pbn-kicker">짭블록스 멀티</span>
       <h2 class="pbn-title">친구랑 같이하기</h2>
     </div>
     <button class="pbn-x" type="button" data-act="close" aria-label="닫기">✕</button>

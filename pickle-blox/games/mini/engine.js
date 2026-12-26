@@ -1,4 +1,4 @@
-/* 피클 블록스 미니 맵 엔진 — 오리지널 맵 공용 (Canvas 2D) */
+/* 짭블록스 미니 맵 엔진 — 오리지널 맵 공용 (Canvas 2D) */
 (function(){
 'use strict';
 var CFG=window.MINI_CFG||{};

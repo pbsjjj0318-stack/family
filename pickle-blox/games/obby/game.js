@@ -146,7 +146,7 @@
   function stageAspect(){ return (ORIENT.w > 0 && ORIENT.h > 0) ? ORIENT.w / ORIENT.h : (window.innerWidth / Math.max(1, window.innerHeight)); }
   function fovFor(aspect){ return aspect < 0.72 ? 60 : (aspect >= 1.85 ? 53 : 50); }
 
-  /* ---------- 피클 블록스 공용 아바타 (pb_avatar) ---------- */
+  /* ---------- 짭블록스 공용 아바타 (pb_avatar) ---------- */
   let pbAvatar = (window.PBAvatar ? window.PBAvatar.load() : null);
   function pbApplyAvatar(a){
     if(!window.PBAvatar) return;
@@ -232,7 +232,7 @@
   });
 
   /* ============================================================
-     피클 블록스 — 로블록스식 인게임 메뉴(≡) · 일시정지 · 나가기
+     짭블록스 — 로블록스식 인게임 메뉴(≡) · 일시정지 · 나가기
      ============================================================ */
   let pbPaused = false;
   function pbDrawMiniAvatar(){
@@ -273,7 +273,7 @@
         window.parent.postMessage({ type: 'pb_exit' }, (location.origin && location.origin !== 'null') ? location.origin : '*');
       } catch(e){ try { window.parent.postMessage({ type: 'pb_exit' }, '*'); } catch(e2){} }
     } else {
-      try { showErrToast('피클 블록스 허브에서 열어 주세요.'); } catch(e){}
+      try { showErrToast('짭블록스 허브에서 열어 주세요.'); } catch(e){}
     }
   }
   bindTap(document.getElementById('pbMenuBtn'), function(){ pbSetPaused(!pbPaused); });
@@ -2844,7 +2844,7 @@
     return L;
   }
   function drawAvatar(){
-    // 피클 블록스 공용 아바타(pb_avatar)의 블록 부품을 그대로 3D 상자로 그린다
+    // 짭블록스 공용 아바타(pb_avatar)의 블록 부품을 그대로 3D 상자로 그린다
     if(window.PBAvatar){
       const avt = pbAvatar || PBAvatar.load();
       if(avt){

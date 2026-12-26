@@ -236,7 +236,7 @@
     <label class="pbn-label" for="pbnCodeInput">친구가 알려 준 4자리 코드</label>
     <input id="pbnCodeInput" class="pbn-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="0000" aria-label="4자리 방 코드">
     <div class="pbn-err"></div>
-    <button class="pbn-big primary" type="button" data-act="submit-join"><span>🚪 입장</span><small>같은 게임 화면을 보고 있는 친구의 방에 들어가</small></button>
+    <button class="pbn-big primary" type="button" data-act="submit-join"><span>🚪 입장</span><small>코드만 치면 친구가 있는 게임으로 바로 들어가</small></button>
     <button class="pbn-ghost" type="button" data-act="back">← 돌아가기</button>
   </div>
 

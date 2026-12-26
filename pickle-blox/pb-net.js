@@ -11,7 +11,7 @@
  *    Pickle 미니앱 샌드박스(불투명 출처)나 오프라인에서는
  *    "실시간 멀티는 웹앱 링크에서 열면 사용할 수 있어!" 안내로 끝난다.
  *
- *  방 코드 규칙       : 4자리 숫자, PeerJS ID = "pbx-<gameId>-<code>"
+ *  방 코드 규칙       : 4자리 숫자, PeerJS ID = "pbx-room-<code>" (게임 무관 — 코드만으로 입장, 게임은 hello-ack 로 전달)
  *  친구 로비 규칙     : PeerJS ID = "pbx-lobby-<4자리 친구 태그>"
  *  localStorage 키    : pb_profile { name, tag }
  *                       pb_friends [{ tag, name, memo, addedAt, updatedAt }]
@@ -454,7 +454,8 @@
     return opts;
   }
 
-  function roomPeerId(gameId, code) { return ID_PREFIX + gameId + '-' + code; }
+  function roomPeerId(gameId, code) { return ID_PREFIX + 'room-' + code; }
+  function legacyRoomPeerId(gameId, code) { return ID_PREFIX + gameId + '-' + code; }
   function lobbyPeerId(tag) { return LOBBY_PREFIX + tag; }
   function myName() { return getProfile().name; }
 
@@ -539,6 +540,7 @@
       }
       if (t === CTRL.ACK && role === 'guest') {
         state.partner = { id: conn.peer, name: str(msg.name).trim().slice(0, 12) || '친구', avatar: msg.avatar || null, role: 'host' };
+        if (msg.gameId) { state.gameId = sanitizeGameId(msg.gameId); state.inviteUrl = buildInviteUrl(state.gameId, state.code); }
         onSessionConnected();
         return;
       }
@@ -583,7 +585,7 @@
   // 10. 방 만들기 / 들어가기
   // =====================================================================
 
-  /** 4자리 방 코드를 만들고 PeerJS ID pbx-<gameId>-<code> 를 등록한다 (중복이면 다른 코드로 재시도). */
+  /** 4자리 방 코드를 만들고 PeerJS ID pbx-room-<code> 를 등록한다 (중복이면 다른 코드로 재시도). */
   function createRoom(gameId, avatar, callbacks) {
     const blocker = detectBlocker();
     if (blocker) { const e = makeErr(blocker.reason, blocker.message); emit('error', e); return Promise.reject(e); }
@@ -697,6 +699,7 @@
         state.peer = peer;
 
         let done = false;
+        let triedLegacy = false;
         const timer = setTimeout(function () {
           if (done) return; done = true;
           failJoin(makeErr('join-timeout', MSG.JOIN_TIMEOUT), peer);
@@ -720,6 +723,14 @@
         peer.on('error', function (err) {
           const t = (err && err.type) || 'unknown';
           if (state.pendingJoin) {
+            // 구버전 방(pbx-<gameId>-<code>) 호환: 새 ID에 없으면 옛 ID로 한 번 더 시도
+            if (t === 'peer-unavailable' && !triedLegacy && gameId && gameId !== 'hub') {
+              triedLegacy = true;
+              try {
+                const conn2 = peer.connect(legacyRoomPeerId(gameId, code), { reliable: true, metadata: { name: myName(), tag: getProfile().tag, avatar: state.myAvatar || null } });
+                if (conn2) { attachConn(conn2, 'guest'); return; }
+              } catch (e) {}
+            }
             const transient = (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed');
             const msg = (t === 'peer-unavailable') ? MSG.ROOM_NOT_FOUND : (transient ? MSG.PEERJS_FAIL : MSG.JOIN_TIMEOUT);
             failJoin(makeErr(t, msg, err), peer);

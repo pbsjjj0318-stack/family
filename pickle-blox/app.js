@@ -1481,10 +1481,45 @@
       gameId: (gameId || 'hub'),
       gameName: known ? GAMES[gameId].title : '피클 블록스',
       avatar: avatar,
-      name: nickname
+      name: nickname,
+      onStart: handleNetStart
     };
     if (extra) for (var k in extra) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k];
     return o;
+  }
+  /* ---------- 같은 곳 같이 들어가기 (방 연결 시 자동 입장 + 이동 따라가기) ---------- */
+  var suppressPlaceSend = false;
+  function myPlace() { return currentGame || detailGame || null; }
+  function sendPlace(game) {
+    if (suppressPlaceSend) return;
+    try {
+      if (window.PBNet && PBNet.isConnected()) PBNet.send({ type: 'pb_place', game: (game && GAMES[game]) ? game : null });
+    } catch (e) {}
+  }
+  function goToPlace(game, fromFriend) {
+    var target = (game && GAMES[game]) ? game : null;
+    if (!target) { if (currentGame) { suppressPlaceSend = true; exitGame(); suppressPlaceSend = false; } return; }
+    if (currentGame === target) return;
+    suppressPlaceSend = true;
+    try {
+      if (currentGame) exitGame();
+      closeDetail();
+      enterGame(target);
+    } finally { suppressPlaceSend = false; }
+    if (currentGame !== target) {
+      // 로딩 중이라 못 들어갔으면 잠시 뒤 다시 시도
+      setTimeout(function () {
+        try { if (window.PBNet && PBNet.isConnected()) goToPlace(target, fromFriend); } catch (e) {}
+      }, 400);
+      return;
+    }
+    if (fromFriend) showToast('🤝 친구와 같은 게임으로 이동했어!');
+  }
+  function handleNetStart(info) {
+    // 방이 만들어진 게임(info.gameId)으로 둘 다 자동 입장. 허브 방이면 방장이 게임 고를 때 따라간다.
+    var game = (info && info.gameId && GAMES[info.gameId]) ? info.gameId : ((info && info.role === 'host') ? myPlace() : null);
+    if (game) goToPlace(game, false);
+    sendPlace(myPlace());
   }
   function openFriends() {
     if (!netAvailable()) { showToast('친구 기능을 불러오지 못했어요.'); return; }
@@ -1555,9 +1590,16 @@
       PBNet.on('connected', function (peer) {
         postToFrame(netStatePayload());
         showToast('🟢 ' + ((peer && peer.name) || '친구') + '와 연결됐어!');
+        var st = PBNet.getState();
+        if (st.role === 'host') sendPlace(myPlace());
+        else { try { PBNet.send({ type: 'pb_place_req' }); } catch (e) {} }
       });
       PBNet.on('disconnect', function () { postToFrame(netStatePayload()); });
-      PBNet.on('message', function (msg) { if (currentGame) postToFrame({ type: 'pb_net_msg', msg: msg }); });
+      PBNet.on('message', function (msg) {
+        if (msg && msg.type === 'pb_place') { goToPlace(msg.game, true); return; }
+        if (msg && msg.type === 'pb_place_req') { sendPlace(myPlace()); return; }
+        if (currentGame) postToFrame({ type: 'pb_net_msg', msg: msg });
+      });
     } catch (e) {}
   }
   function applySavedAvatar(raw) {
@@ -1606,6 +1648,7 @@
     };
     frame.removeAttribute('src');
     frame.srcdoc = html;
+    sendPlace(game);
     setTimeout(function () {
       if (currentGame === game && !overlay.classList.contains('ready')) {
         overlay.classList.add('ready'); gameBusy = false;
@@ -1616,6 +1659,7 @@
   function exitGame() {
     if (!currentGame) return;
     currentGame = null; gameBusy = false;
+    sendPlace(null);
     var frame = $('gameFrame'), overlay = $('gameOverlay');
     frame.onload = null;
     overlay.classList.remove('ready', 'active');

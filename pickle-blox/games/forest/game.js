@@ -163,6 +163,7 @@ const G = {
   hp: MAX_HP, fuel: 100, hunger: 100, down: false, downT: 0,
   wood: 0, berry: 0, scrap: 0, iron: 0, storedIron: 0, meat: 0, pelt: 0, foot: 0, bandage: 0, rescued: 0,
   shelf: false, bed: false, bench: false, axeLv: 1, bagLv: 0, weapon: 'axe',
+  stored: { wood: 0, berry: 0, scrap: 0, meat: 0, pelt: 0, foot: 0, bandage: 0 }, /* 모닥불에 놔둔 물건 (철은 storedIron) */
   owned: {}, shopTradedDay: 0,
   campLv: 1, lampLv: 1,
   woodTotal: 0, scrapTotal: 0,
@@ -505,6 +506,17 @@ const WEAPONS={axe:{ico:'🪓',name:'도끼'},spear:{ico:'🔱',name:'창'},stro
  pistol:{ico:'🔫',name:'권총'},rifle:{ico:'🎯',name:'소총'},strongGun:{ico:'💥',name:'강력한 총'}};
 function bagCap(){return G.bagLv>=2?30:G.bagLv>=1?15:10;}
 function carried(){return G.wood+G.berry+G.scrap+G.iron+G.meat+G.pelt+G.foot+G.bandage;}
+/* 자루 ↔ 모닥불 보관: 자루 안 물건을 모닥불에 놔두고, 필요하면 다시 담는다 */
+const BAG_TYPES=[['wood','🪵','나무'],['berry','🍓','열매'],['scrap','⚙️','고철'],['iron','⛏️','철'],['meat','🍖','고기'],['pelt','🐺','늑대가죽'],['foot','🐾','토끼발'],['bandage','🩹','붕대']];
+function storedOf(t){return t==='iron'?G.storedIron:(G.stored[t]||0);}
+function totalOf(t){return G[t]+storedOf(t);}
+function storedTotal(){return BAG_TYPES.reduce((sum,b)=>sum+storedOf(b[0]),0);}
+function nearFireNow(){return Math.hypot(player.x,player.z)<3.8;}
+function spendRes(t,n){ /* 자루 먼저, 모자라면 모닥불 보관분에서 (합계 충분할 때만 호출) */
+  const fromBag=Math.min(G[t],n); G[t]-=fromBag; n-=fromBag;
+  if(n>0){ if(t==='iron')G.storedIron-=n; else G.stored[t]-=n; }
+}
+function canUseRes(t){return G[t]>=1||(nearFireNow()&&storedOf(t)>=1);}
 function shopHere(){return SHOP_DAYS.indexOf(G.night)>=0;}
 function nextShopItem(){for(const id of SHOP_SEQ)if(!G.owned[id])return id;return 'bandage';}
 function shopChoices(){const c=SHOP_SEQ.filter(id=>!G.owned[id]).slice(0,3);if(c.length<3)c.push('bandage');return c;}
@@ -665,7 +677,7 @@ function updatePickups(dt) {
         const step = Math.min(d, pull);
         p.x += dx / (d || 1) * step; p.z += dz / (d || 1) * step;
         if (d < 0.62) {
-          if (carried() >= bagCap()) { if (!G._bagWarn || T-G._bagWarn>4){G._bagWarn=T;showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+') 철은 모닥불 저장소에 넣어줘','warn',2200);} }
+          if (carried() >= bagCap()) { if (!G._bagWarn || T-G._bagWarn>4){G._bagWarn=T;showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+') 모닥불 옆에서 [자루 모닥불에 놔두기]를 눌러 비워줘','warn',2200);} }
           else { collectPickup(p); continue; }
         }
       }
@@ -1100,29 +1112,30 @@ function quickPillList() {
   const nearShop = shopHere() && Math.hypot(player.x-SHOP_POS.x, player.z-SHOP_POS.z) < 3.6;
   if (nearShop) {
     if (G.shopTradedDay === G.night) list.push({ id:'shopdone', ico:'🦊', label:'모피상점 거래 완료', cls:'warm', disabled:true });
-    else list.push({ id:'shop', ico:'🦊', label:'모피상점 · 3가지 중 고르기', cls:'warm', cost:'🐾'+G.foot+' 🐺'+G.pelt });
+    else list.push({ id:'shop', ico:'🦊', label:'모피상점 · 3가지 중 고르기', cls:'warm', cost:'🐾'+totalOf('foot')+' 🐺'+totalOf('pelt') });
   }
   if (pbFriend.connected && pbFriend.down) {
     const fd = Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z);
     list.push({ id:'revive', ico:'🩹', label: fd<2.8?'친구 살리기':'친구에게 가서 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
   list.push({ id:'dress', ico:'🎀', label:'뮤즈처럼 꾸미기', cls:'lamp' });
-  if (nearFire && G.iron >= 1) list.push({ id:'deposit', ico:'⛏️', label:'철 저장소에 넣기', cls:'warm', cost:'철 '+G.iron+' → 저장 '+G.storedIron });
-  if (G.bandage >= 1 && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대 쓰기', cls:'warm', cost:'+50' });
-  if (G.wood >= 1) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
-  if (G.berry >= 1 && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매 먹기', cls: 'warm', cost: '음식 +20' });
+  if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 모닥불에 놔두기', cls:'warm', cost:'자루 '+carried()+'개 비우기' });
+  if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 자루에 담기', cls:'warm', cost:'보관 '+storedTotal()+'개', disabled: carried() >= bagCap() });
+  if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대 쓰기', cls:'warm', cost:'+50' });
+  if (canUseRes('wood')) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
+  if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매 먹기', cls: 'warm', cost: '음식 +20' });
   if (nearFire && G.campLv < 5) {
     const cost = CAMP_COSTS[G.campLv - 1];
-    list.push({ id: 'camp', ico: '⛺', label: '캠프 강화', cls: 'warm', cost: '고철 ' + cost, disabled: G.scrap < cost });
+    list.push({ id: 'camp', ico: '⛺', label: '캠프 강화', cls: 'warm', cost: '고철 ' + cost, disabled: totalOf('scrap') < cost });
   }
   if (nearFire && G.lampLv < 3) {
     const cost = LAMP_COSTS[G.lampLv - 1];
-    list.push({ id: 'lampup', ico: '🔦', label: '손전등 강화', cls: 'lamp', cost: '고철 ' + cost, disabled: G.scrap < cost });
+    list.push({ id: 'lampup', ico: '🔦', label: '손전등 강화', cls: 'lamp', cost: '고철 ' + cost, disabled: totalOf('scrap') < cost });
   }
-  if (G.meat >= 1 && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'meat', ico: '🍖', label: '고기 먹기', cls: 'warm', cost: '음식 +45' });
-  if (nearFire && !G.shelf) list.push({ id: 'shelf', ico: '🗄️', label: '선반 만들기', cls: 'warm', cost: '나무4 저장철2', disabled: !(G.wood>=4&&G.storedIron>=2) });
-  if (nearFire && !G.bed) list.push({ id: 'bed', ico: '🛏️', label: '좋은 침대', cls: 'warm', cost: '나무5 저장철2 가죽1', disabled: !(G.wood>=5&&G.storedIron>=2&&G.pelt>=1) });
-  if (nearFire && !G.bench) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm', cost: '나무6 저장철4', disabled: !(G.wood>=6&&G.storedIron>=4) });
+  if (canUseRes('meat') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'meat', ico: '🍖', label: '고기 먹기', cls: 'warm', cost: '음식 +45' });
+  if (nearFire && !G.shelf) list.push({ id: 'shelf', ico: '🗄️', label: '선반 만들기', cls: 'warm', cost: '나무4 저장철2', disabled: !(totalOf('wood')>=4&&G.storedIron>=2) });
+  if (nearFire && !G.bed) list.push({ id: 'bed', ico: '🛏️', label: '좋은 침대', cls: 'warm', cost: '나무5 저장철2 가죽1', disabled: !(totalOf('wood')>=5&&G.storedIron>=2&&totalOf('pelt')>=1) });
+  if (nearFire && !G.bench) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm', cost: '나무6 저장철4', disabled: !(totalOf('wood')>=6&&G.storedIron>=4) });
   if (G.phase === 'night') list.push({ id: 'flash', ico: '🔦', label: '손전등', cls: 'lamp', cd: G.lanternCd, disabled: G.lanternCd > 0 });
   if (G.phase === 'day' && nearFire) list.push({ id: 'rest', ico: G.fastDay ? '⏸' : '⏩', label: G.fastDay ? '쉬는 중' : '하루 넘기기', cls: 'warm', active: G.fastDay });
   return list;
@@ -1132,9 +1145,9 @@ function tradeShop(pay, id) {
   if (!shopHere() || G.shopTradedDay === G.night) return;
   id = id || nextShopItem();
   if (shopChoices().indexOf(id) < 0) return;
-  if (pay === 'foot' && G.foot < 1) { showToast('🐾 토끼발이 없어 — 토끼를 잡으면 나와','warn',1800); return; }
-  if (pay === 'pelt' && G.pelt < 1) { showToast('🐺 늑대가죽이 없어 — 늑대를 잡으면 나와','warn',1800); return; }
-  if (pay === 'foot') G.foot--; else G.pelt--;
+  if (pay === 'foot' && totalOf('foot') < 1) { showToast('🐾 토끼발이 없어 — 토끼를 잡으면 나와','warn',1800); return; }
+  if (pay === 'pelt' && totalOf('pelt') < 1) { showToast('🐺 늑대가죽이 없어 — 늑대를 잡으면 나와','warn',1800); return; }
+  spendRes(pay,1);
   G.shopTradedDay = G.night;
   closeShopPanel();
   grantItem(id, '모피상점');
@@ -1152,9 +1165,9 @@ function openShopPanel(){
   const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='shopPanel';
   const cards=shopChoices().map(id=>
     '<div class="shop-card"><div class="shop-ico">'+ITEMS[id].ico+'</div><b>'+ITEMS[id].name+'</b><span>'+(ITEM_DESC[id]||'')+'</span>'+
-    '<button type="button" class="shop-pay" data-pay="foot" data-id="'+id+'"'+(G.foot<1?' disabled':'')+'>🐾 토끼발 1개로 교환</button>'+
-    '<button type="button" class="shop-pay alt" data-pay="pelt" data-id="'+id+'"'+(G.pelt<1?' disabled':'')+'>🐺 늑대가죽 1개로 교환</button></div>').join('');
-  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🦊 모피상점</b><span>무기·아이템 3가지 중 하나 골라줘 · 🐾 '+G.foot+'개 · 🐺 '+G.pelt+'개</span>'+
+    '<button type="button" class="shop-pay" data-pay="foot" data-id="'+id+'"'+(totalOf('foot')<1?' disabled':'')+'>🐾 토끼발 1개로 교환</button>'+
+    '<button type="button" class="shop-pay alt" data-pay="pelt" data-id="'+id+'"'+(totalOf('pelt')<1?' disabled':'')+'>🐺 늑대가죽 1개로 교환</button></div>').join('');
+  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🦊 모피상점</b><span>무기·아이템 3가지 중 하나 골라줘 · 🐾 '+totalOf('foot')+'개 · 🐺 '+totalOf('pelt')+'개 (자루+모닥불 보관)</span>'+
     '<button type="button" class="pb-panel-x" aria-label="닫기">✕</button></div><div class="shop-cards">'+cards+'</div></div>';
   $('app').appendChild(wrap); shopPanelEl=wrap;
   wrap.querySelector('.pb-panel-x').addEventListener('click',closeShopPanel);
@@ -1189,28 +1202,58 @@ function openDressPanel(){
 }
 const quickHandlers = {
   wood() {
-    if (G.wood < 1) return;
+    if (!canUseRes('wood')) { if(totalOf('wood')>=1)showToast('🪵 장작은 모닥불에 놔뒀어 — 모닥불 옆에서 넣어줘','warn',1600); return; }
     if (G.fuel >= 99.5) { showToast('🔥 불이 이미 활활 탄다', '', 1100); return; }
-    G.wood--; G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
+    spendRes('wood',1); G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
     sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);
     showToast('🔥 장작을 넣었다  +' + WOOD_FUEL, 'gold', 1200);
     if(pbFriend.connected) pbNetSend({type:'forest_wood',v:WOOD_FUEL});
   },
   berry() {
-    if (G.berry < 1) return;
-    G.berry--; G.hunger = Math.min(100, G.hunger + 20); G.hp = Math.min(MAX_HP, G.hp + 8);
+    if (!canUseRes('berry')) return;
+    spendRes('berry',1); G.hunger = Math.min(100, G.hunger + 20); G.hp = Math.min(MAX_HP, G.hp + 8);
     sfx.eat();
     showToast('🍓 열매를 먹었다  음식 +20', 'gold', 1100);
   },
   weapon() { cycleWeapon(); },
+  depositBag() {
+    if (!nearFireNow()) { showToast('🎒 모닥불 옆으로 가서 눌러줘','warn',1600); return; }
+    if (carried() < 1) { showToast('🎒 자루가 비어 있어','',1400); return; }
+    const parts=[];
+    for (const [t,ico,name] of BAG_TYPES) {
+      if (G[t] < 1) continue;
+      parts.push(ico+name+' '+G[t]+'개');
+      if (t === 'iron') G.storedIron += G.iron; else G.stored[t] += G[t];
+      G[t] = 0;
+    }
+    G.ringPulse = 1; sfx.upgrade();
+    showToast('🎒 자루를 모닥불에 놔뒀다! '+parts.join(' · ')+' — 자루가 비었다 (보관 '+storedTotal()+'개)','gold big',3400);
+    if (pbFriend.connected) pbNetSend({type:'forest_event',text:'친구가 자루를 모닥불에 놔뒀다!'});
+  },
+  takeBag() {
+    if (!nearFireNow()) { showToast('🧺 모닥불 옆으로 가서 눌러줘','warn',1600); return; }
+    if (storedTotal() < 1) { showToast('🧺 모닥불에 놔둔 게 없어','',1400); return; }
+    if (carried() >= bagCap()) { showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+')','warn',1800); return; }
+    const order=['bandage','foot','pelt','meat','berry','wood','scrap','iron'];
+    const parts=[];
+    for (const t of order) {
+      const room=bagCap()-carried(); if (room<1) break;
+      const take=Math.min(room,storedOf(t)); if (take<1) continue;
+      if (t==='iron') G.storedIron-=take; else G.stored[t]-=take;
+      G[t]+=take;
+      const b=BAG_TYPES.find(x=>x[0]===t); parts.push(b[1]+b[2]+' '+take+'개');
+    }
+    sfx.pickup('wood');
+    showToast('🧺 모닥불에서 자루에 담았다! '+parts.join(' · ')+' (자루 '+carried()+'/'+bagCap()+')','gold big',3000);
+  },
   deposit() {
     if (G.iron < 1) return;
     G.storedIron += G.iron; const n = G.iron; G.iron = 0; sfx.upgrade();
     showToast('⛏️ 철 '+n+'개를 저장소에 넣었다 (저장 철 '+G.storedIron+'개) — 선반·침대를 살 수 있어','gold big',2400);
   },
   bandage() {
-    if (G.bandage < 1 || G.down) return;
-    G.bandage--; G.hp = Math.min(MAX_HP, G.hp + 50); sfx.eat();
+    if (!canUseRes('bandage') || G.down) return;
+    spendRes('bandage',1); G.hp = Math.min(MAX_HP, G.hp + 50); sfx.eat();
     showToast('🩹 붕대를 감았다  체력 +50','gold',1400);
   },
   revive() {
@@ -1226,23 +1269,23 @@ const quickHandlers = {
   camp() {
     if (G.campLv >= 5) return;
     const cost = CAMP_COSTS[G.campLv - 1];
-    if (G.scrap < cost) { showToast('⚙️ 고철이 부족하다 (' + cost + '개 필요)', 'warn', 1400); sfx.pop(); return; }
-    G.scrap -= cost; G.campLv++; G.ringPulse = 1;
+    if (totalOf('scrap') < cost) { showToast('⚙️ 고철이 부족하다 (' + cost + '개 필요)', 'warn', 1400); sfx.pop(); return; }
+    spendRes('scrap',cost); G.campLv++; G.ringPulse = 1;
     sfx.upgrade();
     showToast('⛺ 캠프 Lv.' + G.campLv + ' — 불빛이 넓어졌다', 'gold', 1700);
   },
   lampup() {
     if (G.lampLv >= 3) return;
     const cost = LAMP_COSTS[G.lampLv - 1];
-    if (G.scrap < cost) { showToast('⚙️ 고철이 부족하다 (' + cost + '개 필요)', 'warn', 1400); sfx.pop(); return; }
-    G.scrap -= cost; G.lampLv++;
+    if (totalOf('scrap') < cost) { showToast('⚙️ 고철이 부족하다 (' + cost + '개 필요)', 'warn', 1400); sfx.pop(); return; }
+    spendRes('scrap',cost); G.lampLv++;
     sfx.upgrade();
     showToast('🔦 손전등 Lv.' + G.lampLv + ' — 밤이 더 밝아졌다', 'gold', 1700);
   },
-  meat() { if(G.meat<1) return; G.meat--; G.hunger=Math.min(100,G.hunger+45); G.hp=Math.min(MAX_HP,G.hp+15); sfx.eat(); showToast('🍖 고기를 먹었다 음식 +45','gold',1200); },
-  shelf() { if(G.wood<4||G.storedIron<2){showToast('나무 4개와 저장소 철 2개가 필요해 (철을 저장소에 먼저 넣어줘)','warn',1800);return;} G.wood-=4;G.storedIron-=2;G.shelf=true;sfx.upgrade();showToast('🗄️ 선반 완성! 아침마다 장작·열매가 쌓인다','gold big',2400); },
-  bed() { if(G.wood<5||G.storedIron<2||G.pelt<1){showToast('나무 5, 저장소 철 2, 늑대가죽 1이 필요해','warn',1800);return;} G.wood-=5;G.storedIron-=2;G.pelt-=1;G.bed=true;sfx.upgrade();showToast('🛏️ 좋은 침대 완성! 아침 회복이 커진다','gold big',2400); },
-  bench() { if(G.wood<6||G.storedIron<4){showToast('나무 6개와 저장소 철 4개가 필요해','warn',1800);return;} G.wood-=6;G.storedIron-=4;G.bench=true;if(!G.owned.goodAxe)grantItem('goodAxe','작업대');sfx.upgrade();showToast('🔨 작업대 완성! 도끼가 강해졌다','gold big',2400); },
+  meat() { if(!canUseRes('meat')) return; spendRes('meat',1); G.hunger=Math.min(100,G.hunger+45); G.hp=Math.min(MAX_HP,G.hp+15); sfx.eat(); showToast('🍖 고기를 먹었다 음식 +45','gold',1200); },
+  shelf() { if(totalOf('wood')<4||G.storedIron<2){showToast('나무 4개와 저장소 철 2개가 필요해 (자루를 모닥불에 놔두면 철도 보관돼)','warn',1800);return;} spendRes('wood',4);G.storedIron-=2;G.shelf=true;sfx.upgrade();showToast('🗄️ 선반 완성! 아침마다 장작·열매가 쌓인다','gold big',2400); },
+  bed() { if(totalOf('wood')<5||G.storedIron<2||totalOf('pelt')<1){showToast('나무 5, 저장소 철 2, 늑대가죽 1이 필요해','warn',1800);return;} spendRes('wood',5);G.storedIron-=2;spendRes('pelt',1);G.bed=true;sfx.upgrade();showToast('🛏️ 좋은 침대 완성! 아침 회복이 커진다','gold big',2400); },
+  bench() { if(totalOf('wood')<6||G.storedIron<4){showToast('나무 6개와 저장소 철 4개가 필요해','warn',1800);return;} spendRes('wood',6);G.storedIron-=4;G.bench=true;if(!G.owned.goodAxe)grantItem('goodAxe','작업대');sfx.upgrade();showToast('🔨 작업대 완성! 도끼가 강해졌다','gold big',2400); },
   flash() { doFlash(); },
   rest() {
     G.fastDay = !G.fastDay;
@@ -1448,7 +1491,7 @@ function startGame() {
   // reset state
   G.state = 'playing'; G.cycleT = 0.055; G.phase = 'day'; G.night = 1; G.daysSurvived = 0;
   G.hp = MAX_HP; G.fuel = 100; G.hunger = 100; G.down = false; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
-  G.iron=0;G.storedIron=0;G.meat=0;G.pelt=0;G.foot=0;G.bandage=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
+  G.iron=0;G.storedIron=0;G.stored={wood:0,berry:0,scrap:0,meat:0,pelt:0,foot:0,bandage:0};G.meat=0;G.pelt=0;G.foot=0;G.bandage=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
   G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;closeShopPanel();closeDressPanel();weaponBarSig='';
   G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0;
   // 2) 오디오 — 실패해도 게임 시작을 막지 않는다
@@ -1595,7 +1638,7 @@ function updateHUD() {
   if(el.ironN)setTxt(el.ironN,String(G.iron)); if(el.meatN)setTxt(el.meatN,String(G.meat));
   if(el.peltN)setTxt(el.peltN,String(G.pelt)); if(el.footN)setTxt(el.footN,String(G.foot)); if(el.kidN)setTxt(el.kidN,String(G.rescued));
   if(el.storedN)setTxt(el.storedN,String(G.storedIron)); if(el.bandN)setTxt(el.bandN,String(G.bandage));
-  if(el.weaponChip)setTxt(el.weaponChip,WEAPONS[G.weapon].ico+' '+weaponName(G.weapon)+' · 🎒'+carried()+'/'+bagCap());
+  if(el.weaponChip)setTxt(el.weaponChip,WEAPONS[G.weapon].ico+' '+weaponName(G.weapon)+' · 🎒'+carried()+'/'+bagCap()+(storedTotal()>0?' · 🔥보관 '+storedTotal():''));
   setTxt(el.campLvChip, '🔥 Lv.' + G.campLv); setTxt(el.lampLvChip, '🔦 Lv.' + G.lampLv);
   updateWeaponBar();
   const pct = clamp(G.cycleT * 100, 0, 100);
@@ -2627,6 +2670,14 @@ function drawChild(ctx){if(child.state==='none')return;const U=view.PX,sx=projX(
   ctx.save();ctx.font='800 '+Math.max(13,U*0.4)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe28a';
   ctx.fillText('🧒 구해줘!',sx,sy-2.05*U+Math.sin(T*4)*4);ctx.restore();}}
 function drawFurniture(ctx){const U=view.PX;
+ if(storedTotal()>0){const sx=projX(2.4,2.1),sy=projY(2.4,2.1);ctx.save();ctx.translate(sx,sy);
+  ctx.fillStyle='rgba(0,0,0,0.28)';ctx.beginPath();ctx.ellipse(0,0.06*U,0.85*U,0.28*U,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#8a5f36';ctx.beginPath();ctx.moveTo(-0.72*U,-0.55*U);ctx.lineTo(0.72*U,-0.55*U);ctx.lineTo(0.52*U,0.02*U);ctx.lineTo(-0.52*U,0.02*U);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#a97847';ctx.fillRect(-0.76*U,-0.68*U,1.52*U,0.16*U);
+  const icons=BAG_TYPES.filter(b=>storedOf(b[0])>0).map(b=>b[1]).slice(0,5).join('');
+  ctx.font=(0.44*U)+'px sans-serif';ctx.textAlign='center';ctx.fillText(icons||'🧺',0,-0.72*U);
+  ctx.font='800 '+Math.max(12,U*0.38)+'px sans-serif';ctx.fillStyle='#ffe2a0';
+  ctx.fillText('🎒 보관 '+storedTotal()+'개',0,-1.3*U+Math.sin(T*4)*3);ctx.restore();}
  if(G.shelf){const sx=projX(-3.4, -1.6),sy=projY(-3.4, -1.6);ctx.save();ctx.translate(sx,sy);
   ctx.fillStyle='#6e4a2a';rrPath(ctx,-0.7*U,-1.5*U,1.4*U,1.5*U,0.06*U);ctx.fill();ctx.fillStyle='#8a5f36';
   [-1.45,-0.95,-0.45].forEach(y=>ctx.fillRect(-0.62*U,y*U,1.24*U,0.09*U));
@@ -3427,7 +3478,7 @@ window.__f99 = {
     return {
       state: G.state, night: G.night, phase: G.phase, cycleT: +G.cycleT.toFixed(3), hp: +G.hp.toFixed(1), fuel: +G.fuel.toFixed(1),
       wood: G.wood, berry: G.berry, scrap: G.scrap, campLv: G.campLv, lampLv: G.lampLv,
-      trees: trees.length, bushes: bushes.length, scraps: scraps.length, stalkers: stalkers.length, best: bestNight, iron:G.iron, storedIron:G.storedIron, hunger:Math.round(G.hunger), bandage:G.bandage, weapon:G.weapon, axeLv:G.axeLv, bagLv:G.bagLv, bag:carried()+'/'+bagCap(), shop:shopHere(), nextShop:nextShopItem(), guards:childGuardsLeft(), down:G.down, meat:G.meat, pelt:G.pelt, foot:G.foot, rescued:G.rescued, chests:chests.length, wolves:wolves.length, rabbits:rabbits.length, cultists:cultists.length, child:child.state, shelf:G.shelf, bed:G.bed,
+      trees: trees.length, bushes: bushes.length, scraps: scraps.length, stalkers: stalkers.length, best: bestNight, iron:G.iron, storedIron:G.storedIron, hunger:Math.round(G.hunger), bandage:G.bandage, weapon:G.weapon, axeLv:G.axeLv, bagLv:G.bagLv, bag:carried()+'/'+bagCap(), stored:Object.assign({},G.stored,{iron:G.storedIron}), storedTotal:storedTotal(), shop:shopHere(), nextShop:nextShopItem(), guards:childGuardsLeft(), down:G.down, meat:G.meat, pelt:G.pelt, foot:G.foot, rescued:G.rescued, chests:chests.length, wolves:wolves.length, rabbits:rabbits.length, cultists:cultists.length, child:child.state, shelf:G.shelf, bed:G.bed,
       nf: +curNf.toFixed(2), darkA: +curDarkA.toFixed(2), ctx: g2d ? '2d' : 'none', W: view.W, H: view.H, px: +view.PX.toFixed(1),
       rot: ORIENT.rot, land: ORIENT.land, webgl: false, jumpH: +player.jumpH.toFixed(2), yaw: +cam.yaw.toFixed(2)
     };

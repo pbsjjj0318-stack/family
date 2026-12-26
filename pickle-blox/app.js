@@ -1620,7 +1620,24 @@
     if (!tpl) return '';
     var mode = orientPref === 'port' ? 'port' : 'land';
     var inject = '<script>window.__pbGameOrient=' + JSON.stringify(mode) + ';<\/script>';
-    return tpl.replace(/<head>/i, '<head>' + inject);
+    var html = tpl.replace(/<head>/i, '<head>' + inject);
+    if (game !== 'teamwork' && game !== 'forest') {
+      var friendScript = '<script>(function(){var me={x:.5,y:.72},fr=null,name="친구",conn=false,el=null,bar=null;'
+        +'function ensure(){if(el)return;el=document.createElement("div");el.style.cssText="position:fixed;z-index:9999;pointer-events:none;text-align:center;transform:translate(-50%,-100%);display:none";'
+        +'el.innerHTML="<div style=\"background:rgba(0,0,0,.55);color:#fff;font:700 12px sans-serif;padding:2px 8px;border-radius:999px\"></div><div style=\"font-size:42px;line-height:1\">🧑</div>";document.body.appendChild(el);'
+        +'bar=document.createElement("div");bar.style.cssText="position:fixed;z-index:9999;left:50%;top:8px;transform:translateX(-50%);background:rgba(0,120,60,.9);color:#fff;font:700 13px sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none;display:none";document.body.appendChild(bar);}'
+        +'function send(m){try{parent.postMessage({type:"pb_net_send",msg:m},"*")}catch(e){}}'
+        +'addEventListener("message",function(e){var d=e.data;if(!d)return;ensure();'
+        +'if(d.type==="pb_net_state"){conn=!!d.connected;name=d.partnerName||name;bar.style.display=conn?"block":"none";bar.textContent="🤝 "+name+"와 같이 하는 중";if(conn)send({type:"pb_friend_pos",x:me.x,y:me.y});}'
+        +'else if(d.type==="pb_net_msg"&&d.msg&&d.msg.type==="pb_friend_pos"){fr=d.msg;el.style.display="block";el.firstChild.textContent="🤝 "+name;el.style.left=(fr.x*100)+"%";el.style.top=(fr.y*100)+"%";}'
+        +'else if(d.type==="pb_net_msg"&&d.msg&&d.msg.type==="pb_friend_start"){var b=document.querySelector("#startBtn,button");if(b)b.click();}});'
+        +'addEventListener("pointermove",function(e){me.x=e.clientX/innerWidth;me.y=e.clientY/innerHeight;if(conn)send({type:"pb_friend_pos",x:+me.x.toFixed(3),y:+me.y.toFixed(3)});},{passive:true});'
+        +'addEventListener("pointerdown",function(e){me.x=e.clientX/innerWidth;me.y=e.clientY/innerHeight;if(conn){send({type:"pb_friend_pos",x:+me.x.toFixed(3),y:+me.y.toFixed(3)});var t=e.target;if(t&&/start/i.test(t.id||""))send({type:"pb_friend_start"});}},{passive:true});'
+        +'setInterval(function(){if(conn)send({type:"pb_friend_pos",x:+me.x.toFixed(3),y:+me.y.toFixed(3)});},300);'
+        +'try{parent.postMessage({type:"pb_net_hello"},"*")}catch(e){}})();<\/script>';
+      html = html.replace(/<\/body>/i, friendScript + '</body>');
+    }
+    return html;
   }
 
   function enterGame(game) {

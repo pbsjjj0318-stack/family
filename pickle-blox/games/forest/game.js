@@ -75,6 +75,28 @@ window.addEventListener('message', (e) => {
   else if (d.type === 'pb_orient' && (d.mode === 'land' || d.mode === 'port')) { orientPref = d.mode; resize(); }
 });
 window.addEventListener('storage', (e) => { if (e.key === 'pb_avatar' && window.PBAvatar) pbApplyAvatar(PBAvatar.load()); });
+/* ---------- 친구랑 같이 생존 (방 코드 연결 시) ---------- */
+const pbFriend = { connected:false, name:'친구', x:3.6, z:2.2, facing:0, moving:false, walkT:0, hp:100, state:'title', last:0, avatar:null };
+let pbNetRole='';
+function pbNetSend(msg){ try{ window.parent.postMessage({type:'pb_net_send',msg:msg},'*'); }catch(e){} }
+window.addEventListener('message',(e)=>{
+  const d=e&&e.data; if(!d||typeof d!=='object') return;
+  if(d.type==='pb_net_state'){ pbFriend.connected=!!d.connected; pbNetRole=d.role||''; if(d.partnerName) pbFriend.name=d.partnerName;
+    if(pbFriend.connected){ showToast('🤝 '+pbFriend.name+'와 같이 생존 시작!','gold big',2200); pbNetSend({type:'forest_hello'}); if(G.state==='playing') pbNetSend({type:'forest_start'}); } }
+  else if(d.type==='pb_net_msg' && d.msg){
+    const m=d.msg;
+    if(m.type==='forest_pos'){ pbFriend.x=m.x; pbFriend.z=m.z; pbFriend.facing=m.f; pbFriend.moving=!!m.m; pbFriend.hp=m.hp; pbFriend.state=m.st; pbFriend.last=performance.now();
+      if(typeof m.fuel==='number' && m.fuel>G.fuel+3){ G.fuel=Math.min(100,m.fuel); }
+      if(typeof m.campLv==='number' && m.campLv>G.campLv) G.campLv=m.campLv;
+    }
+    else if(m.type==='forest_start'){ if(G.state!=='playing') startGame(); }
+    else if(m.type==='forest_hello'){ if(G.state==='playing') pbNetSend({type:'forest_start'}); }
+    else if(m.type==='forest_wood'){ G.fuel=Math.min(100,G.fuel+(m.v||18)); G.ringPulse=1; showToast('🔥 친구가 장작을 넣었다!','gold',1400); }
+  }
+});
+setInterval(()=>{ if(pbFriend.connected) pbNetSend({type:'forest_pos',x:+player.x.toFixed(2),z:+player.z.toFixed(2),f:+player.facing.toFixed(2),m:player.moving?1:0,hp:Math.round(G.hp),fuel:Math.round(G.fuel),campLv:G.campLv,st:G.state}); },120);
+try{ window.parent.postMessage({type:'pb_net_hello'},'*'); }catch(e){}
+
 
 const ORIENT = { vw: 0, vh: 0, w: 0, h: 0, rot: 0, land: true };
 
@@ -863,6 +885,7 @@ const quickHandlers = {
     G.wood--; G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
     sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);
     showToast('🔥 장작을 넣었다  +' + WOOD_FUEL, 'gold', 1200);
+    if(pbFriend.connected) pbNetSend({type:'forest_wood',v:WOOD_FUEL});
   },
   berry() {
     if (G.berry < 1 || G.hp >= MAX_HP) return;
@@ -1067,6 +1090,7 @@ function startGame() {
   } catch (e) { errToast(e && e.message ? e.message : String(e)); }
   try { sfx.click(); } catch (e) {}
   try { showToast('☀️ DAY 1 — 나무를 모아 불을 지켜라', 'gold big', 2400); } catch (e) {}
+  if(pbFriend.connected) pbNetSend({type:'forest_start'});
 }
 
 function clearPickupsAndParticles() {
@@ -2159,6 +2183,25 @@ function drawCampfire(ctx) {
   }
 }
 
+/* ---------- 친구 캐릭터 ---------- */
+function drawFriend(ctx){
+  if(!pbFriend.connected) return;
+  const U=view.PX, sx=projX(pbFriend.x), sy=projY(pbFriend.z);
+  if(pbFriend.moving) pbFriend.walkT+=0.16;
+  ctx.save(); ctx.beginPath(); ctx.ellipse(sx,sy,0.46*U,0.17*U,0,0,TAU); ctx.fillStyle='rgba(0,0,0,.36)'; ctx.fill(); ctx.restore();
+  const w=pbFriend.walkT, amp=pbFriend.moving?0.5:0;
+  const pose={legL:Math.sin(w)*amp,legR:Math.sin(w+Math.PI)*amp,armL:Math.sin(w+Math.PI)*amp*0.7,armR:Math.sin(w)*amp*0.7,armLz:0.1,armRz:-0.1};
+  const av=pbFriend.avatar||pbAvatar;
+  if(window.PBAvatar&&av){ PBAvatar.render(ctx,{avatar:av,x:sx,y:sy,scale:U,yaw:pbFriend.facing,pitch:0.16,bob:pbFriend.moving?Math.abs(Math.sin(w))*0.06*U:0,pose:pose,outline:'rgba(4,7,12,.55)',lineWidth:Math.max(0.7,U*0.017)}); }
+  // nameplate + hp
+  ctx.save(); ctx.font='700 '+Math.max(11,U*0.28)+'px sans-serif'; ctx.textAlign='center';
+  const label='🤝 '+pbFriend.name; const tw=ctx.measureText(label).width+14;
+  ctx.fillStyle='rgba(0,0,0,.55)'; rrPath(ctx,sx-tw/2,sy-2.25*U,tw,U*0.42,U*0.2); ctx.fill();
+  ctx.fillStyle='#fff'; ctx.fillText(label,sx,sy-1.95*U);
+  ctx.fillStyle='rgba(255,255,255,.25)'; rrPath(ctx,sx-0.45*U,sy-1.78*U,0.9*U,0.11*U,0.05*U); ctx.fill();
+  ctx.fillStyle='#4ade80'; rrPath(ctx,sx-0.45*U,sy-1.78*U,0.9*U*Math.max(0,Math.min(1,pbFriend.hp/100)),0.11*U,0.05*U); ctx.fill();
+  ctx.restore();
+}
 /* ---------- player (피클 블록스 공용 아바타) ---------- */
 function drawPlayer(ctx) {
   const U = view.PX, SY = view.SY;
@@ -2581,7 +2624,7 @@ function drawFog(ctx) {
 /* ============================================================
    RENDER — assemble the frame
    ============================================================ */
-const K_BGT = 1, K_ROCK = 2, K_TREE = 3, K_BUSH = 4, K_SCRAP = 5, K_PICK = 6, K_FIRE = 7, K_PLAYER = 8, K_STALKER = 9, K_CAMP = 10;
+const K_BGT = 1, K_ROCK = 2, K_TREE = 3, K_BUSH = 4, K_SCRAP = 5, K_PICK = 6, K_FIRE = 7, K_PLAYER = 8, K_STALKER = 9, K_CAMP = 10, K_FRIEND = 11;
 const drawList = [];
 function pushDL(z, k, o) { drawList.push({ z, k, o }); }
 
@@ -2658,6 +2701,7 @@ function render() {
   for (const p of campProps) pushDL(p.z, K_CAMP, p);
   pushDL(0, K_FIRE, null);
   pushDL(player.z, K_PLAYER, null);
+  if (pbFriend.connected) pushDL(pbFriend.z, K_FRIEND, null);
   for (const s of stalkers) pushDL(s.z, K_STALKER, s);
 
   drawList.sort((a, b) => a.z - b.z);
@@ -2673,6 +2717,7 @@ function render() {
       case K_CAMP: drawCampProp(ctx, e.o); break;
       case K_FIRE: drawCampfire(ctx); break;
       case K_PLAYER: drawPlayer(ctx); break;
+      case K_FRIEND: drawFriend(ctx); break;
       case K_STALKER: drawStalker(ctx, e.o); break;
     }
   }

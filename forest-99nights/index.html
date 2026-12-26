@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a1018">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>숲속 99밤</title>
+<script>
+/* 첫 페인트 전에 화면 방향을 정한다: 기본은 가로(세로 창이면 90° 회전해 가로 무대로), 토글 탭 시에만 f99_orient에 저장 */
+(function(){
+  try{
+    var p = localStorage.getItem('f99_orient');
+    var land = p !== 'port';
+    var vw = window.innerWidth, vh = window.innerHeight, vpLand = vw >= vh;
+    var rot = (land && !vpLand) ? 90 : ((!land && vpLand) ? -90 : 0);
+    var r = document.documentElement, st = r.style;
+    r.setAttribute('data-o', land ? 'land' : 'port');
+    if (rot) r.classList.add(rot === 90 ? 'rot90' : 'rot270');
+    st.setProperty('--sw', (rot ? vh : vw) + 'px');
+    st.setProperty('--sh', (rot ? vw : vh) + 'px');
+    st.setProperty('--sx', rot === 90 ? vw + 'px' : '0px');
+    st.setProperty('--sy', rot === -90 ? vh + 'px' : '0px');
+    st.setProperty('--rot', rot + 'deg');
+  }catch(e){}
+})();
+/* 실제 JS 오류가 났을 때만 보이는 작은 빨간 토스트 + 치명적 오류 배너 (평소에는 아무것도 보이지 않는다) */
+(function(){
+  var t = 0;
+  window.__f99Toast = function(msg){
+    try{
+      var n = document.getElementById('errToast');
+      if(!n) return;
+      n.textContent = '⚠️ ' + String(msg).slice(0, 180);
+      n.classList.add('show');
+      clearTimeout(t);
+      t = setTimeout(function(){ n.classList.remove('show'); }, 6000);
+    }catch(e){}
+  };
+  window.__f99Fatal = function(title, msg){
+    try{
+      var b = document.getElementById('errBanner');
+      if(!b){ window.__f99Toast(title + ' — ' + msg); return; }
+      var hd = document.getElementById('hud'); if(hd) hd.classList.add('hide');
+      var et = document.getElementById('errTitle'), em = document.getElementById('errMsg');
+      if(et && title) et.textContent = title;
+      if(em && msg) em.textContent = msg;
+      b.hidden = false;
+      var ts = document.getElementById('titleScreen');
+      if(ts) ts.classList.add('show');
+    }catch(e){ window.__f99Toast(title); }
+  };
+  window.addEventListener('error', function(ev){
+    try{
+      var el = ev && ev.target;
+      var m = (ev && ev.message) || (el && el !== window && el.src ? ('파일 로드 실패: ' + String(el.src).split('/').pop()) : '');
+      if(m) window.__f99Toast(m);
+    }catch(e){}
+  }, true);
+  window.addEventListener('unhandledrejection', function(ev){
+    try{ var r = ev && ev.reason; window.__f99Toast(r && r.message ? r.message : String(r || 'Promise 오류')); }catch(e){}
+  });
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="scene"></canvas>
+  <div id="vignette"></div>
+  <div id="coldVeil"></div>
+  <div id="hurtFlash"></div>
+  <div id="flashFx"></div>
+
+  <!-- ================= HUD ================= -->
+  <div id="hud">
+    <div id="hudTop">
+      <div class="top-row">
+        <div id="nightPill"><span class="np-lbl">NIGHT</span><b id="nightNum">1</b><i>/ 99</i></div>
+        <div id="phaseBar" aria-label="낮과 밤 진행">
+          <div id="phaseFill"></div>
+          <div id="phaseTicks"></div>
+          <div id="phaseKnob">☀️</div>
+        </div>
+        <button id="muteBtn" class="hud-icon" aria-label="소리 켜기/끄기">🔊</button>
+      </div>
+      <div class="bars">
+        <div class="bar">
+          <span class="bar-ico">🔥</span>
+          <div class="track"><div id="fireFill" class="fill fire"></div></div>
+          <span class="bar-val" id="fireVal">100</span>
+        </div>
+        <div class="bar">
+          <span class="bar-ico">❤️</span>
+          <div class="track"><div id="hpFill" class="fill hp"></div></div>
+          <span class="bar-val" id="hpVal">100</span>
+        </div>
+      </div>
+      <div class="res-row">
+        <span class="res" id="rWood"><i>🪵</i><b id="woodN">0</b></span>
+        <span class="res" id="rBerry"><i>🍓</i><b id="berryN">0</b></span>
+        <span class="res" id="rScrap"><i>⚙️</i><b id="scrapN">0</b></span>
+        <span class="lv-chip" id="campLvChip">🔥 Lv.1</span>
+        <span class="lv-chip" id="lampLvChip">🔦 Lv.1</span>
+      </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <!-- controls -->
+    <div id="joyZone"></div>
+    <div id="joy"><div id="joyKnob"></div></div>
+    <div id="rightCol">
+      <div id="quick"></div>
+      <button id="actBtn" aria-label="행동"><span id="actIco">✋</span><span id="actLabel">행동</span></button>
+    </div>
+    <div id="kbdHint">WASD 이동 · Space 행동 · 1 장작 · 2 열매 · 3 강화 · 4 손전등 · R 하루 넘기기</div>
+  </div>
+
+  <!-- ================= TITLE ================= -->
+  <div id="titleScreen" class="overlay show">
+    <div id="titleCard">
+      <div class="title-kicker">3D 숲속 생존</div>
+      <h1>숲속 99밤</h1>
+      <p class="title-sub">불빛을 지켜 살아남기</p>
+      <div id="bestBadge">첫 도전</div>
+      <button id="startBtn">게임 시작</button>
+      <p class="title-how">불을 지피고 · 나무를 모으고 · 밤의 어둠을 버텨라</p>
+    </div>
+  </div>
+
+  <!-- ================= END ================= -->
+  <div id="endScreen" class="overlay">
+    <div id="endCard">
+      <div id="endKicker">GAME OVER</div>
+      <h2 id="endTitle">어둠에 삼켜졌다</h2>
+      <p id="endSub">불빛이 꺼진 숲에서는 버틸 수 없다</p>
+      <div class="stats">
+        <div class="stat"><span>도달한 밤</span><b id="stNight">1</b></div>
+        <div class="stat"><span>생존한 낮</span><b id="stDays">0</b></div>
+        <div class="stat"><span>모은 나무</span><b id="stWood">0</b></div>
+        <div class="stat"><span>모은 고철</span><b id="stScrap">0</b></div>
+      </div>
+      <div id="endBest">최고 기록 · 0일</div>
+      <button id="retryBtn">다시 도전</button>
+    </div>
+  </div>
+
+  <button id="orientBtn" type="button" aria-label="세로 화면으로 전환">세로</button>
+
+  <!-- 오류 토스트(오류 때만 보임) / 치명적 오류 배너(WebGL 초기화 실패 등) -->
+  <div id="errToast" role="status" aria-live="polite"></div>
+  <div id="errBanner" role="alert" hidden>
+    <div class="eb-card">
+      <div class="eb-ico">🌲</div>
+      <b id="errTitle">3D 그래픽을 시작하지 못했어요</b>
+      <p id="errMsg">이 기기의 웹뷰에서 WebGL을 열 수 없어 게임 화면을 만들지 못했어요. ‘다시 시도’를 눌러 보시고, 계속 안 되면 Pickle 앱을 최신 버전으로 업데이트해 주세요.</p>
+      <button id="errRetry" type="button">다시 시도</button>
+    </div>
+  </div>
+</div>
+<script>
+/* 게임 스크립트(game.js)가 시작 전에 멈춰도 '게임 시작' 버튼이 죽은 버튼이 되지 않게 하는 최후의 안전망 */
+(function(){
+  function guard(e){
+    if (window.__f99 && window.__f99.ready) return;   /* 정상 부팅: game.js쪽 핸들러가 처리 */
+    var b = document.getElementById('errBanner');
+    if (b && !b.hidden) return;                        /* 이미 안내 중 */
+    if (e && e.cancelable && e.cancelable === true && e.type !== 'click') { try { e.preventDefault(); } catch(_e){} }
+    if (window.__f99Fatal) window.__f99Fatal('게임을 시작하지 못했어요', '게임 스크립트를 불러오지 못했어요. 잠시 후 다시 시도하거나 Pickle 앱을 최신 버전으로 업데이트해 주세요.');
+    else if (window.__f99Toast) window.__f99Toast('게임을 시작하지 못했어요');
+  }
+  var ids = ['startBtn', 'retryBtn'];
+  for (var i = 0; i < ids.length; i++) {
+    var n = document.getElementById(ids[i]);
+    if (!n) continue;
+    n.addEventListener('click', guard);
+    n.addEventListener('touchend', guard, { passive: false });
+  }
+  var er = document.getElementById('errRetry');
+  if (er) {
+    var done = false;
+    var again = function(){ if (done) return; done = true; try { location.reload(); } catch(e){} };
+    er.addEventListener('click', again);
+    er.addEventListener('touchend', again, { passive: true });
+    er.addEventListener('pointerup', again);
+  }
+})();
+</script>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

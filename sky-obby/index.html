@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#160c30">
+<title>스카이 오비</title>
+<script>
+/* 첫 페인트 전에 화면 방향을 정한다: 기본은 가로(세로 창이면 90° 회전해 가로 무대), 토글을 탭할 때만 obby_orient에 저장 */
+(function(){
+  try{
+    var p = localStorage.getItem('obby_orient');
+    var land = p !== 'port';
+    var vw = window.innerWidth, vh = window.innerHeight, vpLand = vw >= vh;
+    var rot = (land && !vpLand) ? 90 : ((!land && vpLand) ? -90 : 0);
+    var r = document.documentElement, st = r.style;
+    r.setAttribute('data-o', land ? 'land' : 'port');
+    if (rot) r.classList.add(rot === 90 ? 'rot90' : 'rot270');
+    st.setProperty('--sw', (rot ? vh : vw) + 'px');
+    st.setProperty('--sh', (rot ? vw : vh) + 'px');
+    st.setProperty('--sx', rot === 90 ? vw + 'px' : '0px');
+    st.setProperty('--sy', rot === -90 ? vh + 'px' : '0px');
+    st.setProperty('--rot', rot + 'deg');
+  }catch(e){}
+})();
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="title">
+<div id="app">
+  <canvas id="c" aria-label="스카이 오비 3D 게임 화면"></canvas>
+  <div id="vignette"></div>
+  <div id="fade"></div>
+
+  <!-- ==== HUD ==== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-chip stage">
+        <span id="stageNum">1/5</span><i>·</i><span id="stageName">구름 초원</span>
+      </div>
+      <div class="hud-chip timer" id="timer">00:00.0</div>
+      <div class="hud-btns">
+        <button id="btnSound" class="icon-btn" aria-label="소리 켜기/끄기">
+          <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.6a4.8 4.8 0 010 6.8M18.8 6a8.6 8.6 0 010 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.2 9.6l4.8 4.8m0-4.8l-4.8 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button id="btnReset" class="icon-btn" aria-label="체크포인트로 돌아가기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 12a6.8 6.8 0 1 0 2.1-4.95M5 4.6V9h4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="cp-track">
+      <div class="rail"><div id="cpFill" class="cp-fill"></div></div>
+      <div id="cpDots" class="cp-dots"></div>
+    </div>
+  </div>
+
+  <!-- ==== TOUCH CONTROLS ==== -->
+  <div id="touch">
+    <div id="joyZone">
+      <div id="joy"><div id="joyKnob"></div></div>
+    </div>
+    <button id="jump" aria-label="점프"><span>점프</span></button>
+  </div>
+
+  <!-- ==== TITLE ==== -->
+  <div id="titleScreen">
+    <div class="scrim"></div>
+    <div class="title-top">
+      <h1 class="game-title">스카이 오비</h1>
+      <p class="game-sub">하늘 섬 탈출 3D</p>
+      <div id="bestBadge" class="best-badge" hidden></div>
+    </div>
+    <div class="title-bottom">
+      <button id="btnStart" class="primary-btn">게임 시작</button>
+      <p class="title-hint">
+        <span class="hint-touch">조이스틱으로 이동 · 점프 버튼 · 드래그로 시점 회전</span>
+        <span class="hint-desk">WASD / 방향키 이동 · Space 점프 · 마우스 드래그로 시점 회전</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- ==== VICTORY ==== -->
+  <div id="victoryModal" class="modal hidden" role="dialog" aria-label="완주 결과">
+    <div class="modal-card">
+      <svg class="v-crown" viewBox="0 0 64 50" aria-hidden="true">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset="1" stop-color="#ffb23a"/></linearGradient></defs>
+        <path d="M8 40l-4-25 14.5 10L32 5l13.5 20L60 15l-4 25z" fill="url(#cg)"/>
+        <rect x="8" y="40" width="48" height="7" rx="3.5" fill="#ffca5c"/>
+        <circle cx="32" cy="6" r="4.2" fill="#fffbe0"/>
+        <circle cx="4.6" cy="14" r="3" fill="#fffbe0"/><circle cx="59.4" cy="14" r="3" fill="#fffbe0"/>
+      </svg>
+      <h2 class="v-title">정상 도달!</h2>
+      <div id="vNew" class="v-new" hidden>신기록</div>
+      <div class="v-stats">
+        <div class="v-row"><span>기록 시간</span><b id="vTime">00:00.0</b></div>
+        <div class="v-row"><span>떨어진 횟수</span><b id="vDeaths">0회</b></div>
+        <div class="v-row"><span>최고 기록</span><b id="vBest">00:00.0</b></div>
+      </div>
+      <button id="btnRetry" class="primary-btn">다시 도전</button>
+      <button id="btnTitle" class="ghost-btn">타이틀로</button>
+    </div>
+  </div>
+
+  <button id="orientBtn" type="button" aria-label="세로 화면으로 전환">세로</button>
+</div>
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

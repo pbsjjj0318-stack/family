@@ -515,9 +515,9 @@ function equipWeapon(id){
  if(id!=='axe'&&!G.owned[id]){showToast('🔒 '+WEAPONS[id].name+'은 아직 없어 — 모피상점·상자에서 얻어줘','warn',1700);return;}
  G.weapon=id;sfx.click();showToast(WEAPONS[id].ico+' '+weaponName(id)+' 들었다!','gold',1300);updateWeaponBar(true);
 }
-function grantItem(id,src){
- if(id==='bandage'){G.bandage+=2;showToast('🩹 붕대 2개 획득!','gold big',2200);return;}
- if(G.owned[id]){G.bandage++;showToast('🩹 이미 있는 아이템이라 붕대로 바꿨다','gold',1800);return;}
+function grantItem(id,src,quiet){
+ if(id==='bandage'){G.bandage+=2;if(!quiet)showToast('🩹 붕대 2개 획득!','gold big',2200);return '붕대 2개';}
+ if(G.owned[id]){G.bandage++;if(!quiet)showToast('🩹 이미 있는 아이템이라 붕대로 바꿨다','gold',1800);return '붕대 1개 (이미 있는 아이템)';}
  G.owned[id]=true;
  if(id==='goodAxe')G.axeLv=Math.max(G.axeLv,2);
  else if(id==='strongAxe')G.axeLv=3;
@@ -527,26 +527,53 @@ function grantItem(id,src){
  else if(id==='strongFlash')G.lampLv=3;
  else if(WEAPONS[id])G.weapon=id;
  sfx.upgrade();
- showToast(ITEMS[id].ico+' '+ITEMS[id].name+' 획득!'+(src?' ('+src+')':''),'gold big',2800);
+ if(!quiet)showToast(ITEMS[id].ico+' '+ITEMS[id].name+' 획득!'+(src?' ('+src+')':''),'gold big',2800);
+ return ITEMS[id].name;
 }
 function cycleWeapon(){
  const list=ownedWeapons();
  const i=list.indexOf(G.weapon);equipWeapon(list[(i+1)%list.length]);
 }
 const shots=[];
+/* 상자깡 결과 카드 — 뭐 나왔는지 크게 알려준다 */
+let chestRevealEl=null,chestRevealTimer=0;
+function showChestReveal(strong,ico,name,desc){
+ if(!chestRevealEl){
+  chestRevealEl=document.createElement('div');chestRevealEl.id='chestReveal';
+  chestRevealEl.setAttribute('role','status');
+  $('app').appendChild(chestRevealEl);
+ }
+ chestRevealEl.innerHTML='<div class="cr-tier">'+(strong?'💎 강력한 상자깡':'✨ 좋은 상자깡')+'</div>'+
+  '<div class="cr-ico">'+ico+'</div>'+
+  '<div class="cr-name">'+name+'</div>'+
+  (desc?'<div class="cr-desc">'+desc+'</div>':'')+
+  '<div class="cr-got">획득!</div>';
+ chestRevealEl.classList.remove('show');void chestRevealEl.offsetWidth;
+ chestRevealEl.classList.add('show');
+ clearTimeout(chestRevealTimer);
+ chestRevealTimer=setTimeout(()=>{if(chestRevealEl)chestRevealEl.classList.remove('show');},3400);
+}
 function openChest(c){if(c.opened)return;c.opened=true;sfx.upgrade();spawnBurst('spark',c.x,0.8,c.z,16,3.4);
- const strong=c.tier>1,roll=Math.random();let msg='';
+ const strong=c.tier>1,roll=Math.random();
+ let ico='🎁',name='',desc='';
  const pool=strong?['strongAxe','strongBag','strongFlash','strongSpear','strongGun','rifle','pistol','spear','bandage']
                   :['goodAxe','goodBag','flashlight'];
  const unowned=pool.filter(id=>id==='bandage'||!G.owned[id]);
  if(roll<0.55&&unowned.length){const id=unowned[(Math.random()*unowned.length)|0];
-   msg=(strong?'💎 강력한 상자깡! ':'✨ 좋은 상자깡! ')+ITEMS[id].name;grantItem(id,strong?'강력한 상자':'좋은 상자');}
- else if(roll<0.72){const n=strong?6:3;for(let i=0;i<n;i++)spawnPickup('iron',c.x+rand(-.6,.6),c.z+rand(-.6,.6),rand(-1,1),rand(-1,1));msg='📦 상자깡! 철 '+n+'개';}
- else if(roll<0.84){spawnPickup('bandage',c.x,c.z,0,0);if(strong)spawnPickup('bandage',c.x+0.5,c.z,0,0);msg='📦 상자깡! 붕대';}
- else if(roll<0.93){spawnPickup('meat',c.x,c.z,0,0);spawnPickup('berry',c.x+0.5,c.z,0,0);msg='📦 상자깡! 고기와 열매';}
- else{spawnPickup('foot',c.x,c.z,0,0);msg='📦 상자깡! 행운의 토끼발';}
- showToast(msg,'gold big',2400);addFloat(c.x,c.z,strong?'💎':'🎁','#ffe28a');
- if(pbFriend.connected)pbNetSend({type:'forest_event',text:'친구가 '+(strong?'강력한':'좋은')+' 상자를 열었다!'});}
+   ico=ITEMS[id].ico;desc=ITEM_DESC[id]||'';
+   name=grantItem(id,strong?'강력한 상자':'좋은 상자',true)||ITEMS[id].name;
+   if(name.indexOf('붕대')===0)ico='🩹';}
+ else if(roll<0.72){const n=strong?6:3;for(let i=0;i<n;i++)spawnPickup('iron',c.x+rand(-.6,.6),c.z+rand(-.6,.6),rand(-1,1),rand(-1,1));
+   ico='⛏️';name='철 '+n+'개';desc='모닥불 저장소에 넣어 선반·침대 구매';}
+ else if(roll<0.84){spawnPickup('bandage',c.x,c.z,0,0);if(strong)spawnPickup('bandage',c.x+0.5,c.z,0,0);
+   ico='🩹';name='붕대 '+(strong?2:1)+'개';desc='체력 +50 · 친구 살리기';}
+ else if(roll<0.93){spawnPickup('meat',c.x,c.z,0,0);spawnPickup('berry',c.x+0.5,c.z,0,0);
+   ico='🍖';name='고기와 열매';desc='먹으면 음식피 회복';}
+ else{spawnPickup('foot',c.x,c.z,0,0);ico='🐰';name='행운의 토끼발';desc='모피상점에서 아이템 교환';}
+ showChestReveal(strong,ico,name,desc);
+ showToast((strong?'💎 강력한 상자깡! ':'✨ 좋은 상자깡! ')+ico+' '+name+' 획득!','gold big',3400);
+ addFloat(c.x,c.z,ico+' '+name,'#ffe28a');
+ if(pbFriend.connected)pbNetSend({type:'forest_event',text:'친구가 '+(strong?'강력한':'좋은')+' 상자에서 '+ico+' '+name+'을(를) 얻었다!'});}
 function weaponDamage(kind,o){
  const w=G.weapon,max=o.maxHp||o.hp;
  if(w==='strongGun'||w==='strongSpear')return 9999;      // 강력한 = 무엇이든 1번
@@ -3386,7 +3413,7 @@ window.__f99 = {
   G, player, stalkers, trees, bushes, scraps, pickups, floats, rocks, bgTrees, orient: ORIENT, stagePoint, cam, input,
   pbSetPaused, pbExitToHub, paused: () => pbPaused, avatar: () => pbAvatar,
   inputState() { return { joySrc, joyId, actHeld: input.actHeld, mx: input.mx, mz: input.mz, joyActive: el.joy.classList.contains('active'), jumpH: player.jumpH, yaw: cam.yaw, hasJumpBtn: !!jumpBtnEl, hasActBtn: !!document.getElementById('actBtn') }; },
-  doJump, swingAny,
+  doJump, swingAny, openChest, chests,
   corridorTrees() { return trees.filter(t => t.x > -4.4 && t.x < 4.6 && t.z > 5.0 && t.z < 13.0).length; },
   start: startGame,
   setTod(t) { G.cycleT = t; },

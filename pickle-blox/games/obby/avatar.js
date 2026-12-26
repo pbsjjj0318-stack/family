@@ -24,7 +24,8 @@
     { id: 'wavy', name: '긴 웨이브' },
     { id: 'bob', name: '보브 단발' },
     { id: 'parted', name: '가르마' },
-    { id: 'beanie', name: '비니' }
+    { id: 'beanie', name: '비니' },
+    { id: 'bun', name: '뮤즈 똥머리' }
   ];
   var HAIR_COLORS = [
     { id: '#261b16', name: '블랙 브라운' },
@@ -45,7 +46,8 @@
     { id: 'wink', name: '윙크' },
     { id: 'confident', name: '당당한 표정' },
     { id: 'cool', name: '시크 쿨' },
-    { id: 'heart', name: '볼터치 하트' }
+    { id: 'heart', name: '볼터치 하트' },
+    { id: 'muse', name: '뮤즈 볼터치' }
   ];
   var ACCS = [
     { id: 'none', name: '없음' },
@@ -60,7 +62,12 @@
     { id: 'headphones', name: '헤드폰' },
     { id: 'wizard', name: '마법사 모자' },
     { id: 'cap', name: '야구모자' },
-    { id: 'backpack', name: '등가방' }
+    { id: 'backpack', name: '등가방' },
+    { id: 'turtle', name: '행운거북이 등껍질' },
+    { id: 'sprout', name: '새싹 핀' },
+    { id: 'star_pin', name: '별 핀' },
+    { id: 'bunny', name: '토끼 귀' },
+    { id: 'flower', name: '꽃 핀' }
   ];
   var TOPS = [
     { id: 'hoodie', name: '후드티' },
@@ -69,7 +76,8 @@
     { id: 'sailor', name: '세일러 스쿨' },
     { id: 'armor', name: '아머 갑옷' },
     { id: 'cardigan', name: '가디건' },
-    { id: 'tunic', name: '엔젤 튜닉' }
+    { id: 'tunic', name: '엔젤 튜닉' },
+    { id: 'muse', name: '뮤즈 민트 후드' }
   ];
   var TOP_COLORS = [
     { id: '#2f6f9e', name: '딥 오션' },
@@ -148,6 +156,22 @@
 
   /* 인기 프리셋 — 한 번에 전체 코디 적용 (전부 무료) */
   var PRESETS = [
+    { id: 'muse_turtle', name: '뮤즈 행운거북이', emoji: '🐢', avatar: {
+      skin: '#f7dcc3', hair: 'bun', hairColor: '#4a2f20', face: 'muse', acc: 'turtle', acc2: 'sprout',
+      top: 'muse', topColor: '#6fe0c4', bottom: 'skirt', bottomColor: '#f7e2ec', shoes: 'sneakers', shoeColor: '#f1f3f6'
+    } },
+    { id: 'muse_cute', name: '뮤즈 큐트', emoji: '🎀', avatar: {
+      skin: '#f7dcc3', hair: 'twintail', hairColor: '#e35b9e', face: 'muse', acc: 'ribbon', acc2: 'star_pin',
+      top: 'muse', topColor: '#f2a3c4', bottom: 'skirt', bottomColor: '#ffffff', shoes: 'ribbon_shoes', shoeColor: '#f2a3c4'
+    } },
+    { id: 'muse_star', name: '뮤즈 스타', emoji: '⭐', avatar: {
+      skin: '#f7dcc3', hair: 'wavy', hairColor: '#4759b8', face: 'muse', acc: 'star_pin', acc2: 'wings',
+      top: 'muse', topColor: '#8ecdf2', bottom: 'shorts', bottomColor: '#33476b', shoes: 'hightop', shoeColor: '#f1f3f6'
+    } },
+    { id: 'muse_bunny', name: '뮤즈 토끼', emoji: '🐰', avatar: {
+      skin: '#f7dcc3', hair: 'bob', hairColor: '#ef8fb8', face: 'muse', acc: 'bunny', acc2: 'flower',
+      top: 'muse', topColor: '#ffffff', bottom: 'skirt', bottomColor: '#f2a3c4', shoes: 'ribbon_shoes', shoeColor: '#f1f3f6'
+    } },
     { id: 'cute_pink', name: '큐트 핑크', emoji: '🎀', avatar: {
       skin: '#f7dcc3', hair: 'twintail', hairColor: '#e35b9e', face: 'sparkle', acc: 'ribbon', acc2: 'none',
       top: 'hoodie', topColor: '#f2a3c4', bottom: 'skirt', bottomColor: '#f7e2ec', shoes: 'ribbon_shoes', shoeColor: '#f1f3f6'
@@ -404,6 +428,15 @@
         push([0, 1.02, -0.467], [0.18, 0.12, 0.022], '#85623d');
         push([0, 1.34, -0.31], [0.085, 0.035, 0.03], '#4a3320');
         push([0, 1.25, -0.495], [0.035, 0.045, 0.015], '#d9b36a');
+      } else if (backAcc === 'turtle') {
+        push([0, 1.04, -0.33], [0.30, 0.32, 0.13], '#4e9e63');
+        push([0, 1.04, -0.45], [0.23, 0.24, 0.045], '#67bd7d');
+        push([0, 1.04, -0.49], [0.13, 0.14, 0.02], '#8fd8a8');
+        push([-0.16, 1.20, -0.47], [0.07, 0.07, 0.02], '#5aa873');
+        push([0.16, 1.20, -0.47], [0.07, 0.07, 0.02], '#5aa873');
+        push([-0.16, 0.88, -0.47], [0.07, 0.07, 0.02], '#5aa873');
+        push([0.16, 0.88, -0.47], [0.07, 0.07, 0.02], '#5aa873');
+        push([0, 1.38, -0.30], [0.09, 0.05, 0.06], '#f7e2a8');
       }
     }
 
@@ -481,6 +514,17 @@
       push([0, 1.30, 0], [0.47, 0.085, 0.27], topD);
       pushRotZ([0.16, 1.06, 0.234], [0.07, 0.26, 0.014], -0.36, topL);
       push([-0.3, 1.0, 0.228], [0.045, 0.31, 0.012], topD);
+    }
+
+    if (topStyle === 'muse') {
+      push([0, 1.31, -0.15], [0.28, 0.125, 0.15], topD);
+      push([0, 0.92, 0.229], [0.20, 0.22, 0.018], '#fff7e8');
+      push([0, 0.92, 0.242], [0.13, 0.15, 0.010], '#8fd8a8');
+      push([0, 0.97, 0.250], [0.055, 0.045, 0.008], '#5aa873');
+      push([-0.07, 1.12, 0.238], [0.017, 0.145, 0.01], '#ffffff');
+      push([0.07, 1.12, 0.238], [0.017, 0.145, 0.01], '#ffffff');
+      push([0, 0.66, 0], [0.40, 0.048, 0.23], topD);
+      push([0, 1.34, 0.02], [0.31, 0.055, 0.25], topL);
     }
 
     /* ----- front straps for backpack (acc or acc2) ----- */
@@ -569,6 +613,16 @@
       push([0, 1.512, fz], [0.034, 0.02, 0.011], '#b85d6b');
       push([-0.036, 1.524, fz], [0.016, 0.014, 0.01], '#b85d6b');
       push([0.036, 1.524, fz], [0.016, 0.014, 0.01], '#b85d6b');
+    } else if (av.face === 'muse') {
+      eyeBox(-0.105, 1.625, 0.078, 0.095);
+      eyeBox(0.105, 1.625, 0.078, 0.095);
+      push([-0.132, 1.652, fz + 0.010], [0.022, 0.022, 0.006], '#ffffff');
+      push([0.078, 1.652, fz + 0.010], [0.022, 0.022, 0.006], '#ffffff');
+      push([-0.205, 1.52, fz - 0.003], [0.055, 0.032, 0.010], '#f49ac1');
+      push([0.205, 1.52, fz - 0.003], [0.055, 0.032, 0.010], '#f49ac1');
+      push([0, 1.508, fz], [0.036, 0.022, 0.011], '#c25a72');
+      push([-0.038, 1.521, fz], [0.016, 0.014, 0.01], '#c25a72');
+      push([0.038, 1.521, fz], [0.016, 0.014, 0.01], '#c25a72');
     } else if (av.face === 'heart') {
       eyeBox(-0.10, 1.625, 0.060, 0.072);
       eyeBox(0.10, 1.625, 0.060, 0.072);
@@ -669,6 +723,17 @@
       pushRotZ([-0.17, 1.735, 0.245], [0.08, 0.095, 0.052], 0.05, hair);
       pushRotZ([0.145, 1.82, 0.24], [0.10, 0.055, 0.055], -0.16, hair);
       push([0.02, 1.865, 0.275], [0.015, 0.075, 0.028], skinD);
+    } else if (hs === 'bun') {
+      push([0, 1.88, 0], [0.305, 0.095, 0.29], hair);
+      push([0, 1.70, -0.245], [0.295, 0.17, 0.06], hair);
+      push([-0.285, 1.74, -0.02], [0.032, 0.12, 0.17], hairD);
+      push([0.285, 1.74, -0.02], [0.032, 0.12, 0.17], hairD);
+      push([0, 2.04, -0.04], [0.115, 0.105, 0.115], hair);
+      push([-0.05, 2.10, 0.03], [0.055, 0.045, 0.05], hairL);
+      push([0, 1.965, -0.04], [0.125, 0.032, 0.125], '#f49ac1');
+      push([0, 1.805, 0.235], [0.28, 0.065, 0.055], hair);
+      push([-0.105, 1.77, 0.24], [0.09, 0.10, 0.052], hair);
+      push([0.105, 1.78, 0.24], [0.09, 0.085, 0.052], hairL);
     } else if (hs === 'beanie') {
       push([0, 1.70, -0.245], [0.29, 0.14, 0.06], hairD);
       push([-0.28, 1.70, -0.02], [0.032, 0.105, 0.14], hairD);
@@ -766,6 +831,27 @@
           push([cs * 0.265, 1.955, 0], [0.035, 0.055, 0.08], hairD);
         }
         push([0, 1.94, 0.24], [0.15, 0.04, 0.05], hair);
+      } else if (ac === 'sprout') {
+        push([0.06, 2.00, 0.05], [0.018, 0.09, 0.018], '#4e9e63');
+        pushRotZ([-0.015, 2.07, 0.05], [0.075, 0.04, 0.03], 0.5, '#67bd7d');
+        pushRotZ([0.135, 2.07, 0.05], [0.075, 0.04, 0.03], -0.5, '#8fd8a8');
+        push([0.06, 1.955, 0.10], [0.045, 0.03, 0.03], '#f49ac1');
+      } else if (ac === 'star_pin') {
+        pushRotZ([0.21, 1.86, 0.24], [0.075, 0.075, 0.03], 0.78, '#ffd35a');
+        push([0.21, 1.86, 0.25], [0.05, 0.05, 0.03], '#ffe184');
+        push([0.21, 1.86, 0.27], [0.022, 0.022, 0.015], '#fff3c4');
+      } else if (ac === 'flower') {
+        push([-0.22, 1.88, 0.20], [0.04, 0.04, 0.03], '#ffd35a');
+        push([-0.22, 1.95, 0.20], [0.045, 0.04, 0.028], '#f49ac1');
+        push([-0.22, 1.81, 0.20], [0.045, 0.04, 0.028], '#f49ac1');
+        push([-0.29, 1.88, 0.20], [0.04, 0.045, 0.028], '#f7b8d0');
+        push([-0.15, 1.88, 0.20], [0.04, 0.045, 0.028], '#f7b8d0');
+      } else if (ac === 'bunny') {
+        for (var bn = -1; bn <= 1; bn += 2) {
+          pushRotZ([bn * 0.16, 2.12, 0], [0.065, 0.20, 0.045], bn * 0.14, '#ffffff');
+          pushRotZ([bn * 0.16, 2.12, 0.035], [0.035, 0.15, 0.02], bn * 0.14, '#f7b8d0');
+        }
+        push([0, 1.94, 0.24], [0.15, 0.04, 0.05], '#f7b8d0');
       } else if (ac === 'headphones') {
         push([0, 2.005, -0.035], [0.315, 0.048, 0.10], '#252932');
         push([-0.335, 1.80, -0.02], [0.045, 0.23, 0.09], '#252932');

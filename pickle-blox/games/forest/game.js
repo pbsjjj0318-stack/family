@@ -503,6 +503,14 @@ function bagCap(){return G.bagLv>=2?30:G.bagLv>=1?15:10;}
 function carried(){return G.wood+G.berry+G.scrap+G.iron+G.meat+G.pelt+G.foot+G.bandage;}
 function shopHere(){return SHOP_DAYS.indexOf(G.night)>=0;}
 function nextShopItem(){for(const id of SHOP_SEQ)if(!G.owned[id])return id;return 'bandage';}
+function shopChoices(){const c=SHOP_SEQ.filter(id=>!G.owned[id]).slice(0,3);if(c.length<3)c.push('bandage');return c;}
+const ITEM_DESC={spear:'토끼 2번 · 늑대 3번',goodAxe:'작은 나무 10번',goodBag:'물건 15개까지',flashlight:'밤이 더 밝아져',pistol:'멀리서 쏘기 · 동물 4번',strongAxe:'큰 나무 5번 · 작은 나무 1번',strongBag:'물건 30개까지',strongFlash:'밤이 훨씬 밝아져',rifle:'멀리서 쏘기 · 동물 3번',strongSpear:'무엇이든 1번!',strongGun:'멀리서 · 무엇이든 1번!',bandage:'체력 +50 · 친구 살리기'};
+function ownedWeapons(){return ['axe'].concat(['spear','strongSpear','pistol','rifle','strongGun'].filter(id=>G.owned[id]));}
+function weaponName(id){return id==='axe'?(G.axeLv>=3?'강력한 도끼':G.axeLv===2?'좋은 도끼':'도끼'):WEAPONS[id].name;}
+function equipWeapon(id){
+ if(id!=='axe'&&!G.owned[id]){showToast('🔒 '+WEAPONS[id].name+'은 아직 없어 — 모피상점·상자에서 얻어줘','warn',1700);return;}
+ G.weapon=id;sfx.click();showToast(WEAPONS[id].ico+' '+weaponName(id)+' 들었다!','gold',1300);updateWeaponBar(true);
+}
 function grantItem(id,src){
  if(id==='bandage'){G.bandage+=2;showToast('🩹 붕대 2개 획득!','gold big',2200);return;}
  if(G.owned[id]){G.bandage++;showToast('🩹 이미 있는 아이템이라 붕대로 바꿨다','gold',1800);return;}
@@ -518,9 +526,8 @@ function grantItem(id,src){
  showToast(ITEMS[id].ico+' '+ITEMS[id].name+' 획득!'+(src?' ('+src+')':''),'gold big',2800);
 }
 function cycleWeapon(){
- const list=['axe'].concat(['spear','strongSpear','pistol','rifle','strongGun'].filter(id=>G.owned[id]));
- const i=list.indexOf(G.weapon);G.weapon=list[(i+1)%list.length];
- showToast(WEAPONS[G.weapon].ico+' 무기: '+WEAPONS[G.weapon].name,'gold',1400);sfx.click();
+ const list=ownedWeapons();
+ const i=list.indexOf(G.weapon);equipWeapon(list[(i+1)%list.length]);
 }
 const shots=[];
 function openChest(c){if(c.opened)return;c.opened=true;sfx.upgrade();spawnBurst('spark',c.x,0.8,c.z,16,3.4);
@@ -1031,18 +1038,14 @@ function quickPillList() {
   const nearFire = dFire < 3.8;
   const nearShop = shopHere() && Math.hypot(player.x-SHOP_POS.x, player.z-SHOP_POS.z) < 3.6;
   if (nearShop) {
-    const id = nextShopItem();
     if (G.shopTradedDay === G.night) list.push({ id:'shopdone', ico:'🦊', label:'모피상점 거래 완료', cls:'warm', disabled:true });
-    else {
-      list.push({ id:'shopfoot', ico:'🐾', label:'토끼발로 '+ITEMS[id].name+' 교환', cls:'warm', cost:'토끼발 1', disabled:G.foot<1 });
-      list.push({ id:'shoppelt', ico:'🐺', label:'늑대가죽으로 '+ITEMS[id].name+' 교환', cls:'warm', cost:'가죽 1', disabled:G.pelt<1 });
-    }
+    else list.push({ id:'shop', ico:'🦊', label:'모피상점 · 3가지 중 고르기', cls:'warm', cost:'🐾'+G.foot+' 🐺'+G.pelt });
   }
   if (pbFriend.connected && pbFriend.down) {
     const fd = Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z);
     list.push({ id:'revive', ico:'🩹', label: fd<2.8?'친구 살리기':'친구에게 가서 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
-  list.push({ id:'weapon', ico:WEAPONS[G.weapon].ico, label:'무기: '+WEAPONS[G.weapon].name, cls:'lamp', cost:'자루 '+carried()+'/'+bagCap() });
+  list.push({ id:'dress', ico:'🎀', label:'뮤즈처럼 꾸미기', cls:'lamp' });
   if (nearFire && G.iron >= 1) list.push({ id:'deposit', ico:'⛏️', label:'철 저장소에 넣기', cls:'warm', cost:'철 '+G.iron+' → 저장 '+G.storedIron });
   if (G.bandage >= 1 && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대 쓰기', cls:'warm', cost:'+50' });
   if (G.wood >= 1) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
@@ -1064,14 +1067,64 @@ function quickPillList() {
   return list;
 }
 
-function tradeShop(pay) {
+function tradeShop(pay, id) {
   if (!shopHere() || G.shopTradedDay === G.night) return;
+  id = id || nextShopItem();
+  if (shopChoices().indexOf(id) < 0) return;
   if (pay === 'foot' && G.foot < 1) { showToast('🐾 토끼발이 없어 — 토끼를 잡으면 나와','warn',1800); return; }
   if (pay === 'pelt' && G.pelt < 1) { showToast('🐺 늑대가죽이 없어 — 늑대를 잡으면 나와','warn',1800); return; }
   if (pay === 'foot') G.foot--; else G.pelt--;
   G.shopTradedDay = G.night;
-  grantItem(nextShopItem(), '모피상점');
-  showToast('🦊 모피상점 거래 완료! 다음 상점은 '+SHOP_DAYS.filter(d=>d>G.night).slice(0,1).join('')+'일차에 와','gold',2600);
+  closeShopPanel();
+  grantItem(id, '모피상점');
+  if (WEAPONS[id]) equipWeapon(id);
+  const nx = SHOP_DAYS.filter(d=>d>G.night)[0];
+  showToast('🦊 모피상점 거래 완료!'+(nx?' 다음 상점은 '+nx+'일차에 와':''),'gold',2600);
+  updateQuickPills();
+}
+let shopPanelEl=null;
+function closeShopPanel(){ if(shopPanelEl){ shopPanelEl.remove(); shopPanelEl=null; } }
+function openShopPanel(){
+  closeShopPanel(); closeDressPanel();
+  if (!shopHere()) { showToast('🦊 모피상점은 '+SHOP_DAYS.join(', ')+'일차에 와','',2400); return; }
+  if (G.shopTradedDay === G.night) { showToast('🦊 오늘 거래는 끝! 다음 상점을 기다려줘','',2200); return; }
+  const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='shopPanel';
+  const cards=shopChoices().map(id=>
+    '<div class="shop-card"><div class="shop-ico">'+ITEMS[id].ico+'</div><b>'+ITEMS[id].name+'</b><span>'+(ITEM_DESC[id]||'')+'</span>'+
+    '<button type="button" class="shop-pay" data-pay="foot" data-id="'+id+'"'+(G.foot<1?' disabled':'')+'>🐾 토끼발 1개로 교환</button>'+
+    '<button type="button" class="shop-pay alt" data-pay="pelt" data-id="'+id+'"'+(G.pelt<1?' disabled':'')+'>🐺 늑대가죽 1개로 교환</button></div>').join('');
+  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🦊 모피상점</b><span>무기·아이템 3가지 중 하나 골라줘 · 🐾 '+G.foot+'개 · 🐺 '+G.pelt+'개</span>'+
+    '<button type="button" class="pb-panel-x" aria-label="닫기">✕</button></div><div class="shop-cards">'+cards+'</div></div>';
+  $('app').appendChild(wrap); shopPanelEl=wrap;
+  wrap.querySelector('.pb-panel-x').addEventListener('click',closeShopPanel);
+  wrap.addEventListener('pointerdown',e=>{ if(e.target===wrap) closeShopPanel(); });
+  wrap.querySelectorAll('.shop-pay').forEach(b=>b.addEventListener('click',()=>tradeShop(b.dataset.pay,b.dataset.id)));
+}
+let dressPanelEl=null;
+function closeDressPanel(){ if(dressPanelEl){ dressPanelEl.remove(); dressPanelEl=null; } }
+function applyDress(av,label){
+  if(!window.PBAvatar) return;
+  pbAvatar=PBAvatar.save(av);
+  try{ if(window.parent) window.parent.postMessage({type:'pb_save_avatar',avatar:pbAvatar},'*'); }catch(e){}
+  sfx.click(); showToast('🎀 '+label+' 꾸미기 완료!','gold big',2000); closeDressPanel();
+}
+function openDressPanel(){
+  closeDressPanel(); closeShopPanel();
+  if(!window.PBAvatar){ showToast('꾸미기를 불러오지 못했어','warn',1600); return; }
+  const presets=(PBAvatar.PRESETS||[]);
+  const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='dressPanel';
+  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🎀 뮤즈처럼 귀엽게 꾸미기</b><span>눌러서 바로 입어봐 · 전부 무료</span>'+
+    '<button type="button" class="pb-panel-x" aria-label="닫기">✕</button></div><div class="dress-grid">'+
+    presets.map((p,i)=>'<button type="button" class="dress-chip" data-i="'+i+'"><span>'+(p.emoji||'✨')+'</span><b>'+p.name+'</b></button>').join('')+
+    '<button type="button" class="dress-chip" data-rand="1"><span>🎲</span><b>랜덤 꾸미기</b></button></div>'+
+    '<p class="dress-note">머리·옷·신발 하나하나 바꾸려면 로비 아바타 탭에서 꾸며줘</p></div>';
+  $('app').appendChild(wrap); dressPanelEl=wrap;
+  wrap.querySelector('.pb-panel-x').addEventListener('click',closeDressPanel);
+  wrap.addEventListener('pointerdown',e=>{ if(e.target===wrap) closeDressPanel(); });
+  wrap.querySelectorAll('.dress-chip').forEach(b=>b.addEventListener('click',()=>{
+    if(b.dataset.rand) applyDress(PBAvatar.random(),'랜덤');
+    else { const p=presets[+b.dataset.i]; if(p) applyDress(p.avatar,p.name); }
+  }));
 }
 const quickHandlers = {
   wood() {
@@ -1106,8 +1159,8 @@ const quickHandlers = {
     pbNetSend({type:'forest_revive'});
     showToast('🩹 붕대로 친구를 살렸다!','gold big',2600);
   },
-  shopfoot() { tradeShop('foot'); },
-  shoppelt() { tradeShop('pelt'); },
+  shop() { openShopPanel(); },
+  dress() { openDressPanel(); },
   shopdone() { showToast('🦊 오늘 거래는 끝! 모피상점은 '+SHOP_DAYS.join(', ')+'일차에 와','',2600); },
   camp() {
     if (G.campLv >= 5) return;
@@ -1204,7 +1257,7 @@ function onDawn() {
   if (scraps.length < MAX_SCRAPS) spawnScrap();
   sfx.dawn();
   showToast('☀️ DAY ' + G.night + ' — 해가 떴다' + (rec ? '  ·  신기록!' : ''), 'gold big', 2500);
-  if (shopHere()) setTimeout(()=>{ if(G.state==='playing') showToast('🦊 모피상점이 왔다! 모닥불 옆에서 토끼발·늑대가죽으로 '+ITEMS[nextShopItem()].name+' 교환 가능','gold big',3600); }, 2600);
+  if (shopHere()) setTimeout(()=>{ if(G.state==='playing') showToast('🦊 모피상점이 왔다! 모닥불 옆에서 3가지 중 골라 교환해줘','gold big',3600); }, 2600);
 }
 
 function updateGame(dt) {
@@ -1330,7 +1383,7 @@ function startGame() {
   G.state = 'playing'; G.cycleT = 0.055; G.phase = 'day'; G.night = 1; G.daysSurvived = 0;
   G.hp = MAX_HP; G.fuel = 100; G.hunger = 100; G.down = false; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
   G.iron=0;G.storedIron=0;G.meat=0;G.pelt=0;G.foot=0;G.bandage=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
-  G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;
+  G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;closeShopPanel();closeDressPanel();weaponBarSig='';
   G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0;
   // 2) 오디오 — 실패해도 게임 시작을 막지 않는다
   try {
@@ -1436,6 +1489,30 @@ function updateQuickPills() {
 }
 
 let lastPhaseIcon = '';
+let weaponBarEl=null, weaponBarSig='';
+function updateWeaponBar(force){
+  if(G.state!=='playing'){ if(weaponBarEl) weaponBarEl.style.display='none'; return; }
+  const ids=['axe','spear','strongSpear','pistol','rifle','strongGun'];
+  const sig=ids.map(id=>(id==='axe'||G.owned[id]?'1':'0')).join('')+'|'+G.weapon+'|'+G.axeLv;
+  if(!weaponBarEl){
+    weaponBarEl=document.createElement('div'); weaponBarEl.id='weaponBar';
+    weaponBarEl.setAttribute('aria-label','무기 목록');
+    $('hud').appendChild(weaponBarEl);
+  }
+  weaponBarEl.style.display='flex';
+  if(!force&&sig===weaponBarSig) return;
+  weaponBarSig=sig;
+  weaponBarEl.innerHTML='<span class="wb-label">무기</span>'+ids.map(id=>{
+    const owned=id==='axe'||!!G.owned[id];
+    return '<button type="button" class="wb-slot'+(G.weapon===id?' on':'')+(owned?'':' locked')+'" data-w="'+id+'" aria-label="'+weaponName(id)+'">'+
+      '<span class="wb-ico">'+(owned?WEAPONS[id].ico:'🔒')+'</span><span class="wb-name">'+weaponName(id)+'</span></button>';
+  }).join('');
+  weaponBarEl.querySelectorAll('.wb-slot').forEach(b=>{
+    const fire=e=>{ e.preventDefault(); e.stopPropagation(); equipWeapon(b.dataset.w); };
+    b.addEventListener('pointerdown',fire);
+    b.addEventListener('touchstart',fire,{passive:false});
+  });
+}
 function updateHUD() {
   if (G.state === 'title') return;
   setTxt(el.nightNum, String(G.night));
@@ -1450,8 +1527,9 @@ function updateHUD() {
   if(el.ironN)setTxt(el.ironN,String(G.iron)); if(el.meatN)setTxt(el.meatN,String(G.meat));
   if(el.peltN)setTxt(el.peltN,String(G.pelt)); if(el.footN)setTxt(el.footN,String(G.foot)); if(el.kidN)setTxt(el.kidN,String(G.rescued));
   if(el.storedN)setTxt(el.storedN,String(G.storedIron)); if(el.bandN)setTxt(el.bandN,String(G.bandage));
-  if(el.weaponChip)setTxt(el.weaponChip,WEAPONS[G.weapon].ico+' '+WEAPONS[G.weapon].name+' · 🎒'+carried()+'/'+bagCap());
+  if(el.weaponChip)setTxt(el.weaponChip,WEAPONS[G.weapon].ico+' '+weaponName(G.weapon)+' · 🎒'+carried()+'/'+bagCap());
   setTxt(el.campLvChip, '🔥 Lv.' + G.campLv); setTxt(el.lampLvChip, '🔦 Lv.' + G.lampLv);
+  updateWeaponBar();
   const pct = clamp(G.cycleT * 100, 0, 100);
   el.phaseKnob.style.left = pct + '%';
   el.phaseFill.style.width = pct + '%';
@@ -1608,7 +1686,9 @@ function actDown(src, id) {
   input.actHeld = true;
   el.actBtn.classList.add('held');
   el.actBtn.classList.remove('hit'); void el.actBtn.offsetWidth; el.actBtn.classList.add('hit');
-  if (curTarget) {
+  if (curTarget && curTarget.kind === 'shop') {
+    openShopPanel();
+  } else if (curTarget) {
     if (player.chopT < 0 && player.chopCd <= 0) startSwing();
   } else {
     el.actBtn.classList.remove('pop'); void el.actBtn.offsetWidth; el.actBtn.classList.add('pop');
@@ -2649,21 +2729,44 @@ function drawPlayer(ctx) {
   }
   ctx.restore();
 
-  // axe (right hand)
+  // weapon in right hand (하단 무기 목록에서 고른 무기)
   const rh = handPos(1, P.armR || 0, -0.10);
   ctx.save();
   ctx.translate(rh.x, rh.y);
   ctx.rotate((-(P.armR || 0) - 0.2) * 0.55 * sgn);
-  ctx.fillStyle = '#6b4528';
-  rrPath(ctx, -0.04 * U, -0.02 * U, 0.08 * U, 0.78 * U, 0.025 * U); ctx.fill();
-  ctx.fillStyle = '#d4dde7';
-  ctx.beginPath();
-  ctx.moveTo(-0.05 * U, 0.66 * U); ctx.lineTo(0.26 * U, 0.60 * U); ctx.lineTo(0.32 * U, 0.88 * U); ctx.lineTo(0.20 * U, 1.00 * U); ctx.lineTo(-0.05 * U, 0.94 * U);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.40)';
-  ctx.beginPath();
-  ctx.moveTo(0.15 * U, 0.62 * U); ctx.lineTo(0.26 * U, 0.60 * U); ctx.lineTo(0.32 * U, 0.88 * U); ctx.lineTo(0.24 * U, 0.94 * U);
-  ctx.closePath(); ctx.fill();
+  const wpn = G.weapon;
+  if (wpn === 'spear' || wpn === 'strongSpear') {
+    const strong = wpn === 'strongSpear';
+    ctx.fillStyle = strong ? '#7a4a1e' : '#6b4528';
+    rrPath(ctx, -0.035 * U, -0.55 * U, 0.07 * U, 1.55 * U, 0.02 * U); ctx.fill();
+    ctx.fillStyle = strong ? '#ffd35a' : '#d4dde7';
+    ctx.beginPath();
+    ctx.moveTo(-0.11 * U, 0.98 * U); ctx.lineTo(0, 1.38 * U); ctx.lineTo(0.11 * U, 0.98 * U); ctx.lineTo(0.04 * U, 0.90 * U); ctx.lineTo(-0.04 * U, 0.90 * U);
+    ctx.closePath(); ctx.fill();
+    if (strong) { ctx.fillStyle = 'rgba(255,211,90,.45)'; ctx.beginPath(); ctx.arc(0, 1.12 * U, 0.20 * U, 0, TAU); ctx.fill(); }
+  } else if (wpn === 'pistol' || wpn === 'rifle' || wpn === 'strongGun') {
+    const strong = wpn === 'strongGun', rifle = wpn === 'rifle';
+    const len = strong ? 0.95 : rifle ? 1.05 : 0.52;
+    ctx.rotate(1.15 * sgn);
+    ctx.fillStyle = strong ? '#3a2a12' : '#2b2f38';
+    rrPath(ctx, -0.05 * U, 0, 0.10 * U, len * U, 0.03 * U); ctx.fill();
+    ctx.fillStyle = strong ? '#ffd35a' : '#596273';
+    rrPath(ctx, -0.035 * U, (len - 0.10) * U, 0.07 * U, 0.14 * U, 0.02 * U); ctx.fill();
+    ctx.fillStyle = '#4a3320';
+    rrPath(ctx, -0.045 * U, -0.22 * U, 0.09 * U, 0.26 * U, 0.03 * U); ctx.fill();
+    if (strong) { ctx.fillStyle = 'rgba(255,140,40,.55)'; ctx.beginPath(); ctx.arc(0, len * U, 0.16 * U, 0, TAU); ctx.fill(); }
+  } else {
+    ctx.fillStyle = '#6b4528';
+    rrPath(ctx, -0.04 * U, -0.02 * U, 0.08 * U, 0.78 * U, 0.025 * U); ctx.fill();
+    ctx.fillStyle = G.axeLv >= 3 ? '#ffd35a' : G.axeLv === 2 ? '#bfe3ff' : '#d4dde7';
+    ctx.beginPath();
+    ctx.moveTo(-0.05 * U, 0.66 * U); ctx.lineTo(0.26 * U, 0.60 * U); ctx.lineTo(0.32 * U, 0.88 * U); ctx.lineTo(0.20 * U, 1.00 * U); ctx.lineTo(-0.05 * U, 0.94 * U);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.40)';
+    ctx.beginPath();
+    ctx.moveTo(0.15 * U, 0.62 * U); ctx.lineTo(0.26 * U, 0.60 * U); ctx.lineTo(0.32 * U, 0.88 * U); ctx.lineTo(0.24 * U, 0.94 * U);
+    ctx.closePath(); ctx.fill();
+  }
   ctx.restore();
 }
 

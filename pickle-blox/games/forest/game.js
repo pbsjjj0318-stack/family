@@ -258,10 +258,10 @@ function drawSparkle(ctx, x, y, r, a, color) {
 const KP = [
   { t: 0.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
   { t: 0.34, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
-  { t: 0.45, nf: 0.32, a: 0.34, mk: 0.34, dk: 0.15, fire: 1.15, fog: 0.48, dark: [30, 22, 48], mult: [255, 186, 142], dusk: [255, 126, 62] },
-  { t: 0.5556, nf: 1.00, a: 0.88, mk: 0.42, dk: 0.00, fire: 1.45, fog: 0.66, dark: [10, 14, 34], mult: [122, 146, 200], dusk: [80, 84, 160] },
-  { t: 0.78, nf: 1.00, a: 0.92, mk: 0.50, dk: 0.00, fire: 1.65, fog: 0.80, dark: [6, 9, 24], mult: [104, 124, 184], dusk: [60, 70, 140] },
-  { t: 0.92, nf: 0.35, a: 0.36, mk: 0.32, dk: 0.14, fire: 1.15, fog: 0.50, dark: [32, 26, 54], mult: [255, 192, 166], dusk: [255, 142, 112] },
+  { t: 0.45, nf: 0.32, a: 0.18, mk: 0.24, dk: 0.08, fire: 1.15, fog: 0.42, dark: [30, 26, 58], mult: [255, 196, 160], dusk: [255, 136, 78] },
+  { t: 0.5556, nf: 1.00, a: 0.40, mk: 0.26, dk: 0.00, fire: 1.45, fog: 0.50, dark: [18, 28, 62], mult: [168, 186, 232], dusk: [80, 90, 170] },
+  { t: 0.78, nf: 1.00, a: 0.44, mk: 0.28, dk: 0.00, fire: 1.65, fog: 0.56, dark: [14, 22, 52], mult: [154, 174, 226], dusk: [64, 78, 156] },
+  { t: 0.92, nf: 0.35, a: 0.19, mk: 0.24, dk: 0.07, fire: 1.15, fog: 0.42, dark: [32, 28, 60], mult: [255, 204, 180], dusk: [255, 152, 122] },
   { t: 1.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] }
 ];
 const pal = { nf: 0, a: 0, mk: 0, dk: 0, fire: 1, fog: 0.3, dark: [14, 20, 40], mult: [255, 255, 255], dusk: [255, 255, 255] };
@@ -1637,9 +1637,9 @@ function updateAmbient(dt) {
   }
 
   // DOM overlays
-  el.vignette.style.opacity = (0.42 + curNf * 0.28).toFixed(2);
+  el.vignette.style.opacity = (0.34 + curNf * 0.20).toFixed(2);
   const cold = (G.state === 'playing' && G.phase === 'night' && !G.inRing) ? 1 : 0;
-  el.coldVeil.style.opacity = cold ? (0.75 + 0.15 * Math.sin(T * 3)).toFixed(2) : '0';
+  el.coldVeil.style.opacity = cold ? (0.50 + 0.12 * Math.sin(T * 3)).toFixed(2) : '0';
   if (hurtT > 0) { hurtT = Math.max(0, hurtT - dt * 1.9); el.hurt.style.opacity = (hurtT * 0.85).toFixed(2); }
   else if (el.hurt.style.opacity !== '0') el.hurt.style.opacity = '0';
 
@@ -2403,18 +2403,18 @@ function drawDarkness(ctx) {
   d.fillRect(0, 0, W, H);
   d.globalCompositeOperation = 'destination-out';
 
-  // --- campfire light carve ---
+  // --- campfire light carve (넓고 부드러운 가장자리로 주변 숲도 보이게) ---
   const fx = projX(0), fy = projY(0);
   const glowRaw = fireGlow;
-  const R = ringRShown * U * (1.24 + 0.05 * (G.campLv - 1));
+  const R = ringRShown * U * (1.44 + 0.06 * (G.campLv - 1));
   const ca = clamp(0.30 + 0.70 * glowRaw, 0, 1);
   if (R > 2 && ca > 0.01) {
     d.save(); d.translate(fx, fy); d.scale(1, SY);
     const g = d.createRadialGradient(0, 0, R * 0.15, 0, 0, R);
     g.addColorStop(0, 'rgba(0,0,0,' + ca.toFixed(3) + ')');
-    g.addColorStop(0.76, 'rgba(0,0,0,' + (ca * 0.97).toFixed(3) + ')');
-    g.addColorStop(0.86, 'rgba(0,0,0,' + (ca * 0.52).toFixed(3) + ')');
-    g.addColorStop(0.94, 'rgba(0,0,0,' + (ca * 0.16).toFixed(3) + ')');
+    g.addColorStop(0.62, 'rgba(0,0,0,' + (ca * 0.97).toFixed(3) + ')');
+    g.addColorStop(0.80, 'rgba(0,0,0,' + (ca * 0.70).toFixed(3) + ')');
+    g.addColorStop(0.92, 'rgba(0,0,0,' + (ca * 0.32).toFixed(3) + ')');
     g.addColorStop(1, 'rgba(0,0,0,0)');
     d.fillStyle = g; d.beginPath(); d.arc(0, 0, R, 0, TAU); d.fill();
     d.restore();
@@ -2424,7 +2424,7 @@ function drawDarkness(ctx) {
   const nfk = clamp(curNf * 1.25, 0, 1);
   if (nfk > 0.02) {
     const lx = lights.lanternX || projX(player.x), ly = lights.lanternY || (projY(player.z) - 0.9 * U);
-    const LR = (LANTERN_RANGE[G.lampLv - 1] || 7) * U * 0.88 * (1 + (lanternBoost > 0 ? 0.35 : 0));
+    const LR = (LANTERN_RANGE[G.lampLv - 1] || 7) * U * 1.04 * (1 + (lanternBoost > 0 ? 0.35 : 0));
     const la = Math.min(1, 0.80 * nfk + (lanternBoost > 0 ? 0.20 : 0));
     const g2 = d.createRadialGradient(lx, ly, LR * 0.08, lx, ly, LR);
     g2.addColorStop(0, 'rgba(0,0,0,' + la.toFixed(3) + ')');
@@ -2434,8 +2434,8 @@ function drawDarkness(ctx) {
 
     const fdx = Math.sin(player.facing), fdz = Math.cos(player.facing);
     const ang = Math.atan2(fdz * SY, fdx);
-    const len = LR * (1.30 + (lanternBoost > 0 ? 0.30 : 0));
-    const half = 0.40 + (lanternBoost > 0 ? 0.22 : 0) + 0.02 * Math.sin(T * 11);
+    const len = LR * (1.42 + (lanternBoost > 0 ? 0.30 : 0));
+    const half = 0.46 + (lanternBoost > 0 ? 0.22 : 0) + 0.02 * Math.sin(T * 11);
     const ex = lx + Math.cos(ang) * len, ey = ly + Math.sin(ang) * len;
     const g3 = d.createLinearGradient(lx, ly, ex, ey);
     const la2 = Math.min(1, 0.90 * nfk + (lanternBoost > 0 ? 0.10 : 0));
@@ -2450,7 +2450,7 @@ function drawDarkness(ctx) {
   if (flashT > 0) {
     const k = 1 - flashT / FLASH_DUR;
     const fpx = projX(flashX), fpy = projY(flashZ);
-    const fs = (0.6 + k * flashRange) * U * 1.15;
+    const fs = (0.6 + k * flashRange) * U * 1.32;
     const fa = clamp((1 - k) * 0.92, 0, 1);
     if (fs > 2 && fa > 0.01) {
       const g4 = d.createRadialGradient(fpx, fpy, fs * 0.15, fpx, fpy, fs);
@@ -2464,9 +2464,9 @@ function drawDarkness(ctx) {
   // --- pickup glints carve small holes ---
   for (const p of pickups) {
     const px2 = projX(p.x), py2 = projY(p.z) - 0.42 * U;
-    const pr = 0.85 * U;
+    const pr = 1.0 * U;
     const gp = d.createRadialGradient(px2, py2, 1, px2, py2, pr);
-    gp.addColorStop(0, 'rgba(0,0,0,0.55)');
+    gp.addColorStop(0, 'rgba(0,0,0,0.62)');
     gp.addColorStop(1, 'rgba(0,0,0,0)');
     d.fillStyle = gp; d.beginPath(); d.arc(px2, py2, pr, 0, TAU); d.fill();
   }
@@ -2499,8 +2499,8 @@ function drawPostLight(ctx) {
     const boost = lanternBoost > 0 ? 1 : 0;
     const LR = (LANTERN_RANGE[G.lampLv - 1] || 7) * U * (1 + boost * 0.35);
     const ang = Math.atan2(fdz * SY, fdx);
-    const len = LR * (1.30 + boost * 0.30);
-    const half = 0.40 + boost * 0.22;
+    const len = LR * (1.42 + boost * 0.30);
+    const half = 0.46 + boost * 0.22;
     const ex = lx + Math.cos(ang) * len, ey = ly + Math.sin(ang) * len;
     const g = ctx.createLinearGradient(lx, ly, ex, ey);
     const a0 = (0.10 + 0.20 * boost) * Math.max(nfk, boost ? 1 : 0);

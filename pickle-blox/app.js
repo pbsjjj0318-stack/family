@@ -108,6 +108,32 @@
   }
 
   /* ============================================================
+     BRIGHTNESS — ☀️ 화면 밝기 (기본 '밝게' · 게임 iframe 화면을 살짝 밝게)
+     ============================================================ */
+  var K_BRIGHT = 'pb_bright';
+  var brightPref = 'bright';
+  try { var bb0 = localStorage.getItem(K_BRIGHT); if (bb0 === 'normal' || bb0 === 'bright') brightPref = bb0; } catch (e) {}
+  function brightMode() { return brightPref === 'normal' ? 'normal' : 'bright'; }
+  function applyBrightness() {
+    var m = brightMode();
+    document.documentElement.setAttribute('data-bright', m);
+    var btns = document.querySelectorAll('#brightToggle .seg-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].dataset.bright === m;
+      btns[i].classList.toggle('on', on);
+      btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    return m;
+  }
+  function setBrightness(v) {
+    brightPref = (v === 'normal') ? 'normal' : 'bright';
+    try { localStorage.setItem(K_BRIGHT, brightPref); } catch (e) {}
+    applyBrightness();
+    showToast(brightPref === 'bright' ? '☀️ 화면 밝기 · 밝게' : '화면 밝기 · 보통');
+    return brightPref;
+  }
+
+  /* ============================================================
      TAP BINDING — touch + pointer + click, 300ms dedupe
      ============================================================ */
   function bindTap(el, fn) {
@@ -209,12 +235,12 @@
     var ctx = f.ctx, w = f.w, h = f.h;
     ctx.clearRect(0, 0, w, h);
     var g = ctx.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, '#131419');
-    g.addColorStop(0.45, '#111216');
-    g.addColorStop(1, '#101115');
+    g.addColorStop(0, '#262c38');
+    g.addColorStop(0.45, '#1e212a');
+    g.addColorStop(1, '#1b1e27');
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
     var rg = ctx.createRadialGradient(w * 0.10, -h * 0.15, 0, w * 0.10, -h * 0.15, w * 0.55);
-    rg.addColorStop(0, 'rgba(0,176,111,.055)'); rg.addColorStop(1, 'rgba(0,176,111,0)');
+    rg.addColorStop(0, 'rgba(0,190,120,.075)'); rg.addColorStop(1, 'rgba(0,190,120,0)');
     ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
   }
 
@@ -1311,6 +1337,12 @@
     bindTap($('friendsBtnMore'), openFriends);
     bindTap($('detailMultiBtn'), function () { openGameMulti(detailGame); });
 
+    // brightness segmented toggle (More tab)
+    var bbtns = document.querySelectorAll('#brightToggle .seg-btn');
+    for (var bi = 0; bi < bbtns.length; bi++) {
+      (function (bt) { bindTap(bt, function () { setBrightness(bt.dataset.bright); }); })(bbtns[bi]);
+    }
+
     // nickname
     var ni = $('nickInput');
     ni.value = nickname;
@@ -1416,6 +1448,7 @@
      ============================================================ */
   function boot() {
     applyOrientation();
+    applyBrightness();
     wire();
     renderFilterChips();
     renderHomeGrid();
@@ -1440,7 +1473,7 @@
       return {
         ready: !!window.__pbHubReady, tab: activeTab, game: currentGame, detailGame: detailGame,
         orient: { land: ORIENT.land, rot: ORIENT.rot, w: ORIENT.w, h: ORIENT.h, vw: ORIENT.vw, vh: ORIENT.vh },
-        avatar: avatar, nickname: nickname, webgl: false,
+        avatar: avatar, nickname: nickname, webgl: false, bright: brightMode(),
         frameSrc: $('gameFrame') ? $('gameFrame').getAttribute('src') : '',
         itemCount: itemCards.length, activeCat: activeCat, filter: activeFilter, query: searchQuery,
         presetCount: presetButtons.length, activePreset: (function(){ for (var i=0;i<presetButtons.length;i++) if (presetMatches(presetButtons[i].preset)) return presetButtons[i].preset.id; return null; })(),
@@ -1455,6 +1488,7 @@
     openDetail: openDetail, closeDetail: closeDetail,
     enterGame: enterGame, exitGame: exitGame,
     applyOrientation: applyOrientation, toggleOrientation: toggleOrientation,
+    applyBrightness: applyBrightness, setBrightness: setBrightness,
     openFriends: openFriends, openGameMulti: openGameMulti,
     net: function () {
       var out = { available: false, reason: null, profile: null, friends: 0, uiOpen: false, view: null, invite: netPendingInvite, state: null };

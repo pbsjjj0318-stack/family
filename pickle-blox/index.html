@@ -26,7 +26,22 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="style.css">
+<script>
+/* 밤 9시 사용제한 첫 화면부터 적용 (21:00~07:00 한국 시간) */
+(function(){try{var h=parseInt(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',hourCycle:'h23'}).format(new Date()),10)%24;if(h>=21||h<7)document.documentElement.classList.add('pb-night-lock');}catch(e){var hh=new Date().getHours();if(hh>=21||hh<7)document.documentElement.classList.add('pb-night-lock');}})();
+</script>
+<style>
+/* 밤 9시 사용제한: 21:00~07:00 (한국 시간) */
+#nightLock{position:absolute;inset:0;z-index:999;display:none;align-items:center;justify-content:center;padding:24px;background:radial-gradient(120% 90% at 50% 0%,#232a4d 0%,#14172b 55%,#0d0f1d 100%);color:#fff;text-align:center;}
+html.pb-night-lock #nightLock{display:flex;}
+html.pb-night-lock .shell,html.pb-night-lock .detail-modal,html.pb-night-lock .game-overlay{visibility:hidden !important;pointer-events:none !important;}
+#nightLock .nl-card{max-width:420px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:34px 26px 30px;box-shadow:0 24px 60px rgba(0,0,0,.45);}
+#nightLock .nl-moon{font-size:64px;line-height:1;margin-bottom:14px;}
+#nightLock h2{font-size:28px;font-weight:900;letter-spacing:-.02em;margin:0 0 12px;}
+#nightLock p{font-size:16px;line-height:1.6;color:#c9ceda;margin:0;}
+#nightLock .nl-time{margin-top:18px;display:inline-block;padding:8px 16px;border-radius:999px;background:rgba(0,214,138,.16);color:#6ff2be;font-weight:800;font-size:15px;}
+</style>
+<link rel="stylesheet" href="style.css?v=20261226n">
 </head>
 <body>
 <div id="app" data-tab="home">
@@ -242,7 +257,54 @@
   </section>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- 밤 9시 사용제한 -->
+  <div id="nightLock" role="alertdialog" aria-label="밤 9시 사용제한">
+    <div class="nl-card">
+      <div class="nl-moon" aria-hidden="true">🌙</div>
+      <h2>밤 9시가 지났어요</h2>
+      <p>짭블록스는 밤 9시부터 아침 7시까지<br>쉬는 시간이에요.<br>아침 7시에 다시 열려요.</p>
+      <span class="nl-time" id="nightLockTime"></span>
+    </div>
+  </div>
 </div>
+<script>
+/* 밤 9시 사용제한: 한국 시간 21:00~07:00 차단, 아침 7시에 자동 해제.
+   플레이 중 21시가 되면 게임도 멈추고 차단 화면으로 바뀐다. */
+(function(){
+  var wasLocked=false, killedGame=false;
+  function koreaNow(){
+    try{
+      var parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Seoul',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+      var h=0,m=0;
+      for(var i=0;i<parts.length;i++){
+        if(parts[i].type==='hour')h=parseInt(parts[i].value,10)%24;
+        if(parts[i].type==='minute')m=parseInt(parts[i].value,10);
+      }
+      return {h:h,m:m};
+    }catch(e){var d=new Date();return {h:d.getHours(),m:d.getMinutes()};}
+  }
+  function check(){
+    var t=koreaNow();
+    var locked=(t.h>=21||t.h<7);
+    var label=document.getElementById('nightLockTime');
+    if(label)label.textContent='지금 '+t.h+'시 '+String(t.m).padStart(2,'0')+'분 · 아침 7시에 열려요';
+    if(locked&&!wasLocked){
+      var frame=document.getElementById('gameFrame');
+      if(frame&&(frame.getAttribute('srcdoc')||frame.getAttribute('src'))){
+        try{frame.removeAttribute('srcdoc');frame.src='about:blank';killedGame=true;}catch(e){}
+      }
+      var ov=document.getElementById('gameOverlay');
+      if(ov){ov.style.display='none';ov.setAttribute('aria-hidden','true');}
+    }
+    document.documentElement.classList.toggle('pb-night-lock',locked);
+    if(!locked&&wasLocked&&killedGame){location.reload();return;}
+    wasLocked=locked;
+  }
+  check();
+  setInterval(check,10000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
+})();
+</script>
 <script src="avatar.js?v=20261226g"></script>
 <script src="games/forest/page.js?v=20261226m"></script>
 <script src="games/obby/page.js?v=20261226m"></script>

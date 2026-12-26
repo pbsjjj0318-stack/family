@@ -76,7 +76,7 @@ window.addEventListener('message', (e) => {
 });
 window.addEventListener('storage', (e) => { if (e.key === 'pb_avatar' && window.PBAvatar) pbApplyAvatar(PBAvatar.load()); });
 /* ---------- 친구랑 같이 생존 (방 코드 연결 시) ---------- */
-const pbFriend = { connected:false, name:'친구', x:3.6, z:2.2, facing:0, moving:false, walkT:0, hp:100, state:'title', last:0, avatar:null };
+const pbFriend = { connected:false, name:'친구', x:3.6, z:2.2, facing:0, moving:false, walkT:0, hp:100, state:'title', last:0, avatar:null, down:false };
 let pbNetRole='';
 function pbNetSend(msg){ try{ window.parent.postMessage({type:'pb_net_send',msg:msg},'*'); }catch(e){} }
 window.addEventListener('message',(e)=>{
@@ -85,7 +85,8 @@ window.addEventListener('message',(e)=>{
     if(pbFriend.connected){ showToast('🤝 '+pbFriend.name+'와 같이 생존 시작!','gold big',2200); pbNetSend({type:'forest_hello'}); if(G.state==='playing') pbNetSend({type:'forest_start'}); } }
   else if(d.type==='pb_net_msg' && d.msg){
     const m=d.msg;
-    if(m.type==='forest_pos'){ pbFriend.x=m.x; pbFriend.z=m.z; pbFriend.facing=m.f; pbFriend.moving=!!m.m; pbFriend.hp=m.hp; pbFriend.state=m.st; pbFriend.last=performance.now();
+    if(m.type==='forest_pos'){ pbFriend.x=m.x; pbFriend.z=m.z; pbFriend.facing=m.f; pbFriend.moving=!!m.m; pbFriend.hp=m.hp; pbFriend.state=m.st; pbFriend.down=!!m.down; pbFriend.last=performance.now();
+      if(pbFriend.down) showToast('🩹 친구가 쓰러졌다! 붕대를 들고 가까이 가서 살려줘','warn big',2600);
       if(typeof m.fuel==='number' && m.fuel>G.fuel+3){ G.fuel=Math.min(100,m.fuel); }
       if(typeof m.campLv==='number' && m.campLv>G.campLv) G.campLv=m.campLv;
     }
@@ -93,9 +94,10 @@ window.addEventListener('message',(e)=>{
     else if(m.type==='forest_hello'){ if(G.state==='playing') pbNetSend({type:'forest_start'}); }
     else if(m.type==='forest_event'){ showToast('🤝 '+m.text,'gold',1800); }
     else if(m.type==='forest_wood'){ G.fuel=Math.min(100,G.fuel+(m.v||18)); G.ringPulse=1; showToast('🔥 친구가 장작을 넣었다!','gold',1400); }
+    else if(m.type==='forest_revive'){ if(G.down){ G.down=false; G.hp=55; G.hunger=Math.max(G.hunger,40); showToast('🩹 친구가 붕대로 살려줬다!','gold big',3000); sfx.upgrade(); } }
   }
 });
-setInterval(()=>{ if(pbFriend.connected) pbNetSend({type:'forest_pos',x:+player.x.toFixed(2),z:+player.z.toFixed(2),f:+player.facing.toFixed(2),m:player.moving?1:0,hp:Math.round(G.hp),fuel:Math.round(G.fuel),campLv:G.campLv,st:G.state}); },120);
+setInterval(()=>{ if(pbFriend.connected) pbNetSend({type:'forest_pos',x:+player.x.toFixed(2),z:+player.z.toFixed(2),f:+player.facing.toFixed(2),m:player.moving?1:0,hp:Math.round(G.hp),fuel:Math.round(G.fuel),campLv:G.campLv,st:G.state,down:G.down?1:0}); },120);
 try{ window.parent.postMessage({type:'pb_net_hello'},'*'); }catch(e){}
 
 
@@ -158,9 +160,10 @@ const G = {
   phase: 'day',
   night: 1,
   daysSurvived: 0,
-  hp: MAX_HP, fuel: 100,
-  wood: 0, berry: 0, scrap: 0, iron: 0, meat: 0, pelt: 0, foot: 0, rescued: 0,
-  shelf: false, bed: false, bench: false, axeLv: 1,
+  hp: MAX_HP, fuel: 100, hunger: 100, down: false, downT: 0,
+  wood: 0, berry: 0, scrap: 0, iron: 0, storedIron: 0, meat: 0, pelt: 0, foot: 0, bandage: 0, rescued: 0,
+  shelf: false, bed: false, bench: false, axeLv: 1, bagLv: 0, weapon: 'axe',
+  owned: {}, shopTradedDay: 0,
   campLv: 1, lampLv: 1,
   woodTotal: 0, scrapTotal: 0,
   lanternCd: 0,
@@ -432,10 +435,11 @@ function findSpot(rMin, rMax, treeClear) {
 }
 
 function spawnTree() {
-  const s = rand(0.85, 1.3);
+  const big = Math.random() < 0.3;
+  const s = big ? rand(1.3, 1.6) : rand(0.8, 1.05);
   const p = findSpot(6.6, 39);
   trees.push({
-    x: p.x, z: p.z, s, r: 0.6 * s, hp: 2, alive: true, shake: 0, falling: 0, dropped: false,
+    x: p.x, z: p.z, s, big, hits: 0, r: 0.6 * s, hp: 2, alive: true, shake: 0, falling: 0, dropped: false,
     fallDir: null, phase: rand(0, TAU), oak: Math.random() < 0.24, tone: (Math.random() * 3) | 0
   });
 }
@@ -468,34 +472,96 @@ function initWorld() {
 const chests=[],irons=[],rabbits=[],wolves=[],cultists=[];
 const child={state:'none',x:0,z:0,phase:0,cageHp:3};
 function farSpot(a,b){const t=rand(0,TAU),r=rand(a,b);return{x:Math.cos(t)*r,z:Math.sin(t)*r};}
-function spawnChest(){const p=farSpot(13,38);chests.push({x:p.x,z:p.z,opened:false,phase:rand(0,TAU),tier:Math.random()<0.25?2:1});}
+function spawnChest(){const p=farSpot(13,38);chests.push({x:p.x,z:p.z,opened:false,phase:rand(0,TAU),tier:Math.random()<0.32?2:1});}
 function spawnIron(){const p=farSpot(11,39);irons.push({x:p.x,z:p.z,hp:3,phase:rand(0,TAU),s:rand(0.9,1.35)});}
-function spawnRabbit(){const p=farSpot(7,30);rabbits.push({x:p.x,z:p.z,hop:rand(0,TAU),dir:rand(0,TAU),timer:rand(0.4,1.6),hp:1});}
-function spawnWolf(x,z){const p=x===undefined?farSpot(18,38):{x:x,z:z};const hp=3+Math.floor(G.night/4);
- wolves.push({x:p.x,z:p.z,hp:hp,maxHp:hp,dir:rand(0,TAU),timer:rand(0,2),atkCd:0,walk:rand(0,TAU),hurt:0});}
-function spawnCultist(){const a=rand(0,TAU),r=rand(30,40);cultists.push({x:Math.cos(a)*r,z:Math.sin(a)*r,hp:4+Math.floor(G.night/3),atkCd:0,walk:rand(0,TAU),hurt:0,phase:rand(0,TAU)});}
+function spawnRabbit(){const p=farSpot(7,30);rabbits.push({x:p.x,z:p.z,hop:rand(0,TAU),dir:rand(0,TAU),timer:rand(0.4,1.6),hp:12,maxHp:12,hurt:0});}
+function spawnWolf(x,z,opts){opts=opts||{};const p=x===undefined?farSpot(18,38):{x:x,z:z};
+ const kind=opts.kind||'wolf';const hp=kind==='bear'?48:kind==='alpha'?36:18+Math.floor(G.night/6)*2;
+ wolves.push({x:p.x,z:p.z,hp:hp,maxHp:hp,kind:kind,guard:!!opts.guard,homeX:p.x,homeZ:p.z,dir:rand(0,TAU),timer:rand(0,2),atkCd:0,walk:rand(0,TAU),hurt:0});}
+function spawnAlpha(){spawnWolf(undefined,undefined,{kind:'alpha'});showToast('🐺👑 알파늑대가 나타났다!','warn big',2600);}
+function spawnBear(){spawnWolf(undefined,undefined,{kind:'bear'});showToast('🐻 곰이 나타났다! 조심해!','warn big',2600);}
+function spawnCultist(){const a=rand(0,TAU),r=rand(30,40);cultists.push({x:Math.cos(a)*r,z:Math.sin(a)*r,hp:18,maxHp:18,atkCd:0,walk:rand(0,TAU),hurt:0,phase:rand(0,TAU)});}
 function placeChild(){const p=farSpot(24+Math.min(12,G.rescued*3),38);child.state='cage';child.x=p.x;child.z=p.z;child.cageHp=3;
- spawnWolf(p.x+2.2,p.z+1);spawnWolf(p.x-2,p.z-1.4);
- showToast('🧒 멀리서 아이 울음소리가 들린다… 화살표를 따라가 구해줘!','gold big',3000);}
+ for(let i=0;i<7;i++){const a=i/7*TAU;spawnWolf(p.x+Math.cos(a)*2.6,p.z+Math.sin(a)*2.6,{guard:true});}
+ showToast('🧒 아이를 늑대 7마리가 지키고 있다! 전부 물리쳐야 구할 수 있어','gold big',3400);}
+function childGuardsLeft(){return wolves.filter(w=>w.guard).length;}
 function initWild(){chests.length=0;irons.length=0;rabbits.length=0;wolves.length=0;cultists.length=0;
- for(let i=0;i<7;i++)spawnChest();for(let i=0;i<12;i++)spawnIron();for(let i=0;i<10;i++)spawnRabbit();for(let i=0;i<4;i++)spawnWolf();child.state='none';}
+ for(let i=0;i<8;i++)spawnChest();for(let i=0;i<12;i++)spawnIron();for(let i=0;i<10;i++)spawnRabbit();for(let i=0;i<4;i++)spawnWolf();child.state='none';}
+/* 아이템: 좋은(도끼/자루15/손전등) · 강력한(도끼/자루30/손전등/창/총=1번) · 창 · 권총(4번) · 소총(3번) · 붕대 */
+const SHOP_DAYS=[1,15,26,30,40,68,70,89,98];
+const SHOP_POS={x:5.6,z:-3.4};
+const ITEMS={
+ spear:{ico:'🔱',name:'창'}, goodAxe:{ico:'🪓',name:'좋은 도끼'}, goodBag:{ico:'🎒',name:'좋은 자루(15개)'},
+ flashlight:{ico:'🔦',name:'손전등'}, pistol:{ico:'🔫',name:'권총'}, strongAxe:{ico:'🪓',name:'강력한 도끼'},
+ strongBag:{ico:'🎒',name:'강력한 자루(30개)'}, strongFlash:{ico:'🔦',name:'강력한 손전등'}, rifle:{ico:'🎯',name:'소총'},
+ strongSpear:{ico:'🔱',name:'강력한 창'}, strongGun:{ico:'💥',name:'강력한 총'}, bandage:{ico:'🩹',name:'붕대'}
+};
+const SHOP_SEQ=['spear','goodAxe','goodBag','flashlight','pistol','strongAxe','strongBag','strongFlash','rifle','strongSpear','strongGun'];
+const WEAPONS={axe:{ico:'🪓',name:'도끼'},spear:{ico:'🔱',name:'창'},strongSpear:{ico:'🔱',name:'강력한 창'},
+ pistol:{ico:'🔫',name:'권총'},rifle:{ico:'🎯',name:'소총'},strongGun:{ico:'💥',name:'강력한 총'}};
+function bagCap(){return G.bagLv>=2?30:G.bagLv>=1?15:10;}
+function carried(){return G.wood+G.berry+G.scrap+G.iron+G.meat+G.pelt+G.foot+G.bandage;}
+function shopHere(){return SHOP_DAYS.indexOf(G.night)>=0;}
+function nextShopItem(){for(const id of SHOP_SEQ)if(!G.owned[id])return id;return 'bandage';}
+function grantItem(id,src){
+ if(id==='bandage'){G.bandage+=2;showToast('🩹 붕대 2개 획득!','gold big',2200);return;}
+ if(G.owned[id]){G.bandage++;showToast('🩹 이미 있는 아이템이라 붕대로 바꿨다','gold',1800);return;}
+ G.owned[id]=true;
+ if(id==='goodAxe')G.axeLv=Math.max(G.axeLv,2);
+ else if(id==='strongAxe')G.axeLv=3;
+ else if(id==='goodBag')G.bagLv=Math.max(G.bagLv,1);
+ else if(id==='strongBag')G.bagLv=2;
+ else if(id==='flashlight')G.lampLv=Math.max(G.lampLv,2);
+ else if(id==='strongFlash')G.lampLv=3;
+ else if(WEAPONS[id])G.weapon=id;
+ sfx.upgrade();
+ showToast(ITEMS[id].ico+' '+ITEMS[id].name+' 획득!'+(src?' ('+src+')':''),'gold big',2800);
+}
+function cycleWeapon(){
+ const list=['axe'].concat(['spear','strongSpear','pistol','rifle','strongGun'].filter(id=>G.owned[id]));
+ const i=list.indexOf(G.weapon);G.weapon=list[(i+1)%list.length];
+ showToast(WEAPONS[G.weapon].ico+' 무기: '+WEAPONS[G.weapon].name,'gold',1400);sfx.click();
+}
+const shots=[];
 function openChest(c){if(c.opened)return;c.opened=true;sfx.upgrade();spawnBurst('spark',c.x,0.8,c.z,16,3.4);
- const roll=Math.random();let msg='';
- if(roll<0.22){const n=c.tier*3;for(let i=0;i<n;i++)spawnPickup('iron',c.x+rand(-.6,.6),c.z+rand(-.6,.6),rand(-1,1),rand(-1,1));msg='📦 상자깡! 철 '+n+'개';}
- else if(roll<0.42){for(let i=0;i<4;i++)spawnPickup('wood',c.x+rand(-.6,.6),c.z+rand(-.6,.6),rand(-1,1),rand(-1,1));msg='📦 상자깡! 장작 4개';}
- else if(roll<0.58){G.hp=Math.min(MAX_HP,G.hp+40);msg='📦 상자깡! 붕대 — 체력 +40';}
- else if(roll<0.72){spawnPickup('meat',c.x,c.z,0,0);spawnPickup('berry',c.x+0.5,c.z,0,0);msg='📦 상자깡! 고기와 열매';}
- else if(roll<0.86&&G.axeLv<3){G.axeLv++;msg='📦 상자깡! 더 좋은 도끼 Lv.'+G.axeLv;}
+ const strong=c.tier>1,roll=Math.random();let msg='';
+ const pool=strong?['strongAxe','strongBag','strongFlash','strongSpear','strongGun','rifle','pistol','spear','bandage']
+                  :['goodAxe','goodBag','flashlight'];
+ const unowned=pool.filter(id=>id==='bandage'||!G.owned[id]);
+ if(roll<0.55&&unowned.length){const id=unowned[(Math.random()*unowned.length)|0];
+   msg=(strong?'💎 강력한 상자깡! ':'✨ 좋은 상자깡! ')+ITEMS[id].name;grantItem(id,strong?'강력한 상자':'좋은 상자');}
+ else if(roll<0.72){const n=strong?6:3;for(let i=0;i<n;i++)spawnPickup('iron',c.x+rand(-.6,.6),c.z+rand(-.6,.6),rand(-1,1),rand(-1,1));msg='📦 상자깡! 철 '+n+'개';}
+ else if(roll<0.84){spawnPickup('bandage',c.x,c.z,0,0);if(strong)spawnPickup('bandage',c.x+0.5,c.z,0,0);msg='📦 상자깡! 붕대';}
+ else if(roll<0.93){spawnPickup('meat',c.x,c.z,0,0);spawnPickup('berry',c.x+0.5,c.z,0,0);msg='📦 상자깡! 고기와 열매';}
  else{spawnPickup('foot',c.x,c.z,0,0);msg='📦 상자깡! 행운의 토끼발';}
- showToast(msg,'gold big',2400);addFloat(c.x,c.z,'🎁','#ffe28a');
- if(pbFriend.connected)pbNetSend({type:'forest_event',text:'친구가 상자를 열었다!'});}
-function hitAnimal(kind,o){o.hp-=G.axeLv;o.hurt=0.25;sfx.chop();spawnBurst(kind==='rabbit'?'berry':'dust',o.x,0.6,o.z,6,2.6);
- const dx=o.x-player.x,dz=o.z-player.z,dd=Math.hypot(dx,dz)||1;o.x+=dx/dd*0.7;o.z+=dz/dd*0.7;if(o.hp>0)return;
+ showToast(msg,'gold big',2400);addFloat(c.x,c.z,strong?'💎':'🎁','#ffe28a');
+ if(pbFriend.connected)pbNetSend({type:'forest_event',text:'친구가 '+(strong?'강력한':'좋은')+' 상자를 열었다!'});}
+function weaponDamage(kind,o){
+ const w=G.weapon,max=o.maxHp||o.hp;
+ if(w==='strongGun'||w==='strongSpear')return 9999;      // 강력한 = 무엇이든 1번
+ if(w==='pistol')return max/4;                            // 권총 = 동물 4번
+ if(w==='rifle')return max/3;                             // 소총 = 3번
+ if(w==='spear')return 6;                                 // 창 = 토끼 2번, 늑대 3번
+ return G.axeLv>=3?9999:G.axeLv===2?6:4;                  // 강력한 도끼도 1번
+}
+function hitAnimal(kind,o){const dmg=weaponDamage(kind,o);o.hp-=dmg;o.hurt=0.25;
+ if(G.weapon==='pistol'||G.weapon==='rifle'||G.weapon==='strongGun'){
+   shots.push({x1:player.x,z1:player.z,x2:o.x,z2:o.z,life:0.14});noiseBurst(0.16,0.5,2400,'highpass',400);tone(160,60,0.14,'square',0.22);
+ } else sfx.chop();
+ spawnBurst(kind==='rabbit'?'berry':'dust',o.x,0.6,o.z,6,2.6);
+ const dx=o.x-player.x,dz=o.z-player.z,dd=Math.hypot(dx,dz)||1;
+ const kb=(G.weapon==='pistol'||G.weapon==='rifle'||G.weapon==='strongGun')?0.25:0.7;
+ o.x+=dx/dd*kb;o.z+=dz/dd*kb;if(o.hp>0)return;
  if(kind==='rabbit'){rabbits.splice(rabbits.indexOf(o),1);spawnPickup('meat',o.x,o.z,0,0);
-  if(Math.random()<0.45+G.foot*0.03)spawnPickup('foot',o.x+0.4,o.z,0,0);
-  showToast('🐰 토끼를 잡았다! 고기 획득','gold',1500);setTimeout(()=>{if(G.state==='playing')spawnRabbit();},4000);}
- else if(kind==='wolf'){wolves.splice(wolves.indexOf(o),1);spawnPickup('pelt',o.x,o.z,0,0);spawnPickup('meat',o.x+0.5,o.z,0,0);
-  showToast('🐺 늑대를 물리쳤다! 늑대가죽 획득','gold big',2000);}
+  if(Math.random()<0.55)spawnPickup('foot',o.x+0.4,o.z,0,0);
+  showToast('🐰 토끼를 잡았다! 고기'+(G.foot>=0?'':'')+' 획득 — 토끼발은 모피상점에서 교환','gold',1700);
+  setTimeout(()=>{if(G.state==='playing')spawnRabbit();},4000);}
+ else if(kind==='wolf'){wolves.splice(wolves.indexOf(o),1);
+  const pelts=o.kind==='bear'?3:o.kind==='alpha'?2:1,meats=o.kind==='bear'?3:o.kind==='alpha'?2:1;
+  for(let i=0;i<pelts;i++)spawnPickup('pelt',o.x+rand(-.5,.5),o.z+rand(-.5,.5),0,0);
+  for(let i=0;i<meats;i++)spawnPickup('meat',o.x+rand(-.5,.5),o.z+rand(-.5,.5),0,0);
+  const nm=o.kind==='bear'?'🐻 곰':o.kind==='alpha'?'🐺👑 알파늑대':'🐺 늑대';
+  showToast(nm+'를 물리쳤다! 가죽 '+pelts+'개 획득'+(o.guard?' (지킴이 늑대 '+childGuardsLeft()+'마리 남음)':''),'gold big',2200);}
  else{cultists.splice(cultists.indexOf(o),1);spawnPickup('iron',o.x,o.z,0,0);spawnPickup('scrap',o.x+0.5,o.z,0,0);
   showToast('🕯️ 신도를 쫓아냈다! 철과 고철 획득','gold',1800);}}
 function updateWild(dt){const playing=G.state==='playing';
@@ -507,12 +573,16 @@ function updateWild(dt){const playing=G.state==='playing';
  if(!playing)return;
  for(const w of wolves){if(w.hurt>0)w.hurt-=dt;if(w.atkCd>0)w.atkCd-=dt;w.walk+=dt*7;
   const dx=player.x-w.x,dz=player.z-w.z,dp=Math.hypot(dx,dz);
-  const nearFire=Math.hypot(w.x,w.z)<ringRadius()+0.6&&G.fuel>0;let tx,tz,sp=1.1;
-  if(dp<11&&!nearFire){tx=player.x;tz=player.z;sp=3.4+G.night*0.03;}
+  const nearFire=Math.hypot(w.x,w.z)<ringRadius()+0.6&&G.fuel>0&&!w.guard;let tx,tz,sp=1.1;
+  const aggro=w.kind==='bear'?13:w.kind==='alpha'?12:11;
+  if(w.guard&&child.state==='cage'&&Math.hypot(player.x-child.x,player.z-child.z)>9){tx=w.homeX;tz=w.homeZ;sp=2.6;}
+  else if(dp<aggro&&!nearFire&&!G.down){tx=player.x;tz=player.z;sp=(w.kind==='bear'?2.9:w.kind==='alpha'?3.9:3.4)+G.night*0.02;}
   else{w.timer-=dt;if(w.timer<=0){w.timer=rand(1.5,3.5);w.dir=rand(0,TAU);}tx=w.x+Math.sin(w.dir)*4;tz=w.z+Math.cos(w.dir)*4;}
   const ddx=tx-w.x,ddz=tz-w.z,dd=Math.hypot(ddx,ddz)||1;
-  if(!nearFire||dp<11){w.x+=ddx/dd*sp*dt;w.z+=ddz/dd*sp*dt;w.dir=Math.atan2(ddx,ddz);}
-  if(dp<1.25&&w.atkCd<=0){w.atkCd=1.4;damagePlayer(9,w,dp);showToast('🐺 늑대가 물었다!','warn',1200);}}
+  if(!nearFire||dp<aggro){w.x+=ddx/dd*sp*dt;w.z+=ddz/dd*sp*dt;w.dir=Math.atan2(ddx,ddz);}
+  if(dp<1.35&&w.atkCd<=0&&!G.down){w.atkCd=w.kind==='bear'?1.9:1.4;
+   damagePlayer(w.kind==='bear'?20:w.kind==='alpha'?16:9,w,dp);
+   showToast((w.kind==='bear'?'🐻 곰이':w.kind==='alpha'?'🐺👑 알파늑대가':'🐺 늑대가')+' 공격했다!','warn',1200);}}
  for(let i=cultists.length-1;i>=0;i--){const c=cultists[i];if(c.hurt>0)c.hurt-=dt;if(c.atkCd>0)c.atkCd-=dt;c.walk+=dt*6;
   const dp=Math.hypot(player.x-c.x,player.z-c.z),df=Math.hypot(c.x,c.z);let tx=0,tz=0,sp=2.2;
   if(dp<5){tx=player.x;tz=player.z;sp=2.9;}
@@ -556,7 +626,10 @@ function updatePickups(dt) {
         const pull = (3.5 + (2.5 - d) * 7) * dt;
         const step = Math.min(d, pull);
         p.x += dx / (d || 1) * step; p.z += dz / (d || 1) * step;
-        if (d < 0.62) { collectPickup(p); continue; }
+        if (d < 0.62) {
+          if (carried() >= bagCap()) { if (!G._bagWarn || T-G._bagWarn>4){G._bagWarn=T;showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+') 철은 모닥불 저장소에 넣어줘','warn',2200);} }
+          else { collectPickup(p); continue; }
+        }
       }
     }
   }
@@ -569,6 +642,7 @@ function collectPickup(p) {
   else if (p.type === 'meat') { G.meat++; popRes('rMeat'); sfx.pickup('berry'); addFloat(p.x, p.z, '고기 +1', '#ffb08a'); }
   else if (p.type === 'pelt') { G.pelt++; popRes('rPelt'); sfx.pickup('wood'); addFloat(p.x, p.z, '늑대가죽 +1', '#cfd8ff'); }
   else if (p.type === 'foot') { G.foot++; popRes('rFoot'); sfx.upgrade(); addFloat(p.x, p.z, '토끼발 +1', '#ffe9f4'); }
+  else if (p.type === 'bandage') { G.bandage++; popRes('rBand'); sfx.pickup('berry'); addFloat(p.x, p.z, '붕대 +1', '#ffd9d9'); }
   else { G.scrap++; G.scrapTotal++; popRes('rScrap'); sfx.pickup('scrap'); addFloat(p.x, p.z, '+1', '#9fe6ff'); }
 }
 
@@ -857,20 +931,27 @@ function performHit() {
   if (tgt.kind === 'tree') {
     const t = tgt.obj;
     if (!t.alive || t.falling > 0) return;
-    t.hp--; t.shake = 0.3;
-    sfx.chop();
+    if (G.weapon !== 'axe') { showToast('🪓 나무는 도끼로 베야 해 — 무기 바꾸기를 눌러줘','warn',1500); return; }
+    // 좋은 도끼: 작은 나무 10번, 엄청 큰 나무 불가 / 강력한 도끼: 큰 나무 5번, 작은 나무 1번 / 기본: 작은 4번
+    const need = t.big ? (G.axeLv>=3?5:Infinity) : (G.axeLv>=3?1:G.axeLv===2?10:4);
+    t.shake = 0.3; sfx.chop();
     const dx = t.x - player.x, dz = t.z - player.z, dd = Math.hypot(dx, dz) || 1;
     spawnBurst('wood', t.x - (dx / dd) * 0.42, 1.1, t.z - (dz / dd) * 0.42, 5, 2.6);
-    if (t.hp <= 0) fellTree(t, dx / dd, dz / dd);
+    if (need === Infinity) { showToast('🌲 엄청 큰 나무는 강력한 도끼가 있어야 벨 수 있어!','warn',1800); return; }
+    t.hits++;
+    if (t.hits < need) addFloat(t.x, t.z, (need-t.hits)+'번 더', '#ffd08a');
+    else fellTree(t, dx / dd, dz / dd);
   } else if (tgt.kind === 'bush') {
     harvestBush(tgt.obj);
   } else if (tgt.kind === 'scrap') { collectScrap(tgt.obj); }
   else if (tgt.kind === 'chest') { openChest(tgt.obj); }
-  else if (tgt.kind === 'iron') { const o=tgt.obj; o.hp-=G.axeLv; sfx.chop(); spawnBurst('spark',o.x,0.7,o.z,7,2.8);
+  else if (tgt.kind === 'iron') { const o=tgt.obj; o.hp-=(G.axeLv>=3?3:G.axeLv); sfx.chop(); spawnBurst('spark',o.x,0.7,o.z,7,2.8);
     if(o.hp<=0){ irons.splice(irons.indexOf(o),1); for(let i=0;i<3;i++) spawnPickup('iron',o.x+rand(-.6,.6),o.z+rand(-.6,.6),rand(-1,1),rand(-1,1));
       showToast('⛏️ 철광석을 캤다! 철 3개','gold',1500); setTimeout(()=>{if(G.state==='playing')spawnIron();},6000); } }
   else if (tgt.kind === 'rabbit' || tgt.kind === 'wolf' || tgt.kind === 'cultist') { hitAnimal(tgt.kind, tgt.obj); }
-  else if (tgt.kind === 'child') { child.cageHp-=G.axeLv; sfx.chop(); spawnBurst('wood',child.x,0.9,child.z,8,3);
+  else if (tgt.kind === 'child') {
+    if (childGuardsLeft() > 0) { showToast('🐺 지킴이 늑대 '+childGuardsLeft()+'마리를 먼저 물리쳐야 해!','warn big',2000); sfx.pop(); return; }
+    child.cageHp-=1; sfx.chop(); spawnBurst('wood',child.x,0.9,child.z,8,3);
     if(child.cageHp<=0){ child.state='follow'; showToast('🧒 우리를 열었다! 아이를 모닥불까지 데려가줘','gold big',2800); sfx.upgrade(); }
     else showToast('🧒 우리를 부수는 중… '+child.cageHp+'번 더!','',1200); }
 }
@@ -893,7 +974,7 @@ function updateTrees(dt) {
         const bx = clamp(t.x + t.fallDir.x * 1.7, -41, 41), bz = clamp(t.z + t.fallDir.z * 1.7, -41, 41);
         spawnBurst('dust', bx, 0.35, bz, 7, 3.2);
         sfx.thud();
-        for (let n = 0; n < 3; n++) {
+        for (let n = 0; n < (t.big?8:3); n++) {
           const along = rand(1.0, 2.5), lat = rand(-0.7, 0.7);
           const px = clamp(t.x + t.fallDir.x * along - t.fallDir.z * lat, -41, 41);
           const pz = clamp(t.z + t.fallDir.z * along + t.fallDir.x * lat, -41, 41);
@@ -926,13 +1007,21 @@ function collectScrap(s) {
 }
 
 function damagePlayer(dmg, s, dP) {
+  if (G.down) return;
   G.hp -= dmg; G.lastHit = T;
   hurtT = 1.0; camShake = 1.0;
   sfx.hurt();
   const dx = player.x - s.x, dz = player.z - s.z, dd = Math.hypot(dx, dz) || 1;
   player.x = clamp(player.x + (dx / dd) * 1.2, -WORLD_R, WORLD_R);
   player.z = clamp(player.z + (dz / dd) * 1.2, -WORLD_R, WORLD_R);
-  if (G.hp <= 0) { G.hp = 0; gameOver('stalker'); }
+  if (G.hp <= 0) { G.hp = 0; playerDown('stalker'); }
+}
+function playerDown(cause) {
+  if (pbFriend.connected && !G.down) {
+    G.down = true; G.downT = 90;
+    showToast('🩹 쓰러졌다! 친구가 붕대로 살려주길 기다려…','warn big',3400); sfx.hurt();
+    pbNetSend({type:'forest_event',text:'친구가 쓰러졌다! 붕대로 살려줘!'});
+  } else if (!G.down) gameOver(cause);
 }
 
 function quickPillList() {
@@ -940,8 +1029,24 @@ function quickPillList() {
   if (G.state !== 'playing') return list;
   const dFire = Math.hypot(player.x, player.z);
   const nearFire = dFire < 3.8;
+  const nearShop = shopHere() && Math.hypot(player.x-SHOP_POS.x, player.z-SHOP_POS.z) < 3.6;
+  if (nearShop) {
+    const id = nextShopItem();
+    if (G.shopTradedDay === G.night) list.push({ id:'shopdone', ico:'🦊', label:'모피상점 거래 완료', cls:'warm', disabled:true });
+    else {
+      list.push({ id:'shopfoot', ico:'🐾', label:'토끼발로 '+ITEMS[id].name+' 교환', cls:'warm', cost:'토끼발 1', disabled:G.foot<1 });
+      list.push({ id:'shoppelt', ico:'🐺', label:'늑대가죽으로 '+ITEMS[id].name+' 교환', cls:'warm', cost:'가죽 1', disabled:G.pelt<1 });
+    }
+  }
+  if (pbFriend.connected && pbFriend.down) {
+    const fd = Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z);
+    list.push({ id:'revive', ico:'🩹', label: fd<2.8?'친구 살리기':'친구에게 가서 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
+  }
+  list.push({ id:'weapon', ico:WEAPONS[G.weapon].ico, label:'무기: '+WEAPONS[G.weapon].name, cls:'lamp', cost:'자루 '+carried()+'/'+bagCap() });
+  if (nearFire && G.iron >= 1) list.push({ id:'deposit', ico:'⛏️', label:'철 저장소에 넣기', cls:'warm', cost:'철 '+G.iron+' → 저장 '+G.storedIron });
+  if (G.bandage >= 1 && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대 쓰기', cls:'warm', cost:'+50' });
   if (G.wood >= 1) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
-  if (G.berry >= 1 && G.hp < MAX_HP - 0.5) list.push({ id: 'berry', ico: '🍓', label: '열매 먹기', cls: 'warm', cost: '+' + BERRY_HEAL });
+  if (G.berry >= 1 && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매 먹기', cls: 'warm', cost: '음식 +20' });
   if (nearFire && G.campLv < 5) {
     const cost = CAMP_COSTS[G.campLv - 1];
     list.push({ id: 'camp', ico: '⛺', label: '캠프 강화', cls: 'warm', cost: '고철 ' + cost, disabled: G.scrap < cost });
@@ -950,15 +1055,24 @@ function quickPillList() {
     const cost = LAMP_COSTS[G.lampLv - 1];
     list.push({ id: 'lampup', ico: '🔦', label: '손전등 강화', cls: 'lamp', cost: '고철 ' + cost, disabled: G.scrap < cost });
   }
-  if (G.meat >= 1 && G.hp < MAX_HP - 0.5) list.push({ id: 'meat', ico: '🍖', label: '고기 먹기', cls: 'warm', cost: '+35' });
-  if (nearFire && !G.shelf) list.push({ id: 'shelf', ico: '🗄️', label: '선반 만들기', cls: 'warm', cost: '나무4 철2', disabled: !(G.wood>=4&&G.iron>=2) });
-  if (nearFire && !G.bed) list.push({ id: 'bed', ico: '🛏️', label: '좋은 침대', cls: 'warm', cost: '나무5 철2 가죽1', disabled: !(G.wood>=5&&G.iron>=2&&G.pelt>=1) });
-  if (nearFire && !G.bench) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm', cost: '나무6 철4', disabled: !(G.wood>=6&&G.iron>=4) });
+  if (G.meat >= 1 && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'meat', ico: '🍖', label: '고기 먹기', cls: 'warm', cost: '음식 +45' });
+  if (nearFire && !G.shelf) list.push({ id: 'shelf', ico: '🗄️', label: '선반 만들기', cls: 'warm', cost: '나무4 저장철2', disabled: !(G.wood>=4&&G.storedIron>=2) });
+  if (nearFire && !G.bed) list.push({ id: 'bed', ico: '🛏️', label: '좋은 침대', cls: 'warm', cost: '나무5 저장철2 가죽1', disabled: !(G.wood>=5&&G.storedIron>=2&&G.pelt>=1) });
+  if (nearFire && !G.bench) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm', cost: '나무6 저장철4', disabled: !(G.wood>=6&&G.storedIron>=4) });
   if (G.phase === 'night') list.push({ id: 'flash', ico: '🔦', label: '손전등', cls: 'lamp', cd: G.lanternCd, disabled: G.lanternCd > 0 });
   if (G.phase === 'day' && nearFire) list.push({ id: 'rest', ico: G.fastDay ? '⏸' : '⏩', label: G.fastDay ? '쉬는 중' : '하루 넘기기', cls: 'warm', active: G.fastDay });
   return list;
 }
 
+function tradeShop(pay) {
+  if (!shopHere() || G.shopTradedDay === G.night) return;
+  if (pay === 'foot' && G.foot < 1) { showToast('🐾 토끼발이 없어 — 토끼를 잡으면 나와','warn',1800); return; }
+  if (pay === 'pelt' && G.pelt < 1) { showToast('🐺 늑대가죽이 없어 — 늑대를 잡으면 나와','warn',1800); return; }
+  if (pay === 'foot') G.foot--; else G.pelt--;
+  G.shopTradedDay = G.night;
+  grantItem(nextShopItem(), '모피상점');
+  showToast('🦊 모피상점 거래 완료! 다음 상점은 '+SHOP_DAYS.filter(d=>d>G.night).slice(0,1).join('')+'일차에 와','gold',2600);
+}
 const quickHandlers = {
   wood() {
     if (G.wood < 1) return;
@@ -969,11 +1083,32 @@ const quickHandlers = {
     if(pbFriend.connected) pbNetSend({type:'forest_wood',v:WOOD_FUEL});
   },
   berry() {
-    if (G.berry < 1 || G.hp >= MAX_HP) return;
-    G.berry--; G.hp = Math.min(MAX_HP, G.hp + BERRY_HEAL);
+    if (G.berry < 1) return;
+    G.berry--; G.hunger = Math.min(100, G.hunger + 20); G.hp = Math.min(MAX_HP, G.hp + 8);
     sfx.eat();
-    showToast('🍓 열매를 먹었다  +' + BERRY_HEAL, 'gold', 1100);
+    showToast('🍓 열매를 먹었다  음식 +20', 'gold', 1100);
   },
+  weapon() { cycleWeapon(); },
+  deposit() {
+    if (G.iron < 1) return;
+    G.storedIron += G.iron; const n = G.iron; G.iron = 0; sfx.upgrade();
+    showToast('⛏️ 철 '+n+'개를 저장소에 넣었다 (저장 철 '+G.storedIron+'개) — 선반·침대를 살 수 있어','gold big',2400);
+  },
+  bandage() {
+    if (G.bandage < 1 || G.down) return;
+    G.bandage--; G.hp = Math.min(MAX_HP, G.hp + 50); sfx.eat();
+    showToast('🩹 붕대를 감았다  체력 +50','gold',1400);
+  },
+  revive() {
+    if (G.bandage < 1 || !pbFriend.down) return;
+    if (Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z) >= 2.8) { showToast('🩹 친구 가까이 가야 살릴 수 있어','warn',1500); return; }
+    G.bandage--; pbFriend.down = false; pbFriend.hp = 55; sfx.upgrade();
+    pbNetSend({type:'forest_revive'});
+    showToast('🩹 붕대로 친구를 살렸다!','gold big',2600);
+  },
+  shopfoot() { tradeShop('foot'); },
+  shoppelt() { tradeShop('pelt'); },
+  shopdone() { showToast('🦊 오늘 거래는 끝! 모피상점은 '+SHOP_DAYS.join(', ')+'일차에 와','',2600); },
   camp() {
     if (G.campLv >= 5) return;
     const cost = CAMP_COSTS[G.campLv - 1];
@@ -990,10 +1125,10 @@ const quickHandlers = {
     sfx.upgrade();
     showToast('🔦 손전등 Lv.' + G.lampLv + ' — 밤이 더 밝아졌다', 'gold', 1700);
   },
-  meat() { if(G.meat<1) return; G.meat--; G.hp=Math.min(MAX_HP,G.hp+35); sfx.eat(); showToast('🍖 고기를 먹었다 +35','gold',1200); },
-  shelf() { if(G.wood<4||G.iron<2){showToast('나무 4개와 철 2개가 필요해','warn',1400);return;} G.wood-=4;G.iron-=2;G.shelf=true;sfx.upgrade();showToast('🗄️ 선반 완성! 아침마다 장작·열매가 쌓인다','gold big',2400); },
-  bed() { if(G.wood<5||G.iron<2||G.pelt<1){showToast('나무 5, 철 2, 늑대가죽 1이 필요해','warn',1500);return;} G.wood-=5;G.iron-=2;G.pelt-=1;G.bed=true;sfx.upgrade();showToast('🛏️ 좋은 침대 완성! 아침 회복이 커진다','gold big',2400); },
-  bench() { if(G.wood<6||G.iron<4){showToast('나무 6개와 철 4개가 필요해','warn',1400);return;} G.wood-=6;G.iron-=4;G.bench=true;G.axeLv=Math.min(3,G.axeLv+1);sfx.upgrade();showToast('🔨 작업대 완성! 도끼가 강해졌다','gold big',2400); },
+  meat() { if(G.meat<1) return; G.meat--; G.hunger=Math.min(100,G.hunger+45); G.hp=Math.min(MAX_HP,G.hp+15); sfx.eat(); showToast('🍖 고기를 먹었다 음식 +45','gold',1200); },
+  shelf() { if(G.wood<4||G.storedIron<2){showToast('나무 4개와 저장소 철 2개가 필요해 (철을 저장소에 먼저 넣어줘)','warn',1800);return;} G.wood-=4;G.storedIron-=2;G.shelf=true;sfx.upgrade();showToast('🗄️ 선반 완성! 아침마다 장작·열매가 쌓인다','gold big',2400); },
+  bed() { if(G.wood<5||G.storedIron<2||G.pelt<1){showToast('나무 5, 저장소 철 2, 늑대가죽 1이 필요해','warn',1800);return;} G.wood-=5;G.storedIron-=2;G.pelt-=1;G.bed=true;sfx.upgrade();showToast('🛏️ 좋은 침대 완성! 아침 회복이 커진다','gold big',2400); },
+  bench() { if(G.wood<6||G.storedIron<4){showToast('나무 6개와 저장소 철 4개가 필요해','warn',1800);return;} G.wood-=6;G.storedIron-=4;G.bench=true;if(!G.owned.goodAxe)grantItem('goodAxe','작업대');sfx.upgrade();showToast('🔨 작업대 완성! 도끼가 강해졌다','gold big',2400); },
   flash() { doFlash(); },
   rest() {
     G.fastDay = !G.fastDay;
@@ -1026,6 +1161,8 @@ function doFlash() {
 function onNightStart() {
   G.phase = 'night';
   G.fastDay = false;
+  if (G.night >= 5 && !wolves.some(w=>w.kind==='alpha')) spawnAlpha();
+  if (G.night >= 8 && !wolves.some(w=>w.kind==='bear')) spawnBear();
   const count = 1 + Math.floor(G.night / 5);
   const nw = Math.min(2 + Math.floor(G.night/2), 8);
   while (wolves.length < nw) spawnWolf();
@@ -1067,6 +1204,7 @@ function onDawn() {
   if (scraps.length < MAX_SCRAPS) spawnScrap();
   sfx.dawn();
   showToast('☀️ DAY ' + G.night + ' — 해가 떴다' + (rec ? '  ·  신기록!' : ''), 'gold big', 2500);
+  if (shopHere()) setTimeout(()=>{ if(G.state==='playing') showToast('🦊 모피상점이 왔다! 모닥불 옆에서 토끼발·늑대가죽으로 '+ITEMS[nextShopItem()].name+' 교환 가능','gold big',3600); }, 2600);
 }
 
 function updateGame(dt) {
@@ -1090,7 +1228,7 @@ function updateGame(dt) {
   if (kx || kz) { const kl = Math.hypot(kx, kz); mx = kx / kl; mz = kz / kl; }
   const il = Math.hypot(mx, mz);
   if (il > 1) { mx /= il; mz /= il; }
-  const active = il > 0.12;
+  const active = il > 0.12 && !G.down;
   const SPD = 5.4;
   player.vx = lerp(player.vx, active ? mx * SPD : 0, 1 - Math.exp(-dt * 15));
   player.vz = lerp(player.vz, active ? mz * SPD : 0, 1 - Math.exp(-dt * 15));
@@ -1112,19 +1250,28 @@ function updateGame(dt) {
     if (d > WORLD_R) { player.x = (player.x / d) * WORLD_R; player.z = (player.z / d) * WORLD_R; }
   }
 
+  // --- 음식피(허기) / 체력 재생 / 쓰러짐 ---
+  if (G.down) {
+    G.downT -= dt;
+    if (G.downT <= 0) { G.down = false; gameOver('stalker'); return; }
+  } else {
+    G.hunger = Math.max(0, G.hunger - dt * 0.55);
+    if (G.hunger <= 0) { G.hp -= dt * 1.6; if (!G._hungerWarn || T-G._hungerWarn>6){G._hungerWarn=T;showToast('🍖 배가 고파 체력이 닳고 있어! 열매나 고기를 먹어줘','warn big',2400);} }
+    else if (G.hunger > 30 && G.hp < MAX_HP) G.hp = Math.min(MAX_HP, G.hp + dt * 1.1);  // 피는 시간 지나면 찬다
+  }
   // --- campfire fuel / hp ---
   G.fuel = Math.max(0, G.fuel - burnRate() * dt);
   const dFire = Math.hypot(player.x, player.z);
   const inRing = G.fuel > 0.01 && dFire < ringRadius();
   G.inRing = inRing;
-  if (inRing && G.hp < MAX_HP) G.hp = Math.min(MAX_HP, G.hp + 1.8 * dt);
-  if (G.phase === 'night' && G.state === 'playing') {
+  if (inRing && G.hp < MAX_HP && !G.down) G.hp = Math.min(MAX_HP, G.hp + 1.8 * dt);
+  if (G.phase === 'night' && G.state === 'playing' && !G.down) {
     if (!inRing) G.hp -= (G.fuel > 0 ? 1.4 : 0.8) * dt;
   }
-  if (G.hp <= 0) {
+  if (G.hp <= 0 && !G.down) {
     G.hp = 0;
     const cause = (G.lastHit > 0 && T - G.lastHit < 2.5) ? 'stalker' : (G.fuel <= 0 && G.phase === 'night') ? 'fire' : 'cold';
-    gameOver(cause); return;
+    playerDown(cause); if (G.state !== 'playing') return;
   }
   if (G.fuel <= 0 && !G.darkWarned) { G.darkWarned = true; showToast('🔥 불이 꺼졌다! 장작을 넣어라!', 'warn big', 2200); sfx.fizzle(); }
   if (G.fuel > 6) G.darkWarned = false;
@@ -1148,10 +1295,16 @@ function updateGame(dt) {
     const d = Math.hypot(player.x - s.x, player.z - s.z) - 0.35;
     if (d < 1.65 && d < bestD) { bestD = d; target = { kind: 'scrap', obj: s, r: 0.8 }; }
   }
+  const isGun = G.weapon==='pistol'||G.weapon==='rifle'||G.weapon==='strongGun';
+  const animalReach = isGun ? 14 : (G.weapon==='spear'||G.weapon==='strongSpear') ? 3.4 : 1.9;
   const wildT=[['chest',chests,c=>!c.opened,0.9],['iron',irons,null,0.9],['rabbit',rabbits,null,0.7],['wolf',wolves,null,1.0],['cultist',cultists,null,0.9]];
   for(const [kind,arr,ok,r] of wildT) for(const o of arr){ if(ok&&!ok(o)) continue;
     const d=Math.hypot(player.x-o.x,player.z-o.z)-0.4;
-    if(d<1.9&&d<bestD){bestD=d;target={kind,obj:o,r};} }
+    const reach=(kind==='rabbit'||kind==='wolf'||kind==='cultist')?animalReach:1.9;
+    // 총을 들면 멀리 있는 동물부터 조준한다
+    if(d<reach&&(isGun&&reach>2 ? (!target||target.kind==='tree'||target.kind==='bush'||d<bestD) : d<bestD)){bestD=d;target={kind,obj:o,r};} }
+  if (shopHere() && Math.hypot(player.x-SHOP_POS.x,player.z-SHOP_POS.z)<3.6 && !target)
+    target={kind:'shop',obj:SHOP_POS,r:1.2};
   if(child.state==='cage'){ const d=Math.hypot(player.x-child.x,player.z-child.z)-0.4;
     if(d<2.0&&d<bestD){bestD=d;target={kind:'child',obj:child,r:1.0};} }
   curTarget = target;
@@ -1163,7 +1316,7 @@ function updateGame(dt) {
     if (player.chopT > 0.48) player.chopT = -1;
   }
   if (player.chopCd > 0) player.chopCd -= dt;
-  if (input.actHeld && curTarget && player.chopT < 0 && player.chopCd <= 0) startSwing();
+  if (input.actHeld && curTarget && curTarget.kind !== 'shop' && !G.down && player.chopT < 0 && player.chopCd <= 0) startSwing();
 }
 
 function startGame() {
@@ -1175,8 +1328,9 @@ function startGame() {
   $('hud').classList.remove('hide');
   // reset state
   G.state = 'playing'; G.cycleT = 0.055; G.phase = 'day'; G.night = 1; G.daysSurvived = 0;
-  G.hp = MAX_HP; G.fuel = 100; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
-  G.iron=0;G.meat=0;G.pelt=0;G.foot=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
+  G.hp = MAX_HP; G.fuel = 100; G.hunger = 100; G.down = false; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
+  G.iron=0;G.storedIron=0;G.meat=0;G.pelt=0;G.foot=0;G.bandage=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
+  G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;
   G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0;
   // 2) 오디오 — 실패해도 게임 시작을 막지 않는다
   try {
@@ -1192,7 +1346,7 @@ function startGame() {
     snapCamera();
   } catch (e) { errToast(e && e.message ? e.message : String(e)); }
   try { sfx.click(); } catch (e) {}
-  try { showToast('☀️ DAY 1 — 나무를 모아 불을 지켜라', 'gold big', 2400); } catch (e) {}
+  try { showToast('☀️ DAY 1 — 모피상점이 와 있어! 토끼발·늑대가죽으로 아이템 교환 가능', 'gold big', 3200); } catch (e) {}
   if(pbFriend.connected) pbNetSend({type:'forest_start'});
 }
 
@@ -1243,8 +1397,8 @@ function victory() {
    HUD / UI
    ============================================================ */
 const el = {
-  nightNum: $('nightNum'), fireFill: $('fireFill'), fireVal: $('fireVal'), hpFill: $('hpFill'), hpVal: $('hpVal'),
-  woodN: $('woodN'), berryN: $('berryN'), scrapN: $('scrapN'), ironN: $('ironN'), meatN: $('meatN'), peltN: $('peltN'), footN: $('footN'), kidN: $('kidN'), campLvChip: $('campLvChip'), lampLvChip: $('lampLvChip'),
+  nightNum: $('nightNum'), fireFill: $('fireFill'), fireVal: $('fireVal'), hpFill: $('hpFill'), hpVal: $('hpVal'), hungerFill: $('hungerFill'), hungerVal: $('hungerVal'),
+  woodN: $('woodN'), berryN: $('berryN'), scrapN: $('scrapN'), ironN: $('ironN'), storedN: $('storedN'), meatN: $('meatN'), peltN: $('peltN'), footN: $('footN'), bandN: $('bandN'), kidN: $('kidN'), weaponChip: $('weaponChip'), campLvChip: $('campLvChip'), lampLvChip: $('lampLvChip'),
   phaseFill: $('phaseFill'), phaseKnob: $('phaseKnob'), toast: $('toast'), quick: $('quick'),
   actBtn: $('actBtn'), actIco: $('actIco'), actLabel: $('actLabel'), joy: $('joy'), joyKnob: $('joyKnob'),
   joyZone: $('joyZone'), hurt: $('hurtFlash'), vignette: $('vignette'), coldVeil: $('coldVeil'), flashFx: $('flashFx')
@@ -1291,9 +1445,12 @@ function updateHUD() {
   setTxt(el.fireVal, String(f));
   el.hpFill.style.width = clamp(h, 0, 100) + '%';
   setTxt(el.hpVal, String(h));
+  if (el.hungerFill) { const hu=Math.round(G.hunger); el.hungerFill.style.width=clamp(hu,0,100)+'%'; el.hungerFill.classList.toggle('low',hu<25); setTxt(el.hungerVal,String(hu)); }
   setTxt(el.woodN, String(G.wood)); setTxt(el.berryN, String(G.berry)); setTxt(el.scrapN, String(G.scrap));
   if(el.ironN)setTxt(el.ironN,String(G.iron)); if(el.meatN)setTxt(el.meatN,String(G.meat));
   if(el.peltN)setTxt(el.peltN,String(G.pelt)); if(el.footN)setTxt(el.footN,String(G.foot)); if(el.kidN)setTxt(el.kidN,String(G.rescued));
+  if(el.storedN)setTxt(el.storedN,String(G.storedIron)); if(el.bandN)setTxt(el.bandN,String(G.bandage));
+  if(el.weaponChip)setTxt(el.weaponChip,WEAPONS[G.weapon].ico+' '+WEAPONS[G.weapon].name+' · 🎒'+carried()+'/'+bagCap());
   setTxt(el.campLvChip, '🔥 Lv.' + G.campLv); setTxt(el.lampLvChip, '🔦 Lv.' + G.lampLv);
   const pct = clamp(G.cycleT * 100, 0, 100);
   el.phaseKnob.style.left = pct + '%';
@@ -1303,12 +1460,14 @@ function updateHUD() {
   // action button label
   let ico = '✋', label = '행동', ready = false;
   if (curTarget) {
-    if (curTarget.kind === 'tree') { ico = '🪓'; label = '벌목'; ready = true; }
+    if (curTarget.kind === 'tree') { ico = '🪓'; label = curTarget.obj.big?'큰 나무':'벌목'; ready = true; }
     else if (curTarget.kind === 'bush') { ico = '🍓'; label = '열매'; ready = true; }
     else if (curTarget.kind === 'chest') { ico = '📦'; label = '상자 열기'; ready = true; }
     else if (curTarget.kind === 'iron') { ico = '⛏️'; label = '철 캐기'; ready = true; }
-    else if (curTarget.kind === 'rabbit') { ico = '🐰'; label = '토끼 잡기'; ready = true; }
-    else if (curTarget.kind === 'wolf') { ico = '🐺'; label = '늑대 공격'; ready = true; }
+    else if (curTarget.kind === 'rabbit') { ico = '🐰'; label = (G.weapon==='pistol'||G.weapon==='rifle'||G.weapon==='strongGun')?'토끼 쏘기':'토끼 잡기'; ready = true; }
+    else if (curTarget.kind === 'wolf') { ico = curTarget.obj.kind==='bear'?'🐻':curTarget.obj.kind==='alpha'?'👑':'🐺';
+      label = (G.weapon==='pistol'||G.weapon==='rifle'||G.weapon==='strongGun')?'쏘기':(curTarget.obj.kind==='bear'?'곰 공격':curTarget.obj.kind==='alpha'?'알파 공격':'늑대 공격'); ready = true; }
+    else if (curTarget.kind === 'shop') { ico = '🦊'; label = '모피상점'; ready = true; }
     else if (curTarget.kind === 'cultist') { ico = '🕯️'; label = '신도 막기'; ready = true; }
     else if (curTarget.kind === 'child') { ico = '🧒'; label = '아이 구하기'; ready = true; }
     else { ico = '⚙️'; label = '고철'; ready = true; }
@@ -2191,9 +2350,9 @@ function drawPickup(ctx, p) {
     ctx.fillStyle = '#b3122a'; ctx.beginPath(); ctx.arc(sx, sy, 0.16 * U, 0, TAU); ctx.fill();
     ctx.fillStyle = '#ff415c'; ctx.beginPath(); ctx.arc(sx - 0.025 * U, sy - 0.03 * U, 0.125 * U, 0, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(255,225,230,0.9)'; ctx.beginPath(); ctx.arc(sx - 0.06 * U, sy - 0.07 * U, 0.04 * U, 0, TAU); ctx.fill();
-  } else if (p.type==='iron'||p.type==='meat'||p.type==='pelt'||p.type==='foot') {
+  } else if (p.type==='iron'||p.type==='meat'||p.type==='pelt'||p.type==='foot'||p.type==='bandage') {
     ctx.save();ctx.font=(0.62*U)+'px sans-serif';ctx.textAlign='center';
-    ctx.fillText(p.type==='iron'?'⛏️':p.type==='meat'?'🍖':p.type==='pelt'?'🐺':'🐾',sx,sy+0.2*U);ctx.restore();
+    ctx.fillText(p.type==='iron'?'⛏️':p.type==='meat'?'🍖':p.type==='pelt'?'🐺':p.type==='bandage'?'🩹':'🐾',sx,sy+0.2*U);ctx.restore();
   } else {
     drawGlowEll(ctx, glowCyan, sx, sy, 0.44 * U, 0.44 * U, 0.45);
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(Math.sin(T * 2 + p.phase) * 0.3);
@@ -2214,7 +2373,9 @@ function drawChest(ctx,c){const U=view.PX,sx=projX(c.x),sy=projY(c.z);
  ctx.fillStyle=c.tier>1?'#8a5a1e':'#7a4e28';rrPath(ctx,-0.55*U,-0.78*U,1.1*U,0.34*U,0.1*U);ctx.fill();
  ctx.fillStyle=c.tier>1?'#ffd34d':'#c9a24d';ctx.fillRect(-0.07*U,-0.78*U,0.14*U,0.78*U);
  ctx.beginPath();ctx.arc(0,-0.42*U,0.13*U,0,TAU);ctx.fillStyle=c.opened?'#666':'#ffe28a';ctx.fill();
- if(!c.opened&&Math.sin(T*4+c.phase)>0.4)drawSparkle(ctx,0.4*U,-0.95*U,0.2*U,0.9,'#ffe9a8');ctx.restore();}
+ if(!c.opened&&Math.sin(T*4+c.phase)>0.4)drawSparkle(ctx,0.4*U,-0.95*U,0.2*U,0.9,'#ffe9a8');ctx.restore();
+ if(!c.opened){ctx.save();ctx.font='800 '+Math.max(11,U*0.34)+'px sans-serif';ctx.textAlign='center';
+  ctx.fillStyle=c.tier>1?'#ffd34d':'#bfe3ff';ctx.fillText(c.tier>1?'💎 강력한 상자':'✨ 좋은 상자',sx,sy-1.05*U+Math.sin(T*3+c.phase)*3);ctx.restore();}}
 function drawIron(ctx,o){const U=view.PX,sx=projX(o.x),sy=projY(o.z),u=U*o.s;ctx.save();ctx.translate(sx,sy);
  ctx.fillStyle='#4b4f57';ctx.beginPath();ctx.moveTo(-0.62*u,0);ctx.lineTo(-0.4*u,-0.62*u);ctx.lineTo(0.05*u,-0.86*u);ctx.lineTo(0.55*u,-0.5*u);ctx.lineTo(0.66*u,0);ctx.closePath();ctx.fill();
  ctx.fillStyle='#6d727c';ctx.beginPath();ctx.moveTo(-0.4*u,-0.62*u);ctx.lineTo(0.05*u,-0.86*u);ctx.lineTo(0.2*u,-0.3*u);ctx.lineTo(-0.25*u,-0.2*u);ctx.closePath();ctx.fill();
@@ -2227,8 +2388,19 @@ function drawRabbit(ctx,r){const U=view.PX,sx=projX(r.x),sy=projY(r.z)-Math.abs(
  ctx.save();ctx.translate(0.36*U,-0.78*U);ctx.rotate(0.2);ctx.beginPath();ctx.ellipse(0,0,0.07*U,0.26*U,0,0,TAU);ctx.fill();ctx.restore();
  ctx.fillStyle='#222';ctx.beginPath();ctx.arc(0.38*U,-0.5*U,0.035*U,0,TAU);ctx.fill();
  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-0.34*U,-0.34*U,0.11*U,0,TAU);ctx.fill();ctx.restore();}
-function drawWolf(ctx,w){const U=view.PX,sx=projX(w.x),sy=projY(w.z);const f=Math.sin(w.dir)>=0?1:-1,run=Math.sin(w.walk)*0.12*U;
- ctx.save();ctx.translate(sx,sy);ctx.scale(f,1);ctx.strokeStyle=w.hurt>0?'#a33':'#3d434d';ctx.lineWidth=0.13*U;ctx.lineCap='round';
+function drawWolf(ctx,w){const U=view.PX*(w.kind==='bear'?1.55:w.kind==='alpha'?1.3:1),sx=projX(w.x),sy=projY(w.z);const f=Math.sin(w.dir)>=0?1:-1,run=Math.sin(w.walk)*0.12*U;
+ ctx.save();ctx.translate(sx,sy);ctx.scale(f,1);
+ if(w.kind==='bear'){ctx.fillStyle=w.hurt>0?'#7a4a3a':'#5d4230';ctx.beginPath();ctx.ellipse(0,-0.62*U,0.62*U,0.4*U,0,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.arc(0.55*U,-0.85*U,0.34*U,0,TAU);ctx.fill();
+  ctx.beginPath();ctx.arc(0.38*U,-1.14*U,0.13*U,0,TAU);ctx.arc(0.68*U,-1.14*U,0.13*U,0,TAU);ctx.fill();
+  ctx.fillStyle='#8a6a4d';ctx.beginPath();ctx.ellipse(0.85*U,-0.75*U,0.2*U,0.14*U,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(1.02*U,-0.78*U,0.05*U,0,TAU);ctx.arc(0.6*U,-0.92*U,0.045*U,0,TAU);ctx.fill();
+  ctx.strokeStyle='#4a3424';ctx.lineWidth=0.16*U;ctx.lineCap='round';
+  [[-0.35,run],[0.32,-run]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0]*U,-0.4*U);ctx.lineTo((l[0]+l[1]/U)*U,0);ctx.stroke();});
+  ctx.restore();
+  ctx.save();ctx.font='800 '+Math.max(12,U*0.36)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffb08a';
+  ctx.fillText('🐻 곰',sx,sy-1.85*U);ctx.restore();
+ } else {ctx.strokeStyle=w.hurt>0?'#a33':'#3d434d';ctx.lineWidth=0.13*U;ctx.lineCap='round';
  [[-0.32,run],[0.3,-run]].forEach(l=>{ctx.beginPath();ctx.moveTo(l[0]*U,-0.42*U);ctx.lineTo((l[0]+l[1]/U)*U,0);ctx.stroke();});
  ctx.fillStyle=w.hurt>0?'#7a3a3a':'#4a515c';ctx.beginPath();ctx.ellipse(0,-0.62*U,0.62*U,0.34*U,0,0,TAU);ctx.fill();
  ctx.fillStyle='#39404a';ctx.beginPath();ctx.moveTo(-0.58*U,-0.72*U);ctx.lineTo(-1.0*U,-0.45*U);ctx.lineTo(-0.55*U,-0.42*U);ctx.closePath();ctx.fill();
@@ -2236,7 +2408,12 @@ function drawWolf(ctx,w){const U=view.PX,sx=projX(w.x),sy=projY(w.z);const f=Mat
  ctx.beginPath();ctx.moveTo(0.45*U,-1.05*U);ctx.lineTo(0.52*U,-1.32*U);ctx.lineTo(0.68*U,-1.08*U);ctx.closePath();ctx.fill();
  ctx.fillStyle='#6b7480';ctx.beginPath();ctx.ellipse(0.92*U,-0.72*U,0.24*U,0.15*U,0,0,TAU);ctx.fill();
  ctx.fillStyle='#111';ctx.beginPath();ctx.arc(1.12*U,-0.76*U,0.05*U,0,TAU);ctx.fill();
- ctx.fillStyle='#ffd34d';ctx.beginPath();ctx.arc(0.68*U,-0.88*U,0.045*U,0,TAU);ctx.fill();ctx.restore();
+ ctx.fillStyle=w.kind==='alpha'?'#ff5a5a':'#ffd34d';ctx.beginPath();ctx.arc(0.68*U,-0.88*U,0.045*U,0,TAU);ctx.fill();
+ if(w.kind==='alpha'){ctx.font=(0.5*U)+'px sans-serif';ctx.fillText('👑',0.35*U,-1.35*U);}
+ ctx.restore();
+ if(w.kind==='alpha'){ctx.save();ctx.font='800 '+Math.max(12,U*0.36)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd34d';
+  ctx.fillText('알파늑대',sx,sy-1.85*U);ctx.restore();}
+ }
  if(w.hp<w.maxHp){ctx.fillStyle='rgba(0,0,0,.5)';rrPath(ctx,sx-0.5*U,sy-1.55*U,U,0.12*U,0.06*U);ctx.fill();
   ctx.fillStyle='#e5484d';rrPath(ctx,sx-0.5*U,sy-1.55*U,U*Math.max(0,w.hp/w.maxHp),0.12*U,0.06*U);ctx.fill();}}
 function drawCultist(ctx,c){const U=view.PX,sx=projX(c.x),sy=projY(c.z),bob=Math.abs(Math.sin(c.walk))*0.08*U;
@@ -2274,7 +2451,20 @@ function drawFurniture(ctx){const U=view.PX;
   ctx.fillStyle='#6e4a2a';rrPath(ctx,-0.85*U,-0.75*U,1.7*U,0.28*U,0.05*U);ctx.fill();
   ctx.fillRect(-0.75*U,-0.47*U,0.16*U,0.47*U);ctx.fillRect(0.6*U,-0.47*U,0.16*U,0.47*U);
   ctx.font=(0.5*U)+'px sans-serif';ctx.fillText('🔨',-0.25*U,-0.8*U);ctx.restore();}}
+function drawShop(ctx){if(!shopHere())return;const U=view.PX,sx=projX(SHOP_POS.x),sy=projY(SHOP_POS.z);
+ drawGlowEll(ctx,glowWarm,sx,sy-0.8*U,1.6*U,1.1*U,0.4+0.12*Math.sin(T*3));
+ ctx.save();ctx.translate(sx,sy);
+ ctx.fillStyle='#6e4a2a';rrPath(ctx,-1.1*U,-0.7*U,2.2*U,0.7*U,0.06*U);ctx.fill();
+ ctx.fillStyle='#8a2f3a';ctx.beginPath();ctx.moveTo(-1.35*U,-1.55*U);ctx.lineTo(0,-2.15*U);ctx.lineTo(1.35*U,-1.55*U);ctx.lineTo(1.15*U,-1.35*U);ctx.lineTo(-1.15*U,-1.35*U);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f2e3c8';for(let i=-2;i<=2;i++)ctx.fillRect(i*0.45*U-0.11*U,-1.62*U,0.22*U,0.3*U);
+ ctx.font=(0.85*U)+'px sans-serif';ctx.textAlign='center';ctx.fillText('🦊',0,-0.72*U);
+ ctx.font=(0.42*U)+'px sans-serif';ctx.fillText('🐾🐺🩹',0,-0.18*U);ctx.restore();
+ ctx.save();ctx.font='800 '+Math.max(13,U*0.42)+'px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffe28a';
+ ctx.fillText('🦊 모피상점',sx,sy-2.45*U+Math.sin(T*4)*4);ctx.restore();}
 function drawGuideArrows(ctx){if(G.state!=='playing')return;const W=view.W,H=view.H;const marks=[];
+ const dFire=Math.hypot(player.x,player.z);
+ if(dFire>7)marks.push({x:0,z:0,ico:'🔥',col:'#ff9d3c',dist:Math.round(dFire)});   // 멀리서도 모닥불 방향 표시
+ if(shopHere()&&Math.hypot(player.x-SHOP_POS.x,player.z-SHOP_POS.z)>9)marks.push({x:SHOP_POS.x,z:SHOP_POS.z,ico:'🦊',col:'#ffb0c8'});
  if(child.state==='cage')marks.push({x:child.x,z:child.z,ico:'🧒',col:'#ffd34d'});
  let bc=null,bd=1e9;for(const c of chests){if(c.opened)continue;const d=Math.hypot(c.x-player.x,c.z-player.z);if(d<bd){bd=d;bc=c;}}
  if(bc&&bd>14)marks.push({x:bc.x,z:bc.z,ico:'📦',col:'#ffb84d'});
@@ -2282,7 +2472,7 @@ function drawGuideArrows(ctx){if(G.state!=='playing')return;const W=view.W,H=vie
   const cx=clamp(sx,44,W-44),cy=clamp(sy,84,H-70),ang=Math.atan2(sy-H/2,sx-W/2);
   ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);ctx.fillStyle=m.col;
   ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-8,-10);ctx.lineTo(-8,10);ctx.closePath();ctx.fill();ctx.restore();
-  ctx.save();ctx.font='20px sans-serif';ctx.textAlign='center';ctx.fillText(m.ico,cx,cy-16);ctx.restore();}}
+  ctx.save();ctx.font='800 20px sans-serif';ctx.textAlign='center';ctx.fillText(m.ico+(m.dist?' '+m.dist+'m':''),cx,cy-16);ctx.restore();}}
 
 /* ---------- campfire ---------- */
 function flameLayer(ctx, x, by, w, h, cols, ph) {
@@ -2386,7 +2576,7 @@ function drawFriend(ctx){
   if(window.PBAvatar&&av){ PBAvatar.render(ctx,{avatar:av,x:sx,y:sy,scale:U,yaw:pbFriend.facing,pitch:0.16,bob:pbFriend.moving?Math.abs(Math.sin(w))*0.06*U:0,pose:pose,outline:'rgba(4,7,12,.55)',lineWidth:Math.max(0.7,U*0.017)}); }
   // nameplate + hp
   ctx.save(); ctx.font='700 '+Math.max(11,U*0.28)+'px sans-serif'; ctx.textAlign='center';
-  const label='🤝 '+pbFriend.name; const tw=ctx.measureText(label).width+14;
+  const label=(pbFriend.down?'🩹 쓰러짐! ':'🤝 ')+pbFriend.name; const tw=ctx.measureText(label).width+14;
   ctx.fillStyle='rgba(0,0,0,.55)'; rrPath(ctx,sx-tw/2,sy-2.25*U,tw,U*0.42,U*0.2); ctx.fill();
   ctx.fillStyle='#fff'; ctx.fillText(label,sx,sy-1.95*U);
   ctx.fillStyle='rgba(255,255,255,.25)'; rrPath(ctx,sx-0.45*U,sy-1.78*U,0.9*U,0.11*U,0.05*U); ctx.fill();
@@ -2901,6 +3091,7 @@ function render() {
   for (const c of cultists) pushDL(c.z, K_WILD, {f:drawCultist,o:c});
   if (child.state!=='none') pushDL(child.z, K_WILD, {f:(c)=>drawChild(c),o:null});
   pushDL(-1.6, K_WILD, {f:(c)=>drawFurniture(c),o:null});
+  if (shopHere()) pushDL(SHOP_POS.z, K_WILD, {f:(c)=>drawShop(c),o:null});
 
   drawList.sort((a, b) => a.z - b.z);
   eyeGlows.length = 0;
@@ -2921,8 +3112,11 @@ function render() {
     }
   }
 
-  // 4) burst particles
+  // 4) burst particles + 총알 궤적
   drawParticles(ctx);
+  for (let i=shots.length-1;i>=0;i--){const sh=shots[i];sh.life-=0.016;if(sh.life<=0){shots.splice(i,1);continue;}
+    ctx.save();ctx.strokeStyle='rgba(255,230,150,'+(sh.life/0.14).toFixed(2)+')';ctx.lineWidth=3;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(projX(sh.x1),projY(sh.z1)-0.9*U);ctx.lineTo(projX(sh.x2),projY(sh.z2)-0.6*U);ctx.stroke();ctx.restore();}
 
   // 5) temperature tint (dusk / night multiply)
   drawTint(ctx);
@@ -3017,7 +3211,7 @@ window.__f99 = {
     return {
       state: G.state, night: G.night, phase: G.phase, cycleT: +G.cycleT.toFixed(3), hp: +G.hp.toFixed(1), fuel: +G.fuel.toFixed(1),
       wood: G.wood, berry: G.berry, scrap: G.scrap, campLv: G.campLv, lampLv: G.lampLv,
-      trees: trees.length, bushes: bushes.length, scraps: scraps.length, stalkers: stalkers.length, best: bestNight, iron:G.iron, meat:G.meat, pelt:G.pelt, foot:G.foot, rescued:G.rescued, chests:chests.length, wolves:wolves.length, rabbits:rabbits.length, cultists:cultists.length, child:child.state, shelf:G.shelf, bed:G.bed,
+      trees: trees.length, bushes: bushes.length, scraps: scraps.length, stalkers: stalkers.length, best: bestNight, iron:G.iron, storedIron:G.storedIron, hunger:Math.round(G.hunger), bandage:G.bandage, weapon:G.weapon, axeLv:G.axeLv, bagLv:G.bagLv, bag:carried()+'/'+bagCap(), shop:shopHere(), nextShop:nextShopItem(), guards:childGuardsLeft(), down:G.down, meat:G.meat, pelt:G.pelt, foot:G.foot, rescued:G.rescued, chests:chests.length, wolves:wolves.length, rabbits:rabbits.length, cultists:cultists.length, child:child.state, shelf:G.shelf, bed:G.bed,
       nf: +curNf.toFixed(2), darkA: +curDarkA.toFixed(2), ctx: g2d ? '2d' : 'none', W: view.W, H: view.H, px: +view.PX.toFixed(1),
       rot: ORIENT.rot, land: ORIENT.land, webgl: false
     };

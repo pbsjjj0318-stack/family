@@ -125,8 +125,8 @@ input{font-family:inherit;}
    GAME TILES
    ============================================================ */
 .game-grid{display:grid;gap:10px;min-height:0;}
-.home-grid{flex:1;grid-template-columns:repeat(5,minmax(0,1fr));}
-.discover-grid{flex:1;grid-template-columns:repeat(5,minmax(0,1fr));}
+.home-grid{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));}
+.discover-grid{flex:1;grid-template-columns:repeat(4,minmax(0,1fr));}
 .game-tile{
   position:relative;min-width:0;min-height:0;display:flex;overflow:hidden;padding:0;text-align:left;
   background:var(--card);border:1px solid var(--line);border-radius:12px;pointer-events:auto;touch-action:manipulation;
@@ -516,4 +516,26 @@ html[data-bright="bright"] #gameFrame{filter:brightness(1.12) contrast(1.03) sat
   #detailDesc{-webkit-line-clamp:4;}
   .play-btn{height:48px;}
   .multi-btn{height:44px;font-size:13px;}
+}
+
+/* ============================================================
+   8 GAMES · 와이드(가로) 무대 — 4열 × 2행 컴팩트 카드
+   ============================================================ */
+@container stage (min-width: 561px){
+  .home-grid,.discover-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);}
+  .home-grid .game-tile,.discover-grid .game-tile{flex-direction:row;}
+  .home-grid .tile-art,.discover-grid .tile-art{flex:0 0 30%;width:auto;}
+  .home-grid .tile-info,.discover-grid .tile-info{padding:5px 8px 5px;}
+  .home-grid .tile-title-row h3,.discover-grid .tile-title-row h3{font-size:13px;}
+  .home-grid .tile-emoji,.discover-grid .tile-emoji{font-size:12px;}
+  .home-grid .tile-meta,.discover-grid .tile-meta{margin-top:1px;font-size:9px;gap:4px;}
+  .home-grid .tile-desc,.discover-grid .tile-desc{margin-top:2px;font-size:9.5px;line-height:1.3;-webkit-line-clamp:1;}
+  .home-grid .tile-cta,.discover-grid .tile-cta{font-size:9.5px;}
+  .home-grid .genre-chip,.discover-grid .genre-chip{height:16px;padding:0 5px;font-size:8.5px;}
+  .home-grid .tile-rec,.discover-grid .tile-rec{font-size:8.5px;height:16px;padding:0 5px;left:4px;bottom:4px;}
+  /* 게임 기록 8칸이 한 화면에 들어오도록 컴팩트하게 */
+  .record-box{padding:4px 4px;gap:1px;}
+  .record-box span{font-size:9.5px;}
+  .record-box b{font-size:16px;}
+  .record-box small{font-size:8.5px;line-height:1.2;}
 }

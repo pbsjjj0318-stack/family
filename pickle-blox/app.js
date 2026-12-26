@@ -43,13 +43,32 @@
       rating: '👍 96%', difficulty: '보통', art: 'wallhop',
       descShort: '벽을 차고 하늘 끝 100m 천공 정상으로!',
       desc: '좌우 벽을 번갈아 차고 오르는 벽점프 등반. 슬라이딩 유리 벽, 가시·레이저 벽면, 부서지는 벽돌을 지나 100m 정상 너머 무한 콤보 등반에 도전하세요.'
+    },
+    teamwork: {
+      id: 'teamwork', title: '둘이서 협동 오비', emoji: '🤝', genre: '협동', genreLabel: '2인 협동 퍼즐 오비',
+      rating: '👍 98%', difficulty: '보통', art: 'teamwork',
+      descShort: '둘이 손잡고 장치를 풀며 16개 스테이지!',
+      desc: '무게 버튼·크레인·시소·양쪽 스위치 문… 둘이 힘을 합쳐야 열리는 16개 협동 스테이지를 공략하세요. 친구와 실시간 2인 협동도 됩니다!'
+    },
+    keyboard: {
+      id: 'keyboard', title: '키캡 탈출 런', emoji: '⌨️', genre: '탈출', genreLabel: '2.5D 키캡 스피드런',
+      rating: '👍 97%', difficulty: '보통', art: 'keyboard',
+      descShort: 'RGB 키캡을 밟고 달려 엔터를 눌러라!',
+      desc: '거대한 RGB 키보드 위를 질주하며 키캡 사이를 건너뛰세요. 4개 구역 24스테이지, 함정 키와 삭제 구역을 지나 엔터키 피날레까지 스피드런!'
+    },
+    fashion: {
+      id: 'fashion', title: '코디 런웨이 타워', emoji: '👗', genre: '코디', genreLabel: '2.5D 코디 런웨이',
+      rating: '👍 98%', difficulty: '보통', art: 'fashion',
+      descShort: '20층 부티크를 오르며 코디하고 런웨이로!',
+      desc: '오늘의 테마에 맞는 옷을 골라 입고 20층 부티크 타워를 올라 그랜드 런웨이 피날레까지! 꾸민 코디는 허브 아바타로도 저장할 수 있어요.'
     }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop];
+  var GAME_LIST = [GAMES.forest, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
-    { id: 'all', label: '전체' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' }, { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }
+    { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
+    { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }
   ];
-  var FILTER_GENRE = { tower: '타워·오비', survival: '생존', escape: '탈출', trap: '함정' };
+  var FILTER_GENRE = { coop: '협동', tower: '타워·오비', survival: '생존', escape: '탈출', trap: '함정', fashion: '코디' };
 
   /* ============================================================
      ORIENTATION — 기본은 세로(창 모양 그대로). '가로'를 탭해 저장한 경우에만 가로(세로 창이면 90° 회전)
@@ -770,7 +789,249 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
   }
 
-  var ART = { forest: paintForest, obby: paintObby, prison: paintPrison, rage: paintRage, wallhop: paintWallhop };
+  /* ---------- 🤝 둘이서 협동 오비 — 하늘 정원의 두 친구와 무게 버튼 ---------- */
+  function paintTeamwork(canvas){
+    var f = fitCanvas(canvas);
+    if(!f) return;
+    var ctx = f.ctx, w = f.w, h = f.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#16386f'); g.addColorStop(0.34, '#2c70b9'); g.addColorStop(0.60, '#77c0e8');
+    g.addColorStop(0.82, '#c9e9f4'); g.addColorStop(1, '#2b4f7b');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    var sx = w * 0.80, sy = h * 0.20, sr = Math.min(w, h) * 0.115;
+    var sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, sr * 3.8);
+    sg.addColorStop(0, 'rgba(255,244,206,.70)'); sg.addColorStop(0.3, 'rgba(255,226,160,.26)'); sg.addColorStop(1, 'rgba(255,226,160,0)');
+    ctx.fillStyle = sg; ctx.fillRect(sx - sr * 4, sy - sr * 4, sr * 8, sr * 8);
+    ctx.fillStyle = '#fff2cd'; ctx.beginPath(); ctx.arc(sx, sy, sr, 0, TAU); ctx.fill();
+
+    var s = 33197;
+    function rnd(){ s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }
+    drawCloudPuff(ctx, w * 0.16, h * 0.20, w * 0.30, 'rgba(255,255,255,.60)');
+    drawCloudPuff(ctx, w * 0.58, h * 0.31, w * 0.20, 'rgba(255,255,255,.42)');
+    drawCloudPuff(ctx, w * 0.93, h * 0.44, w * 0.24, 'rgba(255,255,255,.34)');
+
+    // 떠 있는 섬 (초록 윗면 + 푸른 아래 원뿔)
+    function island(x, y, iw){
+      var ih = iw * 0.26;
+      ctx.beginPath(); ctx.moveTo(x - iw * 0.5, y + ih * 0.35); ctx.lineTo(x + iw * 0.5, y + ih * 0.35); ctx.lineTo(x + iw * 0.08, y + ih * 1.5); ctx.closePath();
+      ctx.fillStyle = 'rgba(90,150,220,.72)'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y, iw * 0.5, ih * 0.55, 0, 0, TAU);
+      ctx.fillStyle = '#8ddf74'; ctx.fill();
+      ctx.beginPath(); ctx.ellipse(x, y - ih * 0.14, iw * 0.46, ih * 0.42, 0, 0, TAU);
+      ctx.fillStyle = '#a9f08c'; ctx.fill();
+    }
+    island(w * 0.72, h * 0.47, w * 0.26);
+    island(w * 0.28, h * 0.40, w * 0.19);
+    island(w * 0.90, h * 0.60, w * 0.17);
+
+    // 아래 발판 + 무게 버튼(분홍) + 열린 다리
+    var px0 = w * 0.06, px1 = w * 0.94, py = h * 0.80;
+    var pg = ctx.createLinearGradient(0, py, 0, h);
+    pg.addColorStop(0, '#5fbf58'); pg.addColorStop(0.22, '#3f8f45'); pg.addColorStop(1, '#2a3f5e');
+    ctx.fillStyle = pg; ctx.fillRect(px0, py, px1 - px0, h - py);
+    ctx.fillStyle = '#9bf07e'; ctx.fillRect(px0, py - h * 0.02, px1 - px0, h * 0.035);
+    ell(ctx, w * 0.66, py - h * 0.03, w * 0.09, h * 0.045, '#ff6fa8');
+    ell(ctx, w * 0.66, py - h * 0.045, w * 0.075, h * 0.032, '#ff9cc4');
+    var bg = ctx.createLinearGradient(w * 0.68, 0, w * 0.97, 0);
+    bg.addColorStop(0, 'rgba(255,214,120,.95)'); bg.addColorStop(1, 'rgba(255,236,170,.9)');
+    ctx.fillStyle = bg; ctx.fillRect(w * 0.72, py - h * 0.10, w * 0.24, h * 0.05);
+    ctx.fillStyle = 'rgba(120,70,20,.35)';
+    for(var d2 = 0; d2 < 4; d2++) ctx.fillRect(w * (0.75 + d2 * 0.055), py - h * 0.10, Math.max(1, w * 0.012), h * 0.05);
+
+    // 두 친구 — 내 아바타와 짝꿍
+    var sc = Math.max(18, Math.min(34, Math.min(w, h) * 0.25));
+    var ax = w * 0.33, ay = py + 1;
+    ell(ctx, ax, ay - 1, sc * 0.58, sc * 0.17, 'rgba(10,30,50,.42)');
+    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.34, pitch: 0.14, outline: 'rgba(10,26,48,.5)', lineWidth: 0.8 });
+    var bx = w * 0.47, buddy = {};
+    for(var k in avatar) buddy[k] = avatar[k];
+    buddy.topColor = '#2f9fa8'; buddy.bottomColor = '#1f5f78';
+    ell(ctx, bx, ay - 1, sc * 0.56, sc * 0.17, 'rgba(10,30,50,.42)');
+    PBAvatar.render(ctx, { avatar: buddy, x: bx, y: ay, scale: sc, yaw: -0.30, pitch: 0.14, outline: 'rgba(10,26,48,.5)', lineWidth: 0.8 });
+    // 둘을 잇는 반짝 하트
+    var hx = (ax + bx) / 2, hy = ay - sc * 0.78;
+    var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, sc * 0.9);
+    hg.addColorStop(0, 'rgba(255,214,120,.78)'); hg.addColorStop(1, 'rgba(255,214,120,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(hx, hy, sc * 0.9, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#ffe27a'; ctx.font = '900 ' + Math.max(8, sc * 0.42) + 'px Pretendard, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('♥', hx, hy + sc * 0.02);
+
+    for(var sp = 0; sp < 8; sp++){
+      var tx = rnd() * w, ty = h * (0.55 + rnd() * 0.25);
+      ctx.fillStyle = 'rgba(255,250,210,' + (0.3 + rnd() * 0.45).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(tx, ty, 0.8 + rnd() * 1.2, 0, TAU); ctx.fill();
+    }
+
+    var vg = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.24, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(8,26,56,.42)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+  }
+
+  /* ---------- ⌨️ 키캡 탈출 런 — RGB 키캡 위를 달리는 스피드런 ---------- */
+  function paintKeyboard(canvas){
+    var f = fitCanvas(canvas);
+    if(!f) return;
+    var ctx = f.ctx, w = f.w, h = f.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#0a0d24'); g.addColorStop(0.45, '#171338'); g.addColorStop(0.8, '#241245'); g.addColorStop(1, '#0a0a1c');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    var rg = ctx.createRadialGradient(w * 0.5, h * 0.30, 0, w * 0.5, h * 0.30, w * 0.72);
+    rg.addColorStop(0, 'rgba(80,110,255,.30)'); rg.addColorStop(0.5, 'rgba(170,70,230,.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rg; ctx.fillRect(0, 0, w, h);
+
+    // 흐릿한 배경 키캡들
+    var keysBg = [[0.08, 0.14, 0.26, 0.22], [0.40, 0.08, 0.24, 0.20], [0.72, 0.13, 0.26, 0.22]];
+    for(var i = 0; i < keysBg.length; i++){
+      var kb = keysBg[i];
+      ctx.fillStyle = 'rgba(120,140,255,.06)';
+      ctx.strokeStyle = 'rgba(150,170,255,.16)'; ctx.lineWidth = 1.2;
+      var x = w * kb[0], y = h * kb[1], kw = w * kb[2], kh = h * kb[3], kr = Math.min(kw, kh) * 0.16;
+      ctx.beginPath();
+      if(ctx.roundRect) ctx.roundRect(x, y, kw, kh, kr); else ctx.rect(x, y, kw, kh);
+      ctx.fill(); ctx.stroke();
+    }
+
+    // 키캡 3개: START(시안) · W(파랑) · A(마젠타)
+    function keycap(cx, cy, kw, kh, colA, colB, colSide, label, lcol){
+      var x = cx - kw / 2, y = cy - kh / 2;
+      var rad = kw * 0.12;
+      ctx.fillStyle = colSide;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y + kh * 0.14, kw, kh, rad); else ctx.rect(x, y + kh * 0.14, kw, kh); ctx.fill();
+      var kg = ctx.createLinearGradient(0, y, 0, y + kh);
+      kg.addColorStop(0, colA); kg.addColorStop(1, colB);
+      ctx.fillStyle = kg;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x, y, kw, kh, rad); else ctx.rect(x, y, kw, kh); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.22)';
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x + kw * 0.07, y + kh * 0.08, kw * 0.86, kh * 0.16, rad * 0.6); else ctx.rect(x + kw * 0.07, y + kh * 0.08, kw * 0.86, kh * 0.16); ctx.fill();
+      ctx.fillStyle = lcol; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 ' + Math.round(kh * 0.44) + 'px Pretendard, sans-serif';
+      ctx.fillText(label, cx, cy + kh * 0.04);
+    }
+    var ky = h * 0.70;
+    keycap(w * 0.24, ky, w * 0.32, h * 0.26, '#c4fbff', '#4fd8f2', '#1c5d86', 'START', '#0d3550');
+    keycap(w * 0.56, ky + h * 0.01, w * 0.24, h * 0.25, '#7b8cff', '#3c4cf0', '#232a94', 'W', '#e8ecff');
+    keycap(w * 0.82, ky - h * 0.01, w * 0.22, h * 0.24, '#f18bff', '#c03de8', '#6d2190', 'A', '#fdf0ff');
+
+    // RGB 언더글로우
+    var lg = ctx.createLinearGradient(0, h * 0.86, 0, h);
+    lg.addColorStop(0, 'rgba(90,220,255,0)'); lg.addColorStop(0.5, 'rgba(110,220,255,.32)'); lg.addColorStop(1, 'rgba(200,110,255,.42)');
+    ctx.fillStyle = lg; ctx.fillRect(0, h * 0.84, w, h * 0.16);
+
+    // 체크포인트 깃발
+    ctx.strokeStyle = '#d9e4ff'; ctx.lineWidth = Math.max(1.2, w * 0.008);
+    ctx.beginPath(); ctx.moveTo(w * 0.085, ky - h * 0.13); ctx.lineTo(w * 0.085, ky - h * 0.40); ctx.stroke();
+    ctx.fillStyle = '#5be3f5';
+    ctx.beginPath(); ctx.moveTo(w * 0.085, ky - h * 0.40); ctx.lineTo(w * 0.185, ky - h * 0.355); ctx.lineTo(w * 0.085, ky - h * 0.31); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd35a'; ctx.beginPath(); ctx.arc(w * 0.085, ky - h * 0.40, Math.max(2, w * 0.014), 0, TAU); ctx.fill();
+
+    // START 키캡 위 달리는 아바타
+    var sc = Math.max(16, Math.min(32, Math.min(w, h) * 0.235));
+    var ax = w * 0.25, ay = ky - h * 0.135;
+    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.28, pitch: 0.14, outline: 'rgba(4,8,26,.55)', lineWidth: 0.8 });
+
+    // 떠 있는 키 조각 · 불티
+    var s = 51021;
+    function rnd(){ s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }
+    for(var p = 0; p < 14; p++){
+      var fx = rnd() * w, fy = rnd() * h * 0.55;
+      var cols = ['120,230,255', '255,150,240', '255,220,120', '170,150,255'];
+      ctx.fillStyle = 'rgba(' + cols[(rnd() * cols.length) | 0] + ',' + (0.25 + rnd() * 0.55).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(fx, fy, 0.6 + rnd() * 1.4, 0, TAU); ctx.fill();
+    }
+
+    var vg = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.22, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,4,18,.52)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+  }
+
+  /* ---------- 👗 코디 런웨이 타워 — 밝은 파스텔 라벤더·로즈골드 런웨이 ---------- */
+  function paintFashion(canvas){
+    var f = fitCanvas(canvas);
+    if(!f) return;
+    var ctx = f.ctx, w = f.w, h = f.h;
+    ctx.clearRect(0, 0, w, h);
+
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#b6a8f8'); g.addColorStop(0.30, '#d0b8f9'); g.addColorStop(0.52, '#f1b9e8');
+    g.addColorStop(0.70, '#ffc8d5'); g.addColorStop(0.86, '#ffe4c0'); g.addColorStop(1, '#e2c0f5');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+
+    var s = 88117;
+    function rnd(){ s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; }
+
+    // 스포트라이트 빔 (밝은 장미빛)
+    for(var i = 0; i < 3; i++){
+      var bx = w * (0.16 + i * 0.34), ang = (i - 1) * 0.28;
+      ctx.save(); ctx.translate(bx, -h * 0.04); ctx.rotate(ang);
+      var bg = ctx.createLinearGradient(0, 0, 0, h * 1.15);
+      bg.addColorStop(0, 'rgba(255,252,238,.42)'); bg.addColorStop(1, 'rgba(255,252,238,0)');
+      ctx.fillStyle = bg;
+      ctx.beginPath(); ctx.moveTo(-w * 0.012, 0); ctx.lineTo(w * 0.012, 0); ctx.lineTo(w * 0.13, h * 1.15); ctx.lineTo(-w * 0.13, h * 1.15); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    // 달·보석 빛무리
+    var mx = w * 0.80, my = h * 0.20, mr = Math.min(w, h) * 0.10;
+    var mg = ctx.createRadialGradient(mx, my, 0, mx, my, mr * 3.2);
+    mg.addColorStop(0, 'rgba(255,252,240,.78)'); mg.addColorStop(0.4, 'rgba(255,226,236,.34)'); mg.addColorStop(1, 'rgba(255,226,236,0)');
+    ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(mx, my, mr * 3.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fffaf2'; ctx.beginPath(); ctx.arc(mx, my, mr, 0, TAU); ctx.fill();
+
+    drawCloudPuff(ctx, w * 0.20, h * 0.26, w * 0.24, 'rgba(255,255,255,.50)');
+    drawCloudPuff(ctx, w * 0.62, h * 0.36, w * 0.16, 'rgba(255,255,255,.38)');
+
+    for(var st = 0; st < 14; st++){
+      var tx = rnd() * w, ty = rnd() * h * 0.62;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + rnd() * 0.5).toFixed(2) + ')';
+      ctx.beginPath(); ctx.arc(tx, ty, 0.6 + rnd() * 1.3, 0, TAU); ctx.fill();
+    }
+
+    // 흰 대리석 발판 (층층이 보이는 부티크 타워)
+    function slab(x, y, sw, sh){
+      var sg2 = ctx.createLinearGradient(0, y - sh, 0, y + sh);
+      sg2.addColorStop(0, '#ffffff'); sg2.addColorStop(1, '#ffd9ee');
+      ctx.fillStyle = 'rgba(140,90,190,.20)';
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - sw / 2 + 2, y + sh * 0.18, sw, sh * 1.1, sh * 0.42); else ctx.rect(x - sw / 2 + 2, y + sh * 0.18, sw, sh * 1.1); ctx.fill();
+      ctx.fillStyle = sg2;
+      ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(x - sw / 2, y - sh * 0.5, sw, sh * 1.1, sh * 0.42); else ctx.rect(x - sw / 2, y - sh * 0.5, sw, sh * 1.1); ctx.fill();
+      ctx.fillStyle = 'rgba(255,217,138,.95)';
+      ctx.fillRect(x - sw / 2, y + sh * 0.52, sw, Math.max(1.5, sh * 0.16));
+    }
+    slab(w * 0.78, h * 0.50, w * 0.28, h * 0.085);
+    slab(w * 0.22, h * 0.60, w * 0.24, h * 0.08);
+    slab(w * 0.50, h * 0.80, w * 0.92, h * 0.11);
+    // 런웨이 (분홍 카펫)
+    var cg = ctx.createLinearGradient(0, h * 0.74, 0, h * 0.86);
+    cg.addColorStop(0, '#ffc2dd'); cg.addColorStop(1, '#ff9cc6');
+    ctx.fillStyle = cg; ctx.fillRect(w * 0.30, h * 0.745, w * 0.40, h * 0.075);
+
+    // 무대 위 아바타
+    var sc = Math.max(18, Math.min(35, Math.min(w, h) * 0.27));
+    var ax = w * 0.50, ay = h * 0.80;
+    ell(ctx, ax, ay - 1, sc * 0.62, sc * 0.18, 'rgba(150,90,190,.30)');
+    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.24, pitch: 0.14, outline: 'rgba(86,40,120,.42)', lineWidth: 0.8 });
+
+    // 반짝이
+    for(var sp = 0; sp < 9; sp++){
+      var px = w * (0.12 + rnd() * 0.78), py = h * (0.16 + rnd() * 0.56);
+      var r2 = Math.max(1.6, Math.min(w, h) * 0.012) * (0.6 + rnd());
+      ctx.fillStyle = sp % 3 === 0 ? 'rgba(255,224,140,.95)' : 'rgba(255,255,255,.92)';
+      ctx.beginPath();
+      for(var q = 0; q < 8; q++){ var a2 = q * Math.PI / 4, rr = q % 2 ? r2 * 0.36 : r2; ctx.lineTo(px + Math.cos(a2) * rr, py + Math.sin(a2) * rr); }
+      ctx.closePath(); ctx.fill();
+    }
+
+    var vg = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.26, w * 0.5, h * 0.5, Math.max(w, h) * 0.78);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(110,60,160,.20)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+  }
+
+  var ART = { forest: paintForest, obby: paintObby, prison: paintPrison, rage: paintRage, wallhop: paintWallhop, teamwork: paintTeamwork, keyboard: paintKeyboard, fashion: paintFashion };
   function paintDetailArt() {
     var c = $('detailArt');
     if (!c || !detailGame) return;
@@ -870,7 +1131,10 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + '.' + d;
   }
   function readRecords() {
-    var rec = { forestBest: 0, obbyBest: 0, prisonBestMs: null, rageFloor: 0, rageBestMs: null, wallhopBest: 0 };
+    var rec = {
+      forestBest: 0, obbyBest: 0, prisonBestMs: null, rageFloor: 0, rageBestMs: null, wallhopBest: 0,
+      teamworkBestMs: null, keyboardBestMs: null, fashionScore: 0, fashionGrade: ''
+    };
     try {
       rec.forestBest = parseInt(localStorage.getItem('f99_best_night') || '0', 10) || 0;
       rec.obbyBest = parseInt(localStorage.getItem('obby_inf_best') || '0', 10) || 0;
@@ -885,6 +1149,17 @@
       } catch (e2) {}
       var w = parseFloat(localStorage.getItem('pb_wallhop_best') || '');
       if (isFinite(w) && w > 0) rec.wallhopBest = w;
+      var tw = parseFloat(localStorage.getItem('pb_teamwork_best') || '');
+      if (isFinite(tw) && tw > 0) rec.teamworkBestMs = Math.round(tw);
+      var kb = parseFloat(localStorage.getItem('pb_keyboard_best') || '');
+      if (isFinite(kb) && kb > 0) rec.keyboardBestMs = Math.round(kb * 1000);
+      try {
+        var fb = JSON.parse(localStorage.getItem('pb_fashion_best') || 'null');
+        if (fb && typeof fb === 'object' && isFinite(fb.score) && fb.score > 0) {
+          rec.fashionScore = Math.round(fb.score);
+          rec.fashionGrade = typeof fb.grade === 'string' ? fb.grade : '';
+        }
+      } catch (e3) {}
     } catch (e) {}
     return rec;
   }
@@ -895,6 +1170,9 @@
     if (id === 'prison') return rec.prisonBestMs ? '🏆 ' + fmtTime(rec.prisonBestMs) : '';
     if (id === 'rage') return rec.rageFloor > 0 ? '🏆 ' + rec.rageFloor + '층' : '';
     if (id === 'wallhop') return rec.wallhopBest > 0 ? '🏆 ' + fmtMeters(rec.wallhopBest) : '';
+    if (id === 'teamwork') return rec.teamworkBestMs ? '🏆 ' + fmtTime(rec.teamworkBestMs) : '';
+    if (id === 'keyboard') return rec.keyboardBestMs ? '🏆 ' + fmtTime(rec.keyboardBestMs) : '';
+    if (id === 'fashion') return rec.fashionScore > 0 ? '🏆 ' + rec.fashionScore + '점' : '';
     return '';
   }
   function refreshRecords() {
@@ -904,6 +1182,9 @@
     if ($('recPrisonBest')) $('recPrisonBest').textContent = rec.prisonBestMs ? fmtTime(rec.prisonBestMs) : '기록 없음';
     if ($('recRageBest')) $('recRageBest').textContent = rec.rageFloor > 0 ? rec.rageFloor + '/24층' : '기록 없음';
     if ($('recWallhopBest')) $('recWallhopBest').textContent = rec.wallhopBest > 0 ? fmtMeters(rec.wallhopBest) : '기록 없음';
+    if ($('recTeamworkBest')) $('recTeamworkBest').textContent = rec.teamworkBestMs ? fmtTime(rec.teamworkBestMs) : '기록 없음';
+    if ($('recKeyboardBest')) $('recKeyboardBest').textContent = rec.keyboardBestMs ? fmtTime(rec.keyboardBestMs) : '기록 없음';
+    if ($('recFashionBest')) $('recFashionBest').textContent = rec.fashionScore > 0 ? rec.fashionScore + '점' : '기록 없음';
     var tiles = document.querySelectorAll('.game-tile');
     for (var i = 0; i < tiles.length; i++) {
       var gid = tiles[i].dataset.game;
@@ -940,6 +1221,15 @@
     } else if (id === 'wallhop') {
       s1l = '최고 높이'; s1 = rec.wallhopBest > 0 ? fmtMeters(rec.wallhopBest) : '-';
       s2l = '정상'; s2 = '100m';
+    } else if (id === 'teamwork') {
+      s1l = '최고 클리어 기록'; s1 = rec.teamworkBestMs ? fmtTime(rec.teamworkBestMs) : '-';
+      s2l = '스테이지'; s2 = '16개';
+    } else if (id === 'keyboard') {
+      s1l = '최고 기록'; s1 = rec.keyboardBestMs ? fmtTime(rec.keyboardBestMs) : '-';
+      s2l = '스테이지'; s2 = '24개';
+    } else if (id === 'fashion') {
+      s1l = '최고 점수'; s1 = rec.fashionScore > 0 ? rec.fashionScore + '점' : '-';
+      s2l = '등급'; s2 = rec.fashionGrade || '-';
     }
     $('detailStat1Label').textContent = s1l;
     $('detailStat1').textContent = s1;
@@ -1235,7 +1525,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');
@@ -1244,6 +1534,41 @@
   }
   function sendAvatarToFrame() { postToFrame({ type: 'pb_avatar', avatar: avatar }); }
   function sendOrientToFrame() { postToFrame({ type: 'pb_orient', mode: orientPref || 'land' }); }
+
+  /* ---------- 친구 실시간 멀티 브리지 (PBNet ↔ 게임 iframe postMessage) ---------- */
+  function netStatePayload() {
+    var out = { type: 'pb_net_state', connected: false, role: '', partnerName: '' };
+    try {
+      if (window.PBNet) {
+        out.connected = !!PBNet.isConnected();
+        var st = PBNet.getState();
+        out.role = st.role || '';
+        out.partnerName = (st.partner && st.partner.name) || '';
+      }
+    } catch (e) {}
+    return out;
+  }
+  function sendNetStateToFrame() { postToFrame(netStatePayload()); }
+  function wireNetBridge() {
+    if (!window.PBNet) return;
+    try {
+      PBNet.on('connected', function (peer) {
+        postToFrame(netStatePayload());
+        showToast('🟢 ' + ((peer && peer.name) || '친구') + '와 연결됐어!');
+      });
+      PBNet.on('disconnect', function () { postToFrame(netStatePayload()); });
+      PBNet.on('message', function (msg) { if (currentGame) postToFrame({ type: 'pb_net_msg', msg: msg }); });
+    } catch (e) {}
+  }
+  function applySavedAvatar(raw) {
+    if (!raw) return false;
+    avatar = PBAvatar.save(PBAvatar.normalize(raw));
+    updatePresetUI(); updateSwatchSelection();
+    itemCards.forEach(function (ic) { ic.el.classList.toggle('on', avatar[ic.cat.key] === ic.item.id); });
+    redrawItemThumbs();
+    redrawAllArt();
+    return true;
+  }
 
   /* 미니앱 패키지는 폴더에 .html 을 넣지 못하므로, 게임 페이지 템플릿(page.js)을
      srcdoc iframe으로 불러오고 자산은 games/<game>/... 경로로 직접 불러온다. */
@@ -1272,6 +1597,7 @@
       if (currentGame !== game) return;
       sendAvatarToFrame();
       sendOrientToFrame();
+      sendNetStateToFrame();
       setTimeout(function () {
         if (currentGame !== game) return;
         overlay.classList.add('ready');
@@ -1310,7 +1636,14 @@
     var d = e.data;
     if (!d || typeof d !== 'object') return;
     if (d.type === 'pb_exit') exitGame();
-    else if (d.type === 'pb_ready') { sendAvatarToFrame(); sendOrientToFrame(); }
+    else if (d.type === 'pb_ready') { sendAvatarToFrame(); sendOrientToFrame(); sendNetStateToFrame(); }
+    else if (d.type === 'pb_save_avatar') {
+      if (applySavedAvatar(d.avatar)) showToast('👗 코디한 아바타를 허브에 저장했어요!');
+    }
+    else if (d.type === 'pb_net_send') {
+      try { if (window.PBNet) PBNet.send(d.msg); } catch (e) {}
+    }
+    else if (d.type === 'pb_net_hello') { sendNetStateToFrame(); }
   });
 
   /* ============================================================
@@ -1450,6 +1783,7 @@
     applyOrientation();
     applyBrightness();
     wire();
+    wireNetBridge();
     renderFilterChips();
     renderHomeGrid();
     renderDiscoverGrid();
@@ -1477,7 +1811,8 @@
         frameSrc: $('gameFrame') ? $('gameFrame').getAttribute('src') : '',
         itemCount: itemCards.length, activeCat: activeCat, filter: activeFilter, query: searchQuery,
         presetCount: presetButtons.length, activePreset: (function(){ for (var i=0;i<presetButtons.length;i++) if (presetMatches(presetButtons[i].preset)) return presetButtons[i].preset.id; return null; })(),
-        detailShown: $('detailModal').classList.contains('show')
+        detailShown: $('detailModal').classList.contains('show'),
+        gameCount: GAME_LIST.length
       };
     },
     get avatar() { return avatar; },

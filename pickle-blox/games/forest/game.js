@@ -1130,6 +1130,7 @@ function quickPillList() {
   }
   const nearItems = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.0; }).length;
   if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'자루에 담기', cls:'warm', cost: nearItems+'개', disabled: carried() >= bagCap() });
+  if (carried() >= 1) list.push({ id:'dropBag', ico:'⬇️', label:'바닥에 내려놓기', cls:'warm', cost: carried()+'개' });
   list.push({ id:'dress', ico:'🎀', label:'꾸미기', cls:'lamp mini' });
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
   if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
@@ -1236,6 +1237,24 @@ const quickHandlers = {
     let n = 0;
     for (const p of near) { if (carried() >= bagCap()) break; collectPickup(p); n++; }
     showToast('🧺 자루에 담았다! '+n+'개 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
+    updateQuickPills();
+  },
+  dropBag() {
+    if (carried() < 1) { showToast('🎒 자루가 비어 있어','',1400); return; }
+    const parts=[]; let idx=0; const total=carried();
+    for (const [t,ico,name] of BAG_TYPES) {
+      if (G[t] < 1) continue;
+      parts.push(ico+name+' '+G[t]+'개');
+      for (let i=0;i<G[t];i++) {
+        const a=(idx/Math.max(1,total))*TAU + rand(-0.15,0.15);
+        const r=0.9 + (idx%3)*0.35;
+        spawnPickup(t, clamp(player.x+Math.cos(a)*r,-WORLD_R,WORLD_R), clamp(player.z+Math.sin(a)*r,-WORLD_R,WORLD_R), Math.cos(a)*1.2, Math.sin(a)*1.2);
+        idx++;
+      }
+      G[t]=0;
+    }
+    sfx.pickup('wood');
+    showToast('⬇️ 바닥에 내려놨다! '+parts.join(' · ')+' — 다시 담으려면 [자루에 담기]','gold big',3200);
     updateQuickPills();
   },
   depositBag() {

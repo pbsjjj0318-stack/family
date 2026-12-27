@@ -1135,7 +1135,8 @@ function quickPillList() {
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
   if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
   if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대', cls:'warm mini', cost:'+50' });
-  if (canUseRes('wood')) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
+  /* 장작이 없어도, 불이 꺼졌어도 모닥불 근처에선 장작 넣기 버튼이 항상 보인다 */
+  if (nearFire || canUseRes('wood')) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: canUseRes('wood') ? '+' + WOOD_FUEL : '장작 0개' });
   if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매', cls: 'warm mini', cost: '+20' });
   if (nearFire && G.campLv < 5 && totalOf('scrap') >= CAMP_COSTS[G.campLv - 1]) {
     const cost = CAMP_COSTS[G.campLv - 1];
@@ -1215,7 +1216,7 @@ function openDressPanel(){
 }
 const quickHandlers = {
   wood() {
-    if (!canUseRes('wood')) { if(totalOf('wood')>=1)showToast('🪵 장작은 모닥불에 놔뒀어 — 모닥불 옆에서 넣어줘','warn',1600); return; }
+    if (!canUseRes('wood')) { showToast(totalOf('wood')>=1 ? '🪵 장작은 모닥불에 놔뒀어 — 모닥불 옆에서 넣어줘' : '🪵 장작이 없어! 나무를 베고 [자루에 담기]로 담아와서 넣어줘','warn big',2400); return; }
     if (G.fuel >= 99.5) { showToast('🔥 불이 이미 활활 탄다', '', 1100); return; }
     spendRes('wood',1); G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
     sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);

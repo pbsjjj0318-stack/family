@@ -1800,6 +1800,8 @@
     bindTap($('friendsBtn'), openFriends);
     bindTap($('friendsBtnMore'), openFriends);
     bindTap($('detailMultiBtn'), function () { openGameMulti(detailGame); });
+    bindTap($('homeRoomCreate'), function () { if(netAvailable()) PBNetUI.open(netOpts(myPlace()||'hub',{view:'create'})); });
+    bindTap($('homeRoomJoin'), function () { if(netAvailable()) PBNetUI.open(netOpts('hub',{view:'join'})); });
 
     // brightness segmented toggle (More tab)
     var bbtns = document.querySelectorAll('#brightToggle .seg-btn');

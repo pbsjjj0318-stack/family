@@ -509,6 +509,10 @@
       setView('host');
     } else if (curOpts.autoJoin) {
       startJoin(curOpts.autoJoin);
+    } else if (curOpts.view === 'create') {
+      createFlow();
+    } else if (curOpts.view === 'join') {
+      showJoinView();
     } else {
       setView(curOpts.view === 'friends' ? 'friends' : 'menu');
       if (curOpts.view === 'friends') { refreshProfileUI(); renderFriends(); }

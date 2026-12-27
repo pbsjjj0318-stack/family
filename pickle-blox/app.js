@@ -86,9 +86,13 @@
     defense: { id:'defense', title:'크리스탈 타워 디펜스', emoji:'🏰', genre:'미니', genreLabel:'포탑 설치 디펜스', rating:'👍 97%', difficulty:'어려움', art:'defense', descShort:'포탑을 세워 크리스탈을 지켜라', desc:'길을 따라 오는 몬스터를 포탑으로 막는 타워 디펜스. 빈 곳을 눌러 포탑을 설치하세요.' },
     meteor: { id:'meteor', title:'운석 폭풍 서바이벌', emoji:'☄️', genre:'미니', genreLabel:'운석 피하기 서바이벌', rating:'👍 97%', difficulty:'어려움', art:'meteor', descShort:'운석을 피하고 별을 모아라', desc:'쏟아지는 운석을 피하며 별을 모으는 서바이벌. 대시 버튼으로 순간 이동하세요.' },
     burger: { id:'burger', title:'스카이 버거 타워', emoji:'🍔', genre:'미니', genreLabel:'타이밍 쌓기 타워', rating:'👍 97%', difficulty:'보통', art:'burger', descShort:'떨어뜨려서 버거 타워를 쌓아라', desc:'좌우로 움직이는 재료를 정확한 순간에 떨어뜨려 쌓는 타이밍 게임. 퍼펙트면 보너스!' },
-    archery: { id:'archery', title:'명궁 양궁 챌린지', emoji:'🏹', genre:'미니', genreLabel:'바람 읽는 양궁', rating:'👍 97%', difficulty:'보통', art:'archery', descShort:'바람을 읽고 정중앙을 맞혀라', desc:'흔들리는 조준점과 바람을 읽어 과녁 정중앙을 맞히는 양궁 챌린지.' }
+    archery: { id:'archery', title:'명궁 양궁 챌린지', emoji:'🏹', genre:'미니', genreLabel:'바람 읽는 양궁', rating:'👍 97%', difficulty:'보통', art:'archery', descShort:'바람을 읽고 정중앙을 맞혀라', desc:'흔들리는 조준점과 바람을 읽어 과녁 정중앙을 맞히는 양궁 챌린지.' },
+    lighthouse: { id:'lighthouse', title:'폭풍우 등대 지키기', emoji:'🗼', genre:'미니', genreLabel:'폭풍 속 등대 디펜스', rating:'👍 97%', difficulty:'어려움', art:'lighthouse', descShort:'연료를 채우고 그림자를 빛으로 소멸시켜라', desc:'폭풍우 치는 밤, 등대 불빛을 지켜라. 기름통을 모아 연료를 채우고, 몰려오는 그림자가 등대에 닿기 전에 빛 폭발로 소멸시키세요. 바람이 몸을 밀어냅니다.' },
+    icerace: { id:'icerace', title:'얼음 호수 스피드 레이싱', emoji:'⛸️', genre:'미니', genreLabel:'미끄러운 빙판 체크포인트 레이싱', rating:'👍 97%', difficulty:'어려움', art:'icerace', descShort:'게이트를 순서대로, 균열은 점프로 넘어라', desc:'오로라 아래 얼음 호수를 스케이트로 질주하는 레이싱. 빙판이라 잘 멈추지 않으니 브레이크와 점프로 균열을 넘고, 1번부터 6번 게이트를 순서대로 통과해 바퀴를 완성하세요.' },
+    subway: { id:'subway', title:'심야 지하철 막차 러너', emoji:'🚇', genre:'미니', genreLabel:'열차 지붕 점프·슬라이드 러너', rating:'👍 98%', difficulty:'어려움', art:'subway', descShort:'장애물은 점프, 막차 간판은 슬라이드', desc:'심야 막차 지붕 위를 달리는 러너. 공사 장애물은 점프로 넘고, 낮게 걸린 막차 간판은 슬라이드로 빠져나가세요. 속도는 계속 빨라집니다.' },
+    glider: { id:'glider', title:'하늘섬 글라이더 챌린지', emoji:'🪂', genre:'미니', genreLabel:'링 통과 고도 유지 비행', rating:'👍 97%', difficulty:'어려움', art:'glider', descShort:'링으로 고도를 채우고 폭풍 구름을 피해라', desc:'노을 진 하늘섬 사이를 글라이더로 나는 챌린지. 황금 링을 통과하면 고도가 오르고, 상승기류를 타면 더 높이 오릅니다. 번개 치는 폭풍 구름에 닿으면 고도를 크게 잃어요.' }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
+  var GAME_LIST = [GAMES.forest, GAMES.lighthouse, GAMES.icerace, GAMES.subway, GAMES.glider, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
     { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
     { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }, { id: 'mini', label: '미니 맵' }
@@ -1087,7 +1091,11 @@
     defense: function(c){ paintMini(c, ['#0f2a1d','#0ea5e9'], '🏰'); },
     meteor: function(c){ paintMini(c, ['#050816','#7c2d12'], '☄️'); },
     burger: function(c){ paintMini(c, ['#2b1608','#ea580c'], '🍔'); },
-    archery: function(c){ paintMini(c, ['#0c2d48','#16a34a'], '🏹'); } };
+    archery: function(c){ paintMini(c, ['#0c2d48','#16a34a'], '🏹'); },
+    lighthouse: function(c){ paintMini(c, ['#050b1e','#b91c1c'], '🗼'); },
+    icerace: function(c){ paintMini(c, ['#04182e','#0ea5e9'], '⛸️'); },
+    subway: function(c){ paintMini(c, ['#05070f','#b45309'], '🚇'); },
+    glider: function(c){ paintMini(c, ['#1e1b4b','#ea580c'], '🪂'); } };
   function paintDetailArt() {
     var c = $('detailArt');
     if (!c || !detailGame) return;
@@ -1287,6 +1295,11 @@
     } else if (id === 'fashion') {
       s1l = '최고 점수'; s1 = rec.fashionScore > 0 ? rec.fashionScore + '점' : '-';
       s2l = '등급'; s2 = rec.fashionGrade || '-';
+    } else {
+      var mb = 0;
+      try { mb = parseInt(localStorage.getItem('pb_mini_' + id) || '0', 10) || 0; } catch (e) {}
+      s1l = '최고 점수'; s1 = mb > 0 ? mb + '점' : '-';
+      s2l = '종류'; s2 = g.genreLabel;
     }
     $('detailStat1Label').textContent = s1l;
     $('detailStat1').textContent = s1;
@@ -1617,7 +1630,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지', lighthouse: '🗼 폭풍우 등대 지키기', icerace: '⛸️ 얼음 호수 스피드 레이싱', subway: '🚇 심야 지하철 막차 러너', glider: '🪂 하늘섬 글라이더 챌린지' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');

@@ -1124,40 +1124,39 @@ function quickPillList() {
   const list = [];
   if (G.state !== 'playing') return list;
   if (G.down && totalOf('bandage') >= 1) {
-    list.push({ id:'selfRevive', ico:'🩹', label:'붕대로 스스로 살리기', cls:'warm self-revive', cost:'붕대 '+totalOf('bandage')+'개' });
+    list.push({ id:'selfRevive', ico:'🩹', label:'붕대로 살리기', cls:'warm self-revive', cost:'붕대 '+totalOf('bandage')+'개' });
     return list;
   }
   const dFire = Math.hypot(player.x, player.z);
   const nearFire = dFire < 3.8;
   const nearShop = shopHere() && Math.hypot(player.x-SHOP_POS.x, player.z-SHOP_POS.z) < 3.6;
   if (nearShop) {
-    if (G.shopTradedDay === G.night) list.push({ id:'shopdone', ico:'🦊', label:'모피상점 거래 완료', cls:'warm', disabled:true });
-    else list.push({ id:'shop', ico:'🦊', label:'모피상점 · 3가지 중 고르기', cls:'warm', cost:'🐾'+totalOf('foot')+' 🐺'+totalOf('pelt') });
+    if (G.shopTradedDay !== G.night) list.push({ id:'shop', ico:'🦊', label:'모피상점', cls:'warm mini', cost:'🐾'+totalOf('foot')+' 🐺'+totalOf('pelt') });
   }
   if (pbFriend.connected && pbFriend.down) {
     const fd = Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z);
-    list.push({ id:'revive', ico:'🩹', label: fd<2.8?'친구 살리기':'친구에게 가서 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
+    list.push({ id:'revive', ico:'🩹', label:'친구 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
-  list.push({ id:'dress', ico:'🎀', label:'뮤즈처럼 꾸미기', cls:'lamp' });
-  if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 모닥불에 놔두기', cls:'warm', cost:'자루 '+carried()+'개 비우기' });
-  if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 자루에 담기', cls:'warm', cost:'보관 '+storedTotal()+'개', disabled: carried() >= bagCap() });
-  if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대 쓰기', cls:'warm', cost:'+50' });
+  list.push({ id:'dress', ico:'🎀', label:'꾸미기', cls:'lamp mini' });
+  if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
+  if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'자루에 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
+  if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대', cls:'warm mini', cost:'+50' });
   if (canUseRes('wood')) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
-  if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매 먹기', cls: 'warm', cost: '음식 +20' });
-  if (nearFire && G.campLv < 5) {
+  if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매', cls: 'warm mini', cost: '+20' });
+  if (nearFire && G.campLv < 5 && totalOf('scrap') >= CAMP_COSTS[G.campLv - 1]) {
     const cost = CAMP_COSTS[G.campLv - 1];
-    list.push({ id: 'camp', ico: '⛺', label: '캠프 강화', cls: 'warm', cost: '고철 ' + cost, disabled: totalOf('scrap') < cost });
+    list.push({ id: 'camp', ico: '⛺', label: '캠프 강화', cls: 'warm mini', cost: '⚙️' + cost });
   }
-  if (nearFire && G.lampLv < 3) {
+  if (nearFire && G.lampLv < 3 && totalOf('scrap') >= LAMP_COSTS[G.lampLv - 1]) {
     const cost = LAMP_COSTS[G.lampLv - 1];
-    list.push({ id: 'lampup', ico: '🔦', label: '손전등 강화', cls: 'lamp', cost: '고철 ' + cost, disabled: totalOf('scrap') < cost });
+    list.push({ id: 'lampup', ico: '🔦', label: '손전등 강화', cls: 'lamp mini', cost: '⚙️' + cost });
   }
-  if (canUseRes('meat') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'meat', ico: '🍖', label: '고기 먹기', cls: 'warm', cost: '음식 +45' });
-  if (nearFire && !G.shelf) list.push({ id: 'shelf', ico: '🗄️', label: '선반 만들기', cls: 'warm', cost: '나무4 저장철2', disabled: !(totalOf('wood')>=4&&G.storedIron>=2) });
-  if (nearFire && !G.bed) list.push({ id: 'bed', ico: '🛏️', label: '좋은 침대', cls: 'warm', cost: '나무5 저장철2 가죽1', disabled: !(totalOf('wood')>=5&&G.storedIron>=2&&totalOf('pelt')>=1) });
-  if (nearFire && !G.bench) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm', cost: '나무6 저장철4', disabled: !(totalOf('wood')>=6&&G.storedIron>=4) });
-  if (G.phase === 'night') list.push({ id: 'flash', ico: '🔦', label: '손전등', cls: 'lamp', cd: G.lanternCd, disabled: G.lanternCd > 0 });
-  if (G.phase === 'day' && nearFire) list.push({ id: 'rest', ico: G.fastDay ? '⏸' : '⏩', label: G.fastDay ? '쉬는 중' : '하루 넘기기', cls: 'warm', active: G.fastDay });
+  if (canUseRes('meat') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'meat', ico: '🍖', label: '고기', cls: 'warm mini', cost: '+45' });
+  if (nearFire && !G.shelf && totalOf('wood')>=4&&G.storedIron>=2) list.push({ id: 'shelf', ico: '🗄️', label: '선반', cls: 'warm mini' });
+  if (nearFire && !G.bed && totalOf('wood')>=5&&G.storedIron>=2&&totalOf('pelt')>=1) list.push({ id: 'bed', ico: '🛏️', label: '침대', cls: 'warm mini' });
+  if (nearFire && !G.bench && totalOf('wood')>=6&&G.storedIron>=4) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm mini' });
+  if (G.phase === 'night') list.push({ id: 'flash', ico: '🔦', label: '손전등', cls: 'lamp mini', cd: G.lanternCd, disabled: G.lanternCd > 0 });
+  if (G.phase === 'day' && nearFire) list.push({ id: 'rest', ico: G.fastDay ? '⏸' : '⏩', label: G.fastDay ? '쉬는 중' : '넘기기', cls: 'warm mini', active: G.fastDay });
   return list;
 }
 
@@ -1611,7 +1610,10 @@ function updateQuickPills() {
       const b = document.createElement('button');
       b.className = 'qpill ' + (it.cls || '') + (it.disabled ? ' off' : '') + (it.active ? ' on' : '');
       b.dataset.id = it.id;
-      b.innerHTML = '<span class="qi">' + it.ico + '</span><span>' + it.label + '</span>' + (it.cost ? '<span class="qc">' + it.cost + '</span>' : '') + '<i class="cdbar"></i>';
+      b.title = it.label + (it.cost ? ' ' + it.cost : '');
+      b.innerHTML = (it.cls && it.cls.indexOf('mini') >= 0)
+        ? '<span class="qi">' + it.ico + '</span><i class="cdbar"></i>'
+        : '<span class="qi">' + it.ico + '</span><span>' + it.label + '</span>' + (it.cost ? '<span class="qc">' + it.cost + '</span>' : '') + '<i class="cdbar"></i>';
       el.quick.appendChild(b);
     }
     quickFlashBar = el.quick.querySelector('.qpill[data-id="flash"] .cdbar');
@@ -1634,7 +1636,7 @@ function updateWeaponBar(force){
   weaponBarEl.style.display='flex';
   if(!force&&sig===weaponBarSig) return;
   weaponBarSig=sig;
-  weaponBarEl.innerHTML='<span class="wb-label">무기</span>'+ids.map(id=>{
+  weaponBarEl.innerHTML=ids.map(id=>{
     const owned=id==='axe'||!!G.owned[id];
     return '<button type="button" class="wb-slot'+(G.weapon===id?' on':'')+(owned?'':' locked')+'" data-w="'+id+'" aria-label="'+weaponName(id)+'">'+
       '<span class="wb-ico">'+(owned?WEAPONS[id].ico:'🔒')+'</span><span class="wb-name">'+weaponName(id)+'</span></button>';
@@ -1659,7 +1661,10 @@ function updateHUD() {
   if(el.ironN)setTxt(el.ironN,String(G.iron)); if(el.meatN)setTxt(el.meatN,String(G.meat));
   if(el.peltN)setTxt(el.peltN,String(G.pelt)); if(el.footN)setTxt(el.footN,String(G.foot)); if(el.kidN)setTxt(el.kidN,String(G.rescued));
   if(el.storedN)setTxt(el.storedN,String(G.storedIron)); if(el.bandN)setTxt(el.bandN,String(G.bandage));
-  if(el.weaponChip)setTxt(el.weaponChip,WEAPONS[G.weapon].ico+' '+weaponName(G.weapon)+' · 🎒'+carried()+'/'+bagCap()+(storedTotal()>0?' · 🔥보관 '+storedTotal():''));
+  if(el.weaponChip)setTxt(el.weaponChip,'🎒'+carried()+'/'+bagCap()+(storedTotal()>0?' 🔥'+storedTotal():''));
+  [['rScrap',G.scrap],['rIron',G.iron],['rStored',G.storedIron],['rMeat',G.meat],['rPelt',G.pelt],['rFoot',G.foot],['rBand',G.bandage],['rKid',G.rescued]].forEach(function(r){var n=$(r[0]);if(n)n.style.display=r[1]>0?'':'none';});
+  if(el.campLvChip)el.campLvChip.style.display=G.campLv>1?'':'none';
+  if(el.lampLvChip)el.lampLvChip.style.display=G.lampLv>1?'':'none';
   setTxt(el.campLvChip, '🔥 Lv.' + G.campLv); setTxt(el.lampLvChip, '🔦 Lv.' + G.lampLv);
   updateWeaponBar();
   const pct = clamp(G.cycleT * 100, 0, 100);

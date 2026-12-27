@@ -670,7 +670,7 @@ function updatePickups(dt) {
       const damp = Math.exp(-dt * 5);
       p.vx *= damp; p.vz *= damp;
     }
-    /* 자동 담기 없음: [자루에 담기] 버튼을 눌러야만 자루에 들어간다 */
+    /* 자동 담기 없음: [획득] 버튼을 눌러야만 자루에 들어간다 */
   }
 }
 function collectPickup(p) {
@@ -1128,8 +1128,8 @@ function quickPillList() {
     const fd = Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z);
     list.push({ id:'revive', ico:'🩹', label:'친구 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
-  const nearItems = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.0; }).length;
-  if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'자루에 담기', cls:'warm', cost: nearItems+'개', disabled: carried() >= bagCap() });
+  const nearItems = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.6; }).length;
+  if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'획득', cls:'warm acquire', cost: nearItems+'개', disabled: carried() >= bagCap() });
   if (carried() >= 1) list.push({ id:'dropBag', ico:'⬇️', label:'바닥에 내려놓기', cls:'warm', cost: carried()+'개' });
   list.push({ id:'dress', ico:'🎀', label:'꾸미기', cls:'lamp mini' });
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
@@ -1216,7 +1216,7 @@ function openDressPanel(){
 }
 const quickHandlers = {
   wood() {
-    if (!canUseRes('wood')) { showToast(totalOf('wood')>=1 ? '🪵 장작은 모닥불에 놔뒀어 — 모닥불 옆에서 넣어줘' : '🪵 장작이 없어! 나무를 베고 [자루에 담기]로 담아와서 넣어줘','warn big',2400); return; }
+    if (!canUseRes('wood')) { showToast(totalOf('wood')>=1 ? '🪵 장작은 모닥불에 놔뒀어 — 모닥불 옆에서 넣어줘' : '🪵 장작이 없어! 나무를 베고 [획득]로 담아와서 넣어줘','warn big',2400); return; }
     if (G.fuel >= 99.5) { showToast('🔥 불이 이미 활활 탄다', '', 1100); return; }
     spendRes('wood',1); G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
     sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);
@@ -1231,13 +1231,13 @@ const quickHandlers = {
   },
   weapon() { cycleWeapon(); },
   collectBag() {
-    const near = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.0; })
+    const near = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.6; })
       .sort(function(a,b){ return Math.hypot(player.x-a.x,player.z-a.z) - Math.hypot(player.x-b.x,player.z-b.z); });
     if (!near.length) { showToast('🧺 근처에 담을 물건이 없어','',1300); return; }
     if (carried() >= bagCap()) { showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+')','warn',1800); return; }
     let n = 0;
     for (const p of near) { if (carried() >= bagCap()) break; collectPickup(p); n++; }
-    showToast('🧺 자루에 담았다! '+n+'개 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
+    showToast('🧺 획득했다! '+n+'개 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
     updateQuickPills();
   },
   dropBag() {
@@ -1255,7 +1255,7 @@ const quickHandlers = {
       G[t]=0;
     }
     sfx.pickup('wood');
-    showToast('⬇️ 바닥에 내려놨다! '+parts.join(' · ')+' — 다시 담으려면 [자루에 담기]','gold big',3200);
+    showToast('⬇️ 바닥에 내려놨다! '+parts.join(' · ')+' — 다시 담으려면 [획득]','gold big',3200);
     updateQuickPills();
   },
   depositBag() {

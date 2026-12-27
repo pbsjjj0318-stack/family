@@ -699,7 +699,7 @@
         state.peer = peer;
 
         let done = false;
-        let triedLegacy = false;
+        const legacyGames=['forest','obby','prison','rage','wallhop','teamwork','keyboard','fashion','treasure','haunted','snowball','racing','pizza','fishing','cave','candy','space','pirate','zombie','mine','rhythm','soccer','defense','meteor','burger','archery','lighthouse','icerace','subway','glider','hub']; let legacyIdx=0;
         const timer = setTimeout(function () {
           if (done) return; done = true;
           failJoin(makeErr('join-timeout', MSG.JOIN_TIMEOUT), peer);
@@ -724,10 +724,10 @@
           const t = (err && err.type) || 'unknown';
           if (state.pendingJoin) {
             // 구버전 방(pbx-<gameId>-<code>) 호환: 새 ID에 없으면 옛 ID로 한 번 더 시도
-            if (t === 'peer-unavailable' && !triedLegacy && gameId && gameId !== 'hub') {
-              triedLegacy = true;
+            if (t === 'peer-unavailable' && legacyIdx < legacyGames.length) {
+              const lg = legacyGames[legacyIdx++];
               try {
-                const conn2 = peer.connect(legacyRoomPeerId(gameId, code), { reliable: true, metadata: { name: myName(), tag: getProfile().tag, avatar: state.myAvatar || null } });
+                const conn2 = peer.connect(legacyRoomPeerId(lg, code), { reliable: true, metadata: { name: myName(), tag: getProfile().tag, avatar: state.myAvatar || null } });
                 if (conn2) { attachConn(conn2, 'guest'); return; }
               } catch (e) {}
             }

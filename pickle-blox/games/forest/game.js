@@ -150,7 +150,7 @@ const BURN_BASE = 1.35, BURN_LV = 0.12;      // % per second
 const LANTERN_RANGE = [7, 9.5, 12];
 const FLASH_CD = 3.5, FLASH_DUR = 0.55;
 const MAX_TREES = 46, MAX_BUSHES = 26, MAX_SCRAPS = 16;
-const WORLD_R = 42;
+const WORLD_R = 60;
 const GROUND_R = 48, GPX = 16;               // 지면 텍스처 반경(월드 단위) · 월드 단위당 픽셀
 
 /* ---------- game state ---------- */
@@ -460,7 +460,7 @@ function spawnBush() {
 }
 
 function spawnScrap() {
-  const p = findSpot(12.5, 39);
+  const p = findSpot(12.5, 56);
   scraps.push({ x: p.x, z: p.z, rot: rand(0, TAU), alive: true, phase: rand(0, TAU) });
 }
 
@@ -477,16 +477,16 @@ function initWorld() {
 const chests=[],irons=[],rabbits=[],wolves=[],cultists=[];
 const child={state:'none',x:0,z:0,phase:0,cageHp:3};
 function farSpot(a,b){const t=rand(0,TAU),r=rand(a,b);return{x:Math.cos(t)*r,z:Math.sin(t)*r};}
-function spawnChest(){const p=farSpot(13,38);chests.push({x:p.x,z:p.z,opened:false,phase:rand(0,TAU),tier:Math.random()<0.32?2:1});}
-function spawnIron(){const p=farSpot(11,39);irons.push({x:p.x,z:p.z,hp:3,phase:rand(0,TAU),s:rand(0.9,1.35)});}
-function spawnRabbit(){const p=farSpot(7,30);rabbits.push({x:p.x,z:p.z,hop:rand(0,TAU),dir:rand(0,TAU),timer:rand(0.4,1.6),hp:12,maxHp:12,hurt:0});}
-function spawnWolf(x,z,opts){opts=opts||{};const p=x===undefined?farSpot(18,38):{x:x,z:z};
+function spawnChest(){const p=farSpot(13,55);chests.push({x:p.x,z:p.z,opened:false,phase:rand(0,TAU),tier:Math.random()<0.32?2:1});}
+function spawnIron(){const p=farSpot(11,56);irons.push({x:p.x,z:p.z,hp:3,phase:rand(0,TAU),s:rand(0.9,1.35)});}
+function spawnRabbit(){const p=farSpot(7,45);rabbits.push({x:p.x,z:p.z,hop:rand(0,TAU),dir:rand(0,TAU),timer:rand(0.4,1.6),hp:12,maxHp:12,hurt:0});}
+function spawnWolf(x,z,opts){opts=opts||{};const p=x===undefined?farSpot(18,55):{x:x,z:z};
  const kind=opts.kind||'wolf';const hp=kind==='bear'?48:kind==='alpha'?36:18+Math.floor(G.night/6)*2;
  wolves.push({x:p.x,z:p.z,hp:hp,maxHp:hp,kind:kind,guard:!!opts.guard,homeX:p.x,homeZ:p.z,dir:rand(0,TAU),timer:rand(0,2),atkCd:0,walk:rand(0,TAU),hurt:0});}
 function spawnAlpha(){spawnWolf(undefined,undefined,{kind:'alpha'});showToast('🐺👑 알파늑대가 나타났다!','warn big',2600);}
 function spawnBear(){spawnWolf(undefined,undefined,{kind:'bear'});showToast('🐻 곰이 나타났다! 조심해!','warn big',2600);}
-function spawnCultist(){const a=rand(0,TAU),r=rand(30,40);cultists.push({x:Math.cos(a)*r,z:Math.sin(a)*r,hp:18,maxHp:18,atkCd:0,walk:rand(0,TAU),hurt:0,phase:rand(0,TAU)});}
-function placeChild(){const p=farSpot(24+Math.min(12,G.rescued*3),38);child.state='cage';child.x=p.x;child.z=p.z;child.cageHp=3;
+function spawnCultist(){const a=rand(0,TAU),r=rand(42,57);cultists.push({x:Math.cos(a)*r,z:Math.sin(a)*r,hp:18,maxHp:18,atkCd:0,walk:rand(0,TAU),hurt:0,phase:rand(0,TAU)});}
+function placeChild(){const p=farSpot(30+Math.min(12,G.rescued*3),55);child.state='cage';child.x=p.x;child.z=p.z;child.cageHp=3;
  for(let i=0;i<7;i++){const a=i/7*TAU;spawnWolf(p.x+Math.cos(a)*2.6,p.z+Math.sin(a)*2.6,{guard:true});}
  showToast('🧒 아이를 늑대 7마리가 지키고 있다! 전부 물리쳐야 구할 수 있어','gold big',3400);}
 function childGuardsLeft(){return wolves.filter(w=>w.guard).length;}
@@ -3451,6 +3451,28 @@ function render() {
    ============================================================ */
 let lastT = performance.now();
 let _frameErrAt = 0;
+
+/* 지도: 모닥불·아이·상자·상점·내 위치 */
+(function(){
+ const btn=document.createElement('button');btn.textContent='🗺️ 지도';
+ btn.style.cssText='position:fixed;left:10px;bottom:110px;z-index:60;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-weight:900;padding:10px 14px';
+ const cv=document.createElement('canvas');cv.width=220;cv.height=220;
+ cv.style.cssText='position:fixed;left:10px;bottom:160px;z-index:60;width:180px;height:180px;border-radius:16px;background:rgba(8,20,14,.88);border:2px solid rgba(255,255,255,.35);display:none';
+ document.body.appendChild(btn);document.body.appendChild(cv);
+ btn.onclick=()=>{cv.style.display=cv.style.display==='none'?'block':'none';};
+ setInterval(()=>{
+   if(cv.style.display==='none')return;
+   const c=cv.getContext('2d');c.clearRect(0,0,220,220);
+   const m=(x,z)=>[110+x/WORLD_R*100,110+z/WORLD_R*100];
+   c.strokeStyle='rgba(255,255,255,.35)';c.beginPath();c.arc(110,110,100,0,7);c.stroke();
+   const dot=(x,z,ico)=>{const [a,b]=m(x,z);c.font='16px sans-serif';c.textAlign='center';c.fillText(ico,a,b+5);};
+   chests.filter(o=>!o.opened).forEach(o=>dot(o.x,o.z,'📦'));
+   if(child.state==='cage')dot(child.x,child.z,'🧒');
+   if(shopHere())dot(SHOP_POS.x,SHOP_POS.z,'🦊');
+   dot(0,0,'🔥');dot(player.x,player.z,'🧑');
+   c.fillStyle='#fff';c.font='bold 11px sans-serif';c.fillText('🔥모닥불 🧒아이 📦상자 🦊상점',110,214);
+ },300);
+})();
 function frame(now) {
   requestAnimationFrame(frame);
   if (pbPaused) { lastT = now; try { render(); } catch (e) {} return; }

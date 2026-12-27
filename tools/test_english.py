@@ -47,6 +47,14 @@ def serve(directory):
     return httpd
 
 
+def open_study_english(page):
+    """2026-12-27: 한자·영어 탭이 '공부방'(study) 하나로 합쳐졌습니다 — 공부방 → 영어 선택."""
+    page.click(".tabbar [data-tab='study']")
+    page.click("#viewStudy .studytab[data-key='english']")
+    page.wait_for_selector("#viewEnglish .engcard")
+    page.wait_for_timeout(400)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--url", default="")
@@ -81,19 +89,25 @@ def main():
         page.goto(base + "index.html", wait_until="load")
         page.wait_for_timeout(1200)
 
-        # 탭 자리 — 하단 탭과 왼쪽 메뉴에 '영어'가 한자 옆에 있어야 합니다.
-        check(page.locator(".tabbar button[data-tab='english']").count() == 1,
-              "하단 탭에 '영어' 버튼")
-        check(page.locator(".sidebar button[data-tab='english']").count() == 1,
-              "왼쪽 메뉴에 '영어' 버튼")
+        # 탭 자리 — 2026-12-27: 한자·영어 탭이 '공부방' 하나로 합쳐졌습니다(공부방 안에서 한자 | 영어 선택).
+        check(page.locator(".tabbar button[data-tab='study']").count() == 1,
+              "하단 탭에 '공부방' 버튼")
+        check(page.locator(".sidebar button[data-tab='study']").count() == 1,
+              "왼쪽 메뉴에 '공부방' 버튼")
+        check(page.locator(".tabbar button[data-tab='english'], .tabbar button[data-tab='hanja']").count() == 0,
+              "하단 탭에 따로 된 한자·영어 버튼은 없음")
         labels = page.evaluate("() => [...document.querySelectorAll('.tabbar button[data-tab]')].filter(b=>!b.hidden).map(b=>b.querySelector('.tl').textContent.trim())")
         print("하단 탭 순서:", labels)
-        check(labels[:3] == ["홈", "시간표", "한자"], "하단 탭 순서: 홈 · 시간표 · 한자 …")
-        check("영어" in labels and "근무표" in labels, "하단 탭에 영어·근무표 (%s)" % "·".join(labels))
-        check(page.locator(".tabbar button[data-tab='english'] .ti").inner_text().strip() == "🔤",
-              "영어 탭 아이콘 🔤")
+        check(labels == ["홈", "시간표", "공부방", "근무표", "할 일", "채팅"],
+              "하단 탭 여섯 개: 홈·시간표·공부방·근무표·할 일·채팅 (%s)" % "·".join(labels))
+        check(page.locator(".tabbar button[data-tab='study'] .ti").inner_text().strip() == "📚",
+              "공부방 탭 아이콘 📚")
+        check([b.strip() for b in page.locator("#viewStudy .studytab").all_inner_texts()] == ["📖 한자", "🔤 영어"]
+              or [" ".join(t.split()) for t in page.locator("#viewStudy .studytab").all_inner_texts()] == ["📖 한자", "🔤 영어"],
+              "공부방 위쪽 선택 막대: 한자 | 영어")
 
-        page.click(".tabbar [data-tab='english']")
+        page.click(".tabbar [data-tab='study']")
+        page.click("#viewStudy .studytab[data-key='english']")
         page.wait_for_selector("#viewEnglish .engcard")
         page.wait_for_timeout(400)
 
@@ -194,9 +208,7 @@ def main():
 
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
-        page.click(".tabbar [data-tab='english']")
-        page.wait_for_selector("#viewEnglish .engcard")
-        page.wait_for_timeout(400)
+        open_study_english(page)
         still = page.evaluate("""() => {
           const b = document.querySelector('#viewEnglish .engcheck');
           const row = document.querySelector('#viewEnglish .engrow.today');
@@ -226,9 +238,7 @@ def main():
         }""")
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
-        page.click(".tabbar [data-tab='english']")
-        page.wait_for_selector("#viewEnglish .engcard")
-        page.wait_for_timeout(300)
+        open_study_english(page)
         check(page.locator("#viewEnglish .engcheck").get_attribute("aria-pressed") == "false",
               "engDone 없던 저장값도 정상으로 열림")
         page.click("#viewEnglish [data-act='eng-check']")
@@ -236,11 +246,11 @@ def main():
         migrated = page.evaluate("() => (JSON.parse(localStorage.getItem('dj-family-v1')||'{}').engDone || {})['%s']" % today_key)
         check(bool(migrated), "예전 저장값에서도 체크가 저장됨")
 
-        # 한자 탭은 그대로 (두 탭이 서로 영향 없음)
-        page.click(".tabbar [data-tab='hanja']")
+        # 공부방 안의 한자는 그대로 (두 화면이 서로 영향 없음)
+        page.click("#viewStudy .studytab[data-key='hanja']")
         page.wait_for_selector("#viewHanja .hjcard")
         page.wait_for_timeout(300)
-        check(page.locator("#viewHanja .hjchar").inner_text().strip() == "一", "한자 탭 그대로 (一)")
+        check(page.locator("#viewHanja .hjchar").inner_text().strip() == "一", "한자 화면 그대로 (一)")
 
         # 폰트를 못 받아도(오프라인) 글자가 보이는지 — Jua 로 떨어짐
         off = ctx.new_page()
@@ -248,7 +258,7 @@ def main():
         off.route("**/fonts.gstatic.com/**", lambda r: r.abort())
         off.goto(base + "index.html", wait_until="load")
         off.wait_for_timeout(900)
-        off.click(".tabbar [data-tab='english']")
+        open_study_english(off)
         off.wait_for_selector("#viewEnglish .engword", timeout=15000)
         off.wait_for_timeout(300)
         offinfo = off.evaluate("""() => { const w = document.querySelector('#viewEnglish .engword');
@@ -270,9 +280,10 @@ def main():
         page2.on("pageerror", lambda e: errors.append("pageerror: %s" % e))
         page2.goto(base + "index.html", wait_until="load")
         page2.wait_for_timeout(1200)
-        sb = page2.locator(".sidebar button[data-tab='english']")
-        check(sb.count() == 1 and sb.is_visible(), "태블릿 왼쪽 메뉴에 '영어'")
+        sb = page2.locator(".sidebar button[data-tab='study']")
+        check(sb.count() == 1 and sb.is_visible(), "태블릿 왼쪽 메뉴에 '공부방'")
         sb.click()
+        page2.click("#viewStudy .studytab[data-key='english']")
         page2.wait_for_selector("#viewEnglish .engcard")
         page2.wait_for_timeout(400)
         check(page2.locator("#viewEnglish .engword").inner_text().strip() == "apple", "태블릿에서도 오늘 apple")

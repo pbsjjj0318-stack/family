@@ -229,8 +229,8 @@ def main():
         check(len(page.evaluate("() => window.__notes || []")) == before,
               "7-d 채팅 탭을 보고 있으면 폰 알림을 띄우지 않는다")
 
-        # 일곱 탭 전환
-        tabs = ["home", "yeju", "hanja", "english", "shift", "todos", "chat"]
+        # 여섯 탭 전환 (2026-12-27: 한자·영어 탭을 '공부방' 하나로 합침)
+        tabs = ["home", "yeju", "study", "shift", "todos", "chat"]
         ok_tabs = True
         for t in tabs:
             page.click(".tabbar [data-tab='%s']" % t)
@@ -239,7 +239,7 @@ def main():
             if hid:
                 ok_tabs = False
                 print("   탭이 열리지 않음:", t)
-        check(ok_tabs, "8-a 일곱 탭이 모두 열린다 (홈·시간표·한자·영어·근무표·할 일·채팅)")
+        check(ok_tabs, "8-a 여섯 탭이 모두 열린다 (홈·시간표·공부방·근무표·할 일·채팅)")
 
         # 서비스 워커 등록(문법) — 로컬은 http 라 앱이 스스로 등록하지 않으므로 직접 등록해 본다
         sw_ok = page.evaluate("""async () => {

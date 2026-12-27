@@ -372,11 +372,25 @@ input[type=file]{width:100%;font-size:15.5px;color:var(--muted);background:#f8fa
 .tabbar button .tl{font-size:13.5px;letter-spacing:-.4px;white-space:nowrap}
 .tabbar button.active{color:var(--blue)}
 .tabbar button.active .ti{filter:none;opacity:1}
-/* 폰 폭에서 일곱 칸 — 글자·아이콘을 조금 줄이고 좌우 여백을 좁혀 답답하지 않게 */
+/* 폰 폭에서 여섯 칸 — 글자·아이콘을 조금 줄이고 좌우 여백을 좁혀 답답하지 않게.
+   2026-12-27: 헤더 오른쪽에 날씨 칩(☀️ 4°)이 들어가 좁은 폭에서는 머리줄을 조금 줄입니다. */
 @media (max-width:430px){
   .tabbar{padding-left:2px;padding-right:2px}
   .tabbar button .ti{font-size:23px}
   .tabbar button .tl{font-size:12.5px;letter-spacing:-.5px}
+  .topbar{padding-left:12px;padding-right:12px}
+  .brand{font-size:20px;gap:5px}
+  .brand .logo{font-size:19px}
+  .topright{gap:6px}
+  .today{font-size:13.5px}
+  .wxchip{height:32px;padding:0 8px;font-size:14.5px}
+  .wxchip .wxico{font-size:16px}
+  .iconbtn{width:32px;height:32px;font-size:17px}
+}
+@media (max-width:380px){
+  .brand{font-size:18.5px}
+  .today{font-size:12.5px}
+  .wxchip{padding:0 7px;font-size:13.5px;gap:3px}
 }
 
 /* ===== 홈 대시보드 ===== */
@@ -575,6 +589,81 @@ body.dayopen{overflow:hidden}
 .wxcard-mini .wxnow{margin-bottom:0}
 .wxcard-mini .wxgrid,.wxcard-mini .wxsun{display:none}
 .wxcard-mini .wxsrc{margin-top:6px;font-size:12px}
+
+/* ===== 헤더 날씨 칩 (2026-12-27: 홈 날씨 카드를 헤더로 옮김) ===== */
+.wxchip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  height:34px;padding:0 10px;border-radius:11px;border:1px solid var(--blue-line);
+  background:#fff;color:#1d4ed8;font-size:15.5px;font-weight:800;line-height:1;white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+.wxchip .wxico{font-size:17px;line-height:1}
+.wxchip:active{background:var(--blue-bg)}
+.wxsheet{padding:2px 0 4px}
+
+/* ===== 홈 상단: 오늘의 급식 · 다가오는 학사일정 · 학교 정보 ===== */
+.dash-top.schooltop{display:grid;grid-template-columns:1fr;gap:12px}
+.dash-top.schooltop > *{margin:0}
+.mealcard .dhead,.schedcard .dhead{margin-bottom:4px}
+.mealweekbtn{padding:6px 2px!important}
+.mealbody{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mealdate{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;font-size:14.5px;font-weight:800;color:var(--muted);line-height:1.35}
+.mealdate .mealdot{color:var(--soft)}
+.mealcal{display:inline-block;font-size:12.5px;font-weight:800;color:#1d4ed8;background:var(--blue-bg);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mealdishlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.mealdishlist li{position:relative;padding-left:13px;font-size:16.5px;font-weight:700;line-height:1.42;color:#17233a;word-break:keep-all}
+.mealdishlist li::before{content:'';position:absolute;left:2px;top:10px;width:5px;height:5px;border-radius:50%;background:#7fa3ef}
+.mealnone{margin:2px 0;font-size:16px;font-weight:700;color:var(--muted);line-height:1.4}
+.mealnone span{font-size:13.5px;font-weight:700;color:var(--soft)}
+.mealnote,.schednote{margin:2px 0;font-size:15.5px;font-weight:700;color:var(--muted)}
+.mealnote.err,.schednote.err{color:#b91c1c}
+.mealretry{align-self:flex-start;background:none;border:0;padding:4px 0;color:var(--blue);font-size:15px;font-weight:800}
+/* 주간 급식 모달 */
+.mwbar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mwnav{flex:0 0 auto;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:14px;font-weight:800;line-height:1}
+.mwnav:active{background:var(--blue-bg)}
+.mwrange{flex:1;min-width:0;text-align:center;line-height:1.3}
+.mwrange b{display:block;font-size:16.5px;font-weight:800;color:#17233a;letter-spacing:-.2px}
+.mwrange .mwthis{display:inline-block;margin-top:2px;font-size:12.5px;font-weight:800;color:var(--blue);background:var(--blue-bg);border-radius:999px;padding:1px 8px}
+.mwlist{display:flex;flex-direction:column;gap:9px}
+.mwday{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fbfdff}
+.mwday.today{border-color:#9fbdf2;background:#eef5ff;box-shadow:0 0 0 2px rgba(37,99,235,.08)}
+.mwdayhead{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.mwdaydate{font-size:16.5px;font-weight:800;color:#17233a}
+.mwday.today .mwdaydate{color:#0b2f7a}
+.mwdaytoday{font-size:12px;font-weight:800;color:#fff;background:var(--blue);border-radius:999px;padding:2px 8px}
+.mwcal{margin-left:auto;font-size:12.5px;font-weight:800;color:#1d4ed8;background:var(--blue-bg);border-radius:999px;padding:2px 8px;white-space:nowrap}
+.mwnone{margin:2px 0;font-size:15px;font-weight:700;color:var(--soft)}
+.mwsrc{margin:12px 2px 0;font-size:12.5px;font-weight:700;color:var(--soft);text-align:center}
+/* 다가오는 학사일정 */
+.schedbody{min-width:0}
+.schedlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+.schedrow{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.schedrow .evtag{min-width:56px;margin-top:1px;flex:0 0 auto}
+.schedmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.schedname{font-size:16.5px;font-weight:800;color:#17233a;line-height:1.3;word-break:keep-all}
+.scheddate{font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.3;word-break:keep-all}
+.schedmonth{margin-bottom:12px}
+.schedmonthttl{margin:0 2px 6px;font-size:15.5px;font-weight:800;color:var(--blue)}
+.schedhint{margin:12px 2px 0;font-size:13px;font-weight:700;color:var(--soft);line-height:1.5;text-align:center;word-break:keep-all}
+/* 🏫 증산초 학교 정보 한 줄 */
+.schoolstrip{margin-top:12px;padding:9px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:3px 10px}
+.schoolstrip .sname{font-size:16px;font-weight:800;color:#17233a;white-space:nowrap}
+.schoolstrip .slinks{margin-left:auto;display:flex;align-items:center;gap:6px}
+.schoolstrip .saddr{flex:1 1 100%;order:3;font-size:12.5px;font-weight:700;color:var(--soft);line-height:1.35}
+.slink{display:inline-flex;align-items:center;gap:3px;border:1px solid var(--blue-line);background:#fff;color:var(--blue);border-radius:999px;padding:4px 10px;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap;line-height:1.3}
+.slink:active{background:var(--blue-bg)}
+
+/* ===== 공부방 (한자 | 영어 선택 막대) ===== */
+.studybar{display:flex;gap:6px;margin:0 2px 12px}
+.studytab{
+  flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  border:1px solid var(--line);background:#fff;border-radius:13px;padding:10px 0;
+  font-size:16.5px;font-weight:800;color:var(--muted);
+}
+.studytab.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.25)}
+.studytab:active{opacity:.85}
+.studybody{min-width:0}
 
 /* ===== 구성원 카드 (한 장에 사람 탭 3개) ===== */
 .members{display:grid;grid-template-columns:1fr;margin-top:12px}
@@ -843,6 +932,9 @@ body.dayopen{overflow:hidden}
   .view{padding:6px 22px 30px}
 
   .dash-top{grid-template-columns:1fr 1fr;grid-template-areas:"ev wx";gap:12px}
+  .dash-top.schooltop{grid-template-columns:1.1fr 1fr;grid-template-areas:"meal sched";gap:12px}
+  .dash-top.schooltop > .mealcard{grid-area:meal}
+  .dash-top.schooltop > .schedcard{grid-area:sched}
   .dash-top > .evcard{grid-area:ev}
   .dash-top > .wxcard{grid-area:wx}
   .dash-top > .wxcard .wxgrid{grid-template-columns:repeat(2,1fr)}

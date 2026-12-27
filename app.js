@@ -38,15 +38,17 @@ const MEMBER_KEYS = ['park', 'mom', 'yeju'];
 const FEATURES = { album: false, events: false };
 if (typeof window !== 'undefined') window.FAMILY_FEATURES = FEATURES;
 
-/* 화면 목록 */
-const TABS = ['home', 'yeju', 'hanja', 'english', 'shift', 'events', 'todos', 'chat', 'letters', 'weather', 'album', 'memo', 'settings', 'more'];
+/* 화면 목록 — 2026-12-27: 한자 탭·영어 탭을 '공부방(study)' 하나로 합쳤습니다.
+   공부방 안의 한자 | 영어 선택은 ui.studyTab 이 정하고, 예전 해시(#hanja · #english)로 들어와도 그 화면이 열립니다. */
+const TABS = ['home', 'yeju', 'study', 'shift', 'events', 'todos', 'chat', 'letters', 'weather', 'album', 'memo', 'settings', 'more'];
 const VIEW_IDS = {
-  home: 'viewHome', hanja: 'viewHanja', english: 'viewEnglish', shift: 'viewShift', events: 'viewEvents',
+  home: 'viewHome', study: 'viewStudy', shift: 'viewShift', events: 'viewEvents',
   todos: 'viewTodos', chat: 'viewChat', letters: 'viewLetters', weather: 'viewWeather', yeju: 'viewYeju',
   album: 'viewAlbum', memo: 'viewMemo', settings: 'viewSettings', more: 'viewMore'
 };
 const TAB_SUB = {
   home: '오늘 가족 보드',
+  study: '매일 한 자 · 한 단어씩 익히는 공부방',
   hanja: '매일 한 자씩 익히는 한자',
   english: '매일 한 단어씩 외우는 영어',
   shift: '대진여객 내 배차 달력',
@@ -61,7 +63,7 @@ const TAB_SUB = {
   settings: '앱 설정과 연결',
   more: '다른 화면으로 가기'
 };
-/* 폰 하단 탭 여섯 — 홈 · 시간표 · 한자 · 영어 · 근무표 · 할 일.
+/* 폰 하단 탭 여섯 — 홈 · 시간표 · 공부방 · 근무표 · 할 일 · 채팅.
    나머지 화면(가정통신문·날씨·메모·설정)은 넓은 화면의 왼쪽 메뉴에서 엽니다. */
 const MORE_GROUP = [];
 
@@ -91,6 +93,7 @@ let CHAT_READ = {};      /* 사람별 마지막으로 읽은 메시지 시각 { 
 let YEJU_LOC = null;     /* 예주 폰의 마지막 위치 { lat, lng, accuracy, at } (families/main 의 yejuLoc) */
 const ui = {
   tab: 'home',
+  studyTab: 'hanja',     /* 공부방 안에서 고른 과목 — 'hanja' | 'english' */
   yejuTab: 'school',
   supplyDate: null,
   author: 'park',
@@ -342,6 +345,7 @@ function allEventRows() {
 
 function render() {
   if (!S) return;
+  if (ui.tab === 'hanja' || ui.tab === 'english') { ui.studyTab = ui.tab; ui.tab = 'study'; }   /* 예전 탭 이름 호환 */
   if (ui.tab === 'album' && !FEATURES.album) ui.tab = 'home';
   if (ui.tab === 'events' && !FEATURES.events) ui.tab = 'home';
   revokePhotoUrls();
@@ -363,8 +367,7 @@ function render() {
   updateChatBadge();
   const painters = {
     home: renderHome,
-    hanja: renderHanja,
-    english: renderEnglish,
+    study: renderStudy,
     shift: renderShift,
     events: renderEvents,
     todos: renderTodos,
@@ -388,21 +391,19 @@ function updateDayStamp() {
 
 /* ===================== 홈 대시보드 ===================== */
 
+/* 홈 순서(2026-12-27): 헤더 얇은 날씨 칩 → 🍚 오늘의 급식 → 📅 다가오는 학사일정 → 🏫 학교 정보 → 예주 오늘 → 구성원 카드.
+   날씨 카드는 헤더의 작은 칩(☀️ 4°)으로 옮기고, 누르면 날씨 상세가 모달로 열립니다(loadWeather → paintWxChip). */
 function renderHome() {
   const albumCard = recentAlbumHtml();
+  mealSyncCache();
+  schedSyncCache();
   document.getElementById('viewHome').innerHTML = `
     <div class="dash">
-      <div class="dash-top${FEATURES.events ? '' : ' no-ev'}">
-        <section class="card dashcard evcard"${FEATURES.events ? '' : ' hidden'}>
-          <div class="dhead">
-            <h2 class="dtitle">📅 일정</h2>
-            <button type="button" class="btn primary sm" data-act="open-event-add">+ 일정 추가</button>
-          </div>
-          <div class="evlist">${upcomingLinesHtml(12)}</div>
-          <button type="button" class="link" data-act="go-tab" data-tab="events">전체 일정 보기 ›</button>
-        </section>
-        <section class="card dashcard wxcard wxcard-mini" data-wxcard data-wxcompact="1">${weatherBodyHtml({ compact: true })}</section>
+      <div class="dash-top schooltop">
+        <section class="card dashcard mealcard" data-mealcard>${mealCardInnerHtml()}</section>
+        <section class="card dashcard schedcard" data-schedcard>${schedCardInnerHtml()}</section>
       </div>
+      ${schoolInfoHtml()}
       <div class="yejuwrap">${yejuTodayCardHtml()}</div>
       <div class="members">${memberCardHtml(memberKey())}</div>
       ${albumCard ? `<div class="dash-bottom">${albumCard}</div>` : ''}
@@ -411,6 +412,8 @@ function renderHome() {
         : '가족 셋이 같은 내용을 함께 보고 있어요.'}</p>
     </div>`;
   loadWeather();
+  loadMealForHome();
+  loadSched();
 }
 
 /* ===== 근무표 탭 — 대진여객 배차 달력을 홈에서 이리로 옮겼습니다(2026-12-02 요청). ===== */
@@ -1091,6 +1094,7 @@ function paintWeather() {
   document.querySelectorAll('[data-wxcard]').forEach((el) => {
     el.innerHTML = weatherBodyHtml({ compact: el.dataset.wxcompact === '1' });
   });
+  paintWxChip();
 }
 
 /* compact: 홈 카드용 — 오늘/내일 탭·큰 기온·최저/최고·하늘만 보이고
@@ -1176,6 +1180,512 @@ function renderWeather() {
     <section class="card wxcard" data-wxcard>${weatherBodyHtml()}</section>
     <p class="footnote">Open-Meteo 무료 자료를 브라우저에서 바로 받아 옵니다(키 발급 없음). 위치는 양산시 물금읍으로 고정해 두었어요. 미세먼지는 무료로 키 없이 받을 수 있는 자료가 없어 넣지 않았습니다.</p>`;
   loadWeather();
+}
+
+/* ===================== 상단 헤더 날씨 칩 =====================
+   2026-12-27: 홈 맨 위의 큰 날씨 카드를 없애고, 헤더 오른쪽에 아이콘+현재 온도만 작은 칩으로 둡니다.
+   누르면 날씨 상세(오늘·내일 탭, 체감·습도·바람·자외선·일출일몰)가 모달로 열립니다. 날씨 자료는 그대로 Open-Meteo. */
+
+function paintWxChip() {
+  const chip = document.getElementById('wxChip');
+  if (!chip) return;
+  const ico = chip.querySelector('.wxico');
+  const tmp = chip.querySelector('.wxtemp');
+  if (!ico || !tmp) return;
+  if (wxState.status === 'ok' && wxState.data && wxState.data.current) {
+    const cur = wxState.data.current;
+    const sky = WX_SKY[cur.weather_code] || ['–', '🌡️'];
+    ico.textContent = sky[1];
+    tmp.textContent = wxNum(cur.temperature_2m) + '°';
+    chip.setAttribute('aria-label', WX_PLACE + ' 날씨 ' + sky[0] + ' ' + wxNum(cur.temperature_2m) + '도 — 자세히 보기');
+  } else if (wxState.status === 'error') {
+    ico.textContent = '☁️';
+    tmp.textContent = '–°';
+    chip.setAttribute('aria-label', '날씨를 불러오지 못했어요 — 자세히 보기');
+  } else {
+    ico.textContent = '🌤️';
+    tmp.textContent = '…';
+    chip.setAttribute('aria-label', '날씨를 불러오는 중');
+  }
+}
+
+function openWxSheet() {
+  openModal('🌤️ ' + WX_PLACE + ' 날씨', `<div class="wxsheet" data-wxcard>${weatherBodyHtml()}</div>
+    <p class="mwsrc">Open-Meteo 무료 자료 · 오늘·내일 예보</p>`);
+  if (wxState.status === 'idle' || wxState.status === 'error') loadWeather(true);
+}
+
+/* ===================== 증산초 급식 · 학사일정 · 학교 정보 (NEIS, 키 없음) =====================
+   · 급식: mealServiceDietInfo 무인증 호출. 키 없는 호출은 5행까지만 돌려주고 pSize·pIndex 를 무시합니다.
+     → 한 주(월~금) 중식은 5행이 딱 한도라 주 단위로 받아 날짜별로 나눠 저장합니다(localStorage, 하루 단위 캐시).
+   · 학사일정: SchoolSchedule 도 5행 한도 → 달 단위로 나눠 받고, 5행을 넘으면 받은 범위를 반으로 쪼개 다시 받습니다.
+   · 학교 정보: NEIS schoolInfo 에서 확인한 값을 상수로 둡니다(증산초등학교 · 경상남도 양산시 물금읍 새실1길 50 · 055-781-2357).
+   · 공개 API 라 키가 없고, 실패해도 앱의 다른 화면은 그대로 쓸 수 있게 카드 안에서만 오류를 보여 줍니다. */
+
+const NEIS_HUB = 'https://open.neis.go.kr/hub/';
+const NEIS_QC = 'ATPT_OFCDC_SC_CODE=S10&SD_SCHUL_CODE=9151124';   /* 경상남도교육청 · 증산초등학교 */
+const SCHOOL_INFO = {
+  name: '증산초등학교',
+  addr: '경상남도 양산시 물금읍 새실1길 50',
+  tel: '055-781-2357',
+  home: 'http://jeungsan-p.gne.go.kr/'
+};
+const MEAL_KEY = 'dj-family-meal-v1';
+const SCHED_KEY = 'dj-family-sched-v1';
+
+function hasOwn(obj, key) {
+  return Object.prototype.hasOwnProperty.call(obj, key);
+}
+function readLocalJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) { return fallback; }
+}
+function writeLocalJson(key, val) {
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (err) { /* 저장 공간이 없으면 다음에 다시 받습니다 */ }
+}
+function addDaysYmd(ymdStr, n) {
+  const d = parseYmd(ymdStr);
+  d.setDate(d.getDate() + n);
+  return ymd(d);
+}
+/* 그 날짜가 속한 주의 월요일 */
+function weekStartOf(ymdStr) {
+  const d = parseYmd(ymdStr);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return ymd(d);
+}
+function mealWeekDays(monday) {
+  return [0, 1, 2, 3, 4].map((i) => addDaysYmd(monday, i));
+}
+/* ko-KR 날짜 표기 — '12월 27일 일요일' */
+function fmtDateLong(d) {
+  return fmtMonthDay(d) + ' ' + DAY_LABEL[DAY_KEYS[d.getDay()]];
+}
+
+/* ---- NEIS 응답 읽기 ---- */
+function neisRowsWithTotal(data, key) {
+  const block = data && data[key];
+  if (!Array.isArray(block)) {
+    const result = data && data.RESULT;
+    if (result && result.CODE === 'INFO-200') return { total: 0, rows: [] };   /* 해당하는 데이터가 없습니다 */
+    throw new Error((result && (result.MESSAGE || result.CODE)) || '자료 형식이 다릅니다.');
+  }
+  const head = block.find((x) => x && Array.isArray(x.head));
+  const rowBlock = block.find((x) => x && Array.isArray(x.row));
+  let total = rowBlock ? rowBlock.row.length : 0;
+  if (head) {
+    const cnt = head.head.find((x) => x && typeof x.list_total_count === 'number');
+    if (cnt) total = cnt.list_total_count;
+    const res = head.head.find((x) => x && x.RESULT);
+    if (res && res.RESULT.CODE === 'INFO-200') return { total: 0, rows: [] };
+  }
+  return { total, rows: rowBlock ? rowBlock.row : [] };
+}
+async function neisGet(pathAndQuery, key) {
+  const res = await fetch(NEIS_HUB + pathAndQuery, { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  return neisRowsWithTotal(data, key);
+}
+
+/* ---- 급식 ---- */
+const MEAL = {
+  savedOn: '',
+  days: {},       /* 'YYYY-MM-DD' -> { dishes: [...], cal: '586 kcal' } | null(급식 없음) */
+  status: {},     /* 그 주 월요일 'YYYY-MM-DD' -> idle | loading | done | error */
+  weekStart: ''   /* 주간 급식 창에서 보고 있는 주의 월요일 */
+};
+
+function mealSyncCache() {
+  const t = todayYmd();
+  if (MEAL.savedOn === t) return;
+  MEAL.savedOn = t;
+  MEAL.days = {};
+  MEAL.status = {};
+  const c = readLocalJson(MEAL_KEY, null);
+  if (c && c.savedOn === t && c.days && typeof c.days === 'object' && !Array.isArray(c.days)) MEAL.days = c.days;
+}
+function mealPersist() {
+  writeLocalJson(MEAL_KEY, { savedOn: MEAL.savedOn, days: MEAL.days });
+}
+function mealFromRow(r) {
+  /* DDISH_NM: '홍국쌀밥 <br/>버섯들깨탕 (5.6)<br/>…' — 알레르기 번호 (5.6.13) 는 가독성을 위해 뺍니다 */
+  const dishes = String(r.DDISH_NM || '')
+    .split(/<br\s*\/?>/i)
+    .map((s) => s.replace(/\u00a0/g, ' ').replace(/\s*\([\d.\s]+\)\s*$/, '').trim())
+    .filter(Boolean);
+  const num = parseFloat(String(r.CAL_INFO || '').replace(/[^\d.]/g, ''));
+  const cal = isFinite(num) && num > 0 ? Math.round(num) + ' kcal' : '';
+  return { dishes, cal };
+}
+async function fetchMealRange(fromYmd, toYmd) {
+  const { total, rows } = await neisGet('mealServiceDietInfo?' + NEIS_QC
+    + '&MLSV_FROM_YMD=' + fromYmd.replace(/-/g, '') + '&MLSV_TO_YMD=' + toYmd.replace(/-/g, '')
+    + '&MMEAL_SC_CODE=2&Type=json', 'mealServiceDietInfo');
+  const got = {};
+  rows.forEach((r) => {
+    const y = String(r.MLSV_YMD || '');
+    if (y.length !== 8) return;
+    if (r.MMEAL_SC_CODE && r.MMEAL_SC_CODE !== '2') return;
+    got[y.slice(0, 4) + '-' + y.slice(4, 6) + '-' + y.slice(6, 8)] = mealFromRow(r);
+  });
+  return { total, got };
+}
+async function loadMealWeek(monday, force) {
+  mealSyncCache();
+  const days = mealWeekDays(monday);
+  if (!force && days.every((d) => hasOwn(MEAL.days, d))) { MEAL.status[monday] = 'done'; return; }
+  if (MEAL.status[monday] === 'loading') return;
+  MEAL.status[monday] = 'loading';
+  paintMeal();
+  try {
+    const { total, got } = await fetchMealRange(days[0], days[4]);
+    /* 5행 한도 등으로 덜 왔으면 빠진 날만 하루씩 다시 받아 확인합니다. */
+    if (total > Object.keys(got).length) {
+      for (const d of days) {
+        if (hasOwn(got, d)) continue;
+        const one = await fetchMealRange(d, d);
+        Object.keys(one.got).forEach((k) => { got[k] = one.got[k]; });
+      }
+    }
+    days.forEach((d) => { MEAL.days[d] = hasOwn(got, d) ? got[d] : null; });
+    MEAL.status[monday] = 'done';
+    mealPersist();
+  } catch (err) {
+    console.warn('[family] 급식을 불러오지 못했습니다.', err);
+    MEAL.status[monday] = 'error';
+  }
+  paintMeal();
+}
+function loadMealForHome() {
+  mealSyncCache();
+  const today = todayYmd();
+  const dow = parseYmd(today).getDay();
+  if (dow < 1 || dow > 5) return;   /* 주말 — 오늘 급식은 없음 */
+  if (!hasOwn(MEAL.days, today)) loadMealWeek(weekStartOf(today));
+}
+/* 오늘의 급식 카드 (홈 맨 위) */
+function mealCardInnerHtml() {
+  return `<div class="dhead">
+      <h2 class="dtitle">🍚 오늘의 급식</h2>
+      <button type="button" class="link mealweekbtn" data-act="open-meal-week" aria-label="이번 주 급식 전체 보기">이번 주 전체 ›</button>
+    </div>
+    <div class="mealbody">${mealTodayHtml()}</div>`;
+}
+function mealTodayHtml() {
+  const today = todayYmd();
+  const dt = parseYmd(today);
+  const dow = dt.getDay();
+  const st = MEAL.status[weekStartOf(today)] || 'idle';
+  const item = hasOwn(MEAL.days, today) ? MEAL.days[today] : undefined;
+  const dateLine = `<div class="mealdate"><span>${esc(SCHOOL_INFO.name)} 중식</span><span class="mealdot" aria-hidden="true">·</span><span>${esc(fmtDateLong(dt))}</span>${item && item.cal ? `<span class="mealcal">${esc(item.cal)}</span>` : ''}</div>`;
+  if (item) {
+    return dateLine + `<ul class="mealdishlist">${item.dishes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+  }
+  if (dow === 0 || dow === 6) {
+    return dateLine + `<p class="mealnone">오늘은 ${dow === 0 ? '일요일' : '토요일'}이라 급식이 없어요.</p>`;
+  }
+  if (st === 'error') {
+    return dateLine + '<p class="mealnote err">급식을 불러오지 못했어요.</p><button type="button" class="mealretry" data-act="meal-retry">다시 불러오기</button>';
+  }
+  if (st === 'done') {
+    return dateLine + '<p class="mealnone">오늘은 급식이 없어요 <span>(방학·휴업일 등)</span></p>';
+  }
+  return dateLine + '<p class="mealnote">오늘 급식을 불러오는 중…</p>';
+}
+function paintMeal() {
+  document.querySelectorAll('[data-mealcard]').forEach((el) => { el.innerHTML = mealCardInnerHtml(); });
+  const body = document.querySelector('#modalBody [data-mealweek]');
+  if (body) body.innerHTML = mealWeekBodyHtml();
+}
+function openMealWeek(monday) {
+  mealSyncCache();
+  MEAL.weekStart = monday || weekStartOf(todayYmd());
+  openModal('🍚 주간 급식', `<div data-mealweek>${mealWeekBodyHtml()}</div>`);
+  loadMealWeek(MEAL.weekStart);
+}
+function shiftMealWeek(delta) {
+  if (!MEAL.weekStart) return;
+  MEAL.weekStart = addDaysYmd(MEAL.weekStart, delta);
+  paintMeal();
+  loadMealWeek(MEAL.weekStart);
+}
+function fmtWeekRange(mon, fri) {
+  const a = parseYmd(mon), b = parseYmd(fri);
+  if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+    return (a.getMonth() + 1) + '월 ' + a.getDate() + '일 (' + WEEK[a.getDay()] + ') ~ ' + b.getDate() + '일 (' + WEEK[b.getDay()] + ')';
+  }
+  return fmtMonthDayWeek(a) + ' ~ ' + fmtMonthDayWeek(b);
+}
+function mealDayHtml(d, today) {
+  const dt = parseYmd(d);
+  const item = MEAL.days[d];
+  const isToday = d === today;
+  const head = `<div class="mwdayhead">
+      <span class="mwdaydate">${esc(fmtMonthDayWeek(dt))}</span>
+      ${isToday ? '<span class="mwdaytoday">오늘</span>' : ''}
+      ${item && item.cal ? `<span class="mwcal">${esc(item.cal)}</span>` : ''}
+    </div>`;
+  if (!item) {
+    return `<div class="mwday${isToday ? ' today' : ''}">${head}<p class="mwnone">급식이 없어요${d > today ? ' (방학·휴업 등)' : ''}</p></div>`;
+  }
+  return `<div class="mwday${isToday ? ' today' : ''}">${head}<ul class="mealdishlist">${item.dishes.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+function mealWeekBodyHtml() {
+  const mon = MEAL.weekStart || weekStartOf(todayYmd());
+  const days = mealWeekDays(mon);
+  const today = todayYmd();
+  const st = MEAL.status[mon] || 'idle';
+  const ready = days.every((d) => hasOwn(MEAL.days, d));
+  const thisWeek = mon === weekStartOf(today);
+  let body;
+  if (ready && st !== 'loading') {
+    body = days.map((d) => mealDayHtml(d, today)).join('');
+  } else if (st === 'error') {
+    body = '<p class="mealnote err">급식을 불러오지 못했어요.</p><button type="button" class="btn soft block" data-act="meal-retry">다시 불러오기</button>';
+  } else {
+    body = '<p class="mealnote">급식을 불러오는 중…</p>';
+  }
+  return `<div class="mwbar">
+      <button type="button" class="mwnav" data-act="meal-week-prev" aria-label="이전 주">◀</button>
+      <div class="mwrange"><b>${esc(fmtWeekRange(days[0], days[4]))}</b>${thisWeek ? '<span class="mwthis">이번 주</span>' : ''}</div>
+      <button type="button" class="mwnav" data-act="meal-week-next" aria-label="다음 주">▶</button>
+    </div>
+    <div class="mwlist">${body}</div>
+    <p class="mwsrc">교육부 나이스(NEIS) 급식식단정보 · ${esc(SCHOOL_INFO.name)} 중식</p>`;
+}
+
+/* ---- 학사일정 ---- */
+const SCHED = {
+  savedOn: '',
+  rows: null,
+  items: [],
+  status: 'idle',   /* idle | loading | ok | error */
+  busy: false
+};
+
+function schedSyncCache() {
+  const t = todayYmd();
+  if (SCHED.savedOn === t) return;
+  SCHED.savedOn = t;
+  SCHED.rows = null;
+  SCHED.items = [];
+  SCHED.status = 'idle';
+  SCHED.busy = false;
+  const c = readLocalJson(SCHED_KEY, null);
+  if (c && c.savedOn === t && Array.isArray(c.rows)) {
+    SCHED.rows = c.rows;
+    SCHED.items = schedItemsFromRows(c.rows);
+    SCHED.status = 'ok';
+  }
+}
+/* 오늘부터 이번 달 + 두 달의 마지막 날까지 */
+function schedHorizonYmd(fromYmd) {
+  const d = parseYmd(fromYmd);
+  return ymd(new Date(d.getFullYear(), d.getMonth() + 3, 0));
+}
+function midYmd(a, b) {
+  const da = parseYmd(a), db = parseYmd(b);
+  return ymd(new Date(da.getFullYear(), da.getMonth(), da.getDate() + Math.floor(diffDays(db, da) / 2)));
+}
+async function fetchSchedChunk(fromYmd, toYmd) {
+  return neisGet('SchoolSchedule?' + NEIS_QC
+    + '&AA_FROM_YMD=' + fromYmd.replace(/-/g, '') + '&AA_TO_YMD=' + toYmd.replace(/-/g, '') + '&Type=json', 'SchoolSchedule');
+}
+async function fetchSchedRange(fromYmd, toYmd) {
+  const { total, rows } = await fetchSchedChunk(fromYmd, toYmd);
+  if (total <= rows.length || fromYmd >= toYmd) return rows;
+  /* 키 없는 호출은 5행까지만 돌려줍니다 → 받은 범위를 반으로 쪼개 다시 받습니다. */
+  const mid = midYmd(fromYmd, toYmd);
+  const both = await Promise.all([
+    fetchSchedRange(fromYmd, mid),
+    fetchSchedRange(addDaysYmd(mid, 1), toYmd)
+  ]);
+  return both[0].concat(both[1]);
+}
+async function fetchSchedAll(fromYmd) {
+  const horizon = schedHorizonYmd(fromYmd);
+  const chunks = [];
+  let cur = fromYmd;
+  while (cur <= horizon) {
+    const d = parseYmd(cur);
+    const monthEnd = ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0));
+    const to = monthEnd < horizon ? monthEnd : horizon;
+    chunks.push([cur, to]);
+    cur = addDaysYmd(to, 1);
+  }
+  const lists = await Promise.all(chunks.map(([a, b]) => fetchSchedRange(a, b)));
+  const seen = {};
+  const out = [];
+  lists.forEach((rows) => rows.forEach((r) => {
+    const k = [r.AA_YMD, r.EVENT_NM, r.EVENT_CNTNT].join('|');
+    if (seen[k]) return;
+    seen[k] = true;
+    out.push(r);
+  }));
+  return out;
+}
+/* 예주는 초등 3학년 — NEIS 학년별 플래그 중 3학년(THREE_GRADE_EVENT_YN)을 봅니다.
+   졸업식(6학년만 Y)처럼 예주 학년에 해당하지 않는 일정은 목록에서 뺍니다. */
+const YEJU_GRADE_KEY = 'THREE_GRADE_EVENT_YN';
+function schedGradeApplies(r) {
+  const v = r[YEJU_GRADE_KEY];
+  if (v === 'Y' || v === 'N') return v === 'Y';
+  const flags = [r.ONE_GRADE_EVENT_YN, r.TW_GRADE_EVENT_YN, r.THREE_GRADE_EVENT_YN, r.FR_GRADE_EVENT_YN, r.FIV_GRADE_EVENT_YN, r.SIX_GRADE_EVENT_YN];
+  return flags.indexOf('Y') >= 0 || flags.indexOf('N') < 0;
+}
+/* 학사일정 행 → 보여 줄 목록. 토요휴업일처럼 매주 반복되는 항목은 빼고,
+   이어지는 날짜의 같은 일정(겨울방학·학년말방학 등)은 기간 하나로 묶습니다. */
+function schedItemsFromRows(rows) {
+  const today = todayYmd();
+  const byDate = {};
+  (rows || []).forEach((r) => {
+    const y = String(r.AA_YMD || '');
+    if (y.length !== 8) return;
+    const d = y.slice(0, 4) + '-' + y.slice(4, 6) + '-' + y.slice(6, 8);
+    const name = String(r.EVENT_NM || '').trim();
+    if (!name) return;
+    if (name === '토요휴업일') return;
+    if (!schedGradeApplies(r)) return;
+    if (!byDate[d]) byDate[d] = [];
+    if (byDate[d].indexOf(name) < 0) byDate[d].push(name);
+  });
+  /* '설날연휴'처럼 '연휴'로 끝나는 포괄 이름은 그날 다른 이름이 있으면 뺍니다 */
+  Object.keys(byDate).forEach((d) => {
+    const names = byDate[d];
+    if (names.length > 1) {
+      const specific = names.filter((n) => !/연휴$/.test(n));
+      if (specific.length) byDate[d] = specific;
+    }
+  });
+  const byName = {};
+  Object.keys(byDate).forEach((d) => byDate[d].forEach((n) => { (byName[n] = byName[n] || []).push(d); }));
+  const items = [];
+  Object.keys(byName).forEach((name) => {
+    const dates = byName[name].slice().sort();
+    let start = null, prev = null;
+    const flush = () => { if (start) items.push({ name, start, end: prev }); };
+    dates.forEach((d) => {
+      if (prev && diffDays(parseYmd(d), parseYmd(prev)) === 1) { prev = d; return; }
+      flush();
+      start = d; prev = d;
+    });
+    flush();
+  });
+  const out = items.filter((it) => it.end >= today).map((it) => {
+    const ongoing = it.start <= today && it.end >= today;
+    const days = it.start > today ? diffDays(parseYmd(it.start), parseYmd(today)) : 0;
+    return Object.assign({}, it, { ongoing, days });
+  });
+  out.sort((a, b) => a.start.localeCompare(b.start) || a.name.localeCompare(b.name));
+  return out;
+}
+async function loadSched(force) {
+  schedSyncCache();
+  if (SCHED.busy) return;
+  if (!force && SCHED.status === 'ok') return;
+  SCHED.busy = true;
+  SCHED.status = 'loading';
+  paintSched();
+  try {
+    const rows = await fetchSchedAll(todayYmd());
+    SCHED.rows = rows;
+    SCHED.items = schedItemsFromRows(rows);
+    SCHED.status = 'ok';
+    writeLocalJson(SCHED_KEY, { savedOn: todayYmd(), rows });
+  } catch (err) {
+    console.warn('[family] 학사일정을 불러오지 못했습니다.', err);
+    SCHED.status = 'error';
+  }
+  SCHED.busy = false;
+  paintSched();
+}
+function schedDateText(it) {
+  const today = todayYmd();
+  const s = parseYmd(it.start), e = parseYmd(it.end);
+  /* 이미 진행 중인 기간 일정(방학 등)은 오늘부터만 받아 왔으므로 시작일 대신 '~까지'만 보여 줍니다 */
+  if (it.ongoing && it.end > today) return fmtMonthDayWeek(e) + '까지';
+  if (it.start === it.end) return fmtMonthDayWeek(s);
+  if (s.getFullYear() === e.getFullYear() && s.getMonth() === e.getMonth()) {
+    return fmtMonthDay(s) + ' (' + WEEK[s.getDay()] + ') ~ ' + e.getDate() + '일 (' + WEEK[e.getDay()] + ')';
+  }
+  return fmtMonthDayWeek(s) + ' ~ ' + fmtMonthDayWeek(e);
+}
+function schedRowHtml(it) {
+  /* 오늘을 끼고 이어지는 기간 일정(방학 등)은 '진행 중', 하루짜리 오늘 일정은 ddayText 가 '오늘' */
+  const ongoingRange = it.ongoing && it.end > todayYmd();
+  const cls = (ongoingRange || it.days === 0) ? ' today' : (it.days <= 7 ? ' soon' : '');
+  const tag = ongoingRange ? '진행 중' : ddayText(it.days);
+  return `<li class="schedrow">
+      <span class="evtag${cls}">${esc(tag)}</span>
+      <span class="schedmain"><b class="schedname">${esc(it.name)}</b><span class="scheddate">${esc(schedDateText(it))}</span></span>
+    </li>`;
+}
+function schedListHtml(limit) {
+  if (SCHED.status === 'error') {
+    return '<p class="schednote err">학사일정을 불러오지 못했어요.</p><button type="button" class="mealretry" data-act="sched-retry">다시 불러오기</button>';
+  }
+  if (SCHED.status !== 'ok') return '<p class="schednote">학사일정을 불러오는 중…</p>';
+  const items = SCHED.items || [];
+  if (!items.length) return '<p class="schednote">다가오는 학사일정이 없어요.</p>';
+  return `<ul class="schedlist">${items.slice(0, limit).map(schedRowHtml).join('')}</ul>`;
+}
+function schedCardInnerHtml() {
+  return `<div class="dhead">
+      <h2 class="dtitle">📅 다가오는 학사일정</h2>
+      <button type="button" class="link" data-act="open-sched-all" aria-label="학사일정 전체 보기">전체 ›</button>
+    </div>
+    <div class="schedbody">${schedListHtml(4)}</div>`;
+}
+function schedAllBodyHtml() {
+  if (SCHED.status === 'error') {
+    return '<p class="schednote err">학사일정을 불러오지 못했어요.</p><button type="button" class="btn soft block" data-act="sched-retry">다시 불러오기</button>';
+  }
+  if (SCHED.status !== 'ok') return '<p class="schednote">학사일정을 불러오는 중…</p>';
+  const items = SCHED.items || [];
+  if (!items.length) return '<p class="schednote">다가오는 학사일정이 없어요.</p>';
+  const byMonth = {};
+  /* 달 묶음은 끝나는 달 기준 — 겨울방학(~1/24)처럼 지난달에 시작한 기간 일정은 이번 달 묶음에 들어갑니다 */
+  items.forEach((it) => { const m = it.end.slice(0, 7); (byMonth[m] = byMonth[m] || []).push(it); });
+  const html = Object.keys(byMonth).sort().map((m) => {
+    const d = parseYmd(m + '-01');
+    return `<div class="schedmonth"><h3 class="schedmonthttl">${d.getFullYear()}년 ${d.getMonth() + 1}월</h3>
+      <ul class="schedlist">${byMonth[m].map(schedRowHtml).join('')}</ul></div>`;
+  }).join('');
+  return html + '<p class="schedhint">토요휴업일처럼 매주 반복되는 항목과 예주 학년(3학년)에 없는 일정(졸업식 등)은 뺐어요. 오늘부터 약 두 달간의 일정이에요.</p>';
+}
+function paintSched() {
+  document.querySelectorAll('[data-schedcard]').forEach((el) => { el.innerHTML = schedCardInnerHtml(); });
+  const all = document.querySelector('#modalBody [data-schedall]');
+  if (all) all.innerHTML = schedAllBodyHtml();
+}
+function openSchedAll() {
+  schedSyncCache();
+  openModal('📅 학사일정', `<div data-schedall>${schedAllBodyHtml()}</div>`);
+  if (SCHED.status !== 'ok') loadSched();
+}
+/* ↻ 새로고침 — 오늘 급식과 학사일정을 다시 받습니다 */
+function reloadSchoolHome() {
+  const mon = weekStartOf(todayYmd());
+  mealWeekDays(mon).forEach((d) => { delete MEAL.days[d]; });
+  delete MEAL.status[mon];
+  loadMealWeek(mon, true);
+  loadSched(true);
+}
+
+/* ---- 🏫 증산초 학교 정보 한 줄 (전화·홈페이지 링크, 주소는 작은 글씨) ---- */
+function schoolInfoHtml() {
+  const telDigits = SCHOOL_INFO.tel.replace(/[^0-9+]/g, '');
+  return `<section class="card schoolstrip" aria-label="${esc(SCHOOL_INFO.name)} 학교 정보">
+      <span class="sname">🏫 ${esc(SCHOOL_INFO.name)}</span>
+      <span class="slinks">
+        <a class="slink" href="tel:${esc(telDigits)}" aria-label="${esc(SCHOOL_INFO.name)}에 전화 걸기">☎ ${esc(SCHOOL_INFO.tel)}</a>
+        <a class="slink" href="${esc(SCHOOL_INFO.home)}" target="_blank" rel="noopener">홈페이지 ↗</a>
+      </span>
+      <span class="saddr">${esc(SCHOOL_INFO.addr)}</span>
+    </section>`;
 }
 
 /* ===================== 할 일 ===================== */
@@ -1809,11 +2319,11 @@ function renderSettings() {
     <div class="sectionhead"><h2>설정</h2></div>
     <section class="card">
       <div class="setrow"><span class="k">글 저장</span><span class="v">${saveWhere}</span></div>
-      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v43 · app.css v45 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v51</span></div>
+      <div class="setrow"><span class="k">앱 버전</span><span class="v">app.js v44 · app.css v46 · store.js v5 · hanja.js v2 · words.js v1 · 캐시 dj-family-v99</span></div>
     </section>
     ${albumHtml}
     <section class="card">
-      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·한자·영어·근무표·할 일 여섯 칸이에요. 홈에서는 날씨·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고(‘예주 오늘’의 준비물·숙제 줄을 누르면 오늘 목록이 떠서 거기서 바로 체크할 수 있어요), 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 한자·영어는 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱이 켜져 있는 동안 2분에 한 번씩 위치가 새로 올라가 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
+      <div class="setrow"><span class="k">쓰는 법</span><span class="v">폰 아래 메뉴는 홈·시간표·공부방·근무표·할 일·채팅 여섯 칸이에요. 홈에서는 헤더의 날씨 칩(누르면 날씨 상세)·오늘의 급식(증산초 중식, 옆의 ‘이번 주 전체’로 주간 메뉴)·다가오는 학사일정(‘전체’로 모두 보기)·증산초 학교 정보·구성원 카드(할 일·전달사항)·예주 오늘을 한눈에 보고(‘예주 오늘’의 준비물·숙제 줄을 누르면 오늘 목록이 떠서 거기서 바로 체크할 수 있어요), 시간표에서는 예주 학교·학원 시간표와 숙제·준비물·할 일을 봐요(예주 할 일은 할 일 탭과 같은 목록이에요). 근무표에서는 날짜를 누르면 그 날 내 배차가 뜨고, 공부방에서는 위의 한자 | 영어 선택으로 매일 한 자·한 단어씩 봐요. 가정통신문·날씨·메모·설정은 넓은 화면의 왼쪽 메뉴에서 열어요. 구성원 카드의 💬 전달사항은 그 사람에게 남기는 말이고, 메모의 ‘전달 사항’에서 받는 사람을 골라 남기면 그 사람 카드에 그대로 똑같이 떠요. 할 일은 추가할 때 ‘언제’에서 한 번·매일·요일을 골라, 매일 하는 일과 요일마다 하는 일을 따로 둘 수 있어요. 요일은 여러 개를 한 번에 골라도 돼요(월·수·금 한 항목). ‘예주 오늘’의 📍 위치 확인에서 집·학교·학원 자리를 저장해 두면, 예주 폰에서 앱이 켜져 있는 동안 2분에 한 번씩 위치가 새로 올라가 그 위치로 진행바가 움직이고 지도에 예주 자리가 보여요(2시간이 지나면 다시 시간표 기준). 채팅은 가족 셋이 보는 글이고, 글 옆 숫자는 아직 안 읽은 사람 수예요.</span></div>
       <button type="button" class="btn soft block" data-act="refresh">화면 새로고침</button>
     </section>
     <p class="footnote">유료 구독·카드 등록 없이 무료로만 쓰는 앱입니다. 화면은 태블릿에서 왼쪽 메뉴, 폰에서는 아래 탭으로 나뉩니다.</p>`;
@@ -2361,6 +2871,22 @@ function hjWordHtml(word, eum) {
   const i = e ? w.indexOf(e) : -1;
   if (i < 0) return esc(w);
   return `${esc(w.slice(0, i))}<b class="hjred">${esc(e)}</b>${esc(w.slice(i + e.length))}`;
+}
+
+/* 공부방 — 2026-12-27: 한자·영어 탭을 하나로 합쳤습니다. 위의 [한자 | 영어] 선택으로 기존 화면을 그대로 오가요. */
+function renderStudy() {
+  const key = ui.studyTab === 'english' ? 'english' : 'hanja';
+  ui.studyTab = key;
+  document.querySelectorAll('#viewStudy .studytab').forEach((b) => {
+    const on = b.dataset.key === key;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const hv = document.getElementById('viewHanja');
+  const ev = document.getElementById('viewEnglish');
+  if (hv) hv.hidden = key !== 'hanja';
+  if (ev) ev.hidden = key !== 'english';
+  if (key === 'hanja') renderHanja(); else renderEnglish();
 }
 
 function renderHanja() {
@@ -3295,11 +3821,14 @@ function tabOpen(tab) {
 }
 
 function goTab(tab) {
+  if (tab === 'hanja' || tab === 'english') { ui.studyTab = tab; tab = 'study'; }   /* 예전 탭 이름 호환 */
   if (TABS.indexOf(tab) < 0 || !tabOpen(tab)) tab = 'home';
   baCloseDayPopup();
   ui.tab = tab;
-  if (location.hash.replace('#', '') !== tab) {
-    try { history.replaceState(null, '', '#' + tab); } catch (err) { /* 무시 */ }
+  /* 공부방은 지금 보고 있는 과목의 예전 해시(#hanja · #english)를 그대로 써서 북마크·링크를 살립니다 */
+  const hashTarget = tab === 'study' ? (ui.studyTab === 'english' ? 'english' : 'hanja') : tab;
+  if (location.hash.replace('#', '') !== hashTarget) {
+    try { history.replaceState(null, '', '#' + hashTarget); } catch (err) { /* 무시 */ }
   }
   window.scrollTo(0, 0);
   render();
@@ -3708,6 +4237,7 @@ document.addEventListener('click', async (e) => {
     case 'refresh': {
       await refreshPhotos();
       loadWeather(true);
+      reloadSchoolHome();
       render();
       break;
     }
@@ -3840,6 +4370,42 @@ document.addEventListener('click', async (e) => {
     case 'wx-day':
       wxState.day = Number(el.dataset.day) === 1 ? 1 : 0;
       paintWeather();
+      break;
+    case 'open-wx':
+      openWxSheet();
+      break;
+    case 'study-tab': {
+      const k = el.dataset.key === 'english' ? 'english' : 'hanja';
+      if (ui.studyTab === k && ui.tab === 'study') break;
+      ui.studyTab = k;
+      ui.tab = 'study';
+      try { history.replaceState(null, '', '#' + k); } catch (err) { /* 무시 */ }
+      window.scrollTo(0, 0);
+      render();
+      break;
+    }
+    case 'open-meal-week':
+      openMealWeek(weekStartOf(todayYmd()));
+      break;
+    case 'meal-week-prev':
+      shiftMealWeek(-7);
+      break;
+    case 'meal-week-next':
+      shiftMealWeek(7);
+      break;
+    case 'meal-retry': {
+      /* 모달 안의 '다시 불러오기'는 그 창에서 보고 있는 주, 홈 카드의 것은 이번 주를 다시 받습니다 */
+      const mon = el.closest('#modalBody') && MEAL.weekStart ? MEAL.weekStart : weekStartOf(todayYmd());
+      mealWeekDays(mon).forEach((d) => { delete MEAL.days[d]; });
+      delete MEAL.status[mon];
+      loadMealWeek(mon, true);
+      break;
+    }
+    case 'open-sched-all':
+      openSchedAll();
+      break;
+    case 'sched-retry':
+      loadSched(true);
       break;
     case 'toggle-mcard': {
       const owner = el.dataset.owner;
@@ -4643,6 +5209,10 @@ if (sidebarEl) {
 
 window.addEventListener('hashchange', () => {
   const tab = location.hash.replace('#', '');
+  if (tab === 'hanja' || tab === 'english') {
+    if (ui.tab !== 'study' || ui.studyTab !== tab) { ui.studyTab = tab; goTab('study'); }
+    return;
+  }
   if (TABS.indexOf(tab) >= 0 && tab !== ui.tab) goTab(tab);
 });
 
@@ -4751,7 +5321,8 @@ async function boot() {
   /* 기능 스위치가 꺼진 화면은 메뉴·탭에서 숨깁니다(코드는 그대로). */
   document.querySelectorAll('[data-feature="album"]').forEach((el) => { el.hidden = !FEATURES.album; });
   const hash = location.hash.replace('#', '');
-  if (TABS.indexOf(hash) >= 0) ui.tab = hash;
+  if (hash === 'hanja' || hash === 'english') { ui.tab = 'study'; ui.studyTab = hash; }
+  else if (TABS.indexOf(hash) >= 0) ui.tab = hash;
   if (ui.tab === 'album' && !FEATURES.album) ui.tab = 'home';
   if (ui.tab === 'events' && !FEATURES.events) ui.tab = 'home';
 

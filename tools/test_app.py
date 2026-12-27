@@ -100,6 +100,51 @@ def route_weather(ctx):
         body=json.dumps(WX_STUB)))
 
 
+# ---- 증산초 급식·학사일정 (NEIS) 가짜 응답 ----
+# 2026-12-27: 홈 상단에 NEIS 급식·학사일정을 붙였습니다. 검사는 tools/fixtures 의 실제 응답을
+# 키 없는 호출의 5행 한도·INFO-200(자료 없음)까지 그대로 흉내 내어 돌립니다.
+NEIS_FIX_DIR = os.path.join(HERE, "tools", "fixtures")
+try:
+    with open(os.path.join(NEIS_FIX_DIR, "meals.json"), encoding="utf-8") as _f:
+        NEIS_MEALS = json.load(_f)
+    with open(os.path.join(NEIS_FIX_DIR, "sched.json"), encoding="utf-8") as _f:
+        NEIS_SCHED = json.load(_f)
+except Exception:  # noqa: BLE001
+    NEIS_MEALS, NEIS_SCHED = [], []
+
+
+def neis_payload(url):
+    p = urllib.parse.urlparse(url)
+    qs = urllib.parse.parse_qs(p.query)
+    if p.path.endswith("mealServiceDietInfo"):
+        a = (qs.get("MLSV_FROM_YMD") or [""])[0]
+        b = (qs.get("MLSV_TO_YMD") or [""])[0]
+        code = (qs.get("MMEAL_SC_CODE") or [""])[0]
+        rows = [r for r in NEIS_MEALS if a <= r["MLSV_YMD"] <= b and (not code or r["MMEAL_SC_CODE"] == code)]
+        key = "mealServiceDietInfo"
+    elif p.path.endswith("SchoolSchedule"):
+        a = (qs.get("AA_FROM_YMD") or [""])[0]
+        b = (qs.get("AA_TO_YMD") or [""])[0]
+        rows = [r for r in NEIS_SCHED if a <= r["AA_YMD"] <= b]
+        key = "SchoolSchedule"
+    else:
+        return None
+    if not rows:
+        return {"RESULT": {"CODE": "INFO-200", "MESSAGE": "해당하는 데이터가 없습니다."}}
+    return {key: [
+        {"head": [{"list_total_count": len(rows)},
+                  {"RESULT": {"CODE": "INFO-000", "MESSAGE": "정상 처리되었습니다."}}]},
+        {"row": rows[:5]},
+    ]}
+
+
+def route_neis(ctx):
+    ctx.route("**/open.neis.go.kr/**", lambda route: route.fulfill(
+        status=200, headers={"Content-Type": "application/json; charset=utf-8",
+                             "Access-Control-Allow-Origin": "*"},
+        body=json.dumps(neis_payload(route.request.url), ensure_ascii=False)))
+
+
 # ---- 배차조회 앱(baeccha) 배차 자료 ----
 # 홈 달력은 배차조회 앱이 배포하는 공개 JSON 을 그대로 읽습니다.
 # 검사는 실제 저장소의 배차표 파일을 그대로 응답해, 날짜마다 칸 색을 진짜 배차표와 맞춰 봅니다.
@@ -314,6 +359,7 @@ def route_preview(ctx):
         status=200,
         headers={"Content-Type": "application/javascript; charset=utf-8"},
         body="window.FAMILY_CONFIG = { firebase: {}, familyId: 'main', allowedEmails: [] };"))
+    route_neis(ctx)
 
 
 def new_phone_ctx(browser, weather=True, baeccha=True):
@@ -366,9 +412,9 @@ def clock_ctx(browser, fixed_iso, width=390, height=844, mobile=True):
 
 
 def open_tab(page, tab):
-    """폰: 하단 탭(홈·시간표·한자·영어·근무표·할 일)에 있으면 그 탭,
-    나머지(가정통신문·날씨·메모·설정·더보기)는 하단에 없으므로 goTab 으로 엽니다."""
-    bar_tabs = ("home", "yeju", "hanja", "english", "shift", "todos", "album")
+    """폰: 하단 탭(홈·시간표·공부방·근무표·할 일·채팅)에 있으면 그 탭,
+    나머지(한자·영어는 예전 해시 호환, 가정통신문·날씨·메모·설정)는 goTab 으로 엽니다."""
+    bar_tabs = ("home", "yeju", "study", "shift", "todos", "album")
     if tab in bar_tabs and page.locator('#tabbar button[data-tab="%s"]:visible' % tab).count():
         page.click('#tabbar button[data-tab="%s"]' % tab)
     else:
@@ -789,9 +835,12 @@ def main():
 
         # ===== 2) 홈 대시보드 뼈대 (배차 달력은 근무표 탭으로 옮김) =====
         check(page.locator("#viewHome .calcard").count() == 0, "홈: 달력 카드는 빠짐(근무표 탭으로 이동)")
-        check(page.locator("#viewHome .evcard").count() == 1 and not page.locator("#viewHome .evcard").is_visible(),
-              "홈: 일정 카드는 꺼 둠(코드는 남기고 숨김)")
-        check(page.locator("#viewHome .wxcard").count() == 1, "홈: 날씨 카드")
+        check(page.locator("#viewHome .evcard").count() == 0, "홈: 옛 일정 카드는 빠짐")
+        check(page.locator("#viewHome [data-mealcard]").count() == 1, "홈: 맨 위 오늘의 급식 카드")
+        check(page.locator("#viewHome [data-schedcard]").count() == 1, "홈: 다가오는 학사일정 카드")
+        check(page.locator("#viewHome .schoolstrip").count() == 1, "홈: 증산초 학교 정보 한 줄")
+        check(page.locator("#viewHome .wxcard").count() == 0 and page.locator("#wxChip").count() == 1,
+              "홈: 큰 날씨 카드는 헤더의 작은 날씨 칩으로 옮김")
 
         # ===== 2-1) 글씨체(Jua) =====
         fam = page.evaluate("getComputedStyle(document.body).fontFamily")
@@ -862,13 +911,15 @@ def main():
               "홈: 시간표 탭 ‘할 일’과도 같은 항목·같은 순서")
         open_tab(page, "home")
         page.wait_for_timeout(250)
-        wxy = page.locator("#viewHome .wxcard").bounding_box()["y"]
-        mcy = page.locator("#viewHome .mcard").bounding_box()["y"]
-        yjy = page.locator("#viewHome .yejucard").bounding_box()["y"]
-        check(wxy < mcy,
-              "홈(폰): 날씨 카드가 맨 위 (날씨 y=%.0f < 구성원 카드 y=%.0f)" % (wxy, mcy))
-        check(wxy < yjy < mcy,
-              "홈(폰): 날씨 → 예주 오늘 → 구성원 카드 순서 (%.0f < %.0f < %.0f)" % (wxy, yjy, mcy))
+        tops = page.evaluate("""() => {
+          const t = (sel) => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().top + window.scrollY : null; };
+          return { meal: t('#viewHome [data-mealcard]'), sched: t('#viewHome [data-schedcard]'),
+                   strip: t('#viewHome .schoolstrip'), yeju: t('#viewHome .yejucard'), members: t('#viewHome .mcard') };
+        }""")
+        check(all(tops[k] is not None for k in ("meal", "sched", "strip", "yeju", "members")),
+              "홈(폰): 급식·학사일정·학교 정보·예주 오늘·구성원 카드가 모두 있음")
+        check(tops["meal"] < tops["sched"] < tops["strip"] < tops["yeju"] < tops["members"],
+              "홈(폰): 오늘 급식 → 학사일정 → 학교 정보 → 예주 오늘 → 구성원 카드 순서 (%s)" % tops)
         # ===== 2-3) 구성원 카드: 한 장에 사람 탭 3개 =====
         check(page.locator("#viewHome .mcard").count() == 1, "홈: 구성원 카드는 한 장")
         tabs = page.locator("#viewHome .mtab")
@@ -1102,48 +1153,42 @@ def main():
             page.keyboard.press("Escape")
             page.wait_for_timeout(200)
 
-        # ===== 4) 날씨 (가짜 응답) — 홈 카드는 간결하게 =====
+        # ===== 4) 날씨 (가짜 응답) — 2026-12-27: 홈 카드 대신 헤더의 작은 칩, 누르면 상세 모달 =====
         open_tab(page, "home")
-        page.wait_for_selector("#viewHome .wxcard .wxnow", timeout=15000)
-        check(page.locator("#viewHome .wxdeg").inner_text().strip() == "13°", "홈 날씨: 기온 표시")
-        hw = page.locator("#viewHome .wxcard")
-        htext = hw.inner_text()
-        check("양산 물금" in htext and "구름 조금" in htext, "홈 날씨: 동네·하늘 상태")
-        check("최저 5° · 최고 14°" in htext, "홈 날씨: 최저·최고 한 줄")
-        mm = page.evaluate("""() => {
-          const el = document.querySelector('#viewHome .wxcard .wxminmax');
-          if (!el) return null;
-          const cs = getComputedStyle(el);
-          return { size: parseFloat(cs.fontSize), color: cs.color,
-                   lo: el.querySelectorAll('.wxlo').length, hi: el.querySelectorAll('.wxhi').length,
-                   loColor: el.querySelector('.wxlo') ? getComputedStyle(el.querySelector('.wxlo')).color : '',
-                   hiColor: el.querySelector('.wxhi') ? getComputedStyle(el.querySelector('.wxhi')).color : '' };
+        page.wait_for_function("document.getElementById('wxChip').innerText.includes('13°')", timeout=15000)
+        check(page.locator("#viewHome .wxcard").count() == 0, "홈 날씨: 홈에는 큰 날씨 카드가 없음")
+        chip_text = page.locator("#wxChip").inner_text().strip()
+        check("⛅" in chip_text and "13°" in chip_text, "헤더 날씨 칩: 아이콘 + 현재 온도 (%s)" % chip_text)
+        chip_geo = page.evaluate("""() => {
+          const c = document.getElementById('wxChip');
+          const cs = getComputedStyle(c);
+          const b = c.getBoundingClientRect();
+          return { h: b.height, w: b.width, fs: parseFloat(cs.fontSize), topbar: !!c.closest('.topbar') };
         }""")
-        check(mm and mm["size"] >= 18, "홈 날씨: 최저·최고 글씨 %s px(예전 13px)" % (mm and mm["size"]))
-        check(mm and mm["lo"] == 1 and mm["hi"] == 1 and mm["loColor"] != mm["hiColor"],
-              "홈 날씨: 최저·최고 숫자를 색으로 구분")
-        check(mm and mm["color"] != "rgb(95, 107, 127)", "홈 날씨: 최저·최고 진한 글씨색")
-        nofit = page.evaluate("""() => {
-          const card = document.querySelector('#viewHome .wxcard');
-          const mm = card.querySelector('.wxminmax');
-          const cb = card.getBoundingClientRect(), mb = mm.getBoundingClientRect();
-          return { overRight: mb.right - cb.right, cardScroll: card.scrollWidth - card.clientWidth };
-        }""")
-        check(nofit["overRight"] <= 0 and nofit["cardScroll"] <= 0,
-              "홈 날씨: 390px에서 최저·최고 줄이 카드 밖으로 넘지 않음")
-        check(page.locator("#viewHome .wxtile").count() == 0 and page.locator("#viewHome .wxsun").count() == 0,
-              "홈 날씨: 체감·습도·강수확률·바람·자외선·일출일몰 타일은 숨김")
-        check("91%" not in htext and "07:11" not in htext and "17:19" not in htext,
-              "홈 날씨: 세부 수치는 보이지 않음")
-        check("Open-Meteo" not in htext, "홈 날씨: 출처는 짧은 시각 한 줄만")
-        check("미세먼지" not in htext, "홈 날씨: 미세먼지 항목은 넣지 않음(가짜 값 금지)")
-        page.click('#viewHome .wxtabs button[data-day="1"]')
+        check(chip_geo["topbar"] and chip_geo["h"] <= 40 and chip_geo["w"] < 120 and chip_geo["fs"] <= 18,
+              "헤더 날씨 칩: 작은 한 줄 (%.0f×%.0fpx · %.1fpx)" % (chip_geo["w"], chip_geo["h"], chip_geo["fs"]))
+        page.click("#wxChip")
+        page.wait_for_selector("#modal:not([hidden]) .wxdeg", timeout=6000)
+        page.wait_for_timeout(200)
+        check("양산 물금 날씨" in page.locator("#modalTitle").inner_text(), "날씨 상세: 칩을 누르면 모달")
+        check(page.locator("#modal .wxdeg").inner_text().strip() == "13°", "날씨 상세: 기온 표시")
+        htext = page.locator("#modal .wxsheet").inner_text()
+        check("양산 물금" in htext and "구름 조금" in htext, "날씨 상세: 동네·하늘 상태")
+        check("최저 5° · 최고 14°" in htext, "날씨 상세: 최저·최고 한 줄")
+        check(page.locator("#modal .wxtile").count() == 5 and page.locator("#modal .wxsun span").count() == 2,
+              "날씨 상세: 체감·습도·강수확률·바람·자외선 타일 + 일출일몰")
+        check("91%" in htext and "07:11" in htext and "17:19" in htext, "날씨 상세: 세부 수치 표시")
+        check("Open-Meteo" in htext, "날씨 상세: 출처 Open-Meteo 표시")
+        check("미세먼지" not in htext, "날씨 상세: 미세먼지 항목은 넣지 않음(가짜 값 금지)")
+        page.click("#modal .wxtabs button[data-day='1']")
         page.wait_for_timeout(250)
-        tmr = page.locator("#viewHome .wxcard").inner_text()
-        check("최저 4° · 최고 13°" in tmr and "비" in tmr, "홈 날씨: 내일 탭(최저·최고·비)")
-        check("내일 예보" in tmr, "홈 날씨: 내일 기준 한 줄")
-        page.click('#viewHome .wxtabs button[data-day="0"]')
-        page.wait_for_timeout(250)
+        tmr = page.locator("#modal .wxsheet").inner_text()
+        check("최저 4° · 최고 13°" in tmr and "비" in tmr, "날씨 상세: 내일 탭(최저·최고·비)")
+        check("내일 예보" in tmr, "날씨 상세: 내일 기준 한 줄")
+        page.click("#modal .wxtabs button[data-day='0']")
+        page.wait_for_timeout(200)
+        page.click("#modal .xbtn[data-act='modal-close']")
+        page.wait_for_timeout(200)
 
         open_tab(page, "weather")
         page.wait_for_selector("#viewWeather .wxgrid", timeout=15000)
@@ -2244,8 +2289,8 @@ def main():
               "학원 편집: 확인 뒤 원래 시간표로 되돌리기")
 
         # ===== 14) 하단 탭 =====
-        want_tabs = (["홈", "시간표", "한자", "영어", "근무표", "앨범", "할 일", "채팅"] if album_on
-                     else ["홈", "시간표", "한자", "영어", "근무표", "할 일", "채팅"])
+        want_tabs = (["홈", "시간표", "공부방", "근무표", "앨범", "할 일", "채팅"] if album_on
+                     else ["홈", "시간표", "공부방", "근무표", "할 일", "채팅"])
         check(page.locator("#tabbar button:visible").count() == len(want_tabs), "폰: 하단 탭 %d개" % len(want_tabs))
         visible_labels = page.evaluate("""() => Array.from(document.querySelectorAll('#tabbar button'))
             .filter((b) => !b.hidden).map((b) => b.querySelector('.tl').textContent)""")
@@ -2289,7 +2334,7 @@ def main():
         check(bpage.locator("#calCard .cald").count() == last_day, "배차 실패: 날짜 칸 수 유지")
         check("배차표를 불러오지 못했어요" in bpage.locator("#calCard").inner_text(),
               "배차 실패: 달력 안에 한 줄로 알려 줌")
-        check(bpage.locator("#viewHome .evcard").count() == 1 and bpage.locator("#viewHome .mtab").count() == 3,
+        check(bpage.locator("#viewHome [data-mealcard]").count() == 1 and bpage.locator("#viewHome .mtab").count() == 3,
               "배차 실패: 가족앱 다른 기능은 그대로")
         bpage.click('#calCard .cald[data-date="%s"]' % ("%s-%02d" % (prefix, min(5, last_day))))
         bpage.wait_for_selector("#dayPopup:not([hidden])", timeout=5000)
@@ -2308,10 +2353,13 @@ def main():
         fpage.on("pageerror", lambda e: ferrors.append("pageerror: " + str(e)))
         fpage.goto(url, wait_until="load")
         fpage.wait_for_selector("#viewHome .dash", timeout=15000)
-        fpage.wait_for_selector("#viewHome .wxnote", timeout=15000)
-        fpage.wait_for_timeout(700)
-        check("날씨를 못 불러왔어요" in fpage.locator("#viewHome .wxcard").inner_text(),
-              "날씨: 못 불러오면 한 줄로만 알려 줌")
+        fpage.wait_for_function("document.getElementById('wxChip').getAttribute('aria-label').includes('불러오지 못했어요')", timeout=15000)
+        fpage.wait_for_timeout(500)
+        check("–°" in fpage.locator("#wxChip").inner_text(), "날씨: 못 불러오면 헤더 칩이 –° 로 표시")
+        fpage.click("#wxChip")
+        fpage.wait_for_function("document.querySelector('#modal:not([hidden]) .wxnote') && document.querySelector('#modal .wxnote').innerText.includes('날씨를 못 불러왔어요')", timeout=8000)
+        check("날씨를 못 불러왔어요" in fpage.locator("#modal .wxnote").inner_text(),
+              "날씨: 못 불러오면 칩을 누른 상세 창에 한 줄로만 알려 줌")
         fpage.screenshot(path=os.path.join(OUT, "family_v2_weather_fail_390.png"))
         check(len([e for e in ferrors if "open-meteo" not in e and "Failed to fetch" not in e
                   and "Failed to load resource" not in e and "net::ERR" not in e]) == 0,
@@ -2972,8 +3020,8 @@ def main():
 
         check(tpage.locator("#sidebar").is_visible(), "태블릿: 왼쪽 세로 메뉴 표시")
         check(not tpage.locator("#tabbar").is_visible(), "태블릿: 하단 탭은 숨김")
-        want_nav = (["홈", "한자", "영어", "근무표", "앨범", "할 일", "채팅", "가정통신문", "날씨", "시간표", "메모", "설정"] if album_on
-                    else ["홈", "한자", "영어", "근무표", "할 일", "채팅", "가정통신문", "날씨", "시간표", "메모", "설정"])
+        want_nav = (["홈", "공부방", "근무표", "앨범", "할 일", "채팅", "가정통신문", "날씨", "시간표", "메모", "설정"] if album_on
+                    else ["홈", "공부방", "근무표", "할 일", "채팅", "가정통신문", "날씨", "시간표", "메모", "설정"])
         check(tpage.locator("#sidebar [data-tab]:visible").count() == len(want_nav),
               "태블릿: 메뉴 %d개(설정 포함)" % len(want_nav))
         nav_labels = [t.strip() for t in tpage.evaluate("""() => Array.from(document.querySelectorAll('#sidebar [data-tab]'))
@@ -2983,17 +3031,16 @@ def main():
         boxes = tpage.evaluate("""() => {
           const r = (sel) => { const el = document.querySelector(sel); if (!el) return null; const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height}; };
           const cards = Array.from(document.querySelectorAll('#viewHome .mcard')).map((el) => { const b = el.getBoundingClientRect(); return {x: b.x, y: b.y, w: b.width, h: b.height}; });
-          return { cal: r('#viewHome .calcard'), ev: r('#viewHome .evcard'), wx: r('#viewHome .wxcard'),
-                   yeju: r('#viewHome .yejucard'), members: cards, sidebar: r('#sidebar') };
+          return { cal: r('#viewHome .calcard'), meal: r('#viewHome [data-mealcard]'), sched: r('#viewHome [data-schedcard]'),
+                   strip: r('#viewHome .schoolstrip'), yeju: r('#viewHome .yejucard'), members: cards, sidebar: r('#sidebar') };
         }""")
         check(boxes["cal"] is None, "태블릿: 홈에 달력 카드가 없음(근무표 탭으로 이동)")
-        check(boxes["ev"]["w"] == 0 and boxes["ev"]["h"] == 0,
-              "태블릿: 일정 카드는 자리를 차지하지 않음")
-        check(boxes["wx"] is not None and boxes["wx"]["x"] > boxes["sidebar"]["w"],
-              "태블릿: 홈에는 날씨 카드가 자리를 잡음")
-        check(boxes["wx"]["y"] < boxes["yeju"]["y"] < boxes["members"][0]["y"],
-              "태블릿: 홈 순서가 날씨 → 예주 오늘 → 구성원 카드 (%.0f < %.0f < %.0f)"
-              % (boxes["wx"]["y"], boxes["yeju"]["y"], boxes["members"][0]["y"]))
+        check(boxes["meal"] is not None and boxes["sched"] is not None
+              and abs(boxes["meal"]["y"] - boxes["sched"]["y"]) <= 2 and boxes["meal"]["x"] < boxes["sched"]["x"],
+              "태블릿: 급식·학사일정 카드가 나란히 자리를 잡음")
+        check(boxes["meal"]["y"] < boxes["strip"]["y"] < boxes["yeju"]["y"] < boxes["members"][0]["y"],
+              "태블릿: 홈 순서가 급식·학사일정 → 학교 정보 → 예주 오늘 → 구성원 카드 (%.0f < %.0f < %.0f < %.0f)"
+              % (boxes["meal"]["y"], boxes["strip"]["y"], boxes["yeju"]["y"], boxes["members"][0]["y"]))
         check(len(boxes["members"]) == 1, "태블릿: 구성원 카드는 한 장")
         tab_x = tpage.evaluate("""() => Array.from(document.querySelectorAll('#viewHome .mtab'))
             .map((b) => b.getBoundingClientRect().x)""")

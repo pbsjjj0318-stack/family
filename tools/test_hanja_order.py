@@ -64,8 +64,8 @@ def main():
 
         page.goto(base + "index.html", wait_until="load")
         page.wait_for_timeout(1200)
-        # 한자 탭
-        page.click(".tabbar [data-tab='hanja']")
+        # 공부방 > 한자 (2026-12-27: 한자·영어 탭을 공부방 하나로 합침 — 공부방 기본 화면이 한자)
+        page.click(".tabbar [data-tab='study']")
         page.wait_for_timeout(700)
 
         info = page.evaluate("""() => {
@@ -105,7 +105,8 @@ def main():
         check(bool(done), "외웠어요 체크가 날짜 키로 저장됨")
         page.reload(wait_until="load")
         page.wait_for_timeout(1000)
-        page.click(".tabbar [data-tab='hanja']")
+        if page.locator("#viewStudy").is_hidden():
+            page.click(".tabbar [data-tab='study']")
         page.wait_for_timeout(600)
         still = page.evaluate("() => { const b=document.querySelector('#viewHanja .hjcheck'); return b ? b.textContent.trim() : null; }")
         check(bool(still) and "외웠어요" in still and still.startswith("✓"), "새로고침 뒤에도 체크 유지 (%s)" % still)

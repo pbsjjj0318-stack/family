@@ -626,20 +626,20 @@ function updateWild(dt){const playing=G.state==='playing';
   const nearFire=Math.hypot(w.x,w.z)<ringRadius()+0.6&&G.fuel>0&&!w.guard;let tx,tz,sp=1.1;
   const aggro=w.kind==='bear'?13:w.kind==='alpha'?12:11;
   if(w.guard&&child.state==='cage'&&Math.hypot(player.x-child.x,player.z-child.z)>9){tx=w.homeX;tz=w.homeZ;sp=2.6;}
-  else if(dp<aggro&&!nearFire&&!G.down){tx=player.x;tz=player.z;sp=(w.kind==='bear'?2.9:w.kind==='alpha'?3.9:3.4)+G.night*0.02;}
+  else if(dp<aggro&&!nearFire&&!G.down&&!playerAtFire()){tx=player.x;tz=player.z;sp=(w.kind==='bear'?2.9:w.kind==='alpha'?3.9:3.4)+G.night*0.02;}
   else{w.timer-=dt;if(w.timer<=0){w.timer=rand(1.5,3.5);w.dir=rand(0,TAU);}tx=w.x+Math.sin(w.dir)*4;tz=w.z+Math.cos(w.dir)*4;}
   const ddx=tx-w.x,ddz=tz-w.z,dd=Math.hypot(ddx,ddz)||1;
   if(!nearFire||dp<aggro){w.x+=ddx/dd*sp*dt;w.z+=ddz/dd*sp*dt;w.dir=Math.atan2(ddx,ddz);}
-  if(dp<1.35&&w.atkCd<=0&&!G.down){w.atkCd=w.kind==='bear'?1.9:1.4;
+  if(dp<1.35&&w.atkCd<=0&&!G.down&&!playerAtFire()){w.atkCd=w.kind==='bear'?1.9:1.4;
    damagePlayer(w.kind==='bear'?20:w.kind==='alpha'?16:9,w,dp);
    showToast((w.kind==='bear'?'🐻 곰이':w.kind==='alpha'?'🐺👑 알파늑대가':'🐺 늑대가')+' 공격했다!','warn',1200);}}
  for(let i=cultists.length-1;i>=0;i--){const c=cultists[i];if(c.hurt>0)c.hurt-=dt;if(c.atkCd>0)c.atkCd-=dt;c.walk+=dt*6;
   const dp=Math.hypot(player.x-c.x,player.z-c.z),df=Math.hypot(c.x,c.z);let tx=0,tz=0,sp=2.2;
-  if(dp<5){tx=player.x;tz=player.z;sp=2.9;}
+  if(dp<5&&!playerAtFire()){tx=player.x;tz=player.z;sp=2.9;}
   const dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz)||1;
   if(df>2.2||dp<5){c.x+=dx/dd*sp*dt;c.z+=dz/dd*sp*dt;}
   if(df<=2.4&&G.fuel>0){G.fuel=Math.max(0,G.fuel-2.2*dt);if(Math.random()<dt*0.7)showToast('🕯️ 신도가 불을 끄려 한다! 막아줘!','warn',1300);}
-  if(dp<1.3&&c.atkCd<=0){c.atkCd=1.6;damagePlayer(12,c,dp);}}
+  if(dp<1.3&&c.atkCd<=0&&!playerAtFire()){c.atkCd=1.6;damagePlayer(12,c,dp);}}
  if(child.state==='follow'){const dx=player.x-child.x,dz=player.z-child.z,d=Math.hypot(dx,dz);
   if(d>1.6){child.x+=dx/d*4.6*dt;child.z+=dz/d*4.6*dt;}child.phase+=dt*9;
   if(Math.hypot(child.x,child.z)<ringRadius()){child.state='camp';G.rescued++;G.hp=Math.min(MAX_HP,G.hp+25);
@@ -670,18 +670,7 @@ function updatePickups(dt) {
       const damp = Math.exp(-dt * 5);
       p.vx *= damp; p.vz *= damp;
     }
-    if (playing) {
-      const dx = player.x - p.x, dz = player.z - p.z, d = Math.hypot(dx, dz);
-      if (d < 2.5) {
-        const pull = (3.5 + (2.5 - d) * 7) * dt;
-        const step = Math.min(d, pull);
-        p.x += dx / (d || 1) * step; p.z += dz / (d || 1) * step;
-        if (d < 0.62) {
-          if (carried() >= bagCap()) { if (!G._bagWarn || T-G._bagWarn>4){G._bagWarn=T;showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+') 모닥불 옆에서 [자루 모닥불에 놔두기]를 눌러 비워줘','warn',2200);} }
-          else { collectPickup(p); continue; }
-        }
-      }
-    }
+    /* 자동 담기 없음: [자루에 담기] 버튼을 눌러야만 자루에 들어간다 */
   }
 }
 function collectPickup(p) {
@@ -1086,7 +1075,9 @@ function collectScrap(s) {
   sfx.berry(); tone(740, 1100, 0.08, 'square', 0.05);
 }
 
+function playerAtFire(){ return G.fuel > 0 && Math.hypot(player.x, player.z) < ringRadius(); }
 function damagePlayer(dmg, s, dP) {
+  if (playerAtFire()) return; /* 모닥불 근처 안전지대: 동물 공격 안 받음 */
   if (G.down || T < G.reviveGraceUntil) return;
   G.hp -= dmg; G.lastHit = T;
   hurtT = 1.0; camShake = 1.0;
@@ -1137,9 +1128,11 @@ function quickPillList() {
     const fd = Math.hypot(player.x-pbFriend.x, player.z-pbFriend.z);
     list.push({ id:'revive', ico:'🩹', label:'친구 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
+  const nearItems = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.0; }).length;
+  if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'자루에 담기', cls:'warm', cost: nearItems+'개', disabled: carried() >= bagCap() });
   list.push({ id:'dress', ico:'🎀', label:'꾸미기', cls:'lamp mini' });
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
-  if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'자루에 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
+  if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
   if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대', cls:'warm mini', cost:'+50' });
   if (canUseRes('wood')) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: '+' + WOOD_FUEL });
   if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매', cls: 'warm mini', cost: '+20' });
@@ -1235,6 +1228,16 @@ const quickHandlers = {
     showToast('🍓 열매를 먹었다  음식 +20', 'gold', 1100);
   },
   weapon() { cycleWeapon(); },
+  collectBag() {
+    const near = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.0; })
+      .sort(function(a,b){ return Math.hypot(player.x-a.x,player.z-a.z) - Math.hypot(player.x-b.x,player.z-b.z); });
+    if (!near.length) { showToast('🧺 근처에 담을 물건이 없어','',1300); return; }
+    if (carried() >= bagCap()) { showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+')','warn',1800); return; }
+    let n = 0;
+    for (const p of near) { if (carried() >= bagCap()) break; collectPickup(p); n++; }
+    showToast('🧺 자루에 담았다! '+n+'개 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
+    updateQuickPills();
+  },
   depositBag() {
     if (!nearFireNow()) { showToast('🎒 모닥불 옆으로 가서 눌러줘','warn',1600); return; }
     if (carried() < 1) { showToast('🎒 자루가 비어 있어','',1400); return; }

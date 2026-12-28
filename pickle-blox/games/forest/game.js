@@ -293,10 +293,10 @@ function drawSparkle(ctx, x, y, r, a, color) {
 const KP = [
   { t: 0.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
   { t: 0.34, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
-  { t: 0.45, nf: 0.32, a: 0.18, mk: 0.24, dk: 0.08, fire: 1.15, fog: 0.42, dark: [30, 26, 58], mult: [255, 196, 160], dusk: [255, 136, 78] },
-  { t: 0.5556, nf: 1.00, a: 0.40, mk: 0.26, dk: 0.00, fire: 1.45, fog: 0.50, dark: [18, 28, 62], mult: [168, 186, 232], dusk: [80, 90, 170] },
-  { t: 0.78, nf: 1.00, a: 0.44, mk: 0.28, dk: 0.00, fire: 1.65, fog: 0.56, dark: [14, 22, 52], mult: [154, 174, 226], dusk: [64, 78, 156] },
-  { t: 0.92, nf: 0.35, a: 0.19, mk: 0.24, dk: 0.07, fire: 1.15, fog: 0.42, dark: [32, 28, 60], mult: [255, 204, 180], dusk: [255, 152, 122] },
+  { t: 0.45, nf: 0.32, a: 0.12, mk: 0.16, dk: 0.05, fire: 1.15, fog: 0.36, dark: [30, 26, 58], mult: [255, 196, 160], dusk: [255, 136, 78] },
+  { t: 0.5556, nf: 1.00, a: 0.27, mk: 0.17, dk: 0.00, fire: 1.45, fog: 0.42, dark: [28, 40, 76], mult: [196, 210, 244], dusk: [80, 90, 170] },
+  { t: 0.78, nf: 1.00, a: 0.30, mk: 0.19, dk: 0.00, fire: 1.65, fog: 0.47, dark: [24, 34, 68], mult: [186, 202, 240], dusk: [64, 78, 156] },
+  { t: 0.92, nf: 0.35, a: 0.13, mk: 0.16, dk: 0.05, fire: 1.15, fog: 0.36, dark: [32, 28, 60], mult: [255, 204, 180], dusk: [255, 152, 122] },
   { t: 1.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] }
 ];
 const pal = { nf: 0, a: 0, mk: 0, dk: 0, fire: 1, fog: 0.3, dark: [14, 20, 40], mult: [255, 255, 255], dusk: [255, 255, 255] };
@@ -327,8 +327,8 @@ function makeGround() {
   const c = document.createElement('canvas'); c.width = S; c.height = S;
   const g = c.getContext('2d');
   const cx = S / 2, U2 = GPX;
-  g.fillStyle = '#1d2b1b'; g.fillRect(0, 0, S, S);
-  const moss = ['#172414', '#1f3019', '#263a1f', '#2c4424', '#142010', '#31492a', '#1a2a16', '#213619'];
+  g.fillStyle = '#2a3d24'; g.fillRect(0, 0, S, S);
+  const moss = ['#22351c', '#2c4223', '#354e2a', '#3a5630', '#1e3019', '#415c36', '#273b20', '#2f4727'];
   for (let i = 0; i < 2600; i++) {
     g.fillStyle = moss[(Math.random() * moss.length) | 0];
     g.globalAlpha = rand(0.12, 0.42);
@@ -2219,9 +2219,9 @@ function updateAmbient(dt) {
   }
 
   // DOM overlays
-  el.vignette.style.opacity = (0.34 + curNf * 0.20).toFixed(2);
+  el.vignette.style.opacity = (0.22 + curNf * 0.13).toFixed(2);
   const cold = (G.state === 'playing' && G.phase === 'night' && !G.inRing) ? 1 : 0;
-  el.coldVeil.style.opacity = cold ? (0.50 + 0.12 * Math.sin(T * 3)).toFixed(2) : '0';
+  el.coldVeil.style.opacity = cold ? (0.34 + 0.08 * Math.sin(T * 3)).toFixed(2) : '0';
   if (hurtT > 0) { hurtT = Math.max(0, hurtT - dt * 1.9); el.hurt.style.opacity = (hurtT * 0.85).toFixed(2); }
   else if (el.hurt.style.opacity !== '0') el.hurt.style.opacity = '0';
 
@@ -2237,7 +2237,7 @@ function updateAmbient(dt) {
    ============================================================ */
 function drawGround(ctx) {
   const U = view.PX, SY = view.SY, W = view.W, H = view.H;
-  ctx.fillStyle = '#0a130e';
+  ctx.fillStyle = '#16241a';
   ctx.fillRect(0, 0, W, H);
   ctx.save();
   ctx.imageSmoothingEnabled = true;

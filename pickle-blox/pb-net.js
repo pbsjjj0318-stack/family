@@ -47,7 +47,8 @@
   const DEFAULT_NAME = '플레이어';
 
   const CREATE_TIMEOUT = 14000;
-  const JOIN_TIMEOUT = 18000;
+  const JOIN_TIMEOUT = 60000;
+  const JOIN_RETRY_MS = 1800;
   const LOBBY_TIMEOUT = 12000;
   const PING_TIMEOUT = 6000;
   const WATCHDOG_EVERY = 4000;
@@ -88,6 +89,7 @@
     inviteUrl: null,
     lastSeen: 0,
     pendingJoin: null,   // { resolve, reject }
+    joinRetry: null,
     myAvatar: null
   };
 
@@ -471,6 +473,7 @@
 
   function onSessionConnected() {
     state.connected = true;
+    state.joinRetry = null;
     state.lastSeen = nowMs();
     const info = currentPartnerInfo();
     setStatus('connected', { code: state.code, gameId: state.gameId, role: state.role });
@@ -526,6 +529,7 @@
     });
 
     conn.on('data', function (data) {
+      if (state.conn !== conn) return;
       const msg = parseMsg(data);
       if (!msg || typeof msg !== 'object') return;
       state.lastSeen = nowMs();
@@ -548,10 +552,9 @@
       if (t === CTRL.PONG) return;
       if (t === CTRL.BYE) { partnerLeft('friend-left'); return; }
       if (t === CTRL.FULL) {
-        if (role === 'guest' && state.pendingJoin) {
-          const pj = state.pendingJoin; state.pendingJoin = null;
+        if (role === 'guest' && state.pendingJoin && state.joinRetry) {
           try { conn.close(); } catch (e) {}
-          pj.reject(makeErr('room-full', MSG.ROOM_FULL));
+          state.joinRetry();
         }
         return;
       }
@@ -562,9 +565,8 @@
 
     conn.on('close', function () {
       if (state.conn !== conn) return;
-      if (role === 'guest' && state.pendingJoin) {
-        // 아직 hello-ack 전에 끊김
-        failJoin(makeErr('connect-closed', MSG.JOIN_TIMEOUT), state.peer);
+      if (role === 'guest' && state.pendingJoin && state.joinRetry) {
+        state.joinRetry();
         return;
       }
       partnerLeft('friend-left');
@@ -576,8 +578,13 @@
   }
 
   function handleIncoming(conn) {
-    // 2인 전용 방 — 이미 친구가 있거나 연결 중이면 만석 안내
-    if (state.conn || state.connected) { rejectFull(conn); return; }
+    const old = state.conn;
+    if (old && old !== conn) {
+      const alive = state.connected && old.open && (nowMs() - state.lastSeen <= WATCHDOG_DEAD);
+      if (alive) { rejectFull(conn); return; }
+      state.conn = null; state.connected = false; state.partner = null;
+      try { old.close(); } catch (e) {}
+    }
     attachConn(conn, 'host');
   }
 
@@ -670,6 +677,7 @@
   }
 
   function failJoin(err, peer) {
+    state.joinRetry = null;
     if (state.pendingJoin) {
       const pj = state.pendingJoin; state.pendingJoin = null;
       pj.reject(err);
@@ -699,41 +707,46 @@
         state.peer = peer;
 
         let done = false;
-        const legacyGames=['forest','obby','prison','rage','wallhop','teamwork','keyboard','fashion','treasure','haunted','snowball','racing','pizza','fishing','cave','candy','space','pirate','zombie','mine','rhythm','soccer','defense','meteor','burger','archery','lighthouse','icerace','subway','glider','hub']; let legacyIdx=0;
+        let retryTimer = 0;
+        let attempt = 0;
         const timer = setTimeout(function () {
           if (done) return; done = true;
           failJoin(makeErr('join-timeout', MSG.JOIN_TIMEOUT), peer);
         }, JOIN_TIMEOUT);
 
         state.pendingJoin = {
-          resolve: function (res) { if (done) return; done = true; clearTimeout(timer); resolve(res); },
-          reject: function (err) { if (done) return; done = true; clearTimeout(timer); reject(err); }
+          resolve: function (res) { if (done) return; done = true; clearTimeout(timer); clearTimeout(retryTimer); resolve(res); },
+          reject: function (err) { if (done) return; done = true; clearTimeout(timer); clearTimeout(retryTimer); reject(err); }
         };
 
+        function tryConnect() {
+          if (done || state.connected) return;
+          attempt++;
+          const target = (attempt % 6 === 0) ? legacyRoomPeerId(gameId, code) : roomPeerId(gameId, code);
+          let conn;
+          try { conn = peer.connect(target, { reliable: true, metadata: { name: myName(), tag: getProfile().tag, avatar: state.myAvatar || null } }); }
+          catch (e) { scheduleRetry(); return; }
+          if (!conn) { scheduleRetry(); return; }
+          attachConn(conn, 'guest');
+        }
+        function scheduleRetry() {
+          if (done || state.connected || retryTimer) return;
+          retryTimer = setTimeout(function () { retryTimer = 0; tryConnect(); }, JOIN_RETRY_MS);
+        }
+        state.joinRetry = scheduleRetry;
         peer.on('open', function (id) {
           state.peerId = id;
           setStatus('connecting', { code: code, gameId: gameId, role: 'guest' });
-          let conn;
-          try { conn = peer.connect(roomPeerId(gameId, code), { reliable: true, metadata: { name: myName(), tag: getProfile().tag, avatar: state.myAvatar || null } }); }
-          catch (e) { failJoin(makeErr('connect', MSG.JOIN_TIMEOUT, e), peer); return; }
-          if (!conn) { failJoin(makeErr('connect', MSG.ROOM_NOT_FOUND), peer); return; }
-          attachConn(conn, 'guest');
+          tryConnect();
         });
 
         peer.on('error', function (err) {
           const t = (err && err.type) || 'unknown';
           if (state.pendingJoin) {
-            // 구버전 방(pbx-<gameId>-<code>) 호환: 새 ID에 없으면 옛 ID로 한 번 더 시도
-            if (t === 'peer-unavailable' && legacyIdx < legacyGames.length) {
-              const lg = legacyGames[legacyIdx++];
-              try {
-                const conn2 = peer.connect(legacyRoomPeerId(lg, code), { reliable: true, metadata: { name: myName(), tag: getProfile().tag, avatar: state.myAvatar || null } });
-                if (conn2) { attachConn(conn2, 'guest'); return; }
-              } catch (e) {}
-            }
+            if (t === 'peer-unavailable') { scheduleRetry(); return; }
             const transient = (t === 'network' || t === 'server-error' || t === 'socket-error' || t === 'socket-closed');
-            const msg = (t === 'peer-unavailable') ? MSG.ROOM_NOT_FOUND : (transient ? MSG.PEERJS_FAIL : MSG.JOIN_TIMEOUT);
-            failJoin(makeErr(t, msg, err), peer);
+            if (transient) { scheduleRetry(); return; }
+            failJoin(makeErr(t, MSG.JOIN_TIMEOUT, err), peer);
             return;
           }
           if (t !== 'peer-unavailable') reportPeerError(t, err);
@@ -886,6 +899,7 @@
     stopWatchdog();
     clearThrottles();
 
+    state.joinRetry = null;
     if (state.pendingJoin) {
       const pj = state.pendingJoin; state.pendingJoin = null;
       try { pj.reject(makeErr('cancelled', MSG.CANCELLED)); } catch (e) {}

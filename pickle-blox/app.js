@@ -90,9 +90,13 @@
     lighthouse: { id:'lighthouse', title:'폭풍우 등대 지키기', emoji:'🗼', genre:'미니', genreLabel:'폭풍 속 등대 디펜스', rating:'👍 97%', difficulty:'어려움', art:'lighthouse', descShort:'연료를 채우고 그림자를 빛으로 소멸시켜라', desc:'폭풍우 치는 밤, 등대 불빛을 지켜라. 기름통을 모아 연료를 채우고, 몰려오는 그림자가 등대에 닿기 전에 빛 폭발로 소멸시키세요. 바람이 몸을 밀어냅니다.' },
     icerace: { id:'icerace', title:'얼음 호수 스피드 레이싱', emoji:'⛸️', genre:'미니', genreLabel:'미끄러운 빙판 체크포인트 레이싱', rating:'👍 97%', difficulty:'어려움', art:'icerace', descShort:'게이트를 순서대로, 균열은 점프로 넘어라', desc:'오로라 아래 얼음 호수를 스케이트로 질주하는 레이싱. 빙판이라 잘 멈추지 않으니 브레이크와 점프로 균열을 넘고, 1번부터 6번 게이트를 순서대로 통과해 바퀴를 완성하세요.' },
     subway: { id:'subway', title:'심야 지하철 막차 러너', emoji:'🚇', genre:'미니', genreLabel:'열차 지붕 점프·슬라이드 러너', rating:'👍 98%', difficulty:'어려움', art:'subway', descShort:'장애물은 점프, 막차 간판은 슬라이드', desc:'심야 막차 지붕 위를 달리는 러너. 공사 장애물은 점프로 넘고, 낮게 걸린 막차 간판은 슬라이드로 빠져나가세요. 속도는 계속 빨라집니다.' },
+    busdrive: { id:'busdrive', title:'심야 버스 막차 운전', emoji:'🚌', genre:'미니', genreLabel:'정류장·신호 속도 조절 운전', rating:'👍 97%', difficulty:'어려움', art:'busdrive', descShort:'정류장마다 천천히 붙어 승객을 태워라', desc:'심야 막차 버스 운전. 정류장에선 30km 아래로 감속해 오른쪽 차선에 붙어 서야 승객이 탑니다. 빨간 신호를 빠르게 넘으면 시간 벌점, 앞차는 경적으로 비켜 세우고, 급커브에서 차선을 벗어나지 마세요.' },
+    subescape: { id:'subescape', title:'심해 잠수함 탈출', emoji:'🛟', genre:'미니', genreLabel:'산소 관리·누수 봉합 생존', rating:'👍 97%', difficulty:'어려움', art:'subescape', descShort:'산소가 닳기 전에 누수를 막아라', desc:'수압에 선체가 터지는 심해 잠수함. 누수가 늘수록 산소가 빨리 닳습니다. 누수 지점에 붙어 수리 버튼을 연타해 봉합하고, 산소통을 모아 버티세요. 물이 차오르기 전에 막아야 합니다.' },
+    crane: { id:'crane', title:'고층 공사장 크레인', emoji:'🏗️', genre:'미니', genreLabel:'진자 흔들림 철골 적재', rating:'👍 97%', difficulty:'어려움', art:'crane', descShort:'흔들리는 철골을 목표 구간에 정확히 놓아라', desc:'밤 공사장 타워크레인. 조이스틱으로 트롤리를 움직이면 철골이 진자처럼 흔들립니다. 돌풍까지 부는 가운데 흔들림이 멎는 순간 목표 구간에 철골을 쌓으세요. 빗나가면 철골이 떨어집니다.' },
+    desert: { id:'desert', title:'사막 모래폭풍 유적', emoji:'🏺', genre:'미니', genreLabel:'폭풍 속 유물 운반·함정 회피', rating:'👍 97%', difficulty:'어려움', art:'desert', descShort:'시야가 사라지는 폭풍 속에서 유물을 봉헌하라', desc:'황혼의 사막 유적에서 유물을 찾아 제단으로 운반하세요. 유물을 들면 무거워 느려지고, 가시 함정이 발밑에 솟으며, 모래폭풍이 오면 시야가 사라지고 바람에 몸이 밀립니다.' },
     glider: { id:'glider', title:'하늘섬 글라이더 챌린지', emoji:'🪂', genre:'미니', genreLabel:'링 통과 고도 유지 비행', rating:'👍 97%', difficulty:'어려움', art:'glider', descShort:'링으로 고도를 채우고 폭풍 구름을 피해라', desc:'노을 진 하늘섬 사이를 글라이더로 나는 챌린지. 황금 링을 통과하면 고도가 오르고, 상승기류를 타면 더 높이 오릅니다. 번개 치는 폭풍 구름에 닿으면 고도를 크게 잃어요.' }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.lighthouse, GAMES.icerace, GAMES.subway, GAMES.glider, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
+  var GAME_LIST = [GAMES.forest, GAMES.busdrive, GAMES.subescape, GAMES.crane, GAMES.desert, GAMES.lighthouse, GAMES.icerace, GAMES.subway, GAMES.glider, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.cave, GAMES.candy, GAMES.space, GAMES.pirate, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
     { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
     { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }, { id: 'mini', label: '미니 맵' }
@@ -1095,6 +1099,10 @@
     lighthouse: function(c){ paintMini(c, ['#050b1e','#b91c1c'], '🗼'); },
     icerace: function(c){ paintMini(c, ['#04182e','#0ea5e9'], '⛸️'); },
     subway: function(c){ paintMini(c, ['#05070f','#b45309'], '🚇'); },
+    busdrive: function(c){ paintMini(c, ['#04060f','#0e7490'], '🚌'); },
+    subescape: function(c){ paintMini(c, ['#02121f','#0e7490'], '🛟'); },
+    crane: function(c){ paintMini(c, ['#05070f','#b45309'], '🏗️'); },
+    desert: function(c){ paintMini(c, ['#1c0f06','#b45309'], '🏺'); },
     glider: function(c){ paintMini(c, ['#1e1b4b','#ea580c'], '🪂'); } };
   function paintDetailArt() {
     var c = $('detailArt');
@@ -1630,7 +1638,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지', lighthouse: '🗼 폭풍우 등대 지키기', icerace: '⛸️ 얼음 호수 스피드 레이싱', subway: '🚇 심야 지하철 막차 러너', glider: '🪂 하늘섬 글라이더 챌린지' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', cave: '🌋 용암 동굴 탐험', candy: '🍭 사탕 마을 대소동', space: '🚀 우주 정거장 구조대', pirate: '🏴‍☠️ 해적선 보물 쟁탈전', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지', lighthouse: '🗼 폭풍우 등대 지키기', icerace: '⛸️ 얼음 호수 스피드 레이싱', subway: '🚇 심야 지하철 막차 러너', glider: '🪂 하늘섬 글라이더 챌린지', busdrive: '🚌 심야 버스 막차 운전', subescape: '🛟 심해 잠수함 탈출', crane: '🏗️ 고층 공사장 크레인', desert: '🏺 사막 모래폭풍 유적' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');

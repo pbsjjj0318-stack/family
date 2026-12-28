@@ -58,6 +58,17 @@ function reset(){score=0;timeLeft=CFG.time||60;level=1;hp=3;items=[];enemies=[];
   player.x=W*0.24;player.y=H*0.72;}
  if(CFG.mode==='glider'){glAlt=100;glRings=[];glClouds=[];glUp=[];glSpawnT=0.4;glCloudT=1.6;glUpT=3;glFlapCd=0;glHurtCd=0;glRingsHit=0;
   player.x=W*0.3;player.y=H*0.45;player.vx=0;player.vy=0;}
+ if(CFG.mode==='busdrive'){busSpeed=0.42;busDist=0;busStops=[];busCars=[];busLights=[];
+  busPax=0;busServed=0;busSpawnT=1.2;busStopT=2.6;busLightT=7;busHurtCd=0;busHornCd=0;
+  player.x=W/2;player.y=H*0.76;player.vx=0;player.vy=0;}
+ if(CFG.mode==='subescape'){subO2=100;subLeaks=[];subLeakT=1.4;subFixed=0;subO2T=0;subRepairCd=0;items=[];
+  player.x=W/2;player.y=H*0.62;player.vx=0;player.vy=0;spawnO2Tank();}
+ if(CFG.mode==='crane'){crTrolley=W/2;crTrolleyV=0;crTheta=0.34;crOmega=0;crBeam=null;crFall=null;
+  crStack=0;crWind=0;crWindT=4;crRespawn=0;crTargetX=W/2;player.x=W/2;player.y=H*0.2;}
+ if(CFG.mode==='desert'){desRelic=null;desCarry=false;desDelivered=0;desTraps=[];desTrapT=2;
+  desStorm=0;desStormT=9;desDashCd=0;desPillars=[];
+  for(var dp=0;dp<7;dp++)desPillars.push({x:rand(W*0.12,W*0.88),y:rand(H*0.24,H*0.86),r:rand(30,46)});
+  player.x=W/2;player.y=H*0.8;player.vx=0;player.vy=0;spawnRelic();}
  updateHUD();}
 /* race state */ var raceObs=[],raceCoins=[],raceDist=0,raceSpeed=260,spawnT=0;
 /* serve state */ var orders=[],orderT=0,curSeq=[],serveCombo=0;
@@ -79,6 +90,22 @@ var lhFuel=100,lhPulse=0,lhSpawnT=0,lhKills=0,lhTime=0,lhDrainT=0,lhScoreT=0;
 var iceCp=0,iceLap=0,iceCracks=[];
 var subObs=[],subCoins=[],subDist=0,subSpeed=430,subSpawnT=0,subSlide=0,subY=0,subVY=0,subCoinN=0;
 var glAlt=100,glRings=[],glClouds=[],glUp=[],glSpawnT=0,glCloudT=0,glUpT=0,glFlapCd=0,glHurtCd=0,glRingsHit=0;
+/* 심야 버스 / 심해 잠수함 / 공사장 크레인 / 사막 유적 state */
+var busSpeed=0.42,busDist=0,busStops=[],busCars=[],busLights=[],busPax=0,busServed=0;
+var busSpawnT=0,busStopT=0,busLightT=0,busHurtCd=0,busHornCd=0;
+var subO2=100,subLeaks=[],subLeakT=0,subFixed=0,subO2T=0,subRepairCd=0;
+var crTrolley=0,crTrolleyV=0,crTheta=0.3,crOmega=0,crBeam=null,crFall=null,crStack=0;
+var crWind=0,crWindT=0,crRespawn=0,crTargetX=0;
+var desRelic=null,desCarry=false,desDelivered=0,desTraps=[],desTrapT=0,desStorm=0,desStormT=0,desDashCd=0,desPillars=[];
+function busRoadCx(){return W/2+Math.sin(busDist*0.0038)*Math.min(W*0.15,120);}
+function busRoadHalf(){return Math.min(W*0.37,270);}
+function spawnO2Tank(){items.push({x:rand(70,W-70),y:rand(H*0.34,H-90),r:18,ph:rand(0,TAU),kind:'o2'});}
+function spawnRelic(){var x=W/2,y=H*0.6;
+ for(var i=0;i<24;i++){x=rand(60,W-60);y=rand(H*0.3,H*0.88);
+  if(Math.hypot(x-W/2,y-H*0.24)>300&&Math.hypot(x-player.x,y-player.y)>200)break;}
+ desRelic={x:x,y:y,ph:rand(0,TAU)};}
+function crCableL(){return Math.max(190,H*0.4);}
+function crLoadPos(){var L=crCableL();return{x:crTrolley+Math.sin(crTheta)*L,y:H*0.16+Math.cos(crTheta)*L};}
 function spawnOil(){items.push({x:rand(56,W-56),y:rand(H*0.56,H-80),r:17,ph:rand(0,TAU),kind:'oil'});}
 function iceGatePos(i){var p=[[0.5,0.84],[0.82,0.68],[0.84,0.34],[0.55,0.18],[0.2,0.26],[0.16,0.62]][i%6];
  return{x:W*p[0],y:H*p[1]};}
@@ -108,6 +135,8 @@ function doJump(){if(state!=='playing')return;
  if(CFG.mode==='subway'){if(subY<=0){subVY=840;subY=0.1;subSlide=0;beep(460,.14,'triangle',.12);
   burst(player.x,subGroundY()+6,'#cbd5e1',7);}return;}
  if(CFG.mode==='glider'){gliderFlap();return;}
+ if(CFG.mode==='busdrive'){busHorn();return;}
+ if(CFG.mode==='crane'){action();return;}
  if(player.jumpH<=0&&player.jumpV<=0){player.jumpV=640;player.jumpH=0.1;beep(420,.14,'triangle',.12);
   burst(player.x,player.y+24,'#ffffff',7);}}
 function subGroundY(){return H*0.72;}
@@ -135,8 +164,40 @@ cv.addEventListener('pointerdown',function(e){
  if(state==='playing'&&CFG.mode==='defense')defenseTap(e.clientX,e.clientY);
  if(state==='playing'&&(CFG.mode==='stack'||CFG.mode==='archery'))action();
  if(state==='playing'&&CFG.mode==='subway')doJump();});
+function busHorn(){if(busHornCd>0)return;busHornCd=0.7;beep(392,.22,'square',.14);
+ setTimeout(function(){beep(392,.18,'square',.12);},120);
+ var moved=0;busCars.forEach(function(c){var dy=player.y-c.y;
+  if(dy>40&&dy<340&&Math.abs((busRoadCx()+c.rel)-player.x)<110){
+   c.rel+=((busRoadCx()+c.rel)<player.x?-1:1)*rand(80,120);moved++;}});
+ toast(moved?'📯 빵빵! 앞차가 비켜준다':'📯 빵빵!');}
 function action(){if(state!=='playing')return;
- if(CFG.mode==='lighthouse'){
+ if(CFG.mode==='busdrive'){busSpeed=Math.max(0.05,busSpeed*0.52);beep(240,.16,'sawtooth',.1);
+  burst(player.x,player.y+70,'#cbd5e1',10);toast('🛑 급브레이크! 속도 '+Math.round(busSpeed*90)+'km');}
+ else if(CFG.mode==='subescape'){
+  if(subRepairCd>0)return;subRepairCd=0.16;
+  var near=null,nd=1e9;subLeaks.forEach(function(lk){var d=Math.hypot(lk.x-player.x,lk.y-player.y);
+   if(d<nd){nd=d;near=lk;}});
+  if(near&&nd<92){near.hp--;beep(520+(4-near.hp)*90,.1,'square',.11);
+   burst(near.x,near.y,'#7dd3fc',12);
+   if(near.hp<=0){subLeaks.splice(subLeaks.indexOf(near),1);subFixed++;
+    addScore(70,near.x,near.y-30);toast('🔧 누수 봉합! ('+subFixed+'곳)');
+    if(subFixed%4===0){level++;toast('🌊 수압이 거세진다! Lv.'+level);updateHUD();}}
+   else toast('🔧 수리 중… '+near.hp+'번 더!');}
+  else{toast('누수 지점에 가까이 가서 눌러!');beep(200,.12,'sine',.09);}}
+ else if(CFG.mode==='crane'){
+  if(crFall||crRespawn>0)return;
+  var lp=crLoadPos();
+  crFall={x:lp.x,y:lp.y,vx:(crTrolleyV+Math.cos(crTheta)*crOmega*crCableL())*0.55,vy:40,rot:crTheta*0.7};
+  beep(330,.18,'triangle',.12);toast('🏗️ 철골 투하!');}
+ else if(CFG.mode==='desert'){
+  if(desDashCd>0)return;desDashCd=1.1;
+  var dx=joy.x,dy=joy.y;
+  if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;
+  if(keys.KeyW||keys.ArrowUp)dy-=1;if(keys.KeyS||keys.ArrowDown)dy+=1;
+  var dl=Math.hypot(dx,dy);if(dl<0.2){dx=player.face;dy=0;dl=1;}
+  player.vx+=dx/dl*520;player.vy+=dy/dl*520;
+  burst(player.x,player.y,'#fbbf24',12);beep(500,.1,'triangle',.1);}
+ else if(CFG.mode==='lighthouse'){
   if(lhFuel<18){toast('⛽ 연료가 부족해! 기름통을 모아');beep(190,.16,'sawtooth',.12);return;}
   lhFuel-=18;lhPulse=1;beep(180,.35,'sine',.18);setTimeout(function(){beep(920,.22,'triangle',.12);},60);
   var lampX=W/2,lampY=H*0.34,killed=0;
@@ -453,6 +514,131 @@ function update(dt){T+=dt;
   if(player.y>H-64){player.y=H-64;player.vy=-300;
    if(glHurtCd<=0){glHurtCd=1.8;glAlt-=10;toast('🌊 바다에 닿을 뻔했다!');hurt();}}
   if(state==='playing'&&glAlt<=0){glAlt=0;toast('🪂 고도를 잃고 추락했다…');endGame(false);}}
+ else if(CFG.mode==='busdrive'){
+  var bmx=joy.x,bmy=joy.y;
+  if(keys.KeyA||keys.ArrowLeft)bmx-=1;if(keys.KeyD||keys.ArrowRight)bmx+=1;
+  if(keys.KeyW||keys.ArrowUp)bmy-=1;if(keys.KeyS||keys.ArrowDown)bmy+=1;
+  busSpeed=clamp(busSpeed-bmy*0.34*dt+(0.36-busSpeed)*0.12*dt,0.04,1);
+  if(busHurtCd>0)busHurtCd-=dt;if(busHornCd>0)busHornCd-=dt;
+  var scroll=busSpeed*640;busDist+=scroll*dt/50;
+  player.x=clamp(player.x+bmx*(235+busSpeed*125)*dt,36,W-36);
+  player.y=H*0.76;player.walk+=dt*4;
+  var cx=busRoadCx(),half=busRoadHalf();
+  if(Math.abs(player.x-cx)>half-26){busSpeed=Math.max(0.08,busSpeed-0.5*dt);shake=Math.max(shake,3);
+   if(busHurtCd<=0&&Math.abs(player.x-cx)>half+10){busHurtCd=3;toast('⚠️ 차선 이탈! 도로로 돌아와');hurt();}}
+  busSpawnT-=dt;
+  if(busSpawnT<=0){busSpawnT=rand(1.5,2.4)/Math.max(0.5,busSpeed+0.35)-Math.min(0.5,level*0.05);
+   busCars.push({rel:[-0.52,0,0.52][(Math.random()*3)|0]*half,y:-90,
+    sp:rand(0.16,0.3),col:['#334155','#7f1d1d','#164e63','#3f3f46'][(Math.random()*4)|0]});}
+  busStopT-=dt;
+  if(busStopT<=0){busStopT=rand(7.5,10.5);
+   busStops.push({rel:half-40,y:-120,pax:2+((Math.random()*4)|0),done:false});}
+  busLightT-=dt;
+  if(busLightT<=0){busLightT=rand(9,14);busLights.push({y:-80,ph:rand(0,6),done:false});}
+  busCars=busCars.filter(function(c){c.y+=(scroll-c.sp*640)*dt;
+   c.rel=clamp(c.rel,-half+44,half-44);
+   if(busHurtCd<=0&&Math.abs((cx+c.rel)-player.x)<56&&Math.abs(c.y-player.y)<92&&busSpeed>0.22){
+    busHurtCd=2;busSpeed*=0.38;toast('💥 접촉 사고! 속도를 줄여');hurt();return false;}
+   return c.y<H+130;});
+  busStops=busStops.filter(function(st){st.y+=scroll*dt;
+   if(!st.done&&st.y>=player.y){st.done=true;
+    var inZone=Math.abs((cx+st.rel)-player.x)<86;
+    if(inZone&&busSpeed<0.34){busPax+=st.pax;busServed++;
+     addScore(60+st.pax*25,player.x,player.y-110);timeLeft+=6;
+     burst(cx+st.rel,player.y-40,'#4ade80',22);beep(880,.2,'triangle',.14);
+     toast('🚏 승객 '+st.pax+'명 탑승! 시간 +6초 (총 '+busPax+'명)');
+     if(busServed%3===0){level++;toast('🚌 배차 간격이 빡빡해진다! Lv.'+level);updateHUD();}}
+    else if(inZone){toast('🚏 너무 빨라서 못 섰다! 정류장 앞에선 감속');beep(220,.2,'sawtooth',.12);}
+    else toast('🚏 정류장을 지나쳤다… 오른쪽 차선으로 붙어');}
+   return st.y<H+150;});
+  busLights=busLights.filter(function(li){li.y+=scroll*dt;
+   if(!li.done&&li.y>=player.y-60){li.done=true;
+    var red=Math.sin(T*0.9+li.ph)>0.1;
+    if(red&&busSpeed>0.34){timeLeft=Math.max(1,timeLeft-5);shake=8;
+     toast('🚦 신호 위반! 시간 -5초');beep(180,.3,'sawtooth',.15);}
+    else if(!red){addScore(30,player.x,player.y-120);toast('🚦 신호 통과 +30');}}
+   return li.y<H+120;});
+  score=Math.max(score,Math.floor(busDist*2)+busPax*40);updateHUD();}
+ else if(CFG.mode==='subescape'){
+  movePlayer(dt);
+  player.x=clamp(player.x,54,W-54);player.y=clamp(player.y,H*0.3,H-56);
+  if(subRepairCd>0)subRepairCd-=dt;
+  subLeakT-=dt;
+  if(subLeakT<=0){subLeakT=Math.max(1.7,4.4-level*0.42);
+   var wall=Math.random();
+   subLeaks.push(wall<0.55?{x:rand(70,W-70),y:H*0.27,hp:4,ph:rand(0,TAU)}
+    :{x:Math.random()<0.5?44:W-44,y:rand(H*0.36,H*0.8),hp:4,ph:rand(0,TAU)});
+   toast('💦 누수 발생! 산소가 빨리 닳는다');beep(300,.18,'sawtooth',.1);}
+  subO2=Math.max(0,subO2-dt*(1.05+subLeaks.length*0.62+level*0.12));
+  if(subO2<=0){subO2T+=dt;if(subO2T>=2.4){subO2T=0;toast('🫧 산소가 없다! 산소통을 찾아');hurt();}}
+  else subO2T=0;
+  subLeaks.forEach(function(lk){lk.ph+=dt*9;
+   if(Math.random()<dt*22)parts.push({x:lk.x,y:lk.y,vx:rand(-70,70)+(lk.x<W/2?90:-90),
+    vy:rand(40,170),life:0,max:rand(.3,.6),col:'#7dd3fc',r:rand(2,4)});});
+  items=items.filter(function(it){
+   if(Math.hypot(it.x-player.x,it.y-player.y)<50){subO2=Math.min(100,subO2+30);
+    addScore(25,it.x,it.y);burst(it.x,it.y,'#4ade80',18);beep(760,.16,'triangle',.13);
+    toast('🫧 산소 +30');setTimeout(spawnO2Tank,rand(2500,5000));return false;}return true;});
+  score+=0;updateHUD();}
+ else if(CFG.mode==='crane'){
+  var cmx=joy.x;
+  if(keys.KeyA||keys.ArrowLeft)cmx-=1;if(keys.KeyD||keys.ArrowRight)cmx+=1;
+  var prevV=crTrolleyV;
+  crTrolleyV+=(cmx*340-crTrolleyV)*Math.min(1,dt*5);
+  crTrolley=clamp(crTrolley+crTrolleyV*dt,W*0.14,W*0.88);
+  var cax=(crTrolleyV-prevV)/Math.max(dt,0.001);
+  crWindT-=dt;
+  if(crWindT<=0){crWindT=rand(4,7);crWind=rand(-1,1)*(0.5+level*0.14);
+   if(Math.abs(crWind)>0.55)toast(crWind>0?'🌬️ 돌풍이 오른쪽으로 민다!':'🌬️ 돌풍이 왼쪽으로 민다!');}
+  crWind*=Math.pow(0.45,dt);
+  var L=crCableL();
+  crOmega+=(-(1500/L)*Math.sin(crTheta)-cax/L*0.9+crWind*0.55)*dt;
+  crOmega*=Math.pow(0.82,dt);
+  crTheta=clamp(crTheta+crOmega*dt,-0.95,0.95);
+  crTargetX=W/2+Math.sin(T*0.32)*W*0.2;
+  player.x=crTrolley;player.y=H*0.16;
+  if(crRespawn>0){crRespawn-=dt;if(crRespawn<=0){crTheta=rand(-0.4,0.4);crOmega=0;}}
+  if(crFall){crFall.vy+=1500*dt;crFall.x+=crFall.vx*dt;crFall.y+=crFall.vy*dt;
+   crFall.rot+=crFall.vx*0.0006;
+   var landY=H*0.84-Math.min(crStack,10)*26;
+   if(crFall.y>=landY){var zoneW=Math.max(84,172-level*12);
+    var off=Math.abs(crFall.x-crTargetX);
+    if(off<zoneW/2){crStack++;var pts=off<18?120:off<40?80:50;
+     addScore(pts,crFall.x,landY-50);burst(crFall.x,landY,'#fbbf24',24);
+     beep(pts===120?1180:820,.2,'triangle',.14);
+     toast(pts===120?'🎯 완벽한 착지! 철골 '+crStack+'개':'🏗️ 철골 적재 '+crStack+'개');
+     if(crStack%3===0){level++;toast('🏢 목표 구간이 좁아진다! Lv.'+level);updateHUD();}}
+    else{toast('💥 철골이 떨어졌다! 흔들림을 잡고 놓아');hurt();}
+    crFall=null;crRespawn=0.7;}}}
+ else if(CFG.mode==='desert'){
+  movePlayer(dt);
+  if(desCarry){player.vx*=Math.pow(0.6,dt);player.vy*=Math.pow(0.6,dt);}
+  if(desDashCd>0)desDashCd-=dt;
+  desPillars.forEach(function(pl){var dx=player.x-pl.x,dy=player.y-pl.y,d=Math.hypot(dx,dy);
+   if(d<pl.r+26&&d>0){player.x=pl.x+dx/d*(pl.r+26);player.y=pl.y+dy/d*(pl.r+26);}});
+  desStormT-=dt;
+  if(desStorm<=0&&desStormT<=0){desStorm=rand(4.5,6);desStormT=rand(10,14)-Math.min(3,level);
+   toast('🌪️ 모래폭풍! 시야가 사라진다');beep(160,.5,'sawtooth',.1);}
+  if(desStorm>0){desStorm-=dt;
+   player.x=clamp(player.x+Math.sin(T*0.7)*130*dt,34,W-34);
+   if(Math.random()<dt*40)parts.push({x:rand(0,W),y:rand(0,H),vx:rand(320,560),
+    vy:rand(-40,60),life:0,max:rand(.3,.7),col:'#d6a35c',r:rand(2,4)});}
+  desTrapT-=dt;
+  if(desTrapT<=0){desTrapT=Math.max(0.9,2.3-level*0.22);
+   desTraps.push({x:clamp(player.x+rand(-190,190),50,W-50),
+    y:clamp(player.y+rand(-170,170),110,H-60),t:0});}
+  desTraps=desTraps.filter(function(tr){tr.t+=dt;
+   if(tr.t>0.95&&tr.t<2.1&&player.jumpH<30&&Math.hypot(tr.x-player.x,tr.y-player.y)<44){
+    tr.t=99;toast('🗡️ 가시 함정! 경고 표시를 피해');hurt();return false;}
+   return tr.t<2.1;});
+  if(!desCarry&&desRelic&&Math.hypot(desRelic.x-player.x,desRelic.y-player.y)<50){
+   desCarry=true;desRelic=null;burst(player.x,player.y,'#ffd34d',20);
+   beep(980,.16,'triangle',.13);toast('🏺 유물 획득! 제단으로 운반해 (무거워서 느려진다)');}
+  if(desCarry&&Math.hypot(W/2-player.x,H*0.24-player.y)<72){
+   desCarry=false;desDelivered++;addScore(110,W/2,H*0.24-40);timeLeft+=8;
+   burst(W/2,H*0.24,'#ffd34d',32);beep(1180,.24,'triangle',.15);
+   toast('🏺 유물 봉헌 '+desDelivered+'개! 시간 +8초');spawnRelic();
+   if(desDelivered%2===0){level++;toast('🌪️ 폭풍과 함정이 거세진다! Lv.'+level);updateHUD();}}}
  else if(CFG.mode==='fish'){
   fishT-=dt;
   if(fishState==='cast')fishPower=Math.abs(Math.sin(T*2.6));
@@ -894,6 +1080,254 @@ function drawGlider(){bg();
  if(glAlt>0){rr(ax2+3,67,(aw-6)*clamp(glAlt,0,120)/120,18,9);ctx.fill();}
  ctx.fillStyle='#fff';ctx.font='900 15px sans-serif';ctx.textAlign='center';
  ctx.fillText('🪂 고도 '+Math.max(0,Math.ceil(glAlt))+' · 링 '+glRingsHit+'개 · 날갯짓으로 상승',W/2,82);}
+
+function gaugeBar(frac,col,label){var gw=Math.min(360,W-120),gx=W/2-gw/2;
+ ctx.fillStyle='rgba(2,8,20,.72)';rr(gx,64,gw,24,12);ctx.fill();
+ ctx.fillStyle=col;if(frac>0){rr(gx+3,67,(gw-6)*clamp(frac,0,1),18,9);ctx.fill();}
+ ctx.fillStyle='#fff';ctx.font='900 15px sans-serif';ctx.textAlign='center';
+ ctx.fillText(label,W/2,82);}
+function drawBusDrive(){bg();
+ var cx=busRoadCx(),half=busRoadHalf(),off=(busDist*50)%76;
+ /* 밤 거리 건물 */
+ for(var b=0;b<8;b++){var by=((b*190+busDist*50)%(H+190)+H+190)%(H+190)-95;
+  [cx-half-86,cx+half+14].forEach(function(bx,side){
+   ctx.fillStyle=side?'#0d1526':'#101a30';ctx.fillRect(bx,by,72,150);
+   for(var wn=0;wn<6;wn++){ctx.fillStyle=(b+wn)%3?'rgba(253,224,71,.75)':'rgba(100,116,139,.5)';
+    ctx.fillRect(bx+10+(wn%2)*34,by+14+((wn/2)|0)*44,20,26);}});}
+ /* 도로 */
+ ctx.fillStyle='#141a28';ctx.beginPath();
+ ctx.moveTo(cx-half-8,0);ctx.lineTo(cx+half+8,0);ctx.lineTo(cx+half+8,H);ctx.lineTo(cx-half-8,H);
+ ctx.closePath();ctx.fill();
+ ctx.strokeStyle='rgba(248,250,252,.8)';ctx.lineWidth=5;
+ [cx-half,cx+half].forEach(function(ex){ctx.beginPath();ctx.moveTo(ex,0);ctx.lineTo(ex,H);ctx.stroke();});
+ ctx.strokeStyle='rgba(253,224,71,.75)';ctx.lineWidth=4;ctx.setLineDash([38,38]);ctx.lineDashOffset=off;
+ [-0.26,0.26].forEach(function(f){ctx.beginPath();ctx.moveTo(cx+half*f*2,0);ctx.lineTo(cx+half*f*2,H);ctx.stroke();});
+ ctx.setLineDash([]);
+ /* 신호등 */
+ busLights.forEach(function(li){var red=Math.sin(T*0.9+li.ph)>0.1;
+  ctx.strokeStyle='#475569';ctx.lineWidth=7;
+  ctx.beginPath();ctx.moveTo(cx-half,li.y);ctx.lineTo(cx+half,li.y);ctx.stroke();
+  ctx.fillStyle='#0b1220';rr(cx-30,li.y-24,60,48,10);ctx.fill();
+  ctx.fillStyle=red?'#ef4444':'#3f3f46';ctx.shadowColor='#ef4444';ctx.shadowBlur=red?20:0;
+  ctx.beginPath();ctx.arc(cx-14,li.y,10,0,TAU);ctx.fill();
+  ctx.fillStyle=!red?'#22c55e':'#3f3f46';ctx.shadowColor='#22c55e';ctx.shadowBlur=!red?20:0;
+  ctx.beginPath();ctx.arc(cx+14,li.y,10,0,TAU);ctx.fill();ctx.shadowBlur=0;});
+ /* 정류장 */
+ busStops.forEach(function(st){var sx=cx+st.rel;
+  ctx.fillStyle='rgba(34,197,94,.2)';rr(sx-52,st.y-86,104,172,16);ctx.fill();
+  ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.setLineDash([10,8]);rr(sx-52,st.y-86,104,172,16);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#14532d';rr(sx-44,st.y-128,88,40,10);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='900 19px sans-serif';ctx.textAlign='center';
+  ctx.fillText('🚏 정류장',sx,st.y-101);
+  ctx.font='34px sans-serif';
+  for(var pp=0;pp<st.pax;pp++)ctx.fillText('🧍',sx-30+(pp%3)*30,st.y-30+((pp/3)|0)*44);
+  ctx.font='900 16px sans-serif';ctx.fillStyle='#bbf7d0';
+  ctx.fillText('천천히 붙어 서!',sx,st.y+72);});
+ /* 앞차 */
+ busCars.forEach(function(c){var x=cx+c.rel;
+  ctx.save();ctx.translate(x,c.y);
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(0,52,42,12,0,0,TAU);ctx.fill();
+  ctx.fillStyle=c.col;rr(-40,-58,80,116,18);ctx.fill();
+  ctx.fillStyle='rgba(186,230,253,.85)';rr(-32,-34,64,34,10);ctx.fill();
+  ctx.fillStyle='rgba(15,23,42,.6)';rr(-32,14,64,26,9);ctx.fill();
+  ctx.fillStyle='#ef4444';ctx.shadowColor='#ef4444';ctx.shadowBlur=14;
+  ctx.beginPath();ctx.arc(-26,54,7,0,TAU);ctx.arc(26,54,7,0,TAU);ctx.fill();
+  ctx.restore();});
+ /* 내 버스 (위에서 본 모습) */
+ ctx.save();ctx.translate(player.x,player.y);
+ var hl=ctx.createLinearGradient(0,-70,0,-260);
+ hl.addColorStop(0,'rgba(253,224,71,.34)');hl.addColorStop(1,'rgba(253,224,71,0)');
+ ctx.fillStyle=hl;ctx.beginPath();ctx.moveTo(-38,-66);ctx.lineTo(38,-66);
+ ctx.lineTo(86,-260);ctx.lineTo(-86,-260);ctx.closePath();ctx.fill();
+ ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(0,84,50,14,0,0,TAU);ctx.fill();
+ var bgd=ctx.createLinearGradient(-46,0,46,0);
+ bgd.addColorStop(0,'#0e7490');bgd.addColorStop(0.5,'#22d3ee');bgd.addColorStop(1,'#0e7490');
+ ctx.fillStyle=bgd;rr(-46,-78,92,156,22);ctx.fill();
+ ctx.fillStyle='#082f3f';rr(-38,-72,76,40,14);ctx.fill();
+ ctx.fillStyle='rgba(224,242,254,.92)';
+ for(var rw=0;rw<4;rw++){rr(-40,-20+rw*24,15,17,5);ctx.fill();rr(25,-20+rw*24,15,17,5);ctx.fill();}
+ ctx.fillStyle='#f8fafc';rr(-30,40,60,26,8);ctx.fill();
+ ctx.fillStyle='#0e7490';ctx.font='900 17px sans-serif';ctx.textAlign='center';
+ ctx.fillText('막차',0,59);
+ ctx.fillStyle='#fef9c3';ctx.shadowColor='#fde047';ctx.shadowBlur=18;
+ ctx.beginPath();ctx.arc(-32,-74,8,0,TAU);ctx.arc(32,-74,8,0,TAU);ctx.fill();
+ ctx.restore();
+ gaugeBar(busSpeed,busSpeed>0.75?'#ef4444':busSpeed>0.45?'#f59e0b':'#22c55e',
+  '🚌 '+Math.round(busSpeed*90)+'km/h · 승객 '+busPax+'명 · 정류장에선 30km 아래로');}
+function drawSubEscape(){bg();
+ /* 심해 창밖 */
+ var dg=ctx.createLinearGradient(0,0,0,H);
+ dg.addColorStop(0,'#04263b');dg.addColorStop(1,'#010a14');
+ ctx.fillStyle=dg;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(125,211,252,.5)';
+ for(var bb=0;bb<26;bb++){var bx=(bb*149)%W,by=H-((bb*83+T*36)%H);
+  ctx.beginPath();ctx.arc(bx,by,2+(bb%3),0,TAU);ctx.fill();}
+ ctx.font='40px sans-serif';ctx.textAlign='center';ctx.globalAlpha=.55;
+ ctx.fillText('🦑',W*0.14+Math.sin(T*0.5)*26,H*0.2);
+ ctx.fillText('🐙',W*0.86+Math.cos(T*0.4)*22,H*0.14);
+ ctx.globalAlpha=1;
+ /* 선체 내부 */
+ var hx=26,hy=H*0.24,hw=W-52,hh=H*0.72;
+ var hg=ctx.createLinearGradient(0,hy,0,hy+hh);
+ hg.addColorStop(0,'#1c2f3d');hg.addColorStop(1,'#0d1a24');
+ ctx.fillStyle=hg;rr(hx,hy,hw,hh,42);ctx.fill();
+ ctx.strokeStyle='#3d5a6e';ctx.lineWidth=8;rr(hx,hy,hw,hh,42);ctx.stroke();
+ ctx.strokeStyle='rgba(125,211,252,.28)';ctx.lineWidth=3;
+ for(var rib=1;rib<5;rib++){ctx.beginPath();
+  ctx.moveTo(hx+hw*rib/5,hy+8);ctx.lineTo(hx+hw*rib/5,hy+hh-8);ctx.stroke();}
+ /* 배관 */
+ ctx.strokeStyle='#546e7e';ctx.lineWidth=15;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(hx+16,hy+26);ctx.lineTo(hx+hw-16,hy+26);ctx.stroke();
+ ctx.strokeStyle='#7d99ab';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(hx+16,hy+21);ctx.lineTo(hx+hw-16,hy+21);ctx.stroke();
+ /* 둥근 창 */
+ [0.24,0.5,0.76].forEach(function(f){var px=hx+hw*f,py=hy+86;
+  ctx.fillStyle='#03202f';ctx.beginPath();ctx.arc(px,py,34,0,TAU);ctx.fill();
+  ctx.strokeStyle='#8fb6c9';ctx.lineWidth=6;ctx.stroke();
+  ctx.fillStyle='rgba(125,211,252,.35)';
+  ctx.beginPath();ctx.ellipse(px-10,py-12,14,7,-0.6,0,TAU);ctx.fill();});
+ /* 차오르는 물 */
+ var waterH=hh*clamp(subLeaks.length*0.13+(100-subO2)*0.0016,0,0.62);
+ if(waterH>4){ctx.fillStyle='rgba(14,116,233,.4)';
+  ctx.beginPath();ctx.moveTo(hx+6,hy+hh-6);
+  for(var wx=0;wx<=hw-12;wx+=22)
+   ctx.lineTo(hx+6+wx,hy+hh-waterH+Math.sin(wx/40+T*3.4)*6);
+  ctx.lineTo(hx+hw-6,hy+hh-6);ctx.closePath();ctx.fill();}
+ /* 산소통 */
+ items.forEach(function(it){ctx.save();ctx.translate(it.x,it.y+Math.sin(T*4+it.ph)*5);
+  ctx.font='40px sans-serif';ctx.textAlign='center';
+  ctx.shadowColor='#4ade80';ctx.shadowBlur=20;ctx.fillText('🫧',0,14);ctx.restore();});
+ /* 누수 */
+ subLeaks.forEach(function(lk){
+  ctx.save();ctx.translate(lk.x,lk.y);
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=4;
+  ctx.beginPath();ctx.arc(0,0,30+Math.sin(lk.ph)*5,0,TAU);ctx.stroke();
+  ctx.font='36px sans-serif';ctx.textAlign='center';ctx.fillText('💦',0,13);
+  ctx.fillStyle='rgba(0,0,0,.6)';rr(-26,-52,52,9,5);ctx.fill();
+  ctx.fillStyle='#38bdf8';rr(-26,-52,52*(1-lk.hp/4),9,5);ctx.fill();
+  ctx.restore();});
+ drawChar(player.x,player.y,player.face,player.walk,1.08,CFG.color,player.jumpH);
+ gaugeBar(subO2/100,subO2<28?'#ef4444':'#22d3ee',
+  '🫧 산소 '+Math.ceil(subO2)+' · 누수 '+subLeaks.length+'곳 · 봉합 '+subFixed+'곳');}
+function drawCrane(){bg();
+ /* 밤 공사장 건물 */
+ ctx.fillStyle='#0a0f1c';ctx.fillRect(0,H*0.84,W,H*0.16);
+ for(var bd=0;bd<5;bd++){var bx2=bd*W/4.4-20,bh2=H*(0.3+((bd*37)%30)/100);
+  ctx.fillStyle='#0d1526';ctx.fillRect(bx2,H*0.84-bh2,W/5.4,bh2);
+  for(var wn2=0;wn2<10;wn2++){ctx.fillStyle=(bd+wn2)%3?'rgba(253,224,71,.65)':'rgba(71,85,105,.6)';
+   ctx.fillRect(bx2+12+(wn2%3)*30,H*0.84-bh2+16+((wn2/3)|0)*36,17,22);}}
+ /* 짓는 중인 골조 */
+ ctx.strokeStyle='rgba(148,163,184,.65)';ctx.lineWidth=6;
+ for(var fl=0;fl<4;fl++){var fy=H*0.84-fl*26;
+  ctx.beginPath();ctx.moveTo(W*0.2,fy);ctx.lineTo(W*0.8,fy);ctx.stroke();}
+ [0.2,0.4,0.6,0.8].forEach(function(f){ctx.beginPath();
+  ctx.moveTo(W*f,H*0.84);ctx.lineTo(W*f,H*0.84-78);ctx.stroke();});
+ /* 목표 구간 */
+ var zoneW=Math.max(84,172-level*12),landY=H*0.84-Math.min(crStack,10)*26;
+ ctx.fillStyle='rgba(34,197,94,.22)';rr(crTargetX-zoneW/2,landY-8,zoneW,16,8);ctx.fill();
+ ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.setLineDash([9,7]);
+ rr(crTargetX-zoneW/2,landY-8,zoneW,16,8);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle='#bbf7d0';ctx.font='900 16px sans-serif';ctx.textAlign='center';
+ ctx.fillText('🎯 여기 놓아',crTargetX,landY+34);
+ /* 쌓인 철골 */
+ for(var sb=0;sb<Math.min(crStack,10);sb++){var sy2=H*0.84-(sb+1)*26;
+  ctx.fillStyle=sb%2?'#64748b':'#7d8ea3';rr(crTargetX-58,sy2,116,22,5);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(crTargetX-58,sy2,116,6);}
+ /* 크레인 */
+ var mastX=W*0.1,jibY=H*0.16;
+ ctx.strokeStyle='#f59e0b';ctx.lineWidth=9;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(mastX,H*0.84);ctx.lineTo(mastX,jibY-46);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(mastX-34,jibY);ctx.lineTo(W*0.94,jibY);ctx.stroke();
+ ctx.lineWidth=4;ctx.strokeStyle='rgba(245,158,11,.8)';
+ ctx.beginPath();ctx.moveTo(mastX,jibY-46);ctx.lineTo(W*0.94,jibY);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(mastX,jibY-46);ctx.lineTo(mastX-34,jibY);ctx.stroke();
+ for(var lt=0;lt<9;lt++){var lx2=mastX+lt*(W*0.84)/9;
+  ctx.beginPath();ctx.moveTo(lx2,jibY);ctx.lineTo(lx2+24,jibY-22);ctx.stroke();}
+ ctx.fillStyle='#334155';rr(mastX-58,jibY-6,44,52,7);ctx.fill();
+ ctx.fillStyle='#fde047';ctx.shadowColor='#fde047';ctx.shadowBlur=16;
+ ctx.beginPath();ctx.arc(mastX,jibY-52,8,0,TAU);ctx.fill();ctx.shadowBlur=0;
+ /* 트롤리 + 케이블 + 철골 */
+ ctx.fillStyle='#b45309';rr(crTrolley-24,jibY-12,48,24,7);ctx.fill();
+ var lp=crLoadPos();
+ if(!crFall&&crRespawn<=0){
+  ctx.strokeStyle='rgba(226,232,240,.9)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(crTrolley,jibY+10);ctx.lineTo(lp.x,lp.y-14);ctx.stroke();
+  ctx.save();ctx.translate(lp.x,lp.y);ctx.rotate(crTheta*0.55);
+  ctx.fillStyle='#94a3b8';rr(-62,-13,124,26,6);ctx.fill();
+  ctx.fillStyle='#cbd5e1';ctx.fillRect(-62,-13,124,8);
+  ctx.fillStyle='#475569';
+  [-44,-15,15,44].forEach(function(off2){ctx.beginPath();ctx.arc(off2,0,5,0,TAU);ctx.fill();});
+  ctx.restore();
+  /* 낙하 예상선 */
+  ctx.strokeStyle='rgba(248,113,113,.55)';ctx.lineWidth=2;ctx.setLineDash([6,9]);
+  ctx.beginPath();ctx.moveTo(lp.x,lp.y+18);ctx.lineTo(lp.x,landY);ctx.stroke();ctx.setLineDash([]);}
+ if(crFall){ctx.save();ctx.translate(crFall.x,crFall.y);ctx.rotate(crFall.rot);
+  ctx.fillStyle='#94a3b8';rr(-62,-13,124,26,6);ctx.fill();
+  ctx.fillStyle='#cbd5e1';ctx.fillRect(-62,-13,124,8);ctx.restore();}
+ drawChar(mastX+34,H*0.84,1,0,0.95,CFG.color,0);
+ ctx.fillStyle='#fff';ctx.font='900 18px sans-serif';ctx.textAlign='center';
+ ctx.fillText('🏗️ 철골 '+crStack+'개 적재 · 조이스틱으로 트롤리 이동, 흔들림이 멎을 때 놓아',W/2,94);}
+function drawDesert(){bg();
+ /* 황혼 사막 + 유적 바닥 */
+ var sg=ctx.createLinearGradient(0,0,0,H);
+ sg.addColorStop(0,'#2a1608');sg.addColorStop(0.5,'#4a2a10');sg.addColorStop(1,'#1c0f06');
+ ctx.fillStyle=sg;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(214,163,92,.22)';ctx.lineWidth=2;
+ for(var gx2=0;gx2<W;gx2+=72){ctx.beginPath();ctx.moveTo(gx2,H*0.14);ctx.lineTo(gx2-40,H);ctx.stroke();}
+ for(var gy2=0;gy2<8;gy2++){ctx.beginPath();ctx.moveTo(0,H*0.16+gy2*H*0.11);ctx.lineTo(W,H*0.16+gy2*H*0.11);ctx.stroke();}
+ ctx.fillStyle='rgba(251,191,36,.16)';
+ ctx.beginPath();ctx.ellipse(W*0.85,H*0.12,74,74,0,0,TAU);ctx.fill();
+ /* 제단 */
+ ctx.save();ctx.translate(W/2,H*0.24);
+ ctx.fillStyle='#3f2d18';rr(-72,-6,144,44,10);ctx.fill();
+ ctx.fillStyle='#5b4222';rr(-52,-34,104,32,9);ctx.fill();
+ ctx.font='44px sans-serif';ctx.textAlign='center';
+ ctx.shadowColor='#ffd34d';ctx.shadowBlur=desCarry?26:10;
+ ctx.fillText('🛕',0,-40);ctx.restore();
+ ctx.fillStyle='#fde68a';ctx.font='900 16px sans-serif';ctx.textAlign='center';
+ ctx.fillText(desCarry?'🏺 제단에 봉헌해!':'유물을 찾아 제단으로',W/2,H*0.24+62);
+ /* 기둥 */
+ desPillars.forEach(function(pl){
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(pl.x,pl.y+pl.r*0.7,pl.r,pl.r*0.32,0,0,TAU);ctx.fill();
+  var pg=ctx.createLinearGradient(pl.x-pl.r,0,pl.x+pl.r,0);
+  pg.addColorStop(0,'#4a3620');pg.addColorStop(0.5,'#8a6a3e');pg.addColorStop(1,'#3a2a16');
+  ctx.fillStyle=pg;rr(pl.x-pl.r*0.62,pl.y-pl.r*1.5,pl.r*1.24,pl.r*2.1,10);ctx.fill();
+  ctx.fillStyle='#a8824e';rr(pl.x-pl.r*0.78,pl.y-pl.r*1.66,pl.r*1.56,pl.r*0.34,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=2;
+  [-0.3,0,0.3].forEach(function(f){ctx.beginPath();
+   ctx.moveTo(pl.x+pl.r*f,pl.y-pl.r*1.3);ctx.lineTo(pl.x+pl.r*f,pl.y+pl.r*0.5);ctx.stroke();});});
+ /* 함정 */
+ desTraps.forEach(function(tr){
+  if(tr.t<0.95){ctx.strokeStyle='rgba(239,68,68,'+(0.5+Math.sin(T*16)*0.4)+')';
+   ctx.lineWidth=4;ctx.beginPath();ctx.arc(tr.x,tr.y,42,0,TAU);ctx.stroke();
+   ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('⚠️',tr.x,tr.y+10);}
+  else{ctx.fillStyle='#1c0f06';ctx.beginPath();ctx.ellipse(tr.x,tr.y,44,30,0,0,TAU);ctx.fill();
+   ctx.fillStyle='#d6d3d1';
+   for(var sp2=-2;sp2<3;sp2++){ctx.beginPath();
+    ctx.moveTo(tr.x+sp2*16-7,tr.y+16);ctx.lineTo(tr.x+sp2*16,tr.y-26);ctx.lineTo(tr.x+sp2*16+7,tr.y+16);
+    ctx.closePath();ctx.fill();}}});
+ /* 유물 */
+ if(desRelic){ctx.save();ctx.translate(desRelic.x,desRelic.y+Math.sin(T*4+desRelic.ph)*6);
+  ctx.font='46px sans-serif';ctx.textAlign='center';
+  ctx.shadowColor='#ffd34d';ctx.shadowBlur=26;ctx.fillText('🏺',0,16);ctx.restore();
+  var ra=Math.atan2(desRelic.y-player.y,desRelic.x-player.x);
+  ctx.save();ctx.translate(player.x+Math.cos(ra)*62,player.y-46+Math.sin(ra)*28);ctx.rotate(ra);
+  ctx.fillStyle='#fde047';ctx.shadowColor='#fde047';ctx.shadowBlur=12;
+  ctx.beginPath();ctx.moveTo(16,0);ctx.lineTo(-9,-10);ctx.lineTo(-3,0);ctx.lineTo(-9,10);
+  ctx.closePath();ctx.fill();ctx.restore();}
+ drawChar(player.x,player.y,player.face,player.walk,1.08,CFG.color,player.jumpH);
+ if(desCarry){ctx.font='34px sans-serif';ctx.textAlign='center';
+  ctx.shadowColor='#ffd34d';ctx.shadowBlur=18;
+  ctx.fillText('🏺',player.x,player.y-66-player.jumpH);ctx.shadowBlur=0;}
+ /* 어둠 + 모래폭풍 시야 */
+ var vis=desStorm>0?Math.min(W,H)*0.24:Math.min(W,H)*0.66;
+ var vg=ctx.createRadialGradient(player.x,player.y-20,vis*0.35,player.x,player.y-20,vis);
+ vg.addColorStop(0,'rgba(10,5,0,0)');
+ vg.addColorStop(1,desStorm>0?'rgba(46,26,4,.94)':'rgba(8,4,0,.8)');
+ ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ if(desStorm>0){ctx.fillStyle='rgba(214,163,92,.16)';ctx.fillRect(0,0,W,H);}
+ ctx.fillStyle='#fff';ctx.font='900 18px sans-serif';ctx.textAlign='center';
+ ctx.fillText(desStorm>0?'🌪️ 모래폭풍! 바람에 밀린다':'🏺 봉헌 '+desDelivered+'개 · ⚠️ 표시에서 벗어나',W/2,94);}
 function render(){ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
  if(CFG.mode==='race')drawRace();else if(CFG.mode==='serve')drawServe();
  else if(CFG.mode==='fish')drawFish();else if(CFG.mode==='shooter')drawShooter();
@@ -905,6 +1339,10 @@ function render(){ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-s
  else if(CFG.mode==='icerace')drawIceRace();
  else if(CFG.mode==='subway')drawSubway();
  else if(CFG.mode==='glider')drawGlider();
+ else if(CFG.mode==='busdrive')drawBusDrive();
+ else if(CFG.mode==='subescape')drawSubEscape();
+ else if(CFG.mode==='crane')drawCrane();
+ else if(CFG.mode==='desert')drawDesert();
  else drawCollect();
  if(['serve','mine','rhythm','defense','stack'].indexOf(CFG.mode)>=0)
   drawChar(W-58,150,1,player.jumpH>0?0:T*2,0.9,CFG.color,player.jumpH);
@@ -921,8 +1359,18 @@ function frame(now){requestAnimationFrame(frame);var dt=Math.min(0.05,(now-last)
 $('titleName').textContent=CFG.title;$('titleDesc').textContent=CFG.desc;
 $('bestLine').textContent=best>0?'최고 기록 ⭐ '+best:'첫 도전!';
 $('actBtn').textContent=CFG.act||'행동';
+if(CFG.mode==='busdrive')jumpBtn.innerHTML='📯<span>경적</span>';
+if(CFG.mode==='crane')jumpBtn.innerHTML='⬇<span>놓기</span>';
 if(['serve','race','mine','rhythm','defense','stack','archery','subway'].indexOf(CFG.mode)>=0)joyEl.style.display='none';
 reset();state='title';updateHUD();requestAnimationFrame(frame);
 try{parent.postMessage({type:'pb_ready'},'*');}catch(e){}
-window.__mini={start:start,jump:doJump,action:action,info:function(){return{state:state,score:score,level:level,hp:hp,mode:CFG.mode,jumpH:player.jumpH,hasJumpBtn:!!document.getElementById('jumpBtn'),best:best,fuel:Math.round(lhFuel),kills:lhKills,cp:iceCp,lap:iceLap,dist:Math.floor(subDist),slide:subSlide>0,alt:Math.round(glAlt),rings:glRingsHit,px:Math.round(player.x),py:Math.round(player.y),nextObs:subObs.length?{kind:subObs[0].kind,dx:Math.round(subObs[0].x-player.x)}:null,ringDy:glRings.length?Math.round(glRings[0].y-player.y):null};}};
+window.__mini={start:start,jump:doJump,action:action,info:function(){return{state:state,score:score,level:level,hp:hp,mode:CFG.mode,jumpH:player.jumpH,hasJumpBtn:!!document.getElementById('jumpBtn'),best:best,fuel:Math.round(lhFuel),kills:lhKills,cp:iceCp,lap:iceLap,dist:Math.floor(subDist),slide:subSlide>0,alt:Math.round(glAlt),rings:glRingsHit,px:Math.round(player.x),py:Math.round(player.y),nextObs:subObs.length?{kind:subObs[0].kind,dx:Math.round(subObs[0].x-player.x)}:null,ringDy:glRings.length?Math.round(glRings[0].y-player.y):null,
+ busSpeed:Math.round(busSpeed*100),busPax:busPax,busServed:busServed,
+ stops:busStops.length,cars:busCars.length,
+ o2:Math.round(subO2),leaks:subLeaks.length,fixed:subFixed,
+ stack:crStack,theta:+crTheta.toFixed(2),falling:!!crFall,
+ carry:desCarry,delivered:desDelivered,storm:desStorm>0,traps:desTraps.length,
+ busCx:Math.round(busRoadCx()),nextStop:busStops.length?{dx:Math.round(busRoadCx()+busStops[0].rel-player.x),dy:Math.round(player.y-busStops[0].y)}:null,
+ loadDx:Math.round(crLoadPos().x-crTargetX),targetX:Math.round(crTargetX),
+ relicDx:desRelic?Math.round(desRelic.x-player.x):null,relicDy:desRelic?Math.round(desRelic.y-player.y):null};}};
 })();

@@ -156,6 +156,10 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 
 /* ---------- 로블록스풍 오른쪽 조작 패드: 상황형 · 손전등 · 점프 · 사용/공격 ---------- */
 #rbPad{display:grid;grid-template-columns:auto auto;gap:8px;align-items:end;justify-items:end;pointer-events:none;}
+#rbPad #rbCtx{grid-column:1;grid-row:1;}
+#rbPad #rbFlash{grid-column:2;grid-row:1;}
+#rbPad #actBtn{grid-column:1;grid-row:2;}
+#rbPad #jumpBtn{grid-column:2;grid-row:2;}
 #rbPad .rb-btn{pointer-events:auto;touch-action:none;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   border-radius:50%;background:rgba(14,20,32,.58);border:1.5px solid rgba(255,255,255,.24);color:#fff;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
@@ -163,13 +167,13 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 #rbPad .rb-btn:active{transform:scale(.93);}
 #rbPad .rb-btn .rb-ico{font-size:23px;line-height:1.05;}
 #rbPad .rb-btn .rb-label{font-size:10.5px;font-weight:900;letter-spacing:.1px;white-space:nowrap;}
-#rbPad #jumpBtn{width:64px;height:64px;}
-#rbPad #jumpBtn .jb-ico{font-size:19px;line-height:1;font-weight:900;}
-#rbPad #jumpBtn .jb-label{font-size:10px;font-weight:900;letter-spacing:.3px;}
-#rbPad #actBtn{width:98px;height:98px;border-width:2px;
+#rbPad #actBtn{width:64px;height:64px;}
+#rbPad #actBtn .rb-ico{font-size:22px;}
+#rbPad #actBtn .rb-label{font-size:9.5px;letter-spacing:-.1px;}
+#rbPad #jumpBtn{width:98px;height:98px;border-width:2px;
   background:radial-gradient(circle at 50% 30%, rgba(96,140,255,.66), rgba(28,44,96,.76) 74%);border-color:rgba(170,200,255,.62);}
-#rbPad #actBtn .rb-ico{font-size:30px;}
-#rbPad #actBtn .rb-label{font-size:11.5px;}
+#rbPad #jumpBtn .jb-ico{font-size:34px;line-height:1;font-weight:900;}
+#rbPad #jumpBtn .jb-label{font-size:12.5px;font-weight:900;letter-spacing:.3px;}
 #rbPad #rbCtx{width:auto;min-width:104px;max-width:136px;height:50px;border-radius:16px;padding:0 12px;gap:0;
   background:linear-gradient(180deg, rgba(48,200,110,.86), rgba(18,110,62,.9));border:1.5px solid rgba(187,247,208,.82);color:#04240f;}
 #rbPad #rbCtx .rb-ico{font-size:19px;}
@@ -295,10 +299,13 @@ html[data-o="land"] #rightCol{right:calc(var(--safe-r) + 14px);bottom:calc(var(-
 html[data-o="land"] #quick{flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:center;gap:6px;max-width:min(300px,40vw);}
 html[data-o="land"] .qpill{height:34px;padding:0 11px 0 9px;font-size:11.5px;}
 html[data-o="land"] #rbPad{gap:7px;}
-html[data-o="land"] #rbPad #actBtn{width:88px;height:88px;}
-html[data-o="land"] #rbPad #jumpBtn,html[data-o="land"] #rbPad #rbFlash{width:56px;height:56px;}
+html[data-o="land"] #rbPad #jumpBtn{width:88px;height:88px;}
+html[data-o="land"] #rbPad #actBtn,html[data-o="land"] #rbPad #rbFlash{width:56px;height:56px;}
 html[data-o="land"] #rbPad #rbFlash .rb-ico{font-size:20px;}
-html[data-o="land"] #rbPad #jumpBtn .jb-ico{font-size:17px;}
+html[data-o="land"] #rbPad #jumpBtn .jb-ico{font-size:30px;}
+html[data-o="land"] #rbPad #jumpBtn .jb-label{font-size:11.5px;}
+html[data-o="land"] #rbPad #actBtn .rb-ico{font-size:20px;}
+html[data-o="land"] #rbPad #actBtn .rb-label{font-size:9px;letter-spacing:-.2px;}
 html[data-o="land"] #rbPad #rbCtx{height:44px;min-width:94px;max-width:124px;}
 html[data-o="land"] #weaponBar{bottom:calc(8px + var(--safe-b));gap:4px;padding:5px;}
 html[data-o="land"] #weaponBar .wb-slot{width:46px;height:40px;}
@@ -306,6 +313,7 @@ html[data-o="land"] #weaponBar .wb-slot .wb-ico{font-size:17px;}
 html[data-o="land"] #weaponBar .wb-slot .wb-name{font-size:8px;}
 html[data-o="land"] #joy{left:calc(24px + var(--safe-l));bottom:calc(16px + var(--safe-b));width:112px;height:112px;}
 html[data-o="land"] #targetHint{bottom:calc(62px + var(--safe-b));font-size:12.5px;padding:6px 13px;}
+html[data-o="port"] #targetHint{bottom:calc(236px + var(--safe-b));}
 html[data-o="land"] #kbdHint{bottom:calc(8px + var(--safe-b));}
 
 /* title — 왼쪽 기둥 카드, 가운데 불빛은 비워 둔다 */

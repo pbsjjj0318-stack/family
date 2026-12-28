@@ -522,7 +522,7 @@
     var sc = Math.max(18, Math.min(33, Math.min(w, h) * 0.21));
     var ax = w * 0.32, ay = h * 0.91;
     ell(ctx, ax, ay - 1, sc * 0.56, sc * 0.17, 'rgba(2,6,8,.55)');
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: -0.55, pitch: 0.15, outline: 'rgba(4,8,10,.5)', lineWidth: 0.8 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: -1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: -0.55, pitch: 0.15, outline: 'rgba(4,8,10,.5)', lineWidth: 0.8 });
 
     drawPine(ctx, w * -0.01, h * 1.04, h * 1.1, '#040c0b', null);
     drawPine(ctx, w * 0.99, h * 1.02, h * 0.94, '#040a0a', null);
@@ -625,7 +625,7 @@
     var sc = Math.max(18, Math.min(34, Math.min(w, h) * 0.22));
     var ax = w * 0.455, ay = h * 0.865;
     ell(ctx, ax, ay - 1, sc * 0.62, sc * 0.18, 'rgba(40,18,50,.48)');
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.30, pitch: 0.16, outline: 'rgba(18,8,32,.46)', lineWidth: 0.8 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: 1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.30, pitch: 0.16, outline: 'rgba(18,8,32,.46)', lineWidth: 0.8 });
 
     drawCloudPuff(ctx, w * 0.08, h * 0.98, w * 0.30, 'rgba(238,222,255,.15)');
     drawCloudPuff(ctx, w * 0.90, h * 0.96, w * 0.34, 'rgba(255,228,218,.15)');
@@ -724,7 +724,7 @@
     var sc = Math.max(18, Math.min(34, Math.min(w, h) * 0.27));
     var ax = w * 0.30, ay = h * 0.905;
     ell(ctx, ax, ay - 1, sc * 0.62, sc * 0.18, 'rgba(4,2,3,.55)');
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.42, pitch: 0.15, outline: 'rgba(12,4,4,.55)', lineWidth: 0.85 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: 1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.42, pitch: 0.15, outline: 'rgba(12,4,4,.55)', lineWidth: 0.85 });
 
     // 붉은 비네트
     var vg = ctx.createRadialGradient(w * 0.5, h * 0.5, h * 0.22, w * 0.5, h * 0.5, Math.max(w, h) * 0.74);
@@ -809,7 +809,7 @@
     var sc = Math.max(17, Math.min(32, Math.min(w, h) * 0.25));
     var ax = w * 0.21, ay = h * 0.885;
     ell(ctx, ax, ay - 1, sc * 0.6, sc * 0.17, 'rgba(12,4,10,.55)');
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: -0.42, pitch: 0.15, outline: 'rgba(16,5,12,.55)', lineWidth: 0.85 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: -1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: -0.42, pitch: 0.15, outline: 'rgba(16,5,12,.55)', lineWidth: 0.85 });
 
     var vg = ctx.createRadialGradient(w * 0.55, h * 0.4, h * 0.18, w * 0.55, h * 0.4, Math.max(w, h) * 0.76);
     vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,3,10,.58)');
@@ -897,7 +897,7 @@
     // 아바타 (벽 사이에서 점프)
     var sc = Math.max(17, Math.min(32, Math.min(w, h) * 0.25));
     var ax = w * 0.46, ay = h * 0.60;
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.18, pitch: 0.12, outline: 'rgba(3,6,18,.55)', lineWidth: 0.85 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: 1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.18, pitch: 0.12, outline: 'rgba(3,6,18,.55)', lineWidth: 0.85 });
 
     // 하늘 끝 정상 별빛 (금색)
     var gx = w * 0.52, gy = h * 0.09, gs = Math.max(6, Math.min(w, h) * 0.075);
@@ -973,12 +973,13 @@
     var sc = Math.max(18, Math.min(34, Math.min(w, h) * 0.25));
     var ax = w * 0.33, ay = py + 1;
     ell(ctx, ax, ay - 1, sc * 0.58, sc * 0.17, 'rgba(10,30,50,.42)');
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.34, pitch: 0.14, outline: 'rgba(10,26,48,.5)', lineWidth: 0.8 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: 1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.34, pitch: 0.14, outline: 'rgba(10,26,48,.5)', lineWidth: 0.8 });
     var bx = w * 0.47, buddy = {};
     for(var k in avatar) buddy[k] = avatar[k];
     buddy.topColor = '#2f9fa8'; buddy.bottomColor = '#1f5f78';
     ell(ctx, bx, ay - 1, sc * 0.56, sc * 0.17, 'rgba(10,30,50,.42)');
-    PBAvatar.render(ctx, { avatar: buddy, x: bx, y: ay, scale: sc, yaw: -0.30, pitch: 0.14, outline: 'rgba(10,26,48,.5)', lineWidth: 0.8 });
+    buddy.char3d = (avatar.char3d === 'girl2') ? 'girl3' : 'girl2';
+    if (!PBAvatar.drawChar3D(ctx, { id: buddy.char3d, x: bx, y: ay, h: sc * 2.08, face: -1 })) PBAvatar.render(ctx, { avatar: buddy, x: bx, y: ay, scale: sc, yaw: -0.30, pitch: 0.14, outline: 'rgba(10,26,48,.5)', lineWidth: 0.8 });
     // 둘을 잇는 반짝 하트
     var hx = (ax + bx) / 2, hy = ay - sc * 0.78;
     var hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, sc * 0.9);
@@ -1061,7 +1062,7 @@
     // START 키캡 위 달리는 아바타
     var sc = Math.max(16, Math.min(32, Math.min(w, h) * 0.235));
     var ax = w * 0.25, ay = ky - h * 0.135;
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.28, pitch: 0.14, outline: 'rgba(4,8,26,.55)', lineWidth: 0.8 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: 1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.28, pitch: 0.14, outline: 'rgba(4,8,26,.55)', lineWidth: 0.8 });
 
     // 떠 있는 키 조각 · 불티
     var s = 51021;
@@ -1142,7 +1143,7 @@
     var sc = Math.max(18, Math.min(35, Math.min(w, h) * 0.27));
     var ax = w * 0.50, ay = h * 0.80;
     ell(ctx, ax, ay - 1, sc * 0.62, sc * 0.18, 'rgba(150,90,190,.30)');
-    PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.24, pitch: 0.14, outline: 'rgba(86,40,120,.42)', lineWidth: 0.8 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: ax, y: ay, h: sc * 2.08, face: 1 })) PBAvatar.render(ctx, { avatar: avatar, x: ax, y: ay, scale: sc, yaw: 0.24, pitch: 0.14, outline: 'rgba(86,40,120,.42)', lineWidth: 0.8 });
 
     // 반짝이
     for(var sp = 0; sp < 9; sp++){
@@ -1879,6 +1880,7 @@
     refreshRecords();
     updateGreet();
     $('nickInput').value = nickname;
+    PBAvatar.loadSprite(function (ok) { if (ok) redrawAllArt(); });   /* 스프라이트가 늦게 오면 표지 그림을 다시 그린다 */
     requestAnimationFrame(function () {
       redrawAllArt();
       drawBackground();

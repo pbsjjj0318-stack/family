@@ -71,6 +71,17 @@ function reset(){score=0;timeLeft=CFG.time||60;level=1;hp=3;items=[];enemies=[];
   player.x=W/2;player.y=H*0.8;player.vx=0;player.vy=0;spawnRelic();}
  if(CFG.mode==='schooltower'||CFG.mode==='noobtower'||CFG.mode==='ingingtower')buildTower();
  if(CFG.mode==='rival')rvResetRound(true);
+ if(CFG.mode==='firefight'){ffFires=[];ffWater=100;ffSpawnT=0.8;ffOut=0;ffSpray=0;ffSprayTgt=null;ffHurtCd=0;
+  player.x=W/2;player.y=H*0.86;player.vx=0;player.vy=0;spawnFire();spawnFire();}
+ if(CFG.mode==='trainswitch'){tsTrains=[];tsSwitch=1;tsSpawnT=1.0;tsDone=0;tsSwitchCd=0;
+  player.x=W*0.45;player.y=H*0.52;}
+ if(CFG.mode==='harbor'){hbDockSide=1;hbDelivered=0;hbBuoys=[];hbHurtCd=0;hbAnchorCd=0;hbSpeed=0;
+  for(var hb=0;hb<7;hb++){var bx3=rand(W*0.14,W*0.9),by3=rand(H*0.22,H*0.82);
+   if(Math.hypot(bx3-W*0.16,by3-H*0.82)>150&&Math.hypot(bx3-W*0.86,by3-H*0.24)>150)
+    hbBuoys.push({x:bx3,y:by3,ph:rand(0,TAU)});}
+  player.x=W*0.16;player.y=H*0.82;player.vx=0;player.vy=0;}
+ if(CFG.mode==='avalanche'){avObs=[];avRescues=[];avSpawnT=0.7;avRescueT=3.2;avDist=0;avGap=0.72;avSaved=0;avHurtCd=0;avDashCd=0;avSpeed=0;
+  player.x=W/2;player.y=H*0.68;player.vx=0;player.vy=0;}
  updateHUD();}
 /* race state */ var raceObs=[],raceCoins=[],raceDist=0,raceSpeed=260,spawnT=0;
 /* serve state */ var orders=[],orderT=0,curSeq=[],serveCombo=0;
@@ -118,6 +129,11 @@ function sprChar(x,groundY,face,s,walk,jh,id){
  ctx.restore(); return true;
 }
 var NOOB_MSG=['잘했어! 👏','조금만 더! 💪','최고야! ✨','쉽지? 😊','거의 다 왔어! 🌈','멋져! 🌟'];
+/* 화재 진압 / 열차 분기기 / 항구 접안 / 눈사태 구조 state */
+var ffFires=[],ffWater=100,ffSpawnT=0,ffOut=0,ffSpray=0,ffSprayTgt=null,ffHurtCd=0;
+var tsTrains=[],tsSwitch=1,tsSpawnT=0,tsDone=0,tsSwitchCd=0;
+var hbDockSide=1,hbDelivered=0,hbBuoys=[],hbHurtCd=0,hbAnchorCd=0,hbSpeed=0;
+var avObs=[],avRescues=[],avSpawnT=0,avRescueT=0,avDist=0,avGap=0.72,avSaved=0,avHurtCd=0,avDashCd=0,avSpeed=0;
 function busRoadCx(){return W/2+Math.sin(busDist*0.0038)*Math.min(W*0.15,120);}
 function busRoadHalf(){return Math.min(W*0.37,270);}
 function spawnO2Tank(){items.push({x:rand(70,W-70),y:rand(H*0.34,H-90),r:18,ph:rand(0,TAU),kind:'o2'});}
@@ -125,6 +141,13 @@ function spawnRelic(){var x=W/2,y=H*0.6;
  for(var i=0;i<24;i++){x=rand(60,W-60);y=rand(H*0.3,H*0.88);
   if(Math.hypot(x-W/2,y-H*0.24)>300&&Math.hypot(x-player.x,y-player.y)>200)break;}
  desRelic={x:x,y:y,ph:rand(0,TAU)};}
+function ffCellPos(c,r){var bw=Math.min(W*0.78,620),bh=H*0.52,x0=W/2-bw/2,y0=H*0.15;
+ return{x:x0+bw*(c+0.5)/4,y:y0+bh*(r+0.5)/3,w:bw/4,h:bh/3,bx:x0,by:y0,bw:bw,bh:bh};}
+function spawnFire(){for(var i=0;i<24;i++){var c=(Math.random()*4)|0,r=(Math.random()*3)|0;
+  if(!ffFires.some(function(f){return f.c===c&&f.r===r;})){
+   ffFires.push({c:c,r:r,hp:3,max:3,age:0,spread:rand(6,9),ph:rand(0,TAU)});return;}}}
+function tsTrackY(i){return H*[0.3,0.52,0.74][i];}
+function hbDockPos(){return{x:hbDockSide>0?W*0.86:W*0.14,y:H*0.24,w:Math.min(150,W*0.24),h:86};}
 function crCableL(){return Math.max(190,H*0.4);}
 function crLoadPos(){var L=crCableL();return{x:crTrolley+Math.sin(crTheta)*L,y:H*0.16+Math.cos(crTheta)*L};}
 function spawnOil(){items.push({x:rand(56,W-56),y:rand(H*0.56,H-80),r:17,ph:rand(0,TAU),kind:'oil'});}
@@ -354,6 +377,9 @@ function doJump(){if(state!=='playing')return;
  if(CFG.mode==='glider'){gliderFlap();return;}
  if(CFG.mode==='busdrive'){busHorn();return;}
  if(CFG.mode==='crane'){action();return;}
+ if(CFG.mode==='trainswitch'){tsSwitch=(tsSwitch+2)%3;beep(700,.1,'square',.1);
+  toast('🔀 분기기 → '+['🔴 1번선','🟠 2번선','🔵 3번선'][tsSwitch]);return;}
+ if(CFG.mode==='harbor'){action();return;}
  if(player.jumpH<=0&&player.jumpV<=0){player.jumpV=640;player.jumpH=0.1;beep(420,.14,'triangle',.12);
   burst(player.x,player.y+24,'#ffffff',7);}}
 function subGroundY(){return H*0.72;}
@@ -380,7 +406,12 @@ cv.addEventListener('pointerdown',function(e){
  if(state==='playing'&&CFG.mode==='rhythm')rhythmTap(Math.min(3,Math.max(0,Math.floor(e.clientX/(W/4)))));
  if(state==='playing'&&CFG.mode==='defense')defenseTap(e.clientX,e.clientY);
  if(state==='playing'&&(CFG.mode==='stack'||CFG.mode==='archery'))action();
- if(state==='playing'&&CFG.mode==='subway')doJump();});
+ if(state==='playing'&&CFG.mode==='subway')doJump();
+ if(state==='playing'&&CFG.mode==='trainswitch'){
+  var bestT=1,bdT=1e9;for(var ti2=0;ti2<3;ti2++){var dd=Math.abs(e.clientY-tsTrackY(ti2));
+   if(dd<bdT){bdT=dd;bestT=ti2;}}
+  tsSwitch=bestT;beep(820,.1,'square',.1);
+  toast('🔀 분기기 → '+['🔴 1번선','🟠 2번선','🔵 3번선'][tsSwitch]);}});
 function busHorn(){if(busHornCd>0)return;busHornCd=0.7;beep(392,.22,'square',.14);
  setTimeout(function(){beep(392,.18,'square',.12);},120);
  var moved=0;busCars.forEach(function(c){var dy=player.y-c.y;
@@ -416,6 +447,27 @@ function action(){if(state!=='playing')return;
   var dl=Math.hypot(dx,dy);if(dl<0.2){dx=player.face;dy=0;dl=1;}
   player.vx+=dx/dl*520;player.vy+=dy/dl*520;
   burst(player.x,player.y,'#fbbf24',12);beep(500,.1,'triangle',.1);}
+ else if(CFG.mode==='firefight'){
+  if(ffWater<10){toast('💧 물이 없다! 왼쪽 소화전에서 채워');beep(190,.16,'sawtooth',.12);return;}
+  var ft=null,fd=1e9;ffFires.forEach(function(f){var fp=ffCellPos(f.c,f.r);
+   var d=Math.hypot(fp.x-player.x,fp.y-player.y);if(d<fd){fd=d;ft=f;}});
+  if(!ft||fd>Math.min(430,H*0.72)){toast('🔥 불에 더 가까이 가서 뿌려!');beep(220,.12,'sine',.09);return;}
+  ffWater-=11;ffSpray=0.32;ffSprayTgt=ft;ft.hp--;beep(340,.14,'sawtooth',.06);
+  var fp2=ffCellPos(ft.c,ft.r);burst(fp2.x,fp2.y,'#7dd3fc',16);
+  if(ft.hp<=0){ffFires.splice(ffFires.indexOf(ft),1);ffOut++;
+   addScore(70,fp2.x,fp2.y-34);toast('🧯 진압 완료! ('+ffOut+'곳)');
+   if(ffOut%4===0){level++;toast('🔥 불길이 거세진다! Lv.'+level);updateHUD();}}
+  else toast('💦 물 뿌리는 중… '+ft.hp+'번 더!');}
+ else if(CFG.mode==='trainswitch'){tsSwitch=(tsSwitch+1)%3;beep(820,.1,'square',.1);
+  toast('🔀 분기기 → '+['🔴 1번선','🟠 2번선','🔵 3번선'][tsSwitch]);}
+ else if(CFG.mode==='harbor'){
+  if(hbAnchorCd>0)return;hbAnchorCd=1.4;player.vx*=0.32;player.vy*=0.32;
+  burst(player.x,player.y+30,'#bae6fd',16);beep(240,.2,'triangle',.12);
+  toast('⚓ 닻 내렸다! 속도가 확 줄었다');}
+ else if(CFG.mode==='avalanche'){
+  if(avDashCd>0)return;avDashCd=1.6;avGap=Math.min(1,avGap+0.16);
+  burst(player.x,player.y+26,'#e0f2fe',18);beep(620,.12,'triangle',.1);
+  toast('⛷️ 급가속! 눈사태에서 멀어진다');}
  else if(CFG.mode==='lighthouse'){
   if(lhFuel<18){toast('⛽ 연료가 부족해! 기름통을 모아');beep(190,.16,'sawtooth',.12);return;}
   lhFuel-=18;lhPulse=1;beep(180,.35,'sine',.18);setTimeout(function(){beep(920,.22,'triangle',.12);},60);
@@ -860,6 +912,119 @@ function update(dt){T+=dt;
    if(desDelivered%2===0){level++;toast('🌪️ 폭풍과 함정이 거세진다! Lv.'+level);updateHUD();}}}
  else if(CFG.mode==='schooltower'||CFG.mode==='noobtower'||CFG.mode==='ingingtower'){twUpdate(dt);}
  else if(CFG.mode==='rival'){rvUpdate(dt);}
+ else if(CFG.mode==='firefight'){
+  movePlayer(dt);player.y=clamp(player.y,H*0.6,H-40);
+  if(ffSpray>0)ffSpray-=dt;if(ffHurtCd>0)ffHurtCd-=dt;
+  if(player.x<W*0.2&&player.y>H*0.72){ffWater=Math.min(100,ffWater+55*dt);
+   if(Math.random()<dt*8)float(player.x,player.y-70,'💧 충전 중','#7dd3fc');}
+  ffSpawnT-=dt;
+  if(ffSpawnT<=0){ffSpawnT=Math.max(1.6,4.6-level*0.5);
+   if(ffFires.length<9){spawnFire();toast('🔥 새 불길이 번졌다!');beep(300,.16,'sawtooth',.09);}}
+  var newFires=[];
+  ffFires.forEach(function(f){f.age+=dt;f.ph+=dt*9;f.spread-=dt;
+   if(f.spread<=0){f.spread=Math.max(3.4,7.5-level*0.6);
+    var nb=[[1,0],[-1,0],[0,1],[0,-1]][(Math.random()*4)|0];
+    var nc=f.c+nb[0],nr=f.r+nb[1];
+    if(nc>=0&&nc<4&&nr>=0&&nr<3&&!ffFires.some(function(q){return q.c===nc&&q.r===nr;})
+     &&!newFires.some(function(q){return q.c===nc&&q.r===nr;})){
+     newFires.push({c:nc,r:nr,hp:3,max:3,age:0,spread:rand(6,9),ph:rand(0,TAU)});
+     toast('🔥 불이 옆 창문으로 번졌다!');}}
+   if(f.age>17&&ffHurtCd<=0){ffHurtCd=3;f.age=8;f.hp=Math.min(4,f.hp+1);
+    toast('🏢 불길이 건물 전체를 위협한다!');hurt();}});
+  ffFires=ffFires.concat(newFires);
+  if(Math.random()<dt*20&&ffFires.length){var sf=ffFires[(Math.random()*ffFires.length)|0];
+   var sp3=ffCellPos(sf.c,sf.r);
+   parts.push({x:sp3.x+rand(-24,24),y:sp3.y-16,vx:rand(-26,26)+Math.sin(T*0.8)*30,
+    vy:rand(-120,-60),life:0,max:rand(.5,1),col:'#f97316',r:rand(3,6)});}}
+ else if(CFG.mode==='trainswitch'){
+  if(tsSwitchCd>0)tsSwitchCd-=dt;
+  var tmy=joy.y;
+  if(keys.KeyW||keys.ArrowUp)tmy-=1;if(keys.KeyS||keys.ArrowDown)tmy+=1;
+  if(tsSwitchCd<=0&&tmy<-0.55){tsSwitch=Math.max(0,tsSwitch-1);tsSwitchCd=0.28;beep(700,.08,'square',.08);}
+  if(tsSwitchCd<=0&&tmy>0.55){tsSwitch=Math.min(2,tsSwitch+1);tsSwitchCd=0.28;beep(700,.08,'square',.08);}
+  tsSpawnT-=dt;
+  if(tsSpawnT<=0){tsSpawnT=Math.max(1.5,3.4-level*0.32);
+   tsTrains.push({x:-120,target:(Math.random()*3)|0,assigned:-1,
+    sp:rand(150,190)+level*22,ph:rand(0,TAU)});}
+  tsTrains=tsTrains.filter(function(tr){tr.x+=tr.sp*dt;tr.ph+=dt*8;
+   if(tr.assigned<0&&tr.x>=W*0.45){tr.assigned=tsSwitch;
+    beep(tr.assigned===tr.target?880:300,.14,'square',.1);}
+   if(tr.x>W-70){
+    if(tr.assigned===tr.target){tsDone++;addScore(90,W-120,tsTrackY(tr.target)-50);
+     timeLeft+=3;burst(W-90,tsTrackY(tr.target),'#4ade80',22);
+     toast('🚂 정확히 도착! ('+tsDone+'대) 시간 +3초');
+     if(tsDone%4===0){level++;toast('🚂 열차가 빨라진다! Lv.'+level);updateHUD();}}
+    else{toast('💥 엉뚱한 승강장! 색깔을 맞춰 분기해');hurt();}
+    return false;}
+   return true;});
+  player.x=W*0.45;player.y=tsTrackY(tsSwitch);}
+ else if(CFG.mode==='harbor'){
+  var hmx=joy.x,hmy=joy.y;
+  if(keys.KeyA||keys.ArrowLeft)hmx-=1;if(keys.KeyD||keys.ArrowRight)hmx+=1;
+  if(keys.KeyW||keys.ArrowUp)hmy-=1;if(keys.KeyS||keys.ArrowDown)hmy+=1;
+  var hl2=Math.hypot(hmx,hmy);if(hl2>1){hmx/=hl2;hmy/=hl2;}
+  player.vx+=hmx*330*dt;player.vy+=hmy*330*dt;
+  player.vx+=Math.sin(T*0.55)*54*dt; /* 조류 */
+  player.vy+=Math.cos(T*0.42)*30*dt;
+  var hfr=Math.pow(0.62,dt);player.vx*=hfr;player.vy*=hfr; /* 관성: 잘 안 멈춘다 */
+  player.x+=player.vx*dt;player.y+=player.vy*dt;
+  hbSpeed=Math.hypot(player.vx,player.vy);
+  if(player.x<52){player.x=52;player.vx*=-0.45;}if(player.x>W-52){player.x=W-52;player.vx*=-0.45;}
+  if(player.y<120){player.y=120;player.vy*=-0.45;}if(player.y>H-52){player.y=H-52;player.vy*=-0.45;}
+  if(Math.abs(player.vx)>20)player.face=player.vx>0?1:-1;
+  player.walk+=dt*3;
+  if(hbHurtCd>0)hbHurtCd-=dt;if(hbAnchorCd>0)hbAnchorCd-=dt;
+  hbBuoys.forEach(function(b){b.ph+=dt*2.4;
+   if(hbHurtCd<=0&&Math.hypot(b.x-player.x,b.y-player.y)<52){
+    hbHurtCd=1.8;player.vx*=-0.4;player.vy*=-0.4;
+    toast('🛟 부표에 부딪혔다! 조류를 읽어');hurt();}});
+  var dock=hbDockPos();
+  if(Math.abs(player.x-dock.x)<dock.w/2&&Math.abs(player.y-dock.y)<dock.h/2){
+   if(hbSpeed<105){hbDelivered++;addScore(120,dock.x,dock.y-60);timeLeft+=8;
+    burst(dock.x,dock.y,'#4ade80',30);beep(980,.22,'triangle',.14);
+    toast('🛳️ 접안 성공! ('+hbDelivered+'척) 시간 +8초');
+    hbDockSide*=-1;player.vx*=0.3;player.vy*=0.3;
+    hbBuoys.push({x:rand(W*0.2,W*0.8),y:rand(H*0.3,H*0.75),ph:rand(0,TAU)});
+    if(hbDelivered%2===0){level++;toast('🌊 조류가 거세진다! Lv.'+level);updateHUD();}}
+   else if(hbHurtCd<=0){hbHurtCd=2;player.vx*=-0.35;player.vy*=-0.35;
+    toast('💥 너무 빨라서 부두에 박았다! 닻으로 감속');hurt();}}}
+ else if(CFG.mode==='avalanche'){
+  var amx=joy.x,amy=joy.y;
+  if(keys.KeyA||keys.ArrowLeft)amx-=1;if(keys.KeyD||keys.ArrowRight)amx+=1;
+  if(keys.KeyW||keys.ArrowUp)amy-=1;if(keys.KeyS||keys.ArrowDown)amy+=1;
+  avSpeed=clamp(300+amy*190+level*16,130,560);
+  avDist+=avSpeed*dt/50;score=Math.floor(avDist)+avSaved*120;updateHUD();
+  var aLv=1+Math.floor(avDist/260);
+  if(aLv>level){level=aLv;toast('🏔️ 경사가 가팔라진다! Lv.'+level);}
+  player.vx+=(amx*430-player.vx)*Math.min(1,dt*8);
+  player.x=clamp(player.x+player.vx*dt,44,W-44);player.y=H*0.68;
+  if(Math.abs(amx)>0.1)player.face=amx>0?1:-1;
+  player.walk+=dt*9;
+  if(avHurtCd>0)avHurtCd-=dt;if(avDashCd>0)avDashCd-=dt;
+  /* 눈사태 벽: 느리면 따라잡힌다 */
+  avGap=clamp(avGap+(avSpeed-335)*dt*0.0011,0,1);
+  if(avGap<=0.02&&avHurtCd<=0){avHurtCd=2.4;avGap=0.42;
+   toast('🌨️ 눈사태에 휩쓸렸다! 아래로 더 빨리!');hurt();}
+  avSpawnT-=dt;
+  if(avSpawnT<=0){avSpawnT=Math.max(0.42,1.05-level*0.09);
+   avObs.push({x:rand(50,W-50),y:H+60,kind:Math.random()<0.6?'tree':'rock',r:rand(24,36)});}
+  avRescueT-=dt;
+  if(avRescueT<=0){avRescueT=rand(4.5,7);
+   avRescues.push({x:rand(70,W-70),y:H+60,ph:rand(0,TAU)});}
+  avObs=avObs.filter(function(o){o.y-=avSpeed*dt;
+   if(avHurtCd<=0&&player.jumpH<30&&Math.hypot(o.x-player.x,o.y-player.y)<o.r+24){
+    avHurtCd=1.8;avGap=Math.max(0.1,avGap-0.18);
+    toast(o.kind==='tree'?'🌲 나무에 부딪혔다! 점프로 넘어':'🪨 바위에 부딪혔다! 점프로 넘어');hurt();return false;}
+   return o.y>-70;});
+  avRescues=avRescues.filter(function(rs){rs.y-=avSpeed*dt;rs.ph+=dt*6;
+   if(Math.hypot(rs.x-player.x,rs.y-player.y)<58){
+    if(avSpeed<430){avSaved++;timeLeft+=6;burst(rs.x,rs.y,'#f472b6',26);
+     beep(1080,.2,'triangle',.14);toast('🆘 구조 성공! ('+avSaved+'명) 시간 +6초');}
+    else toast('🆘 너무 빨라서 그냥 지나쳤다! 구조 지점에선 감속');
+    return false;}
+   return rs.y>-70;});
+  if(Math.random()<dt*26)parts.push({x:player.x+rand(-24,24),y:player.y+30,
+   vx:rand(-70,70),vy:rand(-190,-90),life:0,max:rand(.3,.6),col:'#ffffff',r:rand(2,4)});}
  else if(CFG.mode==='fish'){
   fishT-=dt;
   if(fishState==='cast')fishPower=Math.abs(Math.sin(T*2.6));
@@ -1699,6 +1864,178 @@ function drawRival(){
  if(rvFriend){var fy=by+26;ctx.fillStyle='rgba(15,23,42,.6)';rr(W/2-90,fy,180,24,12);ctx.fill();
   ctx.fillStyle='#fff';ctx.font='900 13px sans-serif';ctx.textAlign='center';ctx.fillText('🤝 '+rvName+' 님과 1:1 대전',W/2,fy+17);}
 }
+
+function drawFirefight(){bg();
+ /* 밤하늘 + 건물 */
+ var cell=ffCellPos(0,0);
+ ctx.fillStyle='#0d1526';ctx.fillRect(0,H*0.7,W,H*0.3);
+ ctx.fillStyle='#1a2438';rr(cell.bx-26,cell.by-40,cell.bw+52,cell.bh+96,14);ctx.fill();
+ ctx.fillStyle='#111a2c';rr(cell.bx-26,cell.by-40,cell.bw+52,34,14);ctx.fill();
+ ctx.fillStyle='#fca5a5';ctx.font='900 19px sans-serif';ctx.textAlign='center';
+ ctx.fillText('🏢 고층 빌딩 화재',W/2,cell.by-16);
+ for(var r=0;r<3;r++)for(var c=0;c<4;c++){var cp=ffCellPos(c,r);
+  var fire=null;ffFires.forEach(function(f){if(f.c===c&&f.r===r)fire=f;});
+  ctx.fillStyle=fire?'#431407':'#0b2a3f';
+  rr(cp.x-cp.w/2+9,cp.y-cp.h/2+9,cp.w-18,cp.h-18,9);ctx.fill();
+  ctx.strokeStyle=fire?'#f97316':'rgba(125,211,252,.5)';ctx.lineWidth=3;
+  rr(cp.x-cp.w/2+9,cp.y-cp.h/2+9,cp.w-18,cp.h-18,9);ctx.stroke();
+  if(fire){ctx.save();ctx.translate(cp.x,cp.y+8+Math.sin(fire.ph)*3);
+   ctx.font=Math.min(58,cp.h*0.62)+'px sans-serif';ctx.textAlign='center';
+   ctx.shadowColor='#f97316';ctx.shadowBlur=30;ctx.fillText('🔥',0,20);ctx.restore();
+   ctx.fillStyle='rgba(0,0,0,.6)';rr(cp.x-28,cp.y-cp.h/2+14,56,9,5);ctx.fill();
+   ctx.fillStyle='#38bdf8';rr(cp.x-28,cp.y-cp.h/2+14,56*(1-fire.hp/4),9,5);ctx.fill();}
+  else{ctx.fillStyle='rgba(186,230,253,.35)';
+   ctx.fillRect(cp.x-cp.w/2+18,cp.y-cp.h/2+18,cp.w*0.3,cp.h*0.24);}}
+ /* 소화전 */
+ ctx.save();ctx.translate(W*0.1,H*0.82);
+ ctx.fillStyle='rgba(34,197,94,.18)';ctx.beginPath();ctx.arc(0,0,58,0,TAU);ctx.fill();
+ ctx.strokeStyle='#22c55e';ctx.lineWidth=3;ctx.setLineDash([8,7]);
+ ctx.beginPath();ctx.arc(0,0,58,0,TAU);ctx.stroke();ctx.setLineDash([]);
+ ctx.font='46px sans-serif';ctx.textAlign='center';ctx.fillText('🚰',0,16);
+ ctx.fillStyle='#bbf7d0';ctx.font='900 15px sans-serif';ctx.fillText('물 충전',0,52);ctx.restore();
+ /* 물줄기 */
+ if(ffSpray>0&&ffSprayTgt){var tp=ffCellPos(ffSprayTgt.c,ffSprayTgt.r);
+  ctx.strokeStyle='rgba(125,211,252,.9)';ctx.lineWidth=9;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(player.x+18*player.face,player.y-34);
+  ctx.quadraticCurveTo((player.x+tp.x)/2,Math.min(player.y,tp.y)-90,tp.x,tp.y);ctx.stroke();
+  ctx.strokeStyle='rgba(224,242,254,.85)';ctx.lineWidth=4;ctx.stroke();}
+ drawChar(player.x,player.y,player.face,player.walk,1.1,CFG.color,player.jumpH);
+ ctx.font='34px sans-serif';ctx.textAlign='center';
+ ctx.fillText('🧯',player.x+30*player.face,player.y-16-player.jumpH);
+ gaugeBar(ffWater/100,ffWater<24?'#ef4444':'#38bdf8',
+  '💧 물 '+Math.ceil(ffWater)+' · 불길 '+ffFires.length+'곳 · 진압 '+ffOut+'곳');}
+function drawTrainSwitch(){bg();
+ var cols=['#ef4444','#f59e0b','#38bdf8'],names=['🔴 1번선','🟠 2번선','🔵 3번선'];
+ /* 진입선 */
+ ctx.strokeStyle='rgba(226,232,240,.85)';ctx.lineWidth=5;
+ ctx.beginPath();ctx.moveTo(0,tsTrackY(1));ctx.lineTo(W*0.45,tsTrackY(1));ctx.stroke();
+ ctx.lineWidth=3;ctx.strokeStyle='rgba(148,163,184,.7)';
+ [-13,13].forEach(function(off){ctx.beginPath();
+  ctx.moveTo(0,tsTrackY(1)+off);ctx.lineTo(W*0.45,tsTrackY(1)+off);ctx.stroke();});
+ for(var i=0;i<3;i++){var ty=tsTrackY(i);
+  /* 분기 곡선 */
+  ctx.strokeStyle=i===tsSwitch?cols[i]:'rgba(100,116,139,.55)';
+  ctx.lineWidth=i===tsSwitch?7:4;
+  ctx.beginPath();ctx.moveTo(W*0.45,tsTrackY(1));
+  ctx.quadraticCurveTo(W*0.62,ty,W*0.78,ty);ctx.lineTo(W,ty);ctx.stroke();
+  /* 승강장 */
+  ctx.fillStyle='rgba(15,23,42,.9)';rr(W-118,ty-42,112,84,12);ctx.fill();
+  ctx.strokeStyle=cols[i];ctx.lineWidth=4;rr(W-118,ty-42,112,84,12);ctx.stroke();
+  ctx.fillStyle='#fff';ctx.font='900 17px sans-serif';ctx.textAlign='center';
+  ctx.fillText(names[i],W-62,ty-8);
+  ctx.font='26px sans-serif';ctx.fillText('🧍🧍',W-62,ty+28);}
+ /* 분기기 레버 */
+ ctx.save();ctx.translate(W*0.45,tsTrackY(1));
+ ctx.fillStyle='#0b1220';ctx.beginPath();ctx.arc(0,0,30,0,TAU);ctx.fill();
+ ctx.strokeStyle=cols[tsSwitch];ctx.lineWidth=5;ctx.stroke();
+ ctx.font='30px sans-serif';ctx.textAlign='center';ctx.fillText('🔀',0,11);ctx.restore();
+ ctx.fillStyle=cols[tsSwitch];ctx.font='900 19px sans-serif';ctx.textAlign='center';
+ ctx.fillText('분기기 → '+names[tsSwitch],W*0.45,tsTrackY(1)-52);
+ /* 열차 */
+ tsTrains.forEach(function(tr){
+  var ty2=tsTrackY(1);
+  if(tr.assigned>=0){var k=clamp((tr.x-W*0.45)/(W*0.33),0,1);
+   ty2=tsTrackY(1)+(tsTrackY(tr.assigned)-tsTrackY(1))*(k*k*(3-2*k));}
+  ctx.save();ctx.translate(tr.x,ty2+Math.sin(tr.ph)*2);
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.ellipse(0,34,66,10,0,0,TAU);ctx.fill();
+  var tg=ctx.createLinearGradient(0,-34,0,30);
+  tg.addColorStop(0,'#334155');tg.addColorStop(1,'#0f172a');
+  ctx.fillStyle=tg;rr(-72,-34,144,64,14);ctx.fill();
+  ctx.fillStyle=cols[tr.target];rr(-72,-34,144,15,7);ctx.fill();
+  ctx.fillStyle='rgba(186,230,253,.9)';
+  for(var wn=0;wn<4;wn++){rr(-58+wn*32,-12,22,20,5);ctx.fill();}
+  ctx.fillStyle='#fef9c3';ctx.shadowColor='#fde047';ctx.shadowBlur=16;
+  ctx.beginPath();ctx.arc(68,16,7,0,TAU);ctx.fill();ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.font='900 17px sans-serif';ctx.textAlign='center';
+  ctx.fillText(names[tr.target],0,-46);ctx.restore();});
+ drawChar(W*0.45,tsTrackY(1)+86,1,0,0.95,CFG.color,0);
+ ctx.fillStyle='#fff';ctx.font='900 18px sans-serif';ctx.textAlign='center';
+ ctx.fillText('🚂 도착 '+tsDone+'대 · 승강장 색깔에 맞춰 분기기를 돌려라 (선로 탭 가능)',W/2,94);}
+function drawHarbor(){bg();
+ /* 바다 */
+ var og=ctx.createLinearGradient(0,0,0,H);
+ og.addColorStop(0,'#082f49');og.addColorStop(1,'#04121f');
+ ctx.fillStyle=og;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(125,211,252,.4)';ctx.lineWidth=3;
+ for(var wv=0;wv<9;wv++){ctx.beginPath();
+  var wy=H*0.16+wv*H*0.1;
+  for(var wx=0;wx<=W;wx+=22){var yy=wy+Math.sin(wx/52+T*2+wv)*5;
+   wx===0?ctx.moveTo(wx,yy):ctx.lineTo(wx,yy);}ctx.stroke();}
+ /* 조류 방향 */
+ ctx.fillStyle='rgba(186,230,253,.85)';ctx.font='900 16px sans-serif';ctx.textAlign='center';
+ ctx.fillText(Math.sin(T*0.55)>0?'🌊 조류 → 오른쪽으로 민다':'🌊 조류 ← 왼쪽으로 민다',W/2,H-26);
+ /* 부두 */
+ var dock=hbDockPos();
+ ctx.fillStyle='rgba(34,197,94,.2)';rr(dock.x-dock.w/2,dock.y-dock.h/2,dock.w,dock.h,16);ctx.fill();
+ ctx.strokeStyle='#22c55e';ctx.lineWidth=4;ctx.setLineDash([11,8]);
+ rr(dock.x-dock.w/2,dock.y-dock.h/2,dock.w,dock.h,16);ctx.stroke();ctx.setLineDash([]);
+ ctx.font='40px sans-serif';ctx.textAlign='center';ctx.fillText('🏗️',dock.x,dock.y-2);
+ ctx.fillStyle='#bbf7d0';ctx.font='900 16px sans-serif';
+ ctx.fillText('천천히 접안!',dock.x,dock.y+32);
+ /* 부표 */
+ hbBuoys.forEach(function(b){ctx.save();ctx.translate(b.x,b.y+Math.sin(b.ph)*5);
+  ctx.fillStyle='rgba(239,68,68,.2)';ctx.beginPath();ctx.arc(0,0,34,0,TAU);ctx.fill();
+  ctx.font='40px sans-serif';ctx.textAlign='center';
+  ctx.shadowColor='#ef4444';ctx.shadowBlur=14;ctx.fillText('🛟',0,14);ctx.restore();});
+ /* 배 */
+ ctx.save();ctx.translate(player.x,player.y);
+ ctx.rotate(clamp(player.vx/900,-0.3,0.3));
+ ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.ellipse(0,42,58,13,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#7f1d1d';ctx.beginPath();
+ ctx.moveTo(-62,18);ctx.lineTo(62,18);ctx.lineTo(42,44);ctx.lineTo(-42,44);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#b45309';rr(-46,-8,52,26,5);ctx.fill();
+ ctx.fillStyle='#0e7490';rr(8,-8,40,26,5);ctx.fill();
+ ctx.fillStyle='#e2e8f0';rr(18,-42,30,34,6);ctx.fill();
+ ctx.fillStyle='#0c4a6e';rr(23,-36,20,13,4);ctx.fill();
+ ctx.fillStyle='#fde047';ctx.shadowColor='#fde047';ctx.shadowBlur=16;
+ ctx.beginPath();ctx.arc(52,-14,6,0,TAU);ctx.fill();ctx.shadowBlur=0;
+ ctx.restore();
+ drawChar(player.x-8,player.y-16,player.face,player.walk,0.8,CFG.color,0);
+ gaugeBar(clamp(hbSpeed/420,0,1),hbSpeed>240?'#ef4444':hbSpeed>120?'#f59e0b':'#22c55e',
+  '🛳️ 속도 '+Math.round(hbSpeed)+' · 접안 '+hbDelivered+'척 · 부두에선 105 아래로');}
+function drawAvalanche(){bg();
+ /* 설산 경사면 */
+ var sg2=ctx.createLinearGradient(0,0,0,H);
+ sg2.addColorStop(0,'#1e3a5f');sg2.addColorStop(0.4,'#dbeafe');sg2.addColorStop(1,'#eff6ff');
+ ctx.fillStyle=sg2;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(147,197,253,.65)';ctx.lineWidth=4;
+ for(var ln=0;ln<6;ln++){var lx=((ln*197)%W);
+  ctx.beginPath();ctx.moveTo(lx,0);
+  ctx.lineTo(lx-70+Math.sin(T*2+ln)*12,H);ctx.stroke();}
+ /* 구조 지점 */
+ avRescues.forEach(function(rs){ctx.save();ctx.translate(rs.x,rs.y);
+  ctx.strokeStyle='rgba(244,114,182,'+(0.6+Math.sin(rs.ph)*0.35)+')';ctx.lineWidth=5;
+  ctx.beginPath();ctx.arc(0,0,46+Math.sin(rs.ph)*7,0,TAU);ctx.stroke();
+  ctx.font='42px sans-serif';ctx.textAlign='center';
+  ctx.shadowColor='#f472b6';ctx.shadowBlur=20;ctx.fillText('🆘',0,15);ctx.restore();});
+ /* 장애물 */
+ avObs.forEach(function(o){ctx.save();ctx.translate(o.x,o.y);
+  ctx.fillStyle='rgba(30,58,95,.3)';ctx.beginPath();
+  ctx.ellipse(0,o.r*0.8,o.r,o.r*0.34,0,0,TAU);ctx.fill();
+  ctx.font=(o.r*2.1)+'px sans-serif';ctx.textAlign='center';
+  ctx.fillText(o.kind==='tree'?'🌲':'🪨',0,o.r*0.75);ctx.restore();});
+ /* 눈사태 벽 (위에서 쫓아온다) */
+ var wallY=H*0.68-H*(0.14+avGap*0.5);
+ var wg=ctx.createLinearGradient(0,0,0,wallY+70);
+ wg.addColorStop(0,'rgba(248,250,252,.98)');wg.addColorStop(1,'rgba(191,219,254,.92)');
+ ctx.fillStyle=wg;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,wallY);
+ for(var bx=W;bx>=0;bx-=34)ctx.lineTo(bx,wallY+Math.sin(bx/46+T*7)*20+rand(-4,4));
+ ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1e3a5f';ctx.font='900 20px sans-serif';ctx.textAlign='center';
+ if(wallY>86)ctx.fillText('🌨️ 눈사태가 쫓아온다!',W/2,Math.max(96,wallY-16));
+ /* 스키 자국 + 캐릭터 */
+ ctx.strokeStyle='rgba(59,130,246,.5)';ctx.lineWidth=4;
+ [-13,13].forEach(function(off){ctx.beginPath();
+  ctx.moveTo(player.x+off,player.y+30);ctx.lineTo(player.x+off-player.vx*0.16,player.y+150);ctx.stroke();});
+ ctx.save();ctx.translate(player.x,player.y+30-player.jumpH);
+ ctx.rotate(clamp(player.vx/1400,-0.32,0.32));
+ ctx.strokeStyle='#dc2626';ctx.lineWidth=6;ctx.lineCap='round';
+ [-13,13].forEach(function(off){ctx.beginPath();
+  ctx.moveTo(off-8,12);ctx.lineTo(off+30,16);ctx.stroke();});
+ ctx.restore();
+ drawChar(player.x,player.y,player.face,player.walk,1.1,CFG.color,player.jumpH);
+ gaugeBar(avGap,avGap<0.3?'#ef4444':'#38bdf8',
+  '🏔️ '+Math.floor(avDist)+'m · 구조 '+avSaved+'명 · 느리면 눈사태에 잡힌다');}
 function render(){ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));
  if(CFG.mode==='race')drawRace();else if(CFG.mode==='serve')drawServe();
  else if(CFG.mode==='fish')drawFish();else if(CFG.mode==='shooter')drawShooter();
@@ -1716,6 +2053,10 @@ function render(){ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-s
  else if(CFG.mode==='desert')drawDesert();
  else if(CFG.mode==='schooltower'||CFG.mode==='noobtower'||CFG.mode==='ingingtower')drawTower();
  else if(CFG.mode==='rival')drawRival();
+ else if(CFG.mode==='firefight')drawFirefight();
+ else if(CFG.mode==='trainswitch')drawTrainSwitch();
+ else if(CFG.mode==='harbor')drawHarbor();
+ else if(CFG.mode==='avalanche')drawAvalanche();
  else drawCollect();
  if(['serve','mine','rhythm','defense','stack'].indexOf(CFG.mode)>=0)
   drawChar(W-58,150,1,player.jumpH>0?0:T*2,0.9,CFG.color,player.jumpH);
@@ -1734,7 +2075,9 @@ $('bestLine').textContent=best>0?'최고 기록 ⭐ '+best:'첫 도전!';
 $('actBtn').textContent=CFG.act||'행동';
 if(CFG.mode==='busdrive')jumpBtn.innerHTML='📯<span>경적</span>';
 if(CFG.mode==='crane')jumpBtn.innerHTML='⬇<span>놓기</span>';
-if(['serve','race','mine','rhythm','defense','stack','archery','subway'].indexOf(CFG.mode)>=0)joyEl.style.display='none';
+if(CFG.mode==='trainswitch')jumpBtn.innerHTML='🔀<span>분기</span>';
+if(CFG.mode==='harbor')jumpBtn.innerHTML='⚓<span>닻</span>';
+if(['serve','race','mine','rhythm','defense','stack','archery','subway','trainswitch'].indexOf(CFG.mode)>=0)joyEl.style.display='none';
 if(['schooltower','noobtower','ingingtower'].indexOf(CFG.mode)>=0)$('actBtn').style.display='none';
 window.addEventListener('message',function(e){var d=e.data;if(!d)return;
  if(d.type==='pb_avatar'&&d.avatar)AV=d.avatar;
@@ -1759,5 +2102,10 @@ window.__mini={start:start,jump:doJump,action:action,info:function(){return{stat
  loadDx:Math.round(crLoadPos().x-crTargetX),targetX:Math.round(crTargetX),
  relicDx:desRelic?Math.round(desRelic.x-player.x):null,relicDy:desRelic?Math.round(desRelic.y-player.y):null,
  twY:Math.round(twP.y),twFloor:Math.max(1,twBestIdx),twCp:twCp,twFalls:twFalls,twWin:twWin,twCombo:twCombo,twPlats:TW.length,twOn:!!twP.on,
- php:Math.round(rvPHP),ehp:Math.max(0,rvE.hp),round:rvRound,pw:rvPW,ew:rvEW,rvShots:rvShots.length,cd:+(player.cd||0).toFixed(2),friend:rvFriend};},tower:function(){return TW;},rival:function(){return rvE;},warp:function(y,x){if(TW.length){twP.y=y;twP.vy=0;twP.on=null;if(x!=null)twP.x=x;twCam=Math.max(0,y-H*0.42);}}};
+ php:Math.round(rvPHP),ehp:Math.max(0,rvE.hp),round:rvRound,pw:rvPW,ew:rvEW,rvShots:rvShots.length,cd:+(player.cd||0).toFixed(2),friend:rvFriend,
+ fires:ffFires.length,water:Math.round(ffWater),out:ffOut,
+ switchTrack:tsSwitch,trains:tsTrains.length,done:tsDone,
+ nextTrain:tsTrains.length?{target:tsTrains[0].target,assigned:tsTrains[0].assigned,x:Math.round(tsTrains[0].x)}:null,
+ dockSide:hbDockSide,deliveredShip:hbDelivered,shipSpeed:Math.round(hbSpeed),buoys:hbBuoys.length,
+ gap:+avGap.toFixed(2),saved:avSaved,avSpeed:Math.round(avSpeed),obs:avObs.length};},tower:function(){return TW;},rival:function(){return rvE;},warp:function(y,x){if(TW.length){twP.y=y;twP.vy=0;twP.on=null;if(x!=null)twP.x=x;twCam=Math.max(0,y-H*0.42);}}};
 })();

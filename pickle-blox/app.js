@@ -91,9 +91,13 @@
     subescape: { id:'subescape', title:'심해 잠수함 탈출', emoji:'🛟', genre:'미니', genreLabel:'산소 관리·누수 봉합 생존', rating:'👍 97%', difficulty:'어려움', art:'subescape', descShort:'산소가 닳기 전에 누수를 막아라', desc:'수압에 선체가 터지는 심해 잠수함. 누수가 늘수록 산소가 빨리 닳습니다. 누수 지점에 붙어 수리 버튼을 연타해 봉합하고, 산소통을 모아 버티세요. 물이 차오르기 전에 막아야 합니다.' },
     crane: { id:'crane', title:'고층 공사장 크레인', emoji:'🏗️', genre:'미니', genreLabel:'진자 흔들림 철골 적재', rating:'👍 97%', difficulty:'어려움', art:'crane', descShort:'흔들리는 철골을 목표 구간에 정확히 놓아라', desc:'밤 공사장 타워크레인. 조이스틱으로 트롤리를 움직이면 철골이 진자처럼 흔들립니다. 돌풍까지 부는 가운데 흔들림이 멎는 순간 목표 구간에 철골을 쌓으세요. 빗나가면 철골이 떨어집니다.' },
     desert: { id:'desert', title:'사막 모래폭풍 유적', emoji:'🏺', genre:'미니', genreLabel:'폭풍 속 유물 운반·함정 회피', rating:'👍 97%', difficulty:'어려움', art:'desert', descShort:'시야가 사라지는 폭풍 속에서 유물을 봉헌하라', desc:'황혼의 사막 유적에서 유물을 찾아 제단으로 운반하세요. 유물을 들면 무거워 느려지고, 가시 함정이 발밑에 솟으며, 모래폭풍이 오면 시야가 사라지고 바람에 몸이 밀립니다.' },
+    firefight: { id:'firefight', title:'고층 빌딩 화재 진압', emoji:'🚒', genre:'미니', genreLabel:'번지는 불길·물 관리 진압', rating:'👍 97%', difficulty:'어려움', art:'firefight', descShort:'옆 창문으로 번지기 전에 불을 꺼라', desc:'밤의 고층 빌딩에 불이 붙었습니다. 불은 시간이 지나면 옆 창문으로 번지고, 오래 방치하면 건물 전체가 위험해집니다. 불에 가까이 가서 물을 뿌려 끄고, 물이 떨어지면 왼쪽 소화전에서 채우세요.' },
+    trainswitch: { id:'trainswitch', title:'심야 화물열차 분기기', emoji:'🚂', genre:'미니', genreLabel:'색깔 승강장 분기 관제', rating:'👍 97%', difficulty:'어려움', art:'trainswitch', descShort:'열차 색깔에 맞는 승강장으로 분기하라', desc:'심야 화물열차가 계속 들어옵니다. 열차 위 색깔과 같은 승강장으로 가도록 분기기를 돌리세요. 열차가 분기점을 지나는 순간 방향이 정해지고, 엉뚱한 승강장으로 보내면 사고입니다. 선로를 직접 눌러 분기할 수도 있어요.' },
+    harbor: { id:'harbor', title:'폭풍 항구 컨테이너선 접안', emoji:'🛳️', genre:'미니', genreLabel:'관성·조류 속 저속 접안', rating:'👍 97%', difficulty:'어려움', art:'harbor', descShort:'조류에 밀리며 천천히 부두에 붙어라', desc:'폭풍우 치는 항구에 컨테이너선을 접안하세요. 배는 관성 때문에 잘 멈추지 않고 조류가 계속 밀어냅니다. 부표에 부딪히지 않게, 부두 구간에는 천천히 들어가야 접안 성공입니다. 급하면 닻을 내려 속도를 확 줄이세요.' },
+    avalanche: { id:'avalanche', title:'설산 눈사태 구조대', emoji:'🏔️', genre:'미니', genreLabel:'눈사태 추격·매몰자 구조 스키', rating:'👍 97%', difficulty:'어려움', art:'avalanche', descShort:'눈사태를 따돌리며 매몰자를 구조하라', desc:'설산에서 눈사태가 쫓아옵니다. 조이스틱 아래로 빠르게, 위로 천천히 스키를 타세요. 나무와 바위는 피하거나 점프로 넘고, 🆘 구조 지점에선 속도를 줄여야 매몰자를 구조할 수 있습니다. 느려지면 눈사태 벽이 덮쳐옵니다.' },
     glider: { id:'glider', title:'하늘섬 글라이더 챌린지', emoji:'🪂', genre:'미니', genreLabel:'링 통과 고도 유지 비행', rating:'👍 97%', difficulty:'어려움', art:'glider', descShort:'링으로 고도를 채우고 폭풍 구름을 피해라', desc:'노을 진 하늘섬 사이를 글라이더로 나는 챌린지. 황금 링을 통과하면 고도가 오르고, 상승기류를 타면 더 높이 오릅니다. 번개 치는 폭풍 구름에 닿으면 고도를 크게 잃어요.' }
   };
-  var GAME_LIST = [GAMES.forest, GAMES.schooltower, GAMES.rival, GAMES.noobtower, GAMES.ingingtower, GAMES.busdrive, GAMES.subescape, GAMES.crane, GAMES.desert, GAMES.lighthouse, GAMES.icerace, GAMES.subway, GAMES.glider, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
+  var GAME_LIST = [GAMES.forest, GAMES.firefight, GAMES.trainswitch, GAMES.harbor, GAMES.avalanche, GAMES.schooltower, GAMES.rival, GAMES.noobtower, GAMES.ingingtower, GAMES.busdrive, GAMES.subescape, GAMES.crane, GAMES.desert, GAMES.lighthouse, GAMES.icerace, GAMES.subway, GAMES.glider, GAMES.treasure, GAMES.haunted, GAMES.snowball, GAMES.racing, GAMES.pizza, GAMES.fishing, GAMES.zombie, GAMES.mine, GAMES.rhythm, GAMES.soccer, GAMES.defense, GAMES.meteor, GAMES.burger, GAMES.archery, GAMES.obby, GAMES.prison, GAMES.rage, GAMES.wallhop, GAMES.teamwork, GAMES.keyboard, GAMES.fashion];
   var FILTERS = [
     { id: 'all', label: '전체' }, { id: 'coop', label: '협동' }, { id: 'tower', label: '타워·오비' }, { id: 'survival', label: '생존' },
     { id: 'escape', label: '탈출' }, { id: 'trap', label: '함정' }, { id: 'fashion', label: '코디' }, { id: 'mini', label: '미니 맵' }
@@ -1201,7 +1205,11 @@
     schooltower: function(c){ paintMini(c, ['#7dd3fc','#22c55e'], '🏫'); },
     rival: function(c){ paintMini(c, ['#38bdf8','#f472b6'], '⚔️'); },
     noobtower: function(c){ paintMini(c, ['#ffc4e1','#bae6fd'], '🌈'); },
-    ingingtower: function(c){ paintMini(c, ['#f5d0fe','#99f6e4'], '💫'); } };
+    ingingtower: function(c){ paintMini(c, ['#f5d0fe','#99f6e4'], '💫'); },
+    firefight: function(c){ paintMini(c, ['#0a0605','#b91c1c'], '🚒'); },
+    trainswitch: function(c){ paintMini(c, ['#05070f','#b45309'], '🚂'); },
+    harbor: function(c){ paintMini(c, ['#02121f','#0369a1'], '🛳️'); },
+    avalanche: function(c){ paintMini(c, ['#0b1e3a','#38bdf8'], '🏔️'); } };
   function paintDetailArt() {
     var c = $('detailArt');
     if (!c || !detailGame) return;
@@ -1604,7 +1612,7 @@
   /* ============================================================
      GAME IFRAME FLOW
      ============================================================ */
-  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', schooltower: '🏫 난이도별 학교 타워', rival: '⚔️ 아레나 라이벌 1:1', noobtower: '🌈 초보를 위한 타워', ingingtower: '💫 잉잉(inging) 타워', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지', lighthouse: '🗼 폭풍우 등대 지키기', icerace: '⛸️ 얼음 호수 스피드 레이싱', subway: '🚇 심야 지하철 막차 러너', glider: '🪂 하늘섬 글라이더 챌린지', busdrive: '🚌 심야 버스 막차 운전', subescape: '🛟 심해 잠수함 탈출', crane: '🏗️ 고층 공사장 크레인', desert: '🏺 사막 모래폭풍 유적' };
+  var GAME_LOAD_TITLES = { forest: '🌲 숲속 99밤', schooltower: '🏫 난이도별 학교 타워', rival: '⚔️ 아레나 라이벌 1:1', noobtower: '🌈 초보를 위한 타워', ingingtower: '💫 잉잉(inging) 타워', obby: '☁️ 스카이 오비', prison: '🚨 보안관 감옥 탈출', rage: '😈 함정 지옥 타워', wallhop: '🧗 벽점프 타워', teamwork: '🤝 둘이서 협동 오비', keyboard: '⌨️ 키캡 탈출 런', fashion: '👗 코디 런웨이 타워', treasure: '🏝️ 보물섬 대모험', haunted: '👻 유령 저택 탈출', snowball: '⛄ 눈싸움 아레나', racing: '🏎️ 블록 카트 레이싱', pizza: '🍕 피자 가게 타이쿤', fishing: '🎣 황혼 호수 낚시', zombie: '🧟 네온 좀비 웨이브', mine: '⛏️ 황금 광산 파기', rhythm: '🎵 네온 비트 스테이지', soccer: '⚽ 챔피언 축구 슛', defense: '🏰 크리스탈 타워 디펜스', meteor: '☄️ 운석 폭풍 서바이벌', burger: '🍔 스카이 버거 타워', archery: '🏹 명궁 양궁 챌린지', lighthouse: '🗼 폭풍우 등대 지키기', icerace: '⛸️ 얼음 호수 스피드 레이싱', subway: '🚇 심야 지하철 막차 러너', glider: '🪂 하늘섬 글라이더 챌린지', busdrive: '🚌 심야 버스 막차 운전', subescape: '🛟 심해 잠수함 탈출', crane: '🏗️ 고층 공사장 크레인', desert: '🏺 사막 모래폭풍 유적', firefight: '🚒 고층 빌딩 화재 진압', trainswitch: '🚂 심야 화물열차 분기기', harbor: '🛳️ 폭풍 항구 컨테이너선 접안', avalanche: '🏔️ 설산 눈사태 구조대' };
   function targetOrigin() { return (location.origin && location.origin !== 'null') ? location.origin : '*'; }
   function postToFrame(msg) {
     var frame = $('gameFrame');

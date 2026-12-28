@@ -3107,9 +3107,9 @@ function drawFriend(ctx){
   const fj = (pbFriend.jumpH || 0) * U, fsh = Math.max(0.45, 1 - (pbFriend.jumpH || 0) * 0.35);
   ctx.save(); ctx.beginPath(); ctx.ellipse(sx,sy,0.46*U*fsh,0.17*U*fsh,0,0,TAU); ctx.fillStyle='rgba(0,0,0,'+(0.36*fsh).toFixed(2)+')'; ctx.fill(); ctx.restore();
   const w=pbFriend.walkT, amp=pbFriend.moving?0.5:0;
-  const pose={legL:Math.sin(w)*amp,legR:Math.sin(w+Math.PI)*amp,armL:Math.sin(w+Math.PI)*amp*0.7,armR:Math.sin(w)*amp*0.7,armLz:0.1,armRz:-0.1};
+  const pose={legL:Math.sin(w)*amp,legR:Math.sin(w+Math.PI)*amp,armL:Math.sin(w+Math.PI)*amp*0.7,armR:Math.sin(w)*amp*0.7,armLz:0.1,armRz:-0.1,eyeK:((T%3.7)<0.13)?0.12:1};
   const av=pbFriend.avatar||pbAvatar;
-  if(window.PBAvatar&&av){ PBAvatar.render(ctx,{avatar:av,x:sx,y:sy-fj,scale:U,yaw:pbFriend.facing-cam.yaw,pitch:0.16,bob:pbFriend.moving?Math.abs(Math.sin(w))*0.06*U:0,pose:pose,outline:'rgba(4,7,12,.55)',lineWidth:Math.max(0.7,U*0.017)}); }
+  if(window.PBAvatar&&av){ PBAvatar.render(ctx,{avatar:av,x:sx,y:sy-fj,scale:U,yaw:pbFriend.facing-cam.yaw,pitch:0.16,bob:pbFriend.moving?Math.abs(Math.sin(w))*0.06*U:0,pose:pose,idle:T,outline:'rgba(4,7,12,.55)',lineWidth:Math.max(0.7,U*0.017)}); }
   // nameplate + hp
   ctx.save(); ctx.font='700 '+Math.max(11,U*0.28)+'px sans-serif'; ctx.textAlign='center';
   const label=(pbFriend.down?'🩹 쓰러짐! ':'🤝 ')+pbFriend.name; const tw=ctx.measureText(label).width+14;
@@ -3140,9 +3140,11 @@ function drawPlayer(ctx) {
   };
   const pbA = pbAvatar || (window.PBAvatar ? PBAvatar.load() : null);
   if (window.PBAvatar && pbA) {
+    pose.lean = P.lean || 0;
+    pose.eyeK = ((T % 3.7 + (player.x + player.z) * 0.13) < 0.13) ? 0.12 : 1; /* 깜빡임 */
     PBAvatar.render(ctx, {
       avatar: pbA, x: sx, y: sy - jH, scale: U, yaw: player.facing - cam.yaw, pitch: 0.16,
-      bob: (P.bob || 0) * U, pose: pose,
+      bob: (P.bob || 0) * U, pose: pose, idle: T,
       outline: 'rgba(4,7,12,.55)', lineWidth: Math.max(0.7, U * 0.017)
     });
   }
@@ -3720,9 +3722,10 @@ let _frameErrAt = 0;
 
 /* 지도: 모닥불·아이·상자·상점·내 위치 */
 (function(){
+ const stageEl=document.getElementById('app')||document.body; /* 무대(#app) 안에 넣어 회전(가로/세로)해도 조작 버튼과 겹치지 않게 */
  const bell=document.createElement('button');bell.textContent='🔔 벨';bell.id='bellBtn';
- bell.style.cssText='position:fixed;left:10px;bottom:162px;z-index:61;border:0;border-radius:999px;background:rgba(180,120,10,.9);color:#fff;font-weight:900;padding:12px 16px;font-size:16px';
- document.body.appendChild(bell);
+ bell.style.cssText='position:absolute;left:16px;bottom:184px;z-index:61;border:0;border-radius:999px;background:rgba(180,120,10,.9);color:#fff;font-weight:900;padding:9px 14px;font-size:14px';
+ stageEl.appendChild(bell);
  let bellCd=0;
  bell.onclick=()=>{const now=performance.now();if(now<bellCd)return;bellCd=now+2500;
   try{initAudio();sfx.bell();}catch(e){}
@@ -3730,10 +3733,10 @@ let _frameErrAt = 0;
    showToast('🔔 벨 울렸다! 친구 화면에 내 위치 화살표가 떠','gold big',2600);}
   else showToast('🔔 친구랑 연결되면 벨로 내 위치를 알려줄 수 있어','warn big',2600);};
  const btn=document.createElement('button');btn.textContent='🗺️ 지도';
- btn.style.cssText='position:fixed;left:10px;bottom:110px;z-index:60;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-weight:900;padding:10px 14px';
+ btn.style.cssText='position:absolute;left:16px;bottom:138px;z-index:60;border:0;border-radius:999px;background:rgba(0,0,0,.65);color:#fff;font-weight:900;padding:9px 12px;font-size:14px';
  const cv=document.createElement('canvas');cv.width=220;cv.height=220;
- cv.style.cssText='position:fixed;left:10px;bottom:212px;z-index:60;width:180px;height:180px;border-radius:16px;background:rgba(8,20,14,.88);border:2px solid rgba(255,255,255,.35);display:none';
- document.body.appendChild(btn);document.body.appendChild(cv);
+ cv.style.cssText='position:absolute;left:14px;bottom:232px;z-index:60;width:150px;height:150px;border-radius:16px;background:rgba(8,20,14,.88);border:2px solid rgba(255,255,255,.35);display:none';
+ stageEl.appendChild(btn);stageEl.appendChild(cv);
  btn.onclick=()=>{cv.style.display=cv.style.display==='none'?'block':'none';};
  setInterval(()=>{
    if(cv.style.display==='none')return;

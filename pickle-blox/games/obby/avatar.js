@@ -77,7 +77,10 @@
     { id: 'armor', name: '아머 갑옷' },
     { id: 'cardigan', name: '가디건' },
     { id: 'tunic', name: '엔젤 튜닉' },
-    { id: 'muse', name: '뮤즈 민트 후드' }
+    { id: 'muse', name: '뮤즈 민트 후드' },
+    { id: 'tee', name: '별 반팔 티' },
+    { id: 'ribbon_shirt', name: '리본 블라우스' },
+    { id: 'jersey', name: '스포츠 저지' }
   ];
   var TOP_COLORS = [
     { id: '#2f6f9e', name: '딥 오션' },
@@ -98,7 +101,9 @@
     { id: 'cargo', name: '카고팬츠' },
     { id: 'shorts', name: '반바지' },
     { id: 'slacks', name: '슬랙스' },
-    { id: 'training', name: '트레이닝' }
+    { id: 'training', name: '트레이닝' },
+    { id: 'joggers', name: '스포티 조거' },
+    { id: 'overall', name: '멜빵 바지' }
   ];
   var BOTTOM_COLORS = [
     { id: '#33476b', name: '딥 데님' },
@@ -271,6 +276,11 @@
     function hh(v) { var s = Math.max(0, Math.min(255, Math.round(v))).toString(16); return s.length < 2 ? '0' + s : s; }
     return '#' + hh(out[0]) + hh(out[1]) + hh(out[2]);
   }
+  function blend(hexA, hexB, t) {
+    var a = hexRgb(hexA), b = hexRgb(hexB);
+    function hh(v) { var q = Math.max(0, Math.min(255, Math.round(v))).toString(16); return q.length < 2 ? '0' + q : q; }
+    return '#' + hh(a[0] + (b[0] - a[0]) * t) + hh(a[1] + (b[1] - a[1]) * t) + hh(a[2] + (b[2] - a[2]) * t);
+  }
 
   /* ---------- 3x3 rotations (row-major) ---------- */
   var I3 = [1, 0, 0, 0, 1, 0, 0, 0, 1];
@@ -305,6 +315,8 @@
     var shoe = av.shoeColor, shoeD = shade(shoe, -0.24), shoeL = shade(shoe, 0.2);
     var eye = '#19151d';
     var mouth = shade(skin, -0.46);
+    var eyeK = pose.eyeK === undefined ? 1 : Math.max(0.08, Math.min(1, pose.eyeK)); /* 눈 깜빡임(1=뜸, 작을수록 감음) */
+    var blush = blend(skin, '#ff5f86', 0.42); /* 볼터치 */
 
     var list = [];
 
@@ -345,6 +357,10 @@
         } else if (style === 'training') {
           pushR(pv, R, [sx * 0.153, -0.29, 0], [0.028, 0.24, 0.06], '#f1e9d8');
           pushR(pv, R, [0, -0.28, 0.173], [0.02, 0.25, 0.012], '#f1e9d8');
+        } else if (style === 'joggers') {
+          pushR(pv, R, [sx * 0.154, -0.30, 0], [0.03, 0.22, 0.16], topL);
+          pushR(pv, R, [0, -0.515, 0], [0.16, 0.05, 0.18], '#f4f5f7');
+          pushR(pv, R, [0, -0.44, 0], [0.154, 0.024, 0.174], bottomD);
         }
       }
 
@@ -527,6 +543,45 @@
       push([0, 1.34, 0.02], [0.31, 0.055, 0.25], topL);
     }
 
+    if (topStyle === 'tee') {
+      push([0, 1.06, 0.232], [0.20, 0.15, 0.014], topL);
+      pushRotZ([0, 1.06, 0.243], [0.075, 0.075, 0.010], 0.78, '#fff3c4');
+      push([0, 1.06, 0.249], [0.04, 0.04, 0.008], '#ffd35a');
+      push([0, 1.355, 0.215], [0.16, 0.035, 0.03], topD);
+    } else if (topStyle === 'ribbon_shirt') {
+      push([0, 1.30, 0.228], [0.20, 0.075, 0.02], '#ffffff');
+      push([-0.095, 1.26, 0.236], [0.085, 0.055, 0.018], '#f4f0e4');
+      push([0.095, 1.26, 0.236], [0.085, 0.055, 0.018], '#f4f0e4');
+      push([0, 1.16, 0.238], [0.055, 0.045, 0.018], '#e84973');
+      pushRotZ([-0.085, 1.17, 0.236], [0.075, 0.045, 0.02], 0.35, '#f5668b');
+      pushRotZ([0.085, 1.17, 0.236], [0.075, 0.045, 0.02], -0.35, '#f5668b');
+      push([-0.045, 1.08, 0.24], [0.035, 0.075, 0.016], '#d93b65');
+      push([0.045, 1.08, 0.24], [0.035, 0.075, 0.016], '#d93b65');
+      push([0, 0.74, 0], [0.395, 0.04, 0.225], topD);
+      push([0, 0.72, 0.232], [0.39, 0.022, 0.012], '#ffffff');
+    } else if (topStyle === 'jersey') {
+      push([0, 1.16, 0.229], [0.385, 0.05, 0.016], topL);
+      push([0, 0.88, 0.229], [0.385, 0.05, 0.016], topL);
+      push([0, 1.02, 0.234], [0.15, 0.13, 0.016], '#ffffff');
+      push([0, 1.02, 0.243], [0.10, 0.08, 0.010], topD);
+      push([0, 1.30, 0], [0.10, 0.06, 0.24], topD);
+      push([0, 0.66, 0], [0.40, 0.045, 0.23], topD);
+    }
+
+    /* ----- overall (멜빵 바지): 앞 가슴판 + 멜빵끈 ----- */
+    if (av.bottom === 'overall') {
+      push([0, 1.02, 0.232], [0.255, 0.23, 0.022], bottom);
+      push([0, 1.02, 0.246], [0.12, 0.11, 0.012], bottomL);
+      push([-0.17, 1.25, 0.233], [0.055, 0.20, 0.02], bottom);
+      push([0.17, 1.25, 0.233], [0.055, 0.20, 0.02], bottom);
+      push([-0.17, 1.345, 0.236], [0.075, 0.03, 0.022], bottomL);
+      push([0.17, 1.345, 0.236], [0.075, 0.03, 0.022], bottomL);
+      push([-0.13, 1.10, 0.248], [0.028, 0.028, 0.010], '#ffd35a');
+      push([0.13, 1.10, 0.248], [0.028, 0.028, 0.010], '#ffd35a');
+      push([-0.17, 1.25, -0.233], [0.055, 0.20, 0.02], bottom);
+      push([0.17, 1.25, -0.233], [0.055, 0.20, 0.02], bottom);
+    }
+
     /* ----- front straps for backpack (acc or acc2) ----- */
     if (av.acc === 'backpack' || av.acc2 === 'backpack') {
       push([-0.21, 1.02, 0.229], [0.036, 0.29, 0.014], '#4a3320');
@@ -536,10 +591,14 @@
     /* ----- arms ----- */
     function addArm(sx, angleX, angleZ) {
       var pv = [sx * 0.52, 1.30, 0], R = mul(rotZ(angleZ), rotX(angleX));
-      if (topStyle === 'tee') {
+      if (topStyle === 'tee' || topStyle === 'jersey') {
         pushR(pv, R, [0, -0.13, 0], [0.122, 0.145, 0.15], top);
         pushR(pv, R, [0, -0.285, 0], [0.125, 0.03, 0.155], topD);
         pushR(pv, R, [0, -0.39, 0], [0.105, 0.17, 0.13], skin);
+      } else if (topStyle === 'ribbon_shirt') {
+        pushR(pv, R, [0, -0.12, 0], [0.152, 0.16, 0.175], top);
+        pushR(pv, R, [0, -0.265, 0], [0.132, 0.03, 0.157], '#ffffff');
+        pushR(pv, R, [0, -0.40, 0], [0.106, 0.185, 0.132], skin);
       } else if (topStyle === 'sailor') {
         pushR(pv, R, [0, -0.25, 0], [0.122, 0.255, 0.15], top);
         pushR(pv, R, [0, -0.40, 0], [0.13, 0.028, 0.16], '#f4f0e4');
@@ -578,8 +637,14 @@
     /* ----- face expression ----- */
     var fz = 0.274;
     function eyeBox(x, y, w, h) {
-      push([x, y, fz], [w, h, 0.012], eye);
-      push([x - w * 0.28, y + h * 0.28, fz + 0.008], [w * 0.26, h * 0.26, 0.006], '#ffffff');
+      var hh2 = h * eyeK;
+      push([x, y, fz], [w, hh2, 0.012], eye);
+      push([x - w * 0.28, y + hh2 * 0.28, fz + 0.008], [w * 0.28, hh2 * 0.30, 0.006], '#ffffff');
+      if (eyeK > 0.45) push([x + w * 0.30, y - hh2 * 0.30, fz + 0.008], [w * 0.14, hh2 * 0.14, 0.006], '#dff4ff'); /* 반짝 두번째 하이라이트 */
+    }
+    if (av.face !== 'sparkle' && av.face !== 'muse' && av.face !== 'heart' && av.face !== 'surprised') {
+      push([-0.20, 1.545, fz - 0.004], [0.042, 0.024, 0.010], blush);
+      push([0.20, 1.545, fz - 0.004], [0.042, 0.024, 0.010], blush);
     }
     if (av.face === 'wink') {
       push([-0.10, 1.63, fz], [0.058, 0.014, 0.012], eye);
@@ -884,13 +949,25 @@
     { n: [0, -1, 0], v: [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1]], boost: -0.14 }
   ];
 
+  function hasFlair(av) {
+    var accs = [av.acc, av.acc2];
+    for (var i = 0; i < accs.length; i++) {
+      if (['crown', 'wings', 'dragon_wings', 'bunny', 'ribbon', 'star_pin', 'flower', 'headphones', 'sprout', 'cat'].indexOf(accs[i]) >= 0) return true;
+    }
+    return av.top === 'tunic' || av.top === 'armor' || av.top === 'muse' || av.top === 'ribbon_shirt' || av.top === 'jersey';
+  }
   function render(ctx, opts) {
     if (!ctx) return;
     var av = normalize(opts.avatar);
-    var list = boxes(av, opts.pose || {});
+    var poseIn = opts.pose || {};
+    var list = boxes(av, poseIn);
     var yaw = opts.yaw || 0, pitch = opts.pitch === undefined ? 0.12 : opts.pitch;
     var sc = opts.scale || 50, cx = opts.x || 0, cy = opts.y || 0;
     var bob = opts.bob || 0;
+    var tNow = (typeof opts.idle === 'number') ? opts.idle : null;
+    if (tNow !== null) bob += Math.sin(tNow * 2.1) * sc * 0.012; /* 조용한 숨쉬기 */
+    var tilt = opts.tilt !== undefined ? opts.tilt : (poseIn.lean || 0);
+    var flair = hasFlair(av);
     var cyw = Math.cos(yaw), syw = Math.sin(yaw);
     var cp = Math.cos(pitch), sp = Math.sin(pitch);
     var outline = opts.outline === undefined ? 'rgba(8,6,20,0.42)' : opts.outline;
@@ -917,6 +994,18 @@
 
     ctx.save();
     ctx.lineJoin = 'round';
+    if (tilt) { ctx.translate(cx, cy - bob); ctx.rotate(tilt); ctx.translate(-cx, -(cy - bob)); }
+    if (opts.aura !== false) {
+      var ay = cy - 1.05 * sc * syBase - bob, ar = sc * (flair ? 2.15 : 1.8), a0 = flair ? 0.28 : 0.14;
+      var ag = ctx.createRadialGradient(cx, ay, sc * 0.12, cx, ay, ar);
+      ag.addColorStop(0, 'rgba(255,238,176,' + a0.toFixed(3) + ')');
+      ag.addColorStop(0.55, 'rgba(255,196,232,' + (a0 * 0.55).toFixed(3) + ')');
+      ag.addColorStop(1, 'rgba(160,210,255,0)');
+      var prevOp = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(cx, ay, ar, 0, Math.PI * 2); ctx.fill();
+      ctx.globalCompositeOperation = prevOp;
+    }
     for (var k = 0; k < prepared.length; k++) {
       var q = prepared[k];
       var rgb = hexRgb(q.col);
@@ -958,6 +1047,32 @@
           ctx.lineWidth = lw;
           ctx.stroke();
         }
+        // 부드러운 림 하이라이트: 빛을 등진 앞면 가장자리에 옅은 하늘빛 한 줄
+        if (dot < 0.02 && nz > 0.25 && !opts.noRim) {
+          ctx.strokeStyle = 'rgba(190,225,255,0.22)';
+          ctx.lineWidth = lw * 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+    if (flair && opts.sparkle !== false) {
+      var tt = tNow === null ? 0 : tNow;
+      var pts = [[-0.90, 1.95], [0.94, 1.62], [-0.64, 0.62], [0.76, 2.30], [0.10, 2.64], [-0.18, 0.98]];
+      for (var si = 0; si < pts.length; si++) {
+        var ph = tt * 2.4 + si * 1.9, tw = 0.5 + 0.5 * Math.sin(ph);
+        if (tNow !== null && tw < 0.22) continue;
+        var sxp = cx + pts[si][0] * sc * sxBase + (tNow !== null ? Math.sin(ph * 0.7) * sc * 0.04 : 0);
+        var syp = cy - pts[si][1] * sc * syBase - bob;
+        var sr = sc * (0.055 + 0.05 * tw);
+        ctx.save(); ctx.translate(sxp, syp);
+        ctx.globalAlpha = 0.32 + 0.55 * tw;
+        ctx.fillStyle = si % 2 ? '#fff6c9' : '#ffe9f6';
+        ctx.beginPath();
+        for (var q4 = 0; q4 < 8; q4++) {
+          var an = q4 * Math.PI / 4, rq = q4 % 2 ? sr * 0.34 : sr;
+          if (q4 === 0) ctx.moveTo(Math.cos(an) * rq, Math.sin(an) * rq); else ctx.lineTo(Math.cos(an) * rq, Math.sin(an) * rq);
+        }
+        ctx.closePath(); ctx.fill(); ctx.restore();
       }
     }
     ctx.restore();
@@ -978,7 +1093,8 @@
     boxes: boxes,
     render: render,
     hexRgb: hexRgb,
-    shade: shade
+    shade: shade,
+    blend: blend
   };
 
   global.PBAvatar = PBAvatar;

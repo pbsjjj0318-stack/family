@@ -310,7 +310,8 @@
       var myaw = 0.35 + Math.sin(t * 0.55) * 0.42;
       var mbob = Math.sin(t * 1.9) * 1.8;
       PBAvatar.render(ctx, {
-        avatar: avatar, x: w * 0.5, y: mfeet, scale: msc, yaw: myaw, pitch: 0.11, bob: mbob,
+        avatar: avatar, x: w * 0.5, y: mfeet, scale: msc, yaw: myaw, pitch: 0.11, bob: mbob, idle: t,
+        pose: { eyeK: ((t % 3.7) < 0.13) ? 0.12 : 1 },
         outline: 'rgba(5,6,10,.38)', lineWidth: Math.max(0.55, msc * 0.015)
       });
       return;
@@ -328,7 +329,8 @@
     ctx.beginPath(); ctx.ellipse(w * 0.5, feet - 3, sc * 0.72, sc * 0.20, 0, 0, TAU); ctx.fill();
 
     PBAvatar.render(ctx, {
-      avatar: avatar, x: w * 0.5, y: feet, scale: sc, yaw: yaw, pitch: 0.14, bob: bob,
+      avatar: avatar, x: w * 0.5, y: feet, scale: sc, yaw: yaw, pitch: 0.14, bob: bob, idle: t,
+      pose: { eyeK: ((t % 3.7) < 0.13) ? 0.12 : 1 },
       outline: 'rgba(5,6,10,.42)', lineWidth: Math.max(0.75, sc * 0.013)
     });
   }
@@ -1509,7 +1511,7 @@
       showShadow = true;
     }
     if (showShadow) ell(ctx, w * 0.5, feet - 1, sc * 0.58, sc * 0.15, 'rgba(0,0,0,.42)');
-    PBAvatar.render(ctx, { avatar: temp, x: w * 0.5, y: feet, scale: sc, yaw: yaw, pitch: pitch, outline: 'rgba(4,5,9,.40)', lineWidth: Math.max(0.6, sc * 0.015) });
+    PBAvatar.render(ctx, { avatar: temp, x: w * 0.5, y: feet, scale: sc, yaw: yaw, pitch: pitch, aura: false, sparkle: false, outline: 'rgba(4,5,9,.40)', lineWidth: Math.max(0.6, sc * 0.015) });
   }
 
   function redrawItemThumbs() {

@@ -102,6 +102,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 @keyframes resPop{0%{transform:scale(1)}35%{transform:scale(1.22);border-color:var(--line-warm);background:rgba(60,40,16,.8)}100%{transform:scale(1)}}
 .lv-chip{height:27px;display:flex;align-items:center;padding:0 9px;border-radius:999px;background:rgba(40,26,10,.5);border:1px solid rgba(255,179,71,.24);
   font-size:11.5px;font-weight:700;color:var(--amber-hi);letter-spacing:.2px;}
+.lv-chip.safe-chip{background:rgba(20,96,52,.62);border-color:rgba(120,255,160,.55);color:#d9ffe4;font-weight:900;}
 
 /* ---------- toast ---------- */
 #toast{position:absolute;top:calc(var(--safe-t) + 148px);left:50%;transform:translate(-50%,-8px);max-width:88%;
@@ -116,7 +117,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 
 /* ---------- controls ---------- */
 #joyZone{position:absolute;left:0;bottom:0;width:58%;height:62%;pointer-events:auto;touch-action:none;}
-#joy{position:absolute;left:22px;bottom:calc(26px + var(--safe-b));width:120px;height:120px;border-radius:50%;pointer-events:none;touch-action:none;
+#joy{position:absolute;left:calc(var(--safe-l) + 22px);bottom:calc(78px + var(--safe-b));width:120px;height:120px;border-radius:50%;pointer-events:none;touch-action:none;
   background:radial-gradient(circle at 50% 50%, rgba(255,255,255,.07) 0%, rgba(10,14,22,.34) 62%, rgba(10,14,22,.5) 100%);
   border:1.5px solid rgba(255,255,255,.16);box-shadow:0 6px 22px rgba(0,0,0,.4), inset 0 0 22px rgba(0,0,0,.35);
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:.82;transition:opacity .2s;will-change:transform;}
@@ -129,7 +130,7 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
   background:radial-gradient(circle at 38% 32%, rgba(255,225,170,.92), rgba(255,150,70,.68) 55%, rgba(140,70,20,.72) 100%);
   border:1.5px solid rgba(255,220,160,.55);box-shadow:0 4px 14px rgba(0,0,0,.5), 0 0 18px rgba(255,150,60,.35);will-change:transform;}
 
-#rightCol{position:absolute;right:16px;bottom:calc(22px + var(--safe-b));display:flex;flex-direction:column;align-items:flex-end;gap:9px;}
+#rightCol{position:absolute;right:calc(var(--safe-r) + 12px);bottom:calc(76px + var(--safe-b));display:flex;flex-direction:column;align-items:flex-end;gap:9px;}
 #quick{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:5px;pointer-events:none;max-width:190px;}
 .qpill{pointer-events:auto;position:relative;overflow:hidden;display:flex;align-items:center;gap:6px;height:38px;padding:0 13px 0 11px;order:1;}border-radius:999px;
   background:var(--glass2);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
@@ -153,15 +154,35 @@ button{font-family:inherit;color:inherit;border:none;background:none;cursor:poin
 .qpill.on{border-color:var(--line-warm);background:rgba(60,40,16,.9);color:#ffe7b8;}
 .qpill .cdbar{position:absolute;left:0;bottom:0;height:2.5px;background:rgba(140,190,255,.75);width:0%;}
 
-/* 점프 버튼 (행동 버튼 없음 — 공격은 화면 터치, 화면 돌리기는 드래그) */
-#jumpBtn{pointer-events:auto;width:88px;height:88px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  background:radial-gradient(circle at 50% 30%, rgba(74,222,128,.92), rgba(22,101,52,.92) 74%);
-  border:2px solid rgba(187,247,208,.85);box-shadow:0 8px 24px rgba(0,0,0,.5), 0 0 26px rgba(74,222,128,.4), inset 0 2px 0 rgba(255,255,255,.35);
-  color:#052e16;transition:transform .08s;touch-action:manipulation;cursor:pointer;}
-#jumpBtn .jb-ico{font-size:27px;line-height:1;font-weight:900;}
-#jumpBtn .jb-label{font-size:12px;font-weight:900;letter-spacing:.5px;}
-#jumpBtn:active{transform:scale(.92);}
-#targetHint{position:absolute;left:50%;bottom:calc(76px + var(--safe-b));transform:translateX(-50%);
+/* ---------- 로블록스풍 오른쪽 조작 패드: 상황형 · 손전등 · 점프 · 사용/공격 ---------- */
+#rbPad{display:grid;grid-template-columns:auto auto;gap:8px;align-items:end;justify-items:end;pointer-events:none;}
+#rbPad .rb-btn{pointer-events:auto;touch-action:none;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  border-radius:50%;background:rgba(14,20,32,.58);border:1.5px solid rgba(255,255,255,.24);color:#fff;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.14);
+  transition:transform .08s, background .15s, border-color .15s, box-shadow .15s;cursor:pointer;}
+#rbPad .rb-btn:active{transform:scale(.93);}
+#rbPad .rb-btn .rb-ico{font-size:23px;line-height:1.05;}
+#rbPad .rb-btn .rb-label{font-size:10.5px;font-weight:900;letter-spacing:.1px;white-space:nowrap;}
+#rbPad #jumpBtn{width:64px;height:64px;}
+#rbPad #jumpBtn .jb-ico{font-size:19px;line-height:1;font-weight:900;}
+#rbPad #jumpBtn .jb-label{font-size:10px;font-weight:900;letter-spacing:.3px;}
+#rbPad #actBtn{width:98px;height:98px;border-width:2px;
+  background:radial-gradient(circle at 50% 30%, rgba(96,140,255,.66), rgba(28,44,96,.76) 74%);border-color:rgba(170,200,255,.62);}
+#rbPad #actBtn .rb-ico{font-size:30px;}
+#rbPad #actBtn .rb-label{font-size:11.5px;}
+#rbPad #rbCtx{width:auto;min-width:104px;max-width:136px;height:50px;border-radius:16px;padding:0 12px;gap:0;
+  background:linear-gradient(180deg, rgba(48,200,110,.86), rgba(18,110,62,.9));border:1.5px solid rgba(187,247,208,.82);color:#04240f;}
+#rbPad #rbCtx .rb-ico{font-size:19px;}
+#rbPad #rbCtx .rb-label{font-size:11px;}
+#rbPad #rbFlash{width:64px;height:64px;}
+#rbPad #rbFlash .rb-state{font-size:9px;font-weight:900;padding:0 4px;border-radius:999px;background:rgba(255,255,255,.18);}
+#rbPad #rbFlash.on{background:radial-gradient(circle at 50% 30%, rgba(255,226,150,.78), rgba(180,120,30,.74) 78%);
+  border-color:rgba(255,224,150,.9);box-shadow:0 0 22px rgba(255,205,110,.5), 0 6px 18px rgba(0,0,0,.45);}
+#rbPad #rbFlash .cdbar{position:absolute;left:0;bottom:0;height:3px;background:rgba(140,190,255,.85);width:0%;}
+#weaponBar .wb-slot{position:relative;}
+#weaponBar .wb-num{position:absolute;left:4px;top:3px;font-size:8.5px;font-weight:900;color:rgba(255,255,255,.72);line-height:1;pointer-events:none;}
+#weaponBar .wb-slot.lit{border-color:rgba(255,224,150,.85);background:rgba(255,200,90,.22);box-shadow:0 0 14px rgba(255,205,110,.35);}
+#targetHint{position:absolute;left:50%;bottom:calc(130px + var(--safe-b));transform:translateX(-50%);
   background:rgba(8,12,24,.72);border:1px solid rgba(255,211,77,.65);color:#ffe9a8;border-radius:999px;
   padding:7px 16px;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;z-index:6;}
 
@@ -270,12 +291,21 @@ html[data-o="land"] #joyZone{width:46%;height:80%;}
 html[data-o="land"] #joy{left:calc(24px + var(--safe-l));bottom:calc(18px + var(--safe-b));width:112px;height:112px;}
 html[data-o="land"] #joy::before{inset:24px;}
 html[data-o="land"] #joyKnob{width:48px;height:48px;}
-html[data-o="land"] #rightCol{right:calc(var(--safe-r) + 14px);bottom:calc(var(--safe-b) + 14px);flex-direction:row;align-items:flex-end;gap:10px;}
-html[data-o="land"] #quick{flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:center;gap:6px;max-width:296px;}
-html[data-o="land"] .qpill{height:36px;padding:0 12px 0 10px;font-size:12px;}
-html[data-o="land"] #jumpBtn{width:84px;height:84px;}
-html[data-o="land"] #jumpBtn .jb-ico{font-size:25px;}
-html[data-o="land"] #jumpBtn .jb-label{font-size:11px;}
+html[data-o="land"] #rightCol{right:calc(var(--safe-r) + 14px);bottom:calc(var(--safe-b) + 12px);flex-direction:column;align-items:flex-end;gap:6px;}
+html[data-o="land"] #quick{flex-direction:row;flex-wrap:wrap-reverse;justify-content:flex-end;align-items:center;gap:6px;max-width:min(300px,40vw);}
+html[data-o="land"] .qpill{height:34px;padding:0 11px 0 9px;font-size:11.5px;}
+html[data-o="land"] #rbPad{gap:7px;}
+html[data-o="land"] #rbPad #actBtn{width:88px;height:88px;}
+html[data-o="land"] #rbPad #jumpBtn,html[data-o="land"] #rbPad #rbFlash{width:56px;height:56px;}
+html[data-o="land"] #rbPad #rbFlash .rb-ico{font-size:20px;}
+html[data-o="land"] #rbPad #jumpBtn .jb-ico{font-size:17px;}
+html[data-o="land"] #rbPad #rbCtx{height:44px;min-width:94px;max-width:124px;}
+html[data-o="land"] #weaponBar{bottom:calc(8px + var(--safe-b));gap:4px;padding:5px;}
+html[data-o="land"] #weaponBar .wb-slot{width:46px;height:40px;}
+html[data-o="land"] #weaponBar .wb-slot .wb-ico{font-size:17px;}
+html[data-o="land"] #weaponBar .wb-slot .wb-name{font-size:8px;}
+html[data-o="land"] #joy{left:calc(24px + var(--safe-l));bottom:calc(16px + var(--safe-b));width:112px;height:112px;}
+html[data-o="land"] #targetHint{bottom:calc(62px + var(--safe-b));font-size:12.5px;padding:6px 13px;}
 html[data-o="land"] #kbdHint{bottom:calc(8px + var(--safe-b));}
 
 /* title — 왼쪽 기둥 카드, 가운데 불빛은 비워 둔다 */
@@ -444,6 +474,21 @@ html[data-o="land"] #errRetry{height:42px;font-size:17px;}
 .dress-chip span{font-size:28px;line-height:1.15;}
 .dress-chip b{font-size:13px;color:#ffe7f2;}
 .dress-note{margin:12px 2px 0;font-size:11.5px;font-weight:600;color:var(--faint);text-align:center;}
+
+/* ---------- 기본 지급 자루 슬롯 + 자루 요약 패널 ---------- */
+.wb-slot.wb-bag{border-color:rgba(255,196,120,.42);background:rgba(255,179,71,.1);}
+.wb-slot.wb-bag .wb-name{color:#ffe0b0;}
+.bag-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.bag-box{padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid rgba(255,179,71,.28);}
+.bag-box h4{margin:0 0 8px;font-size:13px;font-weight:800;color:#ffe7b8;}
+.bag-list{display:flex;flex-direction:column;gap:5px;}
+.bag-item{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--dim);}
+.bag-item span{font-size:17px;}
+.bag-item b{flex:1;color:#fff1dc;font-weight:800;}
+.bag-item em{font-style:normal;font-weight:800;color:#ffcf8a;}
+.bag-empty{margin:2px 0;font-size:12px;font-weight:700;color:var(--faint);}
+.bag-acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;}
+@media (max-width:560px){ .bag-cols{grid-template-columns:1fr;} .bag-acts{grid-template-columns:1fr;} }
 @media (max-width:560px){ .shop-cards{grid-template-columns:1fr;} .shop-card{flex-direction:row;flex-wrap:wrap;justify-content:center;}
   .shop-card .shop-ico{font-size:30px;} .shop-card span{min-height:0;width:100%;} .shop-pay{width:48%;} }
 

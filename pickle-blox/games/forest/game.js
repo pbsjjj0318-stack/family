@@ -181,7 +181,9 @@ const G = {
 let T = 0;                   // global visual clock
 let curNf = 0, curDarkA = 0, fireGlow = 1;
 let ringRShown = RING_BASE;
+let safePrev = false, safeChipEl = null;
 let flashT = 0, flashRange = 7, flashX = 0, flashZ = 0, lanternBoost = 0, hurtT = 0;
+let flashOn = true; /* 🔦 손전등 스위치 — 켜면 빛줄기로 그림자가 얼어붙는다 */
 let camShake = 0;
 
 /* ============================================================
@@ -532,7 +534,7 @@ function canUseRes(t){return G[t]>=1||(nearFireNow()&&storedOf(t)>=1);}
 function shopHere(){return SHOP_DAYS.indexOf(G.night)>=0;}
 function nextShopItem(){for(const id of SHOP_SEQ)if(!G.owned[id])return id;return 'bandage';}
 function shopChoices(){const c=SHOP_SEQ.filter(id=>!G.owned[id]).slice(0,3);if(c.length<3)c.push('bandage');return c;}
-const ITEM_DESC={spear:'토끼 2번 · 늑대 3번',goodAxe:'작은 나무 10번',goodBag:'물건 15개까지',flashlight:'밤이 더 밝아져',pistol:'멀리서 쏘기 · 동물 4번',strongAxe:'큰 나무 5번 · 작은 나무 1번',strongBag:'물건 30개까지',strongFlash:'밤이 훨씬 밝아져',rifle:'멀리서 쏘기 · 동물 3번',strongSpear:'무엇이든 1번!',strongGun:'멀리서 · 무엇이든 1번!',bandage:'체력 +50 · 죽으면 스스로 살리기'};
+const ITEM_DESC={spear:'토끼 2번 · 늑대 3번',goodAxe:'작은 나무 10번',goodBag:'물건 15개까지',flashlight:'밤이 더 밝아져 · 빛 비추면 그림자 정지',pistol:'멀리서 쏘기 · 동물 4번',strongAxe:'큰 나무 5번 · 작은 나무 1번',strongBag:'물건 30개까지',strongFlash:'밤이 훨씬 밝아져 · 넓게 비춰 정지',rifle:'멀리서 쏘기 · 동물 3번',strongSpear:'무엇이든 1번!',strongGun:'멀리서 · 무엇이든 1번!',bandage:'체력 +50 · 죽으면 스스로 살리기'};
 function ownedWeapons(){return ['axe'].concat(['spear','strongSpear','pistol','rifle','strongGun'].filter(id=>G.owned[id]));}
 function weaponName(id){return id==='axe'?(G.axeLv>=3?'강력한 도끼':G.axeLv===2?'좋은 도끼':'도끼'):WEAPONS[id].name;}
 function equipWeapon(id){
@@ -642,7 +644,8 @@ function updateWild(dt){const playing=G.state==='playing';
   else{w.timer-=dt;if(w.timer<=0){w.timer=rand(1.5,3.5);w.dir=rand(0,TAU);}tx=w.x+Math.sin(w.dir)*4;tz=w.z+Math.cos(w.dir)*4;}
   const ddx=tx-w.x,ddz=tz-w.z,dd=Math.hypot(ddx,ddz)||1;
   if(!nearFire||dp<aggro){w.x+=ddx/dd*sp*dt;w.z+=ddz/dd*sp*dt;w.dir=Math.atan2(ddx,ddz);}
-  if(dp<1.35&&w.atkCd<=0&&!G.down&&!playerAtFire()){w.atkCd=w.kind==='bear'?1.9:1.4;
+  if(G.fuel>0&&!w.guard)keepOutOfRing(w,0.6); /* 불 켜진 링 안은 안전지대: 늑대는 못 들어온다 */
+  if(dp<1.35&&w.atkCd<=0&&!G.down&&!playerAtFire()&&!G.inRing){w.atkCd=w.kind==='bear'?1.9:1.4;
    damagePlayer(w.kind==='bear'?20:w.kind==='alpha'?16:9,w,dp);
    showToast((w.kind==='bear'?'🐻 곰이':w.kind==='alpha'?'🐺👑 알파늑대가':'🐺 늑대가')+' 공격했다!','warn',1200);}}
  for(let i=cultists.length-1;i>=0;i--){const c=cultists[i];if(c.hurt>0)c.hurt-=dt;if(c.atkCd>0)c.atkCd-=dt;c.walk+=dt*6;
@@ -650,8 +653,9 @@ function updateWild(dt){const playing=G.state==='playing';
   if(dp<5&&!playerAtFire()){tx=player.x;tz=player.z;sp=2.9;}
   const dx=tx-c.x,dz=tz-c.z,dd=Math.hypot(dx,dz)||1;
   if(df>2.2||dp<5){c.x+=dx/dd*sp*dt;c.z+=dz/dd*sp*dt;}
+  if(G.fuel>0)keepOutOfRing(c,0.5); /* 불 켜진 링 안은 안전지대: 신도는 못 들어온다 */
   if(df<=2.4&&G.fuel>0){G.fuel=Math.max(0,G.fuel-2.2*dt);if(Math.random()<dt*0.7)showToast('🕯️ 신도가 불을 끄려 한다! 막아줘!','warn',1300);}
-  if(dp<1.3&&c.atkCd<=0&&!playerAtFire()){c.atkCd=1.6;damagePlayer(12,c,dp);}}
+  if(dp<1.3&&c.atkCd<=0&&!playerAtFire()&&!G.inRing){c.atkCd=1.6;damagePlayer(12,c,dp);}}
  if(child.state==='follow'){const dx=player.x-child.x,dz=player.z-child.z,d=Math.hypot(dx,dz);
   if(d>1.6){child.x+=dx/d*4.6*dt;child.z+=dz/d*4.6*dt;}child.phase+=dt*9;
   if(Math.hypot(child.x,child.z)<ringRadius()){child.state='camp';G.rescued++;G.hp=Math.min(MAX_HP,G.hp+25);
@@ -664,6 +668,7 @@ function updateWild(dt){const playing=G.state==='playing';
 /* ---------- pickups ---------- */
 const pickups = [];
 const floats = [];
+let dragItem = null; /* 손으로 들고 다니는 물건 (드래그): [물건 가져가기]로 들고 [드래그 해제]로 내려놓는다 */
 let floatSeq = 0;
 function spawnPickup(type, x, z, vx, vz) {
   pickups.push({ type, x, z, vx: vx || 0, vz: vz || 0, age: 0, phase: rand(0, TAU), spin: rand(1.6, 3.2) });
@@ -685,17 +690,22 @@ function updatePickups(dt) {
     /* 자동 담기 없음: [획득] 버튼을 눌러야만 자루에 들어간다 */
   }
 }
+function addOneToBag(type, wx, wz) {
+  if (type === 'wood') { G.wood++; G.woodTotal++; popRes('rWood'); sfx.pickup('wood'); addFloat(wx, wz, '+1', '#ffd08a'); }
+  else if (type === 'berry') { G.berry++; popRes('rBerry'); sfx.pickup('berry'); addFloat(wx, wz, '+1', '#ff9daa'); }
+  else if (type === 'iron') { G.iron++; popRes('rIron'); sfx.pickup('scrap'); addFloat(wx, wz, '철 +1', '#ffd9a0'); }
+  else if (type === 'meat') { G.meat++; popRes('rMeat'); sfx.pickup('berry'); addFloat(wx, wz, '고기 +1', '#ffb08a'); }
+  else if (type === 'pelt') { G.pelt++; popRes('rPelt'); sfx.pickup('wood'); addFloat(wx, wz, '늑대가죽 +1', '#cfd8ff'); }
+  else if (type === 'foot') { G.foot++; popRes('rFoot'); sfx.upgrade(); addFloat(wx, wz, '토끼발 +1', '#ffe9f4'); }
+  else if (type === 'bandage') { G.bandage++; popRes('rBand'); sfx.pickup('berry'); addFloat(wx, wz, '붕대 +1', '#ffd9d9'); }
+  else { G.scrap++; G.scrapTotal++; popRes('rScrap'); sfx.pickup('scrap'); addFloat(wx, wz, '+1', '#9fe6ff'); }
+}
 function collectPickup(p) {
   pickups.splice(pickups.indexOf(p), 1);
-  if (p.type === 'wood') { G.wood++; G.woodTotal++; popRes('rWood'); sfx.pickup('wood'); addFloat(p.x, p.z, '+1', '#ffd08a'); }
-  else if (p.type === 'berry') { G.berry++; popRes('rBerry'); sfx.pickup('berry'); addFloat(p.x, p.z, '+1', '#ff9daa'); }
-  else if (p.type === 'iron') { G.iron++; popRes('rIron'); sfx.pickup('scrap'); addFloat(p.x, p.z, '철 +1', '#ffd9a0'); }
-  else if (p.type === 'meat') { G.meat++; popRes('rMeat'); sfx.pickup('berry'); addFloat(p.x, p.z, '고기 +1', '#ffb08a'); }
-  else if (p.type === 'pelt') { G.pelt++; popRes('rPelt'); sfx.pickup('wood'); addFloat(p.x, p.z, '늑대가죽 +1', '#cfd8ff'); }
-  else if (p.type === 'foot') { G.foot++; popRes('rFoot'); sfx.upgrade(); addFloat(p.x, p.z, '토끼발 +1', '#ffe9f4'); }
-  else if (p.type === 'bandage') { G.bandage++; popRes('rBand'); sfx.pickup('berry'); addFloat(p.x, p.z, '붕대 +1', '#ffd9d9'); }
-  else { G.scrap++; G.scrapTotal++; popRes('rScrap'); sfx.pickup('scrap'); addFloat(p.x, p.z, '+1', '#9fe6ff'); }
+  addOneToBag(p.type, p.x, p.z);
 }
+function dragItemMeta(type) { return BAG_TYPES.find(function(b){ return b[0] === type; }) || [type, '📦', '물건']; }
+
 
 /* ---------- burst particles ---------- */
 const particles = [];
@@ -761,7 +771,7 @@ function spawnStalker(idx, count, customAngle) {
   const x = Math.cos(a) * r, z = Math.sin(a) * r;
   const s = {
     x, z, state: isTitle ? 'title' : 'lurk', orbitAngle: a, phase: rand(0, TAU), spawnT: 0,
-    timer: 0, attackCd: 0, walk: rand(0, TAU), retreatDir: null, vanishing: false, fade: 1,
+    timer: 0, attackCd: 0, walk: rand(0, TAU), retreatDir: null, vanishing: false, fade: 1, frozen: 0,
     heading: Math.atan2(x, z)
   };
   stalkers.push(s);
@@ -769,6 +779,17 @@ function spawnStalker(idx, count, customAngle) {
 }
 function clearStalkers() { stalkers.length = 0; }
 
+/* 🔦 손전등(빛 폭발 + 밤에 켜진 빛줄기 원뿔)이 이 그림자에 닿는지. G.lampLv가 높을수록 더 멀리 비춘다 */
+function stalkerLitByFlashlight(s) {
+  if (flashT > 0 && Math.hypot(s.x - flashX, s.z - flashZ) < flashRange + 1.2) return true;
+  if (!flashOn) return false;
+  if (!(curNf > 0.3 || lanternBoost > 0)) return false;
+  const dx = s.x - player.x, dz = s.z - player.z, d = Math.hypot(dx, dz);
+  const len = (LANTERN_RANGE[Math.max(1, G.lampLv) - 1] || 7) * (1.42 + (lanternBoost > 0 ? 0.30 : 0)) + 0.7;
+  if (d > len) return false;
+  const half = 0.46 + (lanternBoost > 0 ? 0.22 : 0) + 0.04 * (Math.max(1, G.lampLv) - 1);
+  return Math.abs(angDiff(Math.atan2(dx, dz), player.facing)) <= half;
+}
 function updateStalkers(dt) {
   const rr = ringRadius();
   const playing = G.state === 'playing';
@@ -783,6 +804,17 @@ function updateStalkers(dt) {
 
     const px = player.x, pz = player.z;
     let tx = s.x, tz = s.z, spd = 0;
+    // 🔦 손전등 빛이 닿으면 얼어붙어 추격·공격을 못 한다 (빛을 벗어나면 다시 따라온다)
+    const lit = playing && stalkerLitByFlashlight(s);
+    if (lit) s.frozen = 0.28; else if (s.frozen > 0) s.frozen = Math.max(0, s.frozen - dt);
+    if (s.attackCd > 0) s.attackCd -= dt;
+    if (lit && s.state !== 'retreat') {
+      const hd = Math.atan2(px - s.x, pz - s.z);
+      s.heading += angDiff(hd, s.heading) * Math.min(1, dt * 3);
+      s.walk += dt * 1.2;
+      if (G.fuel > 0) keepOutOfRing(s, 1.35);
+      continue;
+    }
 
     if (s.state === 'title') {
       const edge = rr + 2.1 + 0.25 * Math.sin(T * 0.7 + s.phase);
@@ -814,7 +846,6 @@ function updateStalkers(dt) {
       tx = s.x + s.retreatDir.x * 7; tz = s.z + s.retreatDir.z * 7; spd = 7.2;
       if (s.timer <= 0) { s.state = (playing && G.fuel <= 0) ? 'hunt' : 'lurk'; s.orbitAngle = Math.atan2(s.z, s.x); }
     }
-    if (s.attackCd > 0) s.attackCd -= dt;
 
     const dx = tx - s.x, dz = tz - s.z, dd = Math.hypot(dx, dz);
     let moving = false;
@@ -827,11 +858,9 @@ function updateStalkers(dt) {
       const hd = Math.atan2(px - s.x, pz - s.z);
       s.heading += angDiff(hd, s.heading) * Math.min(1, dt * 2.5);
     }
-    // cannot cross the firelight edge while the fire burns
-    if ((s.state === 'lurk' || s.state === 'title') && G.fuel > 0) {
-      const dF = Math.hypot(s.x, s.z), minR = rr + 1.35;
-      if (dF < minR) { s.x = (s.x / (dF || 1)) * minR; s.z = (s.z / (dF || 1)) * minR; }
-    } else if (s.state === 'retreat') {
+    // cannot cross the firelight edge while the fire burns — 불 켜진 링 안은 안전지대
+    if (G.fuel > 0) { keepOutOfRing(s, 1.35); }
+    if (s.state === 'retreat') {
       const dF = Math.hypot(s.x, s.z);
       if (dF > 40) { s.timer = 0; }
     }
@@ -967,6 +996,12 @@ setInterval(() => {
    GAME LOGIC
    ============================================================ */
 const ringRadius = () => RING_BASE * (1 + RING_LV * (G.campLv - 1));
+/* 🔥 불 켜진 모닥불 링 안은 안전지대 — 적은 못 들어오고 어떤 공격도 통하지 않는다 (불이 꺼지면 해제) */
+function keepOutOfRing(o, margin) {
+  if (!(G.fuel > 0)) return;
+  const minR = ringRadius() + margin, d = Math.hypot(o.x, o.z);
+  if (d < minR) { const a = d > 0.001 ? Math.atan2(o.z, o.x) : rand(0, TAU); o.x = Math.cos(a) * minR; o.z = Math.sin(a) * minR; }
+}
 function burnRate() { return BURN_BASE * (1 - BURN_LV * (G.campLv - 1)) * (1 + G.night * 0.004); }
 
 let curTarget = null;
@@ -1089,8 +1124,9 @@ function collectScrap(s) {
 }
 
 function playerAtFire(){ return G.fuel > 0 && Math.hypot(player.x, player.z) < ringRadius(); }
+function inSafeZone(){ return G.fuel > 0 && (G.inRing || Math.hypot(player.x, player.z) < ringRadius()); }
 function damagePlayer(dmg, s, dP) {
-  if (playerAtFire()) return; /* 모닥불 근처 안전지대: 동물 공격 안 받음 */
+  if (inSafeZone()) return; /* 🔥 불 켜진 모닥불 링 안은 안전지대: 어떤 공격도 통하지 않는다 */
   if (G.down || T < G.reviveGraceUntil) return;
   G.hp -= dmg; G.lastHit = T;
   hurtT = 1.0; camShake = 1.0;
@@ -1142,7 +1178,12 @@ function quickPillList() {
     list.push({ id:'revive', ico:'🩹', label:'친구 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
   const nearItems = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.6; }).length;
-  if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'획득', cls:'warm acquire', cost: nearItems+'개', disabled: carried() >= bagCap() });
+  if (dragItem) {
+    const dm = dragItemMeta(dragItem.type);
+    list.push({ id:'bagDrag', ico:'🧺', label:'가방에 담기', cls:'warm acquire', cost: dm[1] + ' ' + dm[2], disabled: carried() >= bagCap() });
+    if (nearFire) list.push({ id:'fireDrag', ico:'🎒', label:'모닥불에 놔두기', cls:'warm mini' });
+  }
+  if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'모두 줍기', cls:'warm', cost: nearItems+'개', disabled: carried() >= bagCap() });
   if (carried() >= 1) list.push({ id:'dropBag', ico:'⬇️', label:'바닥에 내려놓기', cls:'warm', cost: carried()+'개' });
   list.push({ id:'dress', ico:'🎀', label:'꾸미기', cls:'lamp mini' });
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
@@ -1163,7 +1204,6 @@ function quickPillList() {
   if (nearFire && !G.shelf && totalOf('wood')>=4&&G.storedIron>=2) list.push({ id: 'shelf', ico: '🗄️', label: '선반', cls: 'warm mini' });
   if (nearFire && !G.bed && totalOf('wood')>=5&&G.storedIron>=2&&totalOf('pelt')>=1) list.push({ id: 'bed', ico: '🛏️', label: '침대', cls: 'warm mini' });
   if (nearFire && !G.bench && totalOf('wood')>=6&&G.storedIron>=4) list.push({ id: 'bench', ico: '🔨', label: '작업대', cls: 'warm mini' });
-  if (G.phase === 'night') list.push({ id: 'flash', ico: '🔦', label: '손전등', cls: 'lamp mini', cd: G.lanternCd, disabled: G.lanternCd > 0 });
   if (G.phase === 'day' && nearFire) list.push({ id: 'rest', ico: G.fastDay ? '⏸' : '⏩', label: G.fastDay ? '쉬는 중' : '넘기기', cls: 'warm mini', active: G.fastDay });
   return list;
 }
@@ -1186,7 +1226,7 @@ function tradeShop(pay, id) {
 let shopPanelEl=null;
 function closeShopPanel(){ if(shopPanelEl){ shopPanelEl.remove(); shopPanelEl=null; } }
 function openShopPanel(){
-  closeShopPanel(); closeDressPanel();
+  closeShopPanel(); closeDressPanel(); closeBagPanel();
   if (!shopHere()) { showToast('🦊 모피상점은 '+SHOP_DAYS.join(', ')+'일차에 와','',2400); return; }
   if (G.shopTradedDay === G.night) { showToast('🦊 오늘 거래는 끝! 다음 상점을 기다려줘','',2200); return; }
   const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='shopPanel';
@@ -1210,7 +1250,7 @@ function applyDress(av,label){
   sfx.click(); showToast('🎀 '+label+' 꾸미기 완료!','gold big',2000); closeDressPanel();
 }
 function openDressPanel(){
-  closeDressPanel(); closeShopPanel();
+  closeDressPanel(); closeShopPanel(); closeBagPanel();
   if(!window.PBAvatar){ showToast('꾸미기를 불러오지 못했어','warn',1600); return; }
   const presets=(PBAvatar.PRESETS||[]);
   const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='dressPanel';
@@ -1226,6 +1266,38 @@ function openDressPanel(){
     if(b.dataset.rand) applyDress(PBAvatar.random(),'랜덤');
     else { const p=presets[+b.dataset.i]; if(p) applyDress(p.avatar,p.name); }
   }));
+}
+let bagPanelEl=null;
+function closeBagPanel(){ if(bagPanelEl){ bagPanelEl.remove(); bagPanelEl=null; } }
+function renderBagPanel(){
+  closeBagPanel();
+  const near=nearFireNow();
+  const lvName=G.bagLv>=2?'강력한 자루':G.bagLv>=1?'좋은 자루':'기본 자루';
+  const inRows=BAG_TYPES.filter(b=>G[b[0]]>0).map(b=>'<div class="bag-item"><span>'+b[1]+'</span><b>'+b[2]+'</b><em>'+G[b[0]]+'개</em></div>').join('')||'<p class="bag-empty">자루가 비어 있어요</p>';
+  const stRows=BAG_TYPES.filter(b=>storedOf(b[0])>0).map(b=>'<div class="bag-item"><span>'+b[1]+'</span><b>'+b[2]+'</b><em>'+storedOf(b[0])+'개</em></div>').join('')||'<p class="bag-empty">모닥불에 보관한 물건이 없어요</p>';
+  const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='bagPanel';
+  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🎒 자루 '+carried()+' / '+bagCap()+'</b><span>'+lvName+(G.bagLv>=2?'':' · 상점에서 좋은 자루(15)·강력한 자루(30)로 늘릴 수 있어')+'</span>'+
+    '<button type="button" class="pb-panel-x" aria-label="닫기">✕</button></div>'+
+    '<div class="bag-cols"><section class="bag-box"><h4>🎒 지금 자루 ('+carried()+'/'+bagCap()+')</h4><div class="bag-list">'+inRows+'</div></section>'+
+    '<section class="bag-box"><h4>🔥 모닥불 보관 ('+storedTotal()+')</h4><div class="bag-list">'+stRows+'</div></section></div>'+
+    '<div class="bag-acts">'+
+    '<button type="button" class="shop-pay" data-bag="dropBag"'+(carried()<1?' disabled':'')+'>⬇️ 바닥에 내려놓기</button>'+
+    '<button type="button" class="shop-pay alt" data-bag="depositBag"'+(near&&carried()>=1?'':' disabled')+'>🎒 자루 놔두기</button>'+
+    '<button type="button" class="shop-pay alt" data-bag="takeBag"'+(near&&storedTotal()>=1&&carried()<bagCap()?'':' disabled')+'>🧺 모닥불에서 담기</button>'+
+    '</div><p class="dress-note">'+(near?'🔥 모닥불 옆이에요 — 자루를 비우거나 보관한 물건을 담을 수 있어':'🔥 자루 놔두기·모닥불에서 담기는 모닥불 옆에서만 돼요')+'</p></div>';
+  $('app').appendChild(wrap); bagPanelEl=wrap;
+  wrap.querySelector('.pb-panel-x').addEventListener('click',closeBagPanel);
+  wrap.addEventListener('pointerdown',e=>{ if(e.target===wrap) closeBagPanel(); });
+  wrap.querySelectorAll('[data-bag]').forEach(b=>b.addEventListener('click',()=>{
+    const fn=quickHandlers[b.dataset.bag]; if(!fn) return;
+    fn(); updateWeaponBar(true); updateHUD(); renderBagPanel();
+  }));
+}
+function openBagPanel(){
+  if(G.state!=='playing') return;
+  closeShopPanel(); closeDressPanel();
+  try{ sfx.click(); }catch(e){}
+  renderBagPanel();
 }
 const quickHandlers = {
   wood() {
@@ -1251,6 +1323,43 @@ const quickHandlers = {
     let n = 0;
     for (const p of near) { if (carried() >= bagCap()) break; collectPickup(p); n++; }
     showToast('🧺 획득했다! '+n+'개 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
+    updateQuickPills();
+  },
+  dragTake() {
+    const near = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.6; })
+      .sort(function(a,b){ return Math.hypot(player.x-a.x,player.z-a.z) - Math.hypot(player.x-b.x,player.z-b.z); });
+    if (!near.length) { showToast('🫳 근처에 가져갈 물건이 없어','',1300); return; }
+    const p = near[0]; pickups.splice(pickups.indexOf(p), 1);
+    dragItem = { type: p.type };
+    const dm = dragItemMeta(p.type);
+    sfx.pickup(p.type === 'berry' ? 'berry' : (p.type === 'wood' ? 'wood' : 'scrap'));
+    showToast('🫳 ' + dm[1] + ' ' + dm[2] + ' 들었다! — [드래그 해제]로 바닥에 내려놓기','gold',1900);
+    updateQuickPills();
+  },
+  dropDrag() {
+    if (!dragItem) { showToast('들고 있는 물건이 없어','',1200); return; }
+    const t = dragItem.type, dm = dragItemMeta(t); dragItem = null;
+    const a = player.facing;
+    spawnPickup(t, clamp(player.x + Math.sin(a)*0.7, -WORLD_R, WORLD_R), clamp(player.z + Math.cos(a)*0.7, -WORLD_R, WORLD_R), Math.sin(a)*0.6, Math.cos(a)*0.6);
+    sfx.pickup('wood');
+    showToast('✋ 드래그 해제 — ' + dm[1] + ' ' + dm[2] + ' 바닥에 내려놨어','gold',1600);
+    updateQuickPills();
+  },
+  bagDrag() {
+    if (!dragItem) return;
+    if (carried() >= bagCap()) { showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+')','warn',1800); return; }
+    const t = dragItem.type, dm = dragItemMeta(t); dragItem = null;
+    addOneToBag(t, player.x, player.z);
+    showToast('🧺 ' + dm[1] + ' ' + dm[2] + ' 자루에 담았다 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
+    updateQuickPills();
+  },
+  fireDrag() {
+    if (!dragItem) return;
+    if (!nearFireNow()) { showToast('🔥 모닥불 옆으로 가서 눌러줘','warn',1500); return; }
+    const t = dragItem.type, dm = dragItemMeta(t); dragItem = null;
+    if (t === 'iron') G.storedIron++; else G.stored[t] = (G.stored[t] || 0) + 1;
+    G.ringPulse = 1; sfx.upgrade();
+    showToast('🎒 ' + dm[1] + ' ' + dm[2] + ' 모닥불에 놔뒀다 (보관 '+storedTotal()+'개)','gold',1700);
     updateQuickPills();
   },
   dropBag() {
@@ -1342,7 +1451,7 @@ const quickHandlers = {
   shelf() { if(totalOf('wood')<4||G.storedIron<2){showToast('나무 4개와 저장소 철 2개가 필요해 (자루를 모닥불에 놔두면 철도 보관돼)','warn',1800);return;} spendRes('wood',4);G.storedIron-=2;G.shelf=true;sfx.upgrade();showToast('🗄️ 선반 완성! 아침마다 장작·열매가 쌓인다','gold big',2400); },
   bed() { if(totalOf('wood')<5||G.storedIron<2||totalOf('pelt')<1){showToast('나무 5, 저장소 철 2, 늑대가죽 1이 필요해','warn',1800);return;} spendRes('wood',5);G.storedIron-=2;spendRes('pelt',1);G.bed=true;sfx.upgrade();showToast('🛏️ 좋은 침대 완성! 아침 회복이 커진다','gold big',2400); },
   bench() { if(totalOf('wood')<6||G.storedIron<4){showToast('나무 6개와 저장소 철 4개가 필요해','warn',1800);return;} spendRes('wood',6);G.storedIron-=4;G.bench=true;if(!G.owned.goodAxe)grantItem('goodAxe','작업대');sfx.upgrade();showToast('🔨 작업대 완성! 도끼가 강해졌다','gold big',2400); },
-  flash() { doFlash(); },
+  flash() { toggleFlash(); },
   rest() {
     G.fastDay = !G.fastDay;
     showToast(G.fastDay ? '⏩ 불가에서 쉬는 중… (낮이 빨리 간다)' : '⏸ 쉬기 멈춤', '', 1300);
@@ -1369,6 +1478,17 @@ function doFlash() {
     }
   }
   if (pushed > 0) spawnBurst('spark', player.x, 1.3, player.z, 4, 2.2);
+}
+
+function toggleFlash() {
+  if (G.state !== 'playing') return;
+  flashOn = !flashOn;
+  try { initAudio(); } catch (e) {}
+  if (flashOn) {
+    if (G.lanternCd <= 0) { doFlash(); showToast('🔦 손전등 켬 — 그림자에게 비추면 얼어붙어!', 'gold', 1500); }
+    else { sfx.click(); showToast('🔦 손전등 켬 — 빛줄기로 그림자를 얼려!', 'gold', 1300); }
+  } else { try { sfx.click(); } catch (e) {} showToast('🔦 손전등 끔 — 빛이 닿지 않으면 그림자가 따라와!', '', 1300); }
+  updateQuickPills(); updateWeaponBar(true);
 }
 
 function onNightStart() {
@@ -1481,6 +1601,10 @@ function updateGame(dt) {
   const dFire = Math.hypot(player.x, player.z);
   const inRing = G.fuel > 0.01 && dFire < ringRadius();
   G.inRing = inRing;
+  if (inRing !== safePrev) {
+    safePrev = inRing;
+    if (inRing && G.state === 'playing') showToast('🔥 안전지대 — 불빛 안에선 늑대·신도·그림자가 못 들어와!', 'gold', 1500);
+  }
   if (inRing && G.hp < MAX_HP && !G.down) G.hp = Math.min(MAX_HP, G.hp + 1.8 * dt);
   if (G.phase === 'night' && G.state === 'playing' && !G.down) {
     if (!inRing) G.hp -= (G.fuel > 0 ? 1.4 : 0.8) * dt;
@@ -1548,8 +1672,8 @@ function startGame() {
   G.state = 'playing'; G.cycleT = 0.055; G.phase = 'day'; G.night = 1; G.daysSurvived = 0;
   G.hp = MAX_HP; G.fuel = 100; G.hunger = 100; G.down = false; G.downT = 0; G.reviveGraceUntil = 0; G.wood = 0; G.berry = 0; G.scrap = 0; G.campLv = 1; G.lampLv = 1;
   G.iron=0;G.storedIron=0;G.stored={wood:0,berry:0,scrap:0,meat:0,pelt:0,foot:0,bandage:0};G.meat=0;G.pelt=0;G.foot=0;G.bandage=0;G.rescued=0;G.shelf=false;G.bed=false;G.bench=false;G.axeLv=1;
-  G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;closeShopPanel();closeDressPanel();weaponBarSig='';
-  G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0;
+  G.bagLv=0;G.weapon='axe';G.owned={};G.shopTradedDay=0;shots.length=0;closeShopPanel();closeDressPanel();closeBagPanel();weaponBarSig='';
+  G.woodTotal = 0; G.scrapTotal = 0; G.lanternCd = 0; G.fastDay = false; G.darkWarned = false; G.lastHit = -99; G.ringPulse = 0; dragItem = null;
   // 2) 오디오 — 실패해도 게임 시작을 막지 않는다
   try {
     initAudio();
@@ -1561,7 +1685,7 @@ function startGame() {
     player.x = 2.7; player.z = 2.9; player.vx = 0; player.vz = 0; player.facing = Math.atan2(-2.7, -2.9);
     player.jumpH = 0; player.jumpV = 0; player.jumpBuf = 0; cam.yaw = 0; cam.yawT = 0;
     player.chopT = -1; player.chopCd = 0; player.swingTarget = null; curTarget = null;
-    ringRShown = ringRadius(); flashT = 0; lanternBoost = 0; hurtT = 0; camShake = 0;
+    ringRShown = ringRadius(); flashT = 0; lanternBoost = 0; hurtT = 0; camShake = 0; safePrev = true; flashOn = true;
     snapCamera();
   } catch (e) { errToast(e && e.message ? e.message : String(e)); }
   try { sfx.click(); } catch (e) {}
@@ -1660,25 +1784,39 @@ function updateQuickPills() {
 let lastPhaseIcon = '';
 let weaponBarEl=null, weaponBarSig='';
 let targetHintEl=null;
+function hotbarKeys(){ return ['axe','__bag','__flash'].concat(['spear','strongSpear','pistol','rifle','strongGun'].filter(function(id){ return G.owned[id]; })); }
+let wbFireAt = 0;
+function robloxSlotTap(k){
+  const t = nowMs(); if (t - wbFireAt < 260) return; wbFireAt = t;
+  try { initAudio(); } catch (e) {}
+  if (k === '__bag') { openBagPanel(); return; }
+  if (k === '__flash') { toggleFlash(); return; }
+  equipWeapon(k);
+  updateQuickPills();
+}
 function updateWeaponBar(force){
   if(G.state!=='playing'){ if(weaponBarEl) weaponBarEl.style.display='none'; return; }
-  const ids=['axe','spear','strongSpear','pistol','rifle','strongGun'];
-  const sig=ids.map(id=>(id==='axe'||G.owned[id]?'1':'0')).join('')+'|'+G.weapon+'|'+G.axeLv;
+  const bagTxt='자루 '+carried()+'/'+bagCap();
+  const hk=hotbarKeys();
+  const sig=hk.join(',')+'|'+G.weapon+'|'+G.axeLv+'|'+bagTxt+'|'+storedTotal()+'|'+flashOn+'|'+(nearFireNow()?1:0);
   if(!weaponBarEl){
     weaponBarEl=document.createElement('div'); weaponBarEl.id='weaponBar';
-    weaponBarEl.setAttribute('aria-label','무기 목록');
+    weaponBarEl.setAttribute('aria-label','단축바');
     $('hud').appendChild(weaponBarEl);
   }
   weaponBarEl.style.display='flex';
   if(!force&&sig===weaponBarSig) return;
   weaponBarSig=sig;
-  weaponBarEl.innerHTML=ids.map(id=>{
-    const owned=id==='axe'||!!G.owned[id];
-    return '<button type="button" class="wb-slot'+(G.weapon===id?' on':'')+(owned?'':' locked')+'" data-w="'+id+'" aria-label="'+weaponName(id)+'">'+
-      '<span class="wb-ico">'+(owned?WEAPONS[id].ico:'🔒')+'</span><span class="wb-name">'+weaponName(id)+'</span></button>';
+  weaponBarEl.innerHTML=hk.map(function(id,n){
+    let ico='🪓',name=weaponName('axe'),on=G.weapon==='axe',lit=false;
+    if(id==='__bag'){ ico='🎒'; name=bagTxt; on=false; }
+    else if(id==='__flash'){ ico='🔦'; name='손전등 '+(flashOn?'ON':'OFF'); on=false; lit=flashOn; }
+    else if(id!=='axe'){ ico=WEAPONS[id].ico; name=weaponName(id); on=(G.weapon===id); }
+    return '<button type="button" class="wb-slot'+(on?' on':'')+(lit?' lit':'')+'" data-w="'+id+'" aria-label="'+(n+1)+' '+name+'">'+
+      '<span class="wb-num">'+(n+1)+'</span><span class="wb-ico">'+ico+'</span><span class="wb-name">'+name+'</span></button>';
   }).join('');
   weaponBarEl.querySelectorAll('.wb-slot').forEach(b=>{
-    const fire=e=>{ e.preventDefault(); e.stopPropagation(); equipWeapon(b.dataset.w); };
+    const fire=e=>{ e.preventDefault(); e.stopPropagation(); robloxSlotTap(b.dataset.w); };
     b.addEventListener('pointerdown',fire);
     b.addEventListener('touchstart',fire,{passive:false});
   });
@@ -1698,6 +1836,9 @@ function updateHUD() {
   if(el.peltN)setTxt(el.peltN,String(G.pelt)); if(el.footN)setTxt(el.footN,String(G.foot)); if(el.kidN)setTxt(el.kidN,String(G.rescued));
   if(el.storedN)setTxt(el.storedN,String(G.storedIron)); if(el.bandN)setTxt(el.bandN,String(G.bandage));
   if(el.weaponChip)setTxt(el.weaponChip,'🎒'+carried()+'/'+bagCap()+(storedTotal()>0?' 🔥'+storedTotal():''));
+  if(!safeChipEl){ safeChipEl=document.createElement('span'); safeChipEl.id='safeChip'; safeChipEl.className='lv-chip safe-chip'; safeChipEl.textContent='🔥 안전지대';
+    var rrRow=document.querySelector('#hudTop .res-row'); (rrRow||$('hud')).appendChild(safeChipEl); }
+  safeChipEl.style.display=(G.inRing&&G.fuel>0)?'':'none';
   [['rScrap',G.scrap],['rIron',G.iron],['rStored',G.storedIron],['rMeat',G.meat],['rPelt',G.pelt],['rFoot',G.foot],['rBand',G.bandage],['rKid',G.rescued]].forEach(function(r){var n=$(r[0]);if(n)n.style.display=r[1]>0?'':'none';});
   if(el.campLvChip)el.campLvChip.style.display=G.campLv>1?'':'none';
   if(el.lampLvChip)el.lampLvChip.style.display=G.lampLv>1?'':'none';
@@ -1724,8 +1865,32 @@ function updateHUD() {
     else { ico = '⚙️'; label = '고철 줍기'; }
   }
   if (targetHintEl) {
-    const txt = label ? ico + ' ' + label + ' · 화면 터치!' : '';
+    const txt = label ? ico + ' ' + label + ' · [사용/공격]!' : '';
     if (targetHintEl._v !== txt) { targetHintEl._v = txt; targetHintEl.textContent = txt; targetHintEl.style.display = txt ? 'block' : 'none'; }
+  }
+  /* 로블록스풍 오른쪽 버튼: 상황형(물건 가져가기/드래그 해제) · 손전등 ON/OFF · 사용/공격 대상 */
+  if (ctxBtnEl) {
+    const nearP = dragItem ? false : pickups.some(function(p){ return Math.hypot(player.x - p.x, player.z - p.z) < 3.6; });
+    const showCtx = !!dragItem || nearP;
+    if (ctxBtnEl._show !== showCtx) { ctxBtnEl._show = showCtx; ctxBtnEl.style.display = showCtx ? '' : 'none'; }
+    if (showCtx) {
+      const dm = dragItem ? dragItemMeta(dragItem.type) : null;
+      const cIco = dragItem ? '✋' : '🫳', cLbl = dragItem ? '드래그 해제' : '물건 가져가기';
+      const key = cIco + cLbl + (dm ? dm[1] : '');
+      if (ctxBtnEl._k !== key) { ctxBtnEl._k = key; ctxBtnEl.querySelector('.rb-ico').textContent = cIco; ctxBtnEl.querySelector('.rb-label').textContent = cLbl + (dm ? ' ' + dm[1] : ''); ctxBtnEl.dataset.mode = dragItem ? 'drop' : 'take'; }
+    }
+  }
+  if (flashBtnEl) {
+    const st = flashOn ? 'ON' : 'OFF';
+    if (flashBtnEl._st !== st) { flashBtnEl._st = st; flashBtnEl.querySelector('.rb-state').textContent = st; }
+    const lit = flashOn && G.phase === 'night';
+    if (flashBtnEl._lit !== lit) { flashBtnEl._lit = lit; flashBtnEl.classList.toggle('on', lit); }
+    const bar = flashBtnEl.querySelector('.cdbar'); if (bar) bar.style.width = clamp((G.lanternCd / FLASH_CD) * 100, 0, 100) + '%';
+  }
+  if (actBtnEl) {
+    const aIco = ico || '🪓', aLbl = label || '사용 / 공격';
+    const key = aIco + aLbl;
+    if (actBtnEl._k !== key) { actBtnEl._k = key; actBtnEl.querySelector('.rb-ico').textContent = aIco; actBtnEl.querySelector('.rb-label').textContent = aLbl; }
   }
 }
 
@@ -1851,27 +2016,62 @@ window.addEventListener('touchcancel', onJoyTouchDone, true);
 /* ----- 점프 버튼 · 화면 터치 공격 · 드래그로 화면 돌리기 (행동 버튼 없음) -----
    오른쪽/위쪽 화면: 터치하면 바로 도끼질·공격, 끌면 카메라가 돈다.
    왼쪽 조이스틱 자리: 짧게 톡 치면 공격, 끌면 이동. */
-let jumpBtnEl = null;
-(function makeJumpBtn() {
+let jumpBtnEl = null, actBtnEl = null, flashBtnEl = null, ctxBtnEl = null;
+(function buildRobloxPad() {
   const col = $('rightCol'); if (!col) return;
-  jumpBtnEl = document.createElement('button');
-  jumpBtnEl.id = 'jumpBtn'; jumpBtnEl.type = 'button';
-  jumpBtnEl.setAttribute('aria-label', '점프');
-  jumpBtnEl.innerHTML = '<span class="jb-ico">⬆</span><span class="jb-label">점프</span>';
-  col.appendChild(jumpBtnEl);
-  let lastFire = 0;
-  const fire = (e) => {
-    if (e) { if (e.cancelable) e.preventDefault(); e.stopPropagation(); }
-    const t = nowMs(); if (t - lastFire < 180) return; lastFire = t;
-    doJump();
-  };
-  jumpBtnEl.addEventListener('pointerdown', fire);
-  jumpBtnEl.addEventListener('touchstart', fire, { passive: false });
-  jumpBtnEl.addEventListener('click', fire);
+  const pad = document.createElement('div'); pad.id = 'rbPad';
+  pad.innerHTML =
+    '<button type="button" id="rbCtx" class="rb-btn rb-ctx" style="display:none" aria-label="물건 가져가기 · 드래그 해제">' +
+      '<span class="rb-ico">🫳</span><span class="rb-label">물건 가져가기</span></button>' +
+    '<button type="button" id="rbFlash" class="rb-btn rb-flash on" aria-label="손전등 켜기/끄기">' +
+      '<span class="rb-ico">🔦</span><span class="rb-label">손전등 <b class="rb-state">ON</b></span><i class="cdbar"></i></button>' +
+    '<button type="button" id="jumpBtn" class="rb-btn rb-jump" aria-label="점프">' +
+      '<span class="jb-ico">⬆</span><span class="jb-label">점프</span></button>' +
+    '<button type="button" id="actBtn" class="rb-btn rb-act" aria-label="사용 / 공격">' +
+      '<span class="rb-ico">🪓</span><span class="rb-label">사용 / 공격</span></button>';
+  col.appendChild(pad);
+  ctxBtnEl = pad.querySelector('#rbCtx');
+  flashBtnEl = pad.querySelector('#rbFlash');
+  jumpBtnEl = pad.querySelector('#jumpBtn');
+  actBtnEl = pad.querySelector('#actBtn');
   /* 대상 힌트 알약 */
   targetHintEl = document.createElement('div');
   targetHintEl.id = 'targetHint'; targetHintEl.style.display = 'none';
   $('hud').appendChild(targetHintEl);
+
+  /* pointerdown · touchstart · click(폴백): 먼저 온 하나만 실행, 합성 click은 700ms 안에 오면 무시 */
+  function bindBtn(node, fn, hold) {
+    if (!node) return;
+    let last = 0, lastDown = 0;
+    const fire = (e) => {
+      const isClick = !!(e && e.type === 'click');
+      const t = nowMs();
+      if (isClick) { if (t - lastDown < 700) return; }
+      else { if (t - last < 120) return; last = t; lastDown = t; }
+      if (e) { if (e.cancelable) { try { e.preventDefault(); } catch (err) {} } if (e.stopPropagation) e.stopPropagation(); }
+      try { initAudio(); } catch (err) {}
+      fn(e);
+      updateQuickPills();
+    };
+    node.addEventListener('pointerdown', fire);
+    node.addEventListener('touchstart', fire, { passive: false });
+    node.addEventListener('click', fire);
+    if (hold) {
+      const up = (e) => { input.actHeld = false; };
+      node.addEventListener('pointerup', up);
+      node.addEventListener('pointercancel', up);
+      node.addEventListener('touchend', up, { passive: true });
+      node.addEventListener('touchcancel', up, { passive: true });
+    }
+  }
+  bindBtn(jumpBtnEl, () => doJump());
+  bindBtn(flashBtnEl, () => toggleFlash());
+  bindBtn(ctxBtnEl, () => {
+    if (G.state !== 'playing') return;
+    if (dragItem) quickHandlers.dropDrag(); else quickHandlers.dragTake();
+    updateQuickPills();
+  });
+  bindBtn(actBtnEl, () => { if (G.state === 'playing' && !G.down) { input.actHeld = true; swingAny(); } }, true);
 })();
 
 let camDrag = null; /* {src,id,x,y,moved} */
@@ -2055,31 +2255,33 @@ window.addEventListener('resize', () => { if (pbPaused) pbDrawMiniAvatar(); });
 
 window.addEventListener('keydown', (e) => {
   const k = e.code;
-  if (k === 'Space') { e.preventDefault(); if (!e.repeat) doJump(); return; }
+  if (k === 'Space') { e.preventDefault(); if (G.state === 'playing' && !G.down) { if (!e.repeat) { input.actHeld = true; swingAny(); } } return; }
   if (k === 'KeyE') {
     e.preventDefault();
     if (G.state !== 'playing') return;
-    input.keys[k] = true;
-    if (!input.actHeld) { input.actHeld = true; swingAny(); }
+    if (!e.repeat) {
+      const nearP = pickups.some(function(p){ return Math.hypot(player.x - p.x, player.z - p.z) < 3.6; });
+      if (dragItem) quickHandlers.dropDrag();
+      else if (nearP) quickHandlers.dragTake();
+      else { input.keys[k] = true; if (!input.actHeld) { input.actHeld = true; swingAny(); } }
+      updateQuickPills();
+    }
     return;
   }
+  if (k === 'KeyF') { e.preventDefault(); if (!e.repeat && G.state === 'playing') { toggleFlash(); updateQuickPills(); } return; }
   if (k === 'KeyQ') { cam.yawT += Math.PI / 4; return; }
   if (k === 'KeyR' && e.shiftKey) { cam.yawT -= Math.PI / 4; return; }
   if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].indexOf(k) >= 0) {
     e.preventDefault(); input.keys[k] = true; return;
   }
   if (G.state !== 'playing') return;
-  if (k === 'Digit1') quickHandlers.wood();
-  else if (k === 'Digit2') quickHandlers.berry();
-  else if (k === 'Digit3') quickHandlers.camp();
-  else if (k === 'Digit4') doFlash();
-  else if (k === 'Digit5') quickHandlers.lampup();
-  else if (k === 'KeyR') quickHandlers.rest();
+  if (/^Digit[1-9]$/.test(k)) { e.preventDefault(); if (!e.repeat) { const sl = hotbarKeys()[parseInt(k.slice(5), 10) - 1]; if (sl) robloxSlotTap(sl); } updateQuickPills(); return; }
+  if (k === 'KeyR') quickHandlers.rest();
   updateQuickPills();
 });
 window.addEventListener('keyup', (e) => {
   input.keys[e.code] = false;
-  if (e.code === 'KeyE') input.actHeld = false;
+  if (e.code === 'KeyE' || e.code === 'Space') input.actHeld = false;
 });
 
 /* ============================================================
@@ -2625,6 +2827,17 @@ function drawScrap(ctx, s) {
   if (tw > 0.55) drawSparkle(ctx, sx + 0.22 * u, sy - 0.54 * u, 0.22 * u * tw, 0.9 * tw, '#c8f2ff');
 }
 
+function drawDragItem(ctx) {
+  if (!dragItem) return;
+  const U = view.PX, dm = dragItemMeta(dragItem.type), a = player.facing;
+  const sx = projX(player.x + Math.sin(a) * 0.52, player.z + Math.cos(a) * 0.52);
+  const sy = projY(player.x + Math.sin(a) * 0.52, player.z + Math.cos(a) * 0.52) - (1.30 + Math.abs(Math.sin(T * 6)) * 0.05) * U;
+  ctx.save(); ctx.translate(sx, sy);
+  drawGlowEll(ctx, glowWarm, 0, 0, 0.55 * U, 0.55 * U, 0.32);
+  ctx.font = (0.55 * U) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(dm[1], 0, 0);
+  ctx.restore();
+}
 function drawPickup(ctx, p) {
   const U = view.PX;
   const bob = Math.sin(p.age * 3.2 + p.phase) * 0.08;
@@ -3113,6 +3326,17 @@ function drawStalker(ctx, s) {
   } catch (e) {}
 
   ctx.restore(); // flip
+  if (s.frozen > 0 && s.state !== 'retreat') {
+    const fp = 0.5 + 0.5 * Math.sin(T * 14 + s.phase);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(190,230,255,' + (0.5 + 0.4 * fp).toFixed(3) + ')'; ctx.lineWidth = 0.07 * u;
+    ctx.beginPath(); ctx.ellipse(0, -1.05 * u, 1.0 * u, 0.30 * u, 0, 0, TAU); ctx.stroke();
+    ctx.fillStyle = 'rgba(210,240,255,' + (0.55 + 0.35 * fp).toFixed(3) + ')';
+    for (let i = 0; i < 3; i++) { const a = T * 2 + i * TAU / 3; ctx.beginPath(); ctx.arc(Math.cos(a) * 0.85 * u, -1.9 * u + Math.sin(a) * 0.22 * u, 0.055 * u, 0, TAU); ctx.fill(); }
+    ctx.font = (0.62 * u) + 'px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('💡', 0, -2.8 * u - Math.sin(T * 8 + s.phase) * 0.05 * u);
+    ctx.restore();
+  }
   ctx.restore(); // translate/scale
 }
 
@@ -3206,11 +3430,12 @@ function drawDarkness(ctx) {
 
     const fdx = Math.sin(player.facing - cam.yaw), fdz = Math.cos(player.facing - cam.yaw);
     const ang = Math.atan2(fdz * SY, fdx);
-    const len = LR * (1.42 + (lanternBoost > 0 ? 0.30 : 0));
+    const flK = flashOn ? 1 : 0.5;
+    const len = LR * (1.42 + (lanternBoost > 0 ? 0.30 : 0)) * flK;
     const half = 0.46 + (lanternBoost > 0 ? 0.22 : 0) + 0.02 * Math.sin(T * 11);
     const ex = lx + Math.cos(ang) * len, ey = ly + Math.sin(ang) * len;
     const g3 = d.createLinearGradient(lx, ly, ex, ey);
-    const la2 = Math.min(1, 0.90 * nfk + (lanternBoost > 0 ? 0.10 : 0));
+    const la2 = Math.min(1, 0.90 * nfk * (flashOn ? 1 : 0.6) + (lanternBoost > 0 ? 0.10 : 0));
     g3.addColorStop(0, 'rgba(0,0,0,' + la2.toFixed(3) + ')');
     g3.addColorStop(0.55, 'rgba(0,0,0,' + (la2 * 0.72).toFixed(3) + ')');
     g3.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3271,11 +3496,12 @@ function drawPostLight(ctx) {
     const boost = lanternBoost > 0 ? 1 : 0;
     const LR = (LANTERN_RANGE[G.lampLv - 1] || 7) * U * (1 + boost * 0.35);
     const ang = Math.atan2(fdz * SY, fdx);
-    const len = LR * (1.42 + boost * 0.30);
+    const flK2 = flashOn ? 1 : 0.5;
+    const len = LR * (1.42 + boost * 0.30) * flK2;
     const half = 0.46 + boost * 0.22;
     const ex = lx + Math.cos(ang) * len, ey = ly + Math.sin(ang) * len;
     const g = ctx.createLinearGradient(lx, ly, ex, ey);
-    const a0 = (0.10 + 0.20 * boost) * Math.max(nfk, boost ? 1 : 0);
+    const a0 = (0.10 + 0.20 * boost) * Math.max(nfk, boost ? 1 : 0) * (flashOn ? 1 : 0.55);
     g.addColorStop(0, 'rgba(255,222,164,' + a0.toFixed(3) + ')');
     g.addColorStop(0.55, 'rgba(255,214,150,' + (a0 * 0.55).toFixed(3) + ')');
     g.addColorStop(1, 'rgba(255,210,140,0)');
@@ -3461,6 +3687,7 @@ function render() {
     }
   }
 
+  drawDragItem(ctx);
   // 4) burst particles + 총알 궤적
   drawParticles(ctx);
   for (let i=shots.length-1;i>=0;i--){const sh=shots[i];sh.life-=0.016;if(sh.life<=0){shots.splice(i,1);continue;}
@@ -3583,7 +3810,7 @@ if (document.readyState === 'loading') {
 /* debug hook (does not persist anything) */
 window.__f99 = {
   ready: true,
-  G, player, stalkers, trees, bushes, scraps, pickups, floats, rocks, bgTrees, orient: ORIENT, stagePoint, cam, input,
+  G, player, stalkers, wolves, cultists, trees, bushes, scraps, pickups, floats, rocks, bgTrees, orient: ORIENT, stagePoint, cam, input, spawnWolf, spawnCultist, damagePlayer, keepOutOfRing, ringRadius, doFlash, stalkerLitByFlashlight, quickHandlers, drag: () => dragItem, flashState: () => flashOn, toggleFlash, hotbarKeys, robloxSlotTap,
   pbSetPaused, pbExitToHub, paused: () => pbPaused, avatar: () => pbAvatar,
   inputState() { return { joySrc, joyId, actHeld: input.actHeld, mx: input.mx, mz: input.mz, joyActive: el.joy.classList.contains('active'), jumpH: player.jumpH, yaw: cam.yaw, hasJumpBtn: !!jumpBtnEl, hasActBtn: !!document.getElementById('actBtn') }; },
   doJump, swingAny, openChest, chests,

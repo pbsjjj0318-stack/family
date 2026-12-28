@@ -32,7 +32,7 @@ html.rot270{
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{
-  margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+  margin:0;padding:0;width:100%;height:100%;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);
   font-family:"Pretendard",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
   -webkit-user-select:none;user-select:none;overscroll-behavior:none;touch-action:none;
   -webkit-font-smoothing:antialiased;
@@ -48,7 +48,7 @@ input{font-family:inherit;}
 .free-chip b{font-size:10.5px;color:#00E594;}
 
 #app{
-  position:fixed;left:0;top:0;width:var(--sw,100vw);height:var(--sh,100vh);overflow:hidden;background:var(--bg);
+  position:fixed;left:0;top:0;width:var(--sw,100vw);height:var(--sh,100dvh);overflow:hidden;background:var(--bg);
   transform-origin:0 0;transform:translate(var(--sx,0px),var(--sy,0px)) rotate(var(--rot,0deg));
   container-type:size;container-name:stage;isolation:isolate;
 }
@@ -71,6 +71,9 @@ input{font-family:inherit;}
 .top-free b{color:var(--green-hi);font-size:10.5px;}
 .top-btn{height:28px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:800;gap:4px;}
 .top-btn.orient-btn{min-width:44px;padding:0 8px;}
+.top-btn.fs-btn{min-width:44px;padding:0 8px;}
+.top-btn[hidden]{display:none !important;}
+.top-btn.fs-btn.on{border-color:rgba(0,214,138,.42);background:#17271F;color:#CBFFE8;}
 #friendsBtn{border-color:rgba(0,214,138,.42);background:#17271F;color:#CBFFE8;}
 #friendsBtn:active{background:#1E3328;}
 
@@ -464,6 +467,7 @@ html[data-bright="bright"] #gameFrame{filter:brightness(1.12) contrast(1.03) sat
   .appbar-right{gap:5px;}
   .top-btn{height:36px;padding:0 10px;border-radius:9px;font-size:12px;}
   .top-btn.orient-btn{min-width:46px;padding:0 8px;}
+  .top-btn.fs-btn{min-width:46px;}
   .top-free{height:24px;padding:0 7px;font-size:9.5px;}
   .tab-area{overflow-y:auto;overscroll-behavior:contain;}
   .tab-panel{position:relative;inset:auto;min-height:100%;}

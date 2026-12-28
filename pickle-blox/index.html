@@ -4,7 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#111216">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="짭블록스">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>짭블록스</title>
 <script>
 /* 첫 페인트 전에 무대 방향 결정 — 기본은 세로(휴대폰 세로 창 그대로, 가로 창이면 가로 그대로).
@@ -26,7 +32,7 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=20261226n">
+<link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body>
 <div id="app" data-tab="home">
@@ -52,6 +58,7 @@
       <div class="appbar-right">
         <button id="friendsBtn" class="neutral-btn top-btn" type="button" aria-label="친구 · 같이하기">👥 친구</button>
         <button id="orientToggleTop" class="neutral-btn top-btn orient-btn" type="button" aria-label="가로 화면으로 전환">가로</button>
+        <button id="fsToggleTop" class="neutral-btn top-btn fs-btn" type="button" aria-label="전체화면으로 보기" aria-pressed="false">⛶</button>
         <span class="free-chip top-free"><b>100%</b> 무료</span>
       </div>
     </header>
@@ -248,7 +255,7 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
 <script src="avatar.js?v=20261228e"></script>
-<script src="games/forest/page.js?v=20261228f"></script>
+<script src="games/forest/page.js?v=20261228g"></script>
 <script src="games/obby/page.js?v=20261226m"></script>
 <script src="games/prison/page.js"></script>
 <script src="games/rage/page.js"></script>
@@ -284,6 +291,6 @@
 <script src="games/ingingtower/page.js?v=20261228a"></script>
 <script src="pb-net.js?v=20261228a"></script>
 <script src="pb-net-ui.js?v=20261227i"></script>
-<script src="app.js?v=20261228e"></script>
+<script src="app.js?v=20261228f"></script>
 </body>
 </html>

@@ -186,6 +186,88 @@
   }
 
   /* ============================================================
+     FULLSCREEN — ⛶ 전체화면 (지원하는 브라우저에서만 · 사용자가 '축소'하면 자동 재진입 안 함)
+     ============================================================ */
+  var K_FS_OPTOUT = 'pb_fs_optout';
+  var fsOptOut = false;
+  try { fsOptOut = localStorage.getItem(K_FS_OPTOUT) === '1'; } catch (e) {}
+  function fsActive() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function fsSupported() {
+    var el = document.documentElement;
+    if (!el || !(el.requestFullscreen || el.webkitRequestFullscreen)) return false;
+    if (document.fullscreenEnabled === false || document.webkitFullscreenEnabled === false) return false;
+    return true;
+  }
+  function fsRequest() {
+    if (!fsSupported() || fsActive()) return;
+    var el = document.documentElement;
+    try {
+      var p = (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+      if (p && typeof p.catch === 'function') p.catch(function () {
+        // WebView 샌드박스 등으로 막히면 죽은 버튼을 남기지 않는다
+        var b = $('fsToggleTop'); if (b) b.hidden = true;
+      });
+    } catch (e) {
+      var b = $('fsToggleTop'); if (b) b.hidden = true;
+    }
+  }
+  function fsExit() {
+    if (!fsActive()) return;
+    try {
+      var p = (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } catch (e) {}
+  }
+  function applyFullscreenUI() {
+    var on = fsActive();
+    var b = $('fsToggleTop');
+    if (b) {
+      var label = on ? '축소' : '⛶';
+      if (b.textContent !== label) b.textContent = label;
+      b.setAttribute('aria-label', on ? '전체화면 줄이기' : '전체화면으로 보기');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+    }
+    return on;
+  }
+  function toggleFullscreen() {
+    if (!fsSupported()) return;
+    if (fsActive()) { fsExit(); return; }
+    fsOptOut = false;
+    try { localStorage.removeItem(K_FS_OPTOUT); } catch (e) {}
+    fsRequest();
+  }
+  function autoFullscreen() {
+    // 게임 카드를 여는 첫 터치(사용자 제스처) 안에서만 조용히 시도. 막히면 아무 일도 없음.
+    if (!fsSupported() || fsActive() || fsOptOut) return;
+    fsRequest();
+  }
+  function onFsChange() {
+    if (!fsActive()) {
+      fsOptOut = true;
+      try { localStorage.setItem(K_FS_OPTOUT, '1'); } catch (e) {}
+    }
+    applyFullscreenUI();
+    requestAnimationFrame(handleResize);
+  }
+  function handleResize() {
+    applyOrientation();
+    requestAnimationFrame(function () {
+      if (activeTab === 'avatar') {
+        buildItemsPanel();
+        redrawItemThumbs();
+      } else if (activeTab === 'discover') {
+        renderDiscoverGrid();
+        redrawAllArt();
+      } else {
+        redrawAllArt();
+      }
+    });
+  }
+
+  /* ============================================================
      TAP BINDING — touch + pointer + click, 300ms dedupe
      ============================================================ */
   function bindTap(el, fn) {
@@ -1273,6 +1355,7 @@
   function openDetail(id) {
     var g = GAMES[id];
     if (!g) return;
+    autoFullscreen();
     detailGame = id;
     var rec = readRecords();
     $('detailTitle').textContent = g.title;
@@ -1806,6 +1889,13 @@
     bindTap($('orientToggle'), toggleOrientation);
     bindTap($('orientToggleTop'), toggleOrientation);
 
+    // fullscreen toggle (top bar) — 미지원 WebView에서는 버튼을 숨긴다
+    if (!fsSupported()) { var fsb = $('fsToggleTop'); if (fsb) fsb.hidden = true; }
+    bindTap($('fsToggleTop'), toggleFullscreen);
+    document.addEventListener('fullscreenchange', onFsChange);
+    document.addEventListener('webkitfullscreenchange', onFsChange);
+    applyFullscreenUI();
+
     // friends / multiplayer
     bindTap($('friendsBtn'), openFriends);
     bindTap($('friendsBtnMore'), openFriends);
@@ -1881,28 +1971,15 @@
     bindTap($('detailPlayBtn'), function () {
       var id = detailGame;
       if (!id) return;
+      autoFullscreen();
       closeDetail();
       enterGame(id);
     });
 
     // resize
-    function onResize() {
-      applyOrientation();
-      requestAnimationFrame(function () {
-        if (activeTab === 'avatar') {
-          buildItemsPanel();
-          redrawItemThumbs();
-        } else if (activeTab === 'discover') {
-          renderDiscoverGrid();
-          redrawAllArt();
-        } else {
-          redrawAllArt();
-        }
-      });
-    }
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', handleResize);
     window.addEventListener('orientationchange', function () {
-      setTimeout(onResize, 80); setTimeout(onResize, 320);
+      setTimeout(handleResize, 80); setTimeout(handleResize, 320);
     });
   }
 

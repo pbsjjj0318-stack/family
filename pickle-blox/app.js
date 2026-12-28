@@ -7,10 +7,7 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var PBAvatar = window.PBAvatar;
-  var CATS = PBAvatar.CATS;
-  var CAT_MAP = {};
-  for (var ci = 0; ci < CATS.length; ci++) CAT_MAP[CATS[ci].key] = CATS[ci];
-  var PRESETS = PBAvatar.PRESETS || [];
+  var CHAR3D = PBAvatar.CHAR3D || [];
   var TAU = Math.PI * 2;
 
   var GAMES = {
@@ -154,8 +151,8 @@
     applyOrientation();
     if (currentGame) sendOrientToFrame();
     requestAnimationFrame(function () {
-      if (activeTab === 'avatar') buildItemsPanel();
-      else redrawAllArt();
+      if (activeTab === 'avatar') updateChar3dUI();
+      redrawAllArt();
     });
   }
 
@@ -256,8 +253,8 @@
     applyOrientation();
     requestAnimationFrame(function () {
       if (activeTab === 'avatar') {
-        buildItemsPanel();
-        redrawItemThumbs();
+        updateChar3dUI();
+        redrawAllArt();
       } else if (activeTab === 'discover') {
         renderDiscoverGrid();
         redrawAllArt();
@@ -311,7 +308,7 @@
      ============================================================ */
   var avatar = PBAvatar.load();
   var activeTab = 'home';
-  var activeCat = 'skin';
+  var char3dFilter = 'all';
   var currentGame = null;
   var gameBusy = false;
   var detailGame = null;
@@ -325,10 +322,8 @@
 
   var navButtons = [];
   var filterButtons = [];
-  var presetButtons = [];
-  var tabButtons = [];
-  var swatchButtons = [];
-  var itemCards = [];
+  var char3dCards = [];
+  var char3dBtnEls = [];
   var toastTimer = 0;
 
   function showToast(msg) {
@@ -387,6 +382,15 @@
     var ctx = f.ctx, w = f.w, h = f.h;
     ctx.clearRect(0, 0, w, h);
     if (mode === 'mini') {
+      // 홈 상단 동그란 미니 아바타 — 3D 캐릭터 얼굴·상반신 크롭
+      var mr = Math.min(w, h) * 0.5;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(w * 0.5, h * 0.5, mr, 0, TAU); ctx.clip();
+      var mg = ctx.createLinearGradient(0, 0, 0, h);
+      mg.addColorStop(0, '#7d90bd'); mg.addColorStop(1, '#4a587a');
+      ctx.fillStyle = mg; ctx.fillRect(0, 0, w, h);
+      if (PBAvatar.drawChar3DHead(ctx, avatar.char3d, w * 0.5, h * 0.54, Math.min(w, h) * 1.06)) { ctx.restore(); return; }
+      ctx.restore();
       var msc = Math.min(w / 2.55, h / 2.4);
       var mfeet = h * 0.965;
       var myaw = 0.35 + Math.sin(t * 0.55) * 0.42;
@@ -398,20 +402,27 @@
       });
       return;
     }
+
+    // 큰 무대 미리보기 — 3D 캐릭터가 살짝 떠서 호흡하고 기울어는 모션
+    var H = Math.min(h * 0.82, w * 1.16);
+    var feet = h * 0.905;
+    var bob = H * 0.028 + Math.sin(t * 1.85) * H * 0.016;
+    var tilt = Math.sin(t * 1.2) * 0.02;
+    var k = 1 - Math.max(0, bob) / (H * 0.22);
+    var sg = ctx.createRadialGradient(w * 0.5, feet, 2, w * 0.5, feet, H * 0.30);
+    sg.addColorStop(0, 'rgba(5,8,18,.55)'); sg.addColorStop(0.55, 'rgba(5,8,18,.22)'); sg.addColorStop(1, 'rgba(5,8,18,0)');
+    ctx.save();
+    ctx.translate(w * 0.5, feet); ctx.scale(1, 0.30 * k); ctx.translate(-w * 0.5, -feet);
+    ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(w * 0.5, feet, H * 0.30, 0, TAU); ctx.fill();
+    ctx.restore();
+    if (PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: w * 0.5, y: feet, h: H, face: 1, bob: bob, tilt: tilt })) return;
+
+    // 스프라이트가 아직 안 왔을 때만 잠깐 보이는 예전 블록 아바타
     var sc = Math.min(w / 2.55, h * 0.88 / 2.38);
-    var feet = h * 0.955;
-    // gently turn toward both sides around the front so the face and outfit stay visible
+    var oldFeet = h * 0.955;
     var yaw = 0.20 + Math.sin(t * 0.72) * 0.96;
-    var bob = Math.sin(t * 1.9) * 3.2;
-
-    // contact shadow on the pedestal
-    var sg = ctx.createRadialGradient(w * 0.5, feet - 3, 2, w * 0.5, feet - 3, sc * 0.72);
-    sg.addColorStop(0, 'rgba(0,0,0,.58)'); sg.addColorStop(0.55, 'rgba(0,0,0,.26)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.ellipse(w * 0.5, feet - 3, sc * 0.72, sc * 0.20, 0, 0, TAU); ctx.fill();
-
     PBAvatar.render(ctx, {
-      avatar: avatar, x: w * 0.5, y: feet, scale: sc, yaw: yaw, pitch: 0.14, bob: bob, idle: t,
+      avatar: avatar, x: w * 0.5, y: oldFeet, scale: sc, yaw: yaw, pitch: 0.14, bob: Math.sin(t * 1.9) * 3.2, idle: t,
       pose: { eyeK: ((t % 3.7) < 0.13) ? 0.12 : 1 },
       outline: 'rgba(5,6,10,.42)', lineWidth: Math.max(0.75, sc * 0.013)
     });
@@ -1159,7 +1170,9 @@
     ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 18;
     ctx.fillText(ico, w / 2, h * 0.68);
     var sc = Math.max(16, Math.min(30, Math.min(w, h) * 0.24));
-    PBAvatar.render(ctx, { avatar: avatar, x: w * 0.78, y: h * 0.84, scale: sc, yaw: 0.24, pitch: 0.14, outline: 'rgba(0,0,0,.4)', lineWidth: 0.8 });
+    if (!PBAvatar.drawChar3D(ctx, { id: avatar.char3d, x: w * 0.78, y: h * 0.88, h: sc * 2.1, face: 1 })) {
+      PBAvatar.render(ctx, { avatar: avatar, x: w * 0.78, y: h * 0.84, scale: sc, yaw: 0.24, pitch: 0.14, outline: 'rgba(0,0,0,.4)', lineWidth: 0.8 });
+    }
   }
   var ART = { forest: paintForest, obby: paintObby, prison: paintPrison, rage: paintRage, wallhop: paintWallhop, teamwork: paintTeamwork, keyboard: paintKeyboard, fashion: paintFashion,
     treasure: function(c){ paintMini(c, ['#0e3a5c','#b45309'], '🏝️'); },
@@ -1411,196 +1424,66 @@
   }
 
   /* ============================================================
-     AVATAR EDITOR
+     AVATAR PICKER — 3D 캐릭터 6종 (남자 3 · 여자 3)
      ============================================================ */
-  function presetMatches(p) {
-    return JSON.stringify(PBAvatar.normalize(avatar)) === JSON.stringify(PBAvatar.normalize(p.avatar));
-  }
-  function updatePresetUI() {
-    presetButtons.forEach(function (b) { b.el.classList.toggle('on', presetMatches(b.preset)); });
-  }
-  function applyPreset(p) {
-    avatar = PBAvatar.save(p.avatar);
-    updatePresetUI();
-    updateSwatchSelection();
-    itemCards.forEach(function (ic) { ic.el.classList.toggle('on', avatar[ic.cat.key] === ic.item.id); });
-    redrawItemThumbs();
-    redrawAllArt();
-    showToast(p.name + ' 프리셋을 적용했어요!');
-  }
-  function renderPresets() {
-    var wrap = $('presetBar');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    presetButtons = [];
-    PRESETS.forEach(function (p) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'preset-chip'; b.dataset.preset = p.id;
-      b.title = '무료 프리셋 · ' + p.name;
-      b.setAttribute('aria-label', '무료 프리셋 ' + p.name);
-      b.innerHTML = '<span class="p-emoji">' + p.emoji + '</span><span class="p-name">' + escHtml(p.name) + '</span><span class="p-dot" aria-hidden="true"></span>';
-      bindTap(b, function () { applyPreset(p); });
-      wrap.appendChild(b);
-      presetButtons.push({ el: b, preset: p });
-    });
-    updatePresetUI();
-  }
-
-  function renderCatTabs() {
-    var wrap = $('catTabs');
-    if (!wrap) return;
-    wrap.innerHTML = '';
-    tabButtons = [];
-    CATS.forEach(function (cat) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'cat-tab'; b.dataset.cat = cat.key;
-      var g = document.createElement('span'); g.className = 'glyph'; g.textContent = cat.glyph;
-      var lb = document.createElement('span'); lb.className = 'lbl'; lb.textContent = cat.label;
-      b.appendChild(g); b.appendChild(lb);
-      bindTap(b, function () { selectCat(cat.key); });
-      wrap.appendChild(b);
-      tabButtons.push({ el: b, key: cat.key });
-    });
-    updateCatActive();
-  }
-  function updateCatActive() {
-    tabButtons.forEach(function (t) { t.el.classList.toggle('active', t.key === activeCat); });
-  }
-  function selectCat(key) {
-    if (activeCat === key) return;
-    activeCat = key;
-    updateCatActive();
-    buildItemsPanel();
-  }
-  function updateSwatchSelection() {
-    var cat = CAT_MAP[activeCat];
-    if (!cat || !cat.colorKey) return;
-    swatchButtons.forEach(function (s) { s.el.classList.toggle('on', avatar[cat.colorKey] === s.id); });
-  }
-
-  function gridColsFor(count) {
-    if (ORIENT.w <= 560) return 3;
-    if (count === 13) return 7;
-    if (count <= 8) return count;
-    return 6;
-  }
-
-  function buildItemsPanel() {
-    var cat = CAT_MAP[activeCat];
-    if (!cat) return;
-    $('catTitle').textContent = cat.label;
-
-    var colorRow = $('colorRow'), sw = $('swatches');
-    swatchButtons = [];
-    if (cat.colorKey) {
-      colorRow.classList.remove('off');
-      $('colorLabel').textContent = cat.colorLabel;
-      sw.innerHTML = '';
-      cat.colors.forEach(function (c) {
-        var b = document.createElement('button');
-        b.type = 'button'; b.className = 'swatch'; b.dataset.color = c.id;
-        b.style.setProperty('--sw-c', c.id);
-        b.setAttribute('aria-label', c.name);
-        b.title = c.name;
-        bindTap(b, function () {
-          if (avatar[cat.colorKey] === c.id) return;
-          avatar[cat.colorKey] = c.id;
-          applyAvatarChange();
-        });
-        sw.appendChild(b);
-        swatchButtons.push({ el: b, id: c.id });
-      });
-      updateSwatchSelection();
-    } else {
-      colorRow.classList.add('off');
-      sw.innerHTML = '';
+  function updateChar3dUI() {
+    var c = PBAvatar.char3dCell(avatar.char3d);
+    var nm = $('char3dName'), sb = $('char3dSub');
+    if (nm) nm.textContent = c.name;
+    if (sb) sb.textContent = c.sub;
+    for (var i = 0; i < char3dCards.length; i++) {
+      var it = char3dCards[i], on = it.id === avatar.char3d;
+      it.el.classList.toggle('on', on);
+      it.el.setAttribute('aria-pressed', on ? 'true' : 'false');
+      it.el.style.display = (char3dFilter === 'all' || it.sex === char3dFilter) ? '' : 'none';
     }
-
-    var grid = $('itemGrid');
+    for (var j = 0; j < char3dBtnEls.length; j++) {
+      var b = char3dBtnEls[j], onf = b.dataset.sex === char3dFilter;
+      b.classList.toggle('on', onf);
+      b.setAttribute('aria-selected', onf ? 'true' : 'false');
+    }
+  }
+  function selectChar3d(id) {
+    if (!id || avatar.char3d === id) return;
+    avatar = PBAvatar.save(Object.assign({}, avatar, { char3d: id }));
+    updateChar3dUI();
+    redrawAllArt();
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+    showToast('✨ ' + PBAvatar.char3dCell(id).name + ' 캐릭터로 바꿨어요!');
+  }
+  function renderChar3dPicker() {
+    var grid = $('char3dGrid');
+    if (!grid) return;
     grid.innerHTML = '';
-    itemCards = [];
-    var cols = gridColsFor(cat.items.length);
-    var rows = Math.ceil(cat.items.length / cols);
-    grid.style.gridTemplateColumns = 'repeat(' + cols + ',minmax(0,1fr))';
-    grid.style.setProperty('--rows', rows);
-    if (ORIENT.w <= 560) grid.style.gridTemplateRows = '';
-    else grid.style.gridTemplateRows = 'repeat(' + rows + ',minmax(0,1fr))';
-
-    cat.items.forEach(function (item) {
-      var card = document.createElement('button');
-      card.type = 'button'; card.className = 'item-card'; card.dataset.item = item.id;
-      var chk = document.createElement('span'); chk.className = 'pick-check'; chk.textContent = '✓';
-      var fc = document.createElement('span'); fc.className = 'free-chip'; fc.textContent = '무료';
-      var tw = document.createElement('div'); tw.className = 'thumb-wrap';
-      var cv = document.createElement('canvas');
-      tw.appendChild(cv);
-      var nm = document.createElement('span'); nm.className = 'item-name'; nm.textContent = item.name;
-      card.appendChild(chk); card.appendChild(fc); card.appendChild(tw); card.appendChild(nm);
-      bindTap(card, function () { selectItem(cat, item); });
-      grid.appendChild(card);
-      itemCards.push({ el: card, canvas: cv, item: item, cat: cat });
-      card.classList.toggle('on', avatar[cat.key] === item.id);
+    char3dCards = [];
+    char3dBtnEls = [];
+    CHAR3D.forEach(function (c) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'char3d-card'; b.dataset.id = c.id;
+      b.setAttribute('aria-label', (c.sex === 'boy' ? '남자' : '여자') + ' 캐릭터 ' + c.name + ' — ' + c.sub);
+      b.setAttribute('aria-pressed', 'false');
+      var chk = document.createElement('span'); chk.className = 'c3-check'; chk.textContent = '✓'; chk.setAttribute('aria-hidden', 'true');
+      var art = document.createElement('span'); art.className = 'c3-art'; art.setAttribute('aria-hidden', 'true');
+      art.style.backgroundPosition = (c.col * 50) + '% ' + (c.row * 100) + '%';
+      var meta = document.createElement('span'); meta.className = 'c3-meta';
+      var nm = document.createElement('b'); nm.textContent = c.name;
+      var tg = document.createElement('span'); tg.className = 'c3-tag'; tg.textContent = c.sex === 'boy' ? '👦 남자' : '👧 여자';
+      var sb = document.createElement('span'); sb.className = 'c3-sub'; sb.textContent = c.sub;
+      meta.appendChild(nm); meta.appendChild(tg); meta.appendChild(sb);
+      b.appendChild(chk); b.appendChild(art); b.appendChild(meta);
+      bindTap(b, function () { selectChar3d(c.id); });
+      grid.appendChild(b);
+      char3dCards.push({ el: b, id: c.id, sex: c.sex });
     });
-    requestAnimationFrame(redrawItemThumbs);
-  }
-
-  function selectItem(cat, item) {
-    if (avatar[cat.key] === item.id) return;
-    avatar[cat.key] = item.id;
-    if (cat.key === 'acc') avatar.acc2 = 'none';
-    applyAvatarChange();
-  }
-
-  function applyAvatarChange() {
-    avatar = PBAvatar.save(avatar);
-    updatePresetUI();
-    updateSwatchSelection();
-    itemCards.forEach(function (ic) { ic.el.classList.toggle('on', avatar[ic.cat.key] === ic.item.id); });
-    redrawItemThumbs();
-    redrawAllArt();
-  }
-
-  function drawItemThumb(canvas, cat, item) {
-    var f = fitCanvas(canvas);
-    if (!f) return;
-    var ctx = f.ctx, w = f.w, h = f.h;
-    ctx.clearRect(0, 0, w, h);
-    var temp = {};
-    for (var k in avatar) temp[k] = avatar[k];
-    temp[cat.key] = item.id;
-    // keep item thumbnails clean: only the acc category previews accessories
-    if (cat.key !== 'acc') { temp.acc = 'none'; temp.acc2 = 'none'; }
-
-    var bg = ctx.createRadialGradient(w * 0.5, h * 0.52, 2, w * 0.5, h * 0.52, Math.max(w, h) * 0.60);
-    bg.addColorStop(0, 'rgba(255,255,255,.075)'); bg.addColorStop(0.7, 'rgba(255,255,255,.02)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
-
-    var key = cat.key;
-    var sc, feet, yaw, pitch = 0.12, showShadow = false;
-    if (key === 'hair' || key === 'face' || key === 'acc') {
-      if (key === 'face') sc = Math.min(w / 0.86, h / 1.28);
-      else if (key === 'hair') sc = Math.min(w / 1.72, h / 1.70);
-      else sc = Math.min(w / 2.25, h / 1.60);
-      feet = h * 0.50 + 1.62 * sc;
-      yaw = key === 'face' ? 0.04 : (key === 'hair' ? 0.26 : 0.42);
-      pitch = key === 'face' ? 0.08 : 0.11;
-    } else {
-      yaw = key === 'shoes' ? 0.42 : (key === 'bottom' ? 0.34 : 0.32);
-      if (key === 'bottom') sc = Math.min(w / 2.3, h / 1.36);
-      else if (key === 'shoes') sc = Math.min(w / 2.2, h / 1.02);
-      else if (key === 'top') sc = Math.min(w / 2.3, h / 2.06);
-      else sc = Math.min(w / 2.3, h / 2.04);
-      feet = Math.min(h * 0.985, h * 0.5 + 1.035 * sc);
-      showShadow = true;
+    var fnav = $('char3dFilter');
+    if (fnav) {
+      var btns = fnav.querySelectorAll('.cat-tab');
+      for (var i = 0; i < btns.length; i++) {
+        char3dBtnEls.push(btns[i]);
+        (function (bt) { bindTap(bt, function () { char3dFilter = bt.dataset.sex || 'all'; updateChar3dUI(); }); })(btns[i]);
+      }
     }
-    if (showShadow) ell(ctx, w * 0.5, feet - 1, sc * 0.58, sc * 0.15, 'rgba(0,0,0,.42)');
-    PBAvatar.render(ctx, { avatar: temp, x: w * 0.5, y: feet, scale: sc, yaw: yaw, pitch: pitch, aura: false, sparkle: false, outline: 'rgba(4,5,9,.40)', lineWidth: Math.max(0.6, sc * 0.015) });
-  }
-
-  function redrawItemThumbs() {
-    for (var i = 0; i < itemCards.length; i++) {
-      drawItemThumb(itemCards[i].canvas, itemCards[i].cat, itemCards[i].item);
-    }
+    updateChar3dUI();
   }
 
   /* ============================================================
@@ -1618,10 +1501,7 @@
     for (var i = 0; i < panels.length; i++) panels[i].classList.toggle('active', panels[i].id === 'tab-' + tab);
     navButtons.forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
     if (tab === 'avatar') {
-      updatePresetUI();
-      updateCatActive();
-      buildItemsPanel();
-      requestAnimationFrame(function () { redrawItemThumbs(); });
+      if (!char3dCards.length) renderChar3dPicker(); else updateChar3dUI();
     } else if (tab === 'discover') {
       renderDiscoverGrid();
       requestAnimationFrame(redrawAllArt);
@@ -1768,9 +1648,7 @@
   function applySavedAvatar(raw) {
     if (!raw) return false;
     avatar = PBAvatar.save(PBAvatar.normalize(raw));
-    updatePresetUI(); updateSwatchSelection();
-    itemCards.forEach(function (ic) { ic.el.classList.toggle('on', avatar[ic.cat.key] === ic.item.id); });
-    redrawItemThumbs();
+    updateChar3dUI();
     redrawAllArt();
     return true;
   }
@@ -1945,24 +1823,14 @@
       renderDiscoverGrid();
     });
 
-    // avatar actions
-    bindTap($('randomBtn'), function () {
-      avatar = PBAvatar.save(PBAvatar.random());
-      updatePresetUI();
-      updateSwatchSelection();
-      itemCards.forEach(function (ic) { ic.el.classList.toggle('on', avatar[ic.cat.key] === ic.item.id); });
-      redrawItemThumbs();
+    // avatar actions — 3D 캐릭터 랜덤
+    bindTap($('char3dRandomBtn'), function () {
+      var others = CHAR3D.filter(function (c) { return c.id !== avatar.char3d; });
+      var pick = others[(Math.random() * others.length) | 0] || CHAR3D[0];
+      avatar = PBAvatar.save(Object.assign({}, avatar, { char3d: pick.id }));
+      updateChar3dUI();
       redrawAllArt();
-      showToast('랜덤 꾸미기 완료!');
-    });
-    bindTap($('saveBtn'), function () {
-      avatar = PBAvatar.save(avatar);
-      var b = $('saveBtn');
-      b.textContent = '✓ 저장 완료';
-      b.classList.add('done');
-      clearTimeout(b._t);
-      b._t = setTimeout(function () { b.textContent = '저장 완료'; b.classList.remove('done'); }, 1400);
-      showToast('저장 완료 · 아바타에 적용됐어요');
+      showToast('🎲 ' + pick.name + ' 캐릭터로 바꿨어요!');
     });
 
     // detail modal actions
@@ -2007,9 +1875,7 @@
     renderFilterChips();
     renderHomeGrid();
     renderDiscoverGrid();
-    renderPresets();
-    renderCatTabs();
-    buildItemsPanel();
+    renderChar3dPicker();
     refreshRecords();
     updateGreet();
     $('nickInput').value = nickname;
@@ -2029,8 +1895,7 @@
         orient: { land: ORIENT.land, rot: ORIENT.rot, w: ORIENT.w, h: ORIENT.h, vw: ORIENT.vw, vh: ORIENT.vh },
         avatar: avatar, nickname: nickname, webgl: false, bright: brightMode(),
         frameSrc: $('gameFrame') ? $('gameFrame').getAttribute('src') : '',
-        itemCount: itemCards.length, activeCat: activeCat, filter: activeFilter, query: searchQuery,
-        presetCount: presetButtons.length, activePreset: (function(){ for (var i=0;i<presetButtons.length;i++) if (presetMatches(presetButtons[i].preset)) return presetButtons[i].preset.id; return null; })(),
+        char3d: avatar.char3d, char3dCount: CHAR3D.length, char3dFilter: char3dFilter, itemCount: char3dCards.length, filter: activeFilter, query: searchQuery,
         detailShown: $('detailModal').classList.contains('show'),
         gameCount: GAME_LIST.length
       };

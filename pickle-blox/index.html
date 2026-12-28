@@ -32,7 +32,7 @@
   }catch(e){}
 })();
 </script>
-<link rel="stylesheet" href="style.css?v=20261228a">
+<link rel="stylesheet" href="style.css?v=20261228h">
 </head>
 <body>
 <div id="app" data-tab="home">
@@ -98,39 +98,38 @@
         <div id="discoverGrid" class="game-grid discover-grid"></div>
       </section>
 
-      <!-- ============ AVATAR EDITOR ============ -->
+      <!-- ============ AVATAR PICKER (3D 캐릭터 6종) ============ -->
       <section id="tab-avatar" class="tab-panel avatar-panel" aria-label="아바타">
-        <div class="avatar-editor">
-          <aside class="preview-card">
-            <div class="avatar-stage shop-stage">
-              <div class="pedestal"></div>
-              <canvas id="shopAvatar" aria-label="꾸미는 내 캐릭터 실시간 미리보기"></canvas>
+        <div class="char3d-picker">
+          <aside class="preview-card char3d-preview">
+            <div class="avatar-stage shop-stage char3d-stage">
+              <div class="char3d-halo" aria-hidden="true"></div>
+              <div class="char3d-pedestal" aria-hidden="true"></div>
+              <canvas id="shopAvatar" aria-label="내 3D 캐릭터 미리보기"></canvas>
+              <div class="char3d-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
             </div>
-            <div class="preview-caption">내 아바타 · 천천히 회전</div>
+            <div class="char3d-caption">
+              <div class="char3d-cap-text"><b id="char3dName">라벤더 트윈테일</b><span id="char3dSub">민트 크롭후드</span></div>
+              <span class="char3d-badge">내 캐릭터</span>
+            </div>
           </aside>
-          <section class="avatar-edit-right">
-            <div class="avatar-edit-head">
+          <section class="char3d-list">
+            <div class="char3d-head">
               <div class="edit-title">
-                <h2>아바타 꾸미기</h2>
-                <span>모든 아이템 무료 · 바꾸면 바로 적용</span>
+                <h2>3D 캐릭터 고르기</h2>
+                <span>전부 무료 · 누르면 바로 적용</span>
               </div>
               <div class="avatar-actions">
-                <button id="randomBtn" class="neutral-btn" type="button">🎲 랜덤</button>
-                <button id="saveBtn" class="green-btn small" type="button">저장 완료</button>
+                <button id="char3dRandomBtn" class="neutral-btn" type="button">🎲 랜덤</button>
               </div>
             </div>
-            <div id="presetBar" class="preset-bar" aria-label="인기 프리셋"></div>
-            <nav id="catTabs" class="cat-tabs" aria-label="꾸미기 카테고리"></nav>
-            <div class="items-panel">
-              <div class="items-head">
-                <div class="cat-heading"><h3 id="catTitle">피부</h3></div>
-                <div id="colorRow" class="color-row">
-                  <span id="colorLabel">색상</span>
-                  <div id="swatches" class="swatches"></div>
-                </div>
-              </div>
-              <div id="itemGrid" class="item-grid"></div>
-            </div>
+            <nav id="char3dFilter" class="cat-tabs char3d-filter" aria-label="캐릭터 분류" role="tablist">
+              <button type="button" class="cat-tab on" data-sex="all" role="tab" aria-selected="true">전체 <b>6</b></button>
+              <button type="button" class="cat-tab" data-sex="boy" role="tab" aria-selected="false">👦 남자 <b>3</b></button>
+              <button type="button" class="cat-tab" data-sex="girl" role="tab" aria-selected="false">👧 여자 <b>3</b></button>
+            </nav>
+            <div id="char3dGrid" class="char3d-grid" role="group" aria-label="3D 캐릭터 6종"></div>
+            <p class="char3d-note">고른 캐릭터는 숲속 99밤 · 스카이 오비 · 타워 게임까지 그대로 적용돼요.</p>
           </section>
         </div>
       </section>
@@ -254,9 +253,9 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </div>
-<script src="avatar.js?v=20261228e"></script>
-<script src="games/forest/page.js?v=20261228g"></script>
-<script src="games/obby/page.js?v=20261226m"></script>
+<script src="avatar.js?v=20261228h"></script>
+<script src="games/forest/page.js?v=20261228h"></script>
+<script src="games/obby/page.js?v=20261228h"></script>
 <script src="games/prison/page.js"></script>
 <script src="games/rage/page.js"></script>
 <script src="games/wallhop/page.js"></script>
@@ -291,6 +290,6 @@
 <script src="games/ingingtower/page.js?v=20261228a"></script>
 <script src="pb-net.js?v=20261228a"></script>
 <script src="pb-net-ui.js?v=20261227i"></script>
-<script src="app.js?v=20261228f"></script>
+<script src="app.js?v=20261228h"></script>
 </body>
 </html>

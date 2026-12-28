@@ -156,8 +156,77 @@
     bottom: 'jeans',
     bottomColor: '#33476b',
     shoes: 'sneakers',
-    shoeColor: '#f1f3f6'
+    shoeColor: '#f1f3f6',
+    char3d: 'girl1'
   };
+
+  /* ---------- 3D 캐릭터 6종 (남자 3 · 여자 3) — 스프라이트 시트 sprites/chars3d.webp (3열×2행, 칸 320×400) ---------- */
+  var CHAR3D = [
+    { id: 'boy1',  name: '레드 야구점퍼',   sub: '브라운 헤어 · 민트 헤드폰',   sex: 'boy',  col: 0, row: 0 },
+    { id: 'boy2',  name: '블루 스트릿',     sub: '화이트 캡 · 코발트 후드',     sex: 'boy',  col: 1, row: 0 },
+    { id: 'boy3',  name: '골드 모험가',     sub: '체스트넛 헤어 · 스카이 재킷', sex: 'boy',  col: 2, row: 0 },
+    { id: 'girl1', name: '라벤더 트윈테일', sub: '민트 크롭후드',               sex: 'girl', col: 0, row: 1 },
+    { id: 'girl2', name: '핑크 캣 헤드폰',  sub: '갈색 단발 · 핑크 야구점퍼',   sex: 'girl', col: 1, row: 1 },
+    { id: 'girl3', name: '스카이 세일러',   sub: '롱 헤어 · 옐로 스타 리본',    sex: 'girl', col: 2, row: 1 }
+  ];
+  var C3_W = 320, C3_H = 400;          /* 시트 한 칸 크기 */
+  var C3_ART_H = 366, C3_BASE_Y = 392; /* 그림 키 · 발바닥 기준선(칸 안 좌표) */
+  var C3_URL = 'sprites/chars3d.webp?v=20261228a';
+  var c3 = { img: null, state: 'idle', wait: [] };   /* idle → loading → ready | error */
+  function loadSprite(cb) {
+    if (c3.state === 'ready' || c3.state === 'error') { if (cb) cb(c3.state === 'ready'); return; }
+    if (cb) c3.wait.push(cb);
+    if (c3.state === 'loading' || !global.Image) return;
+    c3.state = 'loading';
+    var img = new global.Image();
+    function done(ok) {
+      c3.state = ok ? 'ready' : 'error'; if (ok) c3.img = img;
+      var w = c3.wait; c3.wait = [];
+      for (var i = 0; i < w.length; i++) { try { w[i](ok); } catch (e) {} }
+    }
+    img.onload = function () { done((img.naturalWidth || img.width) > 0); };
+    img.onerror = function () { done(false); };
+    img.src = C3_URL;
+  }
+  function spriteReady() { return c3.state === 'ready' && !!c3.img; }
+  function char3dCell(id) {
+    for (var i = 0; i < CHAR3D.length; i++) if (CHAR3D[i].id === id) return CHAR3D[i];
+    return CHAR3D[3];
+  }
+  function hasChar3d(id) { return typeof id === 'string' && hasChar3d.list.indexOf(id) >= 0; }
+  hasChar3d.list = (function () { var a = []; for (var i = 0; i < CHAR3D.length; i++) a.push(CHAR3D[i].id); return a; })();
+
+  /* 3D 스프라이트 캐릭터 — o: { id, x, y(발 위치), h(캐릭터 키 px), face(1 오른쪽 | -1 왼쪽), bob(px, 위로), tilt(rad), alpha }
+     그림이 아직 안 왔거나 실패했으면 false (부르는 쪽에서 기존 블록 render 로 넘어가면 된다). */
+  function drawChar3D(ctx, o) {
+    if (!ctx || !spriteReady()) return false;
+    var c = char3dCell(o.id);
+    var h = Math.max(4, o.h || 64), sc = h / C3_ART_H;
+    var face = o.face < 0 ? -1 : 1;
+    var alpha = o.alpha === undefined ? 1 : o.alpha;
+    var bob = o.bob || 0, tilt = o.tilt || 0;
+    if (alpha <= 0) return true;
+    ctx.save();
+    if (alpha < 1) ctx.globalAlpha *= alpha;
+    ctx.translate(o.x, o.y - bob);
+    if (tilt) ctx.rotate(tilt);
+    ctx.scale(face, 1);
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    ctx.drawImage(c3.img, c.col * C3_W, c.row * C3_H, C3_W, C3_H,
+      -C3_W * 0.5 * sc, -C3_BASE_Y * sc, C3_W * sc, C3_H * sc);
+    ctx.restore();
+    return true;
+  }
+  /* 동그란 미니 아바타용 — 얼굴·상반신만 네모로 잘라 (cx,cy) 가운데 size 크기로 */
+  function drawChar3DHead(ctx, id, cx, cy, size) {
+    if (!ctx || !spriteReady()) return false;
+    var c = char3dCell(id), s = 240;
+    ctx.imageSmoothingEnabled = true;
+    try { ctx.imageSmoothingQuality = 'high'; } catch (e) {}
+    ctx.drawImage(c3.img, c.col * C3_W + 40, c.row * C3_H + 18, s, s, cx - size / 2, cy - size / 2, size, size);
+    return true;
+  }
 
   /* 인기 프리셋 — 한 번에 전체 코디 적용 (전부 무료) */
   var PRESETS = [
@@ -210,6 +279,7 @@
     var out = {};
     for (var k in DEFAULTS) out[k] = DEFAULTS[k];
     if (!raw || typeof raw !== 'object') return out;
+    if (hasChar3d(raw.char3d)) out.char3d = raw.char3d;
     if (isHex(raw.skin)) out.skin = raw.skin;
     if (isHex(raw.hairColor)) out.hairColor = raw.hairColor;
     if (isHex(raw.topColor)) out.topColor = raw.topColor;
@@ -253,7 +323,8 @@
       bottom: pick(BOTTOMS),
       bottomColor: pick(BOTTOM_COLORS),
       shoes: pick(SHOES),
-      shoeColor: pick(SHOE_COLORS)
+      shoeColor: pick(SHOE_COLORS),
+      char3d: pick(CHAR3D)
     };
   }
 
@@ -1083,6 +1154,7 @@
     CATS: CATS,
     DEFAULTS: DEFAULTS,
     PRESETS: PRESETS,
+    CHAR3D: CHAR3D,
     SKINS: SKINS, HAIRS: HAIRS, HAIR_COLORS: HAIR_COLORS, FACES: FACES, ACCS: ACCS,
     TOPS: TOPS, TOP_COLORS: TOP_COLORS, BOTTOMS: BOTTOMS, BOTTOM_COLORS: BOTTOM_COLORS,
     SHOES: SHOES, SHOE_COLORS: SHOE_COLORS,
@@ -1094,8 +1166,14 @@
     render: render,
     hexRgb: hexRgb,
     shade: shade,
-    blend: blend
+    blend: blend,
+    char3dCell: char3dCell,
+    loadSprite: loadSprite,
+    spriteReady: spriteReady,
+    drawChar3D: drawChar3D,
+    drawChar3DHead: drawChar3DHead
   };
 
   global.PBAvatar = PBAvatar;
+  loadSprite();
 })(window);

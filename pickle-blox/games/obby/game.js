@@ -247,6 +247,7 @@
     const sc = Math.min(w / 2.5, h / 2.15);
     const feet = h * 0.965;
     const avt = pbAvatar || (window.PBAvatar ? PBAvatar.load() : null);
+    if (avt && PBAvatar.drawChar3DHead(x, avt.char3d, w * 0.5, h * 0.54, Math.min(w, h) * 1.06)) return;
     PBAvatar.render(x, { avatar: avt, x: w * 0.5, y: feet, scale: sc, yaw: 0.38, pitch: 0.10, outline: 'rgba(4,5,9,.40)', lineWidth: 0.65 });
   }
   function pbSetPaused(on){
@@ -1406,6 +1407,7 @@
   // 6. AVATAR STATE (blocky Roblox-style, numeric angles only)
   // ===================================================================
   const av = { legL: 0, legR: 0, armL: 0, armR: 0, armLz: 0.07, armRz: -0.07, bob: 0, t: 0, tail: 0.15, visible: true, ry: 0, bodyX: 1, bodyY: 1 };
+  let avFace = 1;
   const AV_COL = {
     skin: hexRgb('#f2c39b'), shirt: hexRgb('#2c4a7a'), shirtD: hexRgb('#1e355c'), pants: hexRgb('#252a3c'),
     shoe: hexRgb('#f0ede6'), hair: hexRgb('#2a1c1a'), scarf: hexRgb('#ff8f5e'), eye: hexRgb('#1b1830'), emblem: hexRgb('#ffb066')
@@ -2844,7 +2846,18 @@
     return L;
   }
   function drawAvatar(){
-    // 짭블록스 공용 아바타(pb_avatar)의 블록 부품을 그대로 3D 상자로 그린다
+    // 3D 캐릭터 스프라이트 — 카메라를 향한 빌보드 (발 위치·키는 3D 투영으로 맞춘다)
+    if(window.PBAvatar && PBAvatar.spriteReady && PBAvatar.spriteReady()){
+      const avt = pbAvatar || PBAvatar.load();
+      if(avt && project(player.x, player.y, player.z, _p0) && project(player.x, player.y + 2.0, player.z, _p1)){
+        const hPx = Math.hypot(_p1.x - _p0.x, _p1.y - _p0.y);
+        const lat = Math.sin(av.ry) * VIEW.rx + Math.cos(av.ry) * VIEW.rz;
+        if(Math.abs(lat) > 0.06) avFace = lat >= 0 ? 1 : -1;
+        PBAvatar.drawChar3D(g2d, { id: avt.char3d, x: _p0.x, y: _p0.y + hPx * 0.012, h: hPx, face: avFace });
+        return;
+      }
+    }
+    // 짭블록스 공용 아바타(pb_avatar)의 블록 부품을 그대로 3D 상자로 그린다 (스프라이트 로딩 전에만 잠깐)
     if(window.PBAvatar){
       const avt = pbAvatar || PBAvatar.load();
       if(avt){

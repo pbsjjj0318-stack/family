@@ -1252,19 +1252,19 @@ function applyDress(av,label){
 function openDressPanel(){
   closeDressPanel(); closeShopPanel(); closeBagPanel();
   if(!window.PBAvatar){ showToast('꾸미기를 불러오지 못했어','warn',1600); return; }
-  const presets=(PBAvatar.PRESETS||[]);
+  const c3=(PBAvatar.CHAR3D||[]);
   const wrap=document.createElement('div'); wrap.className='pb-panel-wrap'; wrap.id='dressPanel';
-  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🎀 뮤즈처럼 귀엽게 꾸미기</b><span>눌러서 바로 입어봐 · 전부 무료</span>'+
+  wrap.innerHTML='<div class="pb-panel"><div class="pb-panel-head"><b>🎀 캐릭터 바꾸기</b><span>눌러서 바로 바꿔 입어 · 전부 무료</span>'+
     '<button type="button" class="pb-panel-x" aria-label="닫기">✕</button></div><div class="dress-grid">'+
-    presets.map((p,i)=>'<button type="button" class="dress-chip" data-i="'+i+'"><span>'+(p.emoji||'✨')+'</span><b>'+p.name+'</b></button>').join('')+
-    '<button type="button" class="dress-chip" data-rand="1"><span>🎲</span><b>랜덤 꾸미기</b></button></div>'+
-    '<p class="dress-note">머리·옷·신발 하나하나 바꾸려면 로비 아바타 탭에서 꾸며줘</p></div>';
+    c3.map(c=>'<button type="button" class="dress-chip" data-c3="'+c.id+'"><span>'+(c.sex==='boy'?'👦':'👧')+'</span><b>'+c.name+'</b></button>').join('')+
+    '<button type="button" class="dress-chip" data-rand="1"><span>🎲</span><b>랜덤 캐릭터</b></button></div>'+
+    '<p class="dress-note">다른 캐릭터는 로비 아바타 탭에서도 고를 수 있어</p></div>';
   $('app').appendChild(wrap); dressPanelEl=wrap;
   wrap.querySelector('.pb-panel-x').addEventListener('click',closeDressPanel);
   wrap.addEventListener('pointerdown',e=>{ if(e.target===wrap) closeDressPanel(); });
   wrap.querySelectorAll('.dress-chip').forEach(b=>b.addEventListener('click',()=>{
-    if(b.dataset.rand) applyDress(PBAvatar.random(),'랜덤');
-    else { const p=presets[+b.dataset.i]; if(p) applyDress(p.avatar,p.name); }
+    if(b.dataset.rand){ const r=c3[(Math.random()*c3.length)|0]; if(r) applyDress(Object.assign({}, pbAvatar||{}, {char3d:r.id}), r.name); }
+    else { const c=c3.find(x=>x.id===b.dataset.c3); if(c) applyDress(Object.assign({}, pbAvatar||{}, {char3d:c.id}), c.name); }
   }));
 }
 let bagPanelEl=null;
@@ -2200,6 +2200,7 @@ function pbDrawMiniAvatar() {
   const sc = Math.min(w / 2.5, h / 2.15);
   const feet = h * 0.965;
   const av = pbAvatar || (window.PBAvatar ? PBAvatar.load() : null);
+  if (av && PBAvatar.drawChar3DHead(x, av.char3d, w * 0.5, h * 0.54, Math.min(w, h) * 1.06)) return;
   PBAvatar.render(x, { avatar: av, x: w * 0.5, y: feet, scale: sc, yaw: 0.38, pitch: 0.10, outline: 'rgba(4,5,9,.40)', lineWidth: 0.65 });
 }
 function pbSuspendAudio() { try { if (A.ctx && A.ctx.state === 'running') A.ctx.suspend(); } catch (e) {} }
@@ -3109,7 +3110,13 @@ function drawFriend(ctx){
   const w=pbFriend.walkT, amp=pbFriend.moving?0.5:0;
   const pose={legL:Math.sin(w)*amp,legR:Math.sin(w+Math.PI)*amp,armL:Math.sin(w+Math.PI)*amp*0.7,armR:Math.sin(w)*amp*0.7,armLz:0.1,armRz:-0.1,eyeK:((T%3.7)<0.13)?0.12:1};
   const av=pbFriend.avatar||pbAvatar;
-  if(window.PBAvatar&&av){ PBAvatar.render(ctx,{avatar:av,x:sx,y:sy-fj,scale:U,yaw:pbFriend.facing-cam.yaw,pitch:0.16,bob:pbFriend.moving?Math.abs(Math.sin(w))*0.06*U:0,pose:pose,idle:T,outline:'rgba(4,7,12,.55)',lineWidth:Math.max(0.7,U*0.017)}); }
+  const fYaw=pbFriend.facing-cam.yaw, fFace=Math.sin(fYaw)>=0?1:-1;
+  const fBob=pbFriend.moving?Math.abs(Math.sin(w))*0.06*U:0, fTilt=pbFriend.moving?Math.sin(w)*0.04:0;
+  if(window.PBAvatar&&av){
+    if(!PBAvatar.drawChar3D(ctx,{id:av.char3d,x:sx,y:sy-fj,h:U*2.06,face:fFace,bob:fBob,tilt:fTilt})){
+      PBAvatar.render(ctx,{avatar:av,x:sx,y:sy-fj,scale:U,yaw:fYaw,pitch:0.16,bob:fBob,pose:pose,idle:T,outline:'rgba(4,7,12,.55)',lineWidth:Math.max(0.7,U*0.017)});
+    }
+  }
   // nameplate + hp
   ctx.save(); ctx.font='700 '+Math.max(11,U*0.28)+'px sans-serif'; ctx.textAlign='center';
   const label=(pbFriend.down?'🩹 쓰러짐! ':'🤝 ')+pbFriend.name; const tw=ctx.measureText(label).width+14;
@@ -3139,14 +3146,23 @@ function drawPlayer(ctx) {
     armL: P.armL || 0, armR: P.armR || 0, armLz: 0.10, armRz: -0.10
   };
   const pbA = pbAvatar || (window.PBAvatar ? PBAvatar.load() : null);
+  const yawD = player.facing - cam.yaw;
+  const faceD = Math.sin(yawD) >= 0 ? 1 : -1;
+  const bobPx = (P.bob || 0) * U;
+  const tiltD = (player.moving ? Math.sin(player.walkT) * 0.045 : Math.sin(T * 1.6) * 0.012) + (P.lean || 0) * 0.12;
+  let spDrawn = false;
   if (window.PBAvatar && pbA) {
-    pose.lean = P.lean || 0;
-    pose.eyeK = ((T % 3.7 + (player.x + player.z) * 0.13) < 0.13) ? 0.12 : 1; /* 깜빡임 */
-    PBAvatar.render(ctx, {
-      avatar: pbA, x: sx, y: sy - jH, scale: U, yaw: player.facing - cam.yaw, pitch: 0.16,
-      bob: (P.bob || 0) * U, pose: pose, idle: T,
-      outline: 'rgba(4,7,12,.55)', lineWidth: Math.max(0.7, U * 0.017)
-    });
+    /* 3D 스프라이트 캐릭터 — 좌우 반전 · 걷기 바운스 · 살짝 기울기 (안 오면 예전 블록으로) */
+    spDrawn = PBAvatar.drawChar3D(ctx, { id: pbA.char3d, x: sx, y: sy - jH, h: U * 2.06, face: faceD, bob: bobPx, tilt: tiltD });
+    if (!spDrawn) {
+      pose.lean = P.lean || 0;
+      pose.eyeK = ((T % 3.7 + (player.x + player.z) * 0.13) < 0.13) ? 0.12 : 1; /* 깜빡임 */
+      PBAvatar.render(ctx, {
+        avatar: pbA, x: sx, y: sy - jH, scale: U, yaw: yawD, pitch: 0.16,
+        bob: bobPx, pose: pose, idle: T,
+        outline: 'rgba(4,7,12,.55)', lineWidth: Math.max(0.7, U * 0.017)
+      });
+    }
   }
 
   // local character point -> screen (matches PBAvatar render yaw/pitch)
@@ -3164,10 +3180,12 @@ function drawPlayer(ctx) {
     const xoff = Math.sin(az) * 0.66 * c;
     return localToScreen(side * 0.52 + xoff, 1.30 + Math.cos(az) * offY, offZ);
   }
-  const sgn = Math.sin(player.facing - cam.yaw) >= 0 ? 1 : -1;
+  const sgn = faceD;
+  /* 스프라이트를 그렸을 때: 손 위치를 그림의 미튼 손(±0.5U · 높이 0.68U)에 맞춘다 */
+  function spriteHand(side) { return { x: sx + faceD * side * 0.52 * U, y: sy - jH - bobPx - 0.66 * U }; }
 
   // lantern (left hand)
-  const lh = handPos(-1, P.armL || 0, 0.10);
+  const lh = spDrawn ? spriteHand(-1) : handPos(-1, P.armL || 0, 0.10);
   const lit = (curNf > 0.3 || lanternBoost > 0);
   const lantX = lh.x, lantY = lh.y + 0.15 * U;
   lights.lanternX = lantX; lights.lanternY = lantY;
@@ -3190,7 +3208,7 @@ function drawPlayer(ctx) {
   ctx.restore();
 
   // weapon in right hand (하단 무기 목록에서 고른 무기)
-  const rh = handPos(1, P.armR || 0, -0.10);
+  const rh = spDrawn ? spriteHand(1) : handPos(1, P.armR || 0, -0.10);
   ctx.save();
   ctx.translate(rh.x, rh.y);
   ctx.rotate((-(P.armR || 0) - 0.2) * 0.55 * sgn);

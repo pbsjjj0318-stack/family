@@ -141,8 +141,8 @@ function stagePoint(cx, cy) {
 }
 
 /* ---------- balance constants ---------- */
-const DAY_LEN = 25, NIGHT_LEN = 20, CYCLE = DAY_LEN + NIGHT_LEN;
-const DAY_FRAC = DAY_LEN / CYCLE;            // 0.5556
+const DAY_LEN = 180, NIGHT_LEN = 120, CYCLE = DAY_LEN + NIGHT_LEN; // 아침(낮) 3분 · 밤 2분
+const DAY_FRAC = DAY_LEN / CYCLE;            // 0.6
 const TARGET_NIGHTS = 99;
 const MAX_HP = 100;
 const WOOD_FUEL = 24, BERRY_HEAL = 22;
@@ -295,11 +295,14 @@ function drawSparkle(ctx, x, y, r, a, color) {
    ============================================================ */
 const KP = [
   { t: 0.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
-  { t: 0.34, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
-  { t: 0.45, nf: 0.32, a: 0.12, mk: 0.16, dk: 0.05, fire: 1.15, fog: 0.36, dark: [30, 26, 58], mult: [255, 196, 160], dusk: [255, 136, 78] },
-  { t: 0.5556, nf: 1.00, a: 0.27, mk: 0.17, dk: 0.00, fire: 1.45, fog: 0.42, dark: [28, 40, 76], mult: [196, 210, 244], dusk: [80, 90, 170] },
-  { t: 0.78, nf: 1.00, a: 0.30, mk: 0.19, dk: 0.00, fire: 1.65, fog: 0.47, dark: [24, 34, 68], mult: [186, 202, 240], dusk: [64, 78, 156] },
-  { t: 0.92, nf: 0.35, a: 0.13, mk: 0.16, dk: 0.05, fire: 1.15, fog: 0.36, dark: [32, 28, 60], mult: [255, 204, 180], dusk: [255, 152, 122] },
+  { t: 0.40, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] },
+  { t: 0.52, nf: 0.32, a: 0.10, mk: 0.13, dk: 0.05, fire: 1.15, fog: 0.36, dark: [30, 26, 58], mult: [255, 196, 160], dusk: [255, 136, 78] },
+  /* 밤이 깊어질수록 점점 어두워진다 (a·mk 단계 상승) */
+  { t: 0.60, nf: 1.00, a: 0.19, mk: 0.14, dk: 0.00, fire: 1.40, fog: 0.41, dark: [28, 40, 76], mult: [202, 216, 246], dusk: [80, 90, 170] },
+  { t: 0.71, nf: 1.00, a: 0.27, mk: 0.18, dk: 0.00, fire: 1.55, fog: 0.45, dark: [25, 36, 71], mult: [192, 207, 242], dusk: [70, 82, 162] },
+  { t: 0.82, nf: 1.00, a: 0.35, mk: 0.22, dk: 0.00, fire: 1.70, fog: 0.49, dark: [21, 30, 63], mult: [180, 196, 236], dusk: [60, 72, 152] },
+  { t: 0.92, nf: 1.00, a: 0.41, mk: 0.25, dk: 0.00, fire: 1.85, fog: 0.53, dark: [17, 24, 54], mult: [168, 186, 230], dusk: [52, 64, 142] },
+  { t: 0.97, nf: 0.35, a: 0.13, mk: 0.15, dk: 0.05, fire: 1.15, fog: 0.36, dark: [32, 28, 60], mult: [255, 204, 180], dusk: [255, 152, 122] },
   { t: 1.00, nf: 0.00, a: 0.00, mk: 0.00, dk: 0.00, fire: 1.00, fog: 0.30, dark: [14, 20, 40], mult: [255, 245, 225], dusk: [255, 170, 110] }
 ];
 const pal = { nf: 0, a: 0, mk: 0, dk: 0, fire: 1, fog: 0.3, dark: [14, 20, 40], mult: [255, 255, 255], dusk: [255, 255, 255] };
@@ -1179,16 +1182,18 @@ function quickPillList() {
     list.push({ id:'revive', ico:'🩹', label:'친구 살리기', cls:'warm', cost:'붕대 '+G.bandage, disabled:!(fd<2.8&&G.bandage>=1) });
   }
   const nearItems = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.6; }).length;
+  /* 물건 담기 버튼은 한 개만: 들고 있으면 그 한 개, 아니면 바닥 물건 한 개씩 담는다 */
   if (dragItem) {
     const dm = dragItemMeta(dragItem.type);
-    list.push({ id:'bagDrag', ico:'🧺', label:'가방에 담기', cls:'warm acquire', cost: dm[1] + ' ' + dm[2], disabled: carried() >= bagCap() });
+    list.push({ id:'bagDrag', ico:'🧺', label:'물건 담기', cls:'warm acquire', cost: dm[1] + ' ' + dm[2] + ' 1개', disabled: carried() >= bagCap() });
     if (nearFire) list.push({ id:'fireDrag', ico:'🎒', label:'모닥불에 놔두기', cls:'warm mini' });
+  } else if (nearItems > 0) {
+    list.push({ id:'collectBag', ico:'🧺', label:'물건 담기', cls:'warm acquire', cost: '1개씩 · 근처 ' + nearItems + '개', disabled: carried() >= bagCap() });
   }
-  if (nearItems > 0) list.push({ id:'collectBag', ico:'🧺', label:'모두 줍기', cls:'warm', cost: nearItems+'개', disabled: carried() >= bagCap() });
   if (carried() >= 1) list.push({ id:'dropBag', ico:'⬇️', label:'한 개 내려놓기', cls:'warm', cost: carried()+'개' });
   list.push({ id:'dress', ico:'🎀', label:'꾸미기', cls:'lamp mini' });
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
-  if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
+  if (nearFire && storedTotal() >= 1 && !dragItem && nearItems === 0) list.push({ id:'takeBag', ico:'🧺', label:'물건 담기', cls:'warm mini', cost:'모닥불 보관 1개씩 · '+storedTotal()+'개', disabled: carried() >= bagCap() });
   if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대', cls:'warm mini', cost:'+50' });
   /* 장작 넣기 버튼은 없다 — 불 앞에서는 [드래그 해제]를 누르면 자루 속 나무로 불을 피운다 */
   if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매', cls: 'warm mini', cost: '+20' });
@@ -1283,7 +1288,7 @@ function renderBagPanel(){
     '<div class="bag-acts">'+
     '<button type="button" class="shop-pay" data-bag="dropBag"'+(carried()<1?' disabled':'')+'>⬇️ 한 개 내려놓기</button>'+
     '<button type="button" class="shop-pay alt" data-bag="depositBag"'+(near&&carried()>=1?'':' disabled')+'>🎒 자루 놔두기</button>'+
-    '<button type="button" class="shop-pay alt" data-bag="takeBag"'+(near&&storedTotal()>=1&&carried()<bagCap()?'':' disabled')+'>🧺 모닥불에서 담기</button>'+
+    '<button type="button" class="shop-pay alt" data-bag="takeBag"'+(near&&storedTotal()>=1&&carried()<bagCap()?'':' disabled')+'>🧺 모닥불에서 1개 담기</button>'+
     '</div><p class="dress-note">'+(near?'🔥 모닥불 옆이에요 — 자루를 비우거나 보관한 물건을 담을 수 있어':'🔥 자루 놔두기·모닥불에서 담기는 모닥불 옆에서만 돼요')+'</p></div>';
   $('app').appendChild(wrap); bagPanelEl=wrap;
   wrap.querySelector('.pb-panel-x').addEventListener('click',closeBagPanel);
@@ -1329,9 +1334,9 @@ const quickHandlers = {
       .sort(function(a,b){ return Math.hypot(player.x-a.x,player.z-a.z) - Math.hypot(player.x-b.x,player.z-b.z); });
     if (!near.length) { showToast('🧺 근처에 담을 물건이 없어','',1300); return; }
     if (carried() >= bagCap()) { showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+')','warn',1800); return; }
-    let n = 0;
-    for (const p of near) { if (carried() >= bagCap()) break; collectPickup(p); n++; }
-    showToast('🧺 획득했다! '+n+'개 (자루 '+carried()+'/'+bagCap()+')','gold',1500);
+    const p = near[0], dm = dragItemMeta(p.type);
+    collectPickup(p);
+    showToast('🧺 ' + dm[1] + ' ' + dm[2] + ' 1개 담았다 (자루 '+carried()+'/'+bagCap()+(near.length>1?' · 근처 '+(near.length-1)+'개 남음':'')+')','gold',1500);
     updateQuickPills();
   },
   dragTake() {
@@ -1423,16 +1428,14 @@ const quickHandlers = {
     if (storedTotal() < 1) { showToast('🧺 모닥불에 놔둔 게 없어','',1400); return; }
     if (carried() >= bagCap()) { showToast('🎒 자루가 가득 찼다! ('+carried()+'/'+bagCap()+')','warn',1800); return; }
     const order=['bandage','foot','pelt','meat','berry','wood','scrap','iron'];
-    const parts=[];
-    for (const t of order) {
-      const room=bagCap()-carried(); if (room<1) break;
-      const take=Math.min(room,storedOf(t)); if (take<1) continue;
-      if (t==='iron') G.storedIron-=take; else G.stored[t]-=take;
-      G[t]+=take;
-      const b=BAG_TYPES.find(x=>x[0]===t); parts.push(b[1]+b[2]+' '+take+'개');
-    }
+    const t = order.find(function(x){ return storedOf(x) >= 1; });
+    if (!t) return;
+    if (t==='iron') G.storedIron-=1; else G.stored[t]-=1;
+    G[t]+=1;
+    const b=BAG_TYPES.find(x=>x[0]===t);
     sfx.pickup('wood');
-    showToast('🧺 모닥불에서 자루에 담았다! '+parts.join(' · ')+' (자루 '+carried()+'/'+bagCap()+')','gold big',3000);
+    showToast('🧺 모닥불에서 ' + b[1] + ' ' + b[2] + ' 1개 담았다 (자루 '+carried()+'/'+bagCap()+' · 보관 '+storedTotal()+'개 남음)','gold',1800);
+    updateQuickPills(); updateHUD();
   },
   deposit() {
     if (G.iron < 1) return;
@@ -1616,7 +1619,7 @@ function updateGame(dt) {
     G.downT -= dt;
     if (G.downT <= 0) { G.down = false; gameOver(G.downCause || 'stalker'); return; }
   } else {
-    G.hunger = Math.max(0, G.hunger - dt * 0.55);
+    G.hunger = Math.max(0, G.hunger - dt * 0.09); /* 낮3분·밤2분 주기에 맞춘 음식피 소모 */
     if (G.hunger <= 0) { G.hp -= dt * 1.6; if (!G._hungerWarn || T-G._hungerWarn>6){G._hungerWarn=T;showToast('🍖 배가 고파 체력이 닳고 있어! 열매나 고기를 먹어줘','warn big',2400);} }
     else if (G.hunger > 30 && G.hp < MAX_HP) G.hp = Math.min(MAX_HP, G.hp + dt * 1.1);  // 피는 시간 지나면 찬다
   }

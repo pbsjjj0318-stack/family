@@ -1185,6 +1185,9 @@ function quickPillList() {
   /* 물건 담기 버튼은 한 개만: 들고 있으면 그 한 개, 아니면 바닥 물건 한 개씩 담는다 */
   if (dragItem) {
     const dm = dragItemMeta(dragItem.type);
+    if (dragItem.type === 'berry' || dragItem.type === 'meat') {
+      list.push({ id:'eatDrag', ico:'', label:'음식 먹기', cls:'warm acquire', cost: dm[2] + ' 음식 +' + (dragItem.type === 'berry' ? 20 : 45) });
+    }
     list.push({ id:'bagDrag', ico:'🧺', label:'물건 담기', cls:'warm acquire', cost: dm[1] + ' ' + dm[2] + ' 1개', disabled: carried() >= bagCap() });
     if (nearFire) list.push({ id:'fireDrag', ico:'🎒', label:'모닥불에 놔두기', cls:'warm mini' });
   } else if (nearItems > 0) {
@@ -1318,6 +1321,47 @@ function burnWoodAtFire(count) {
   if (pbFriend.connected) pbNetSend({ type: 'forest_wood', v: added });
   return { used: used, added: Math.round(added), wasOut: none.wasOut };
 }
+/* 바닥 물건을 손으로 잡는다. 이미 들고 있으면 들고 있던 건 발밑에 내려놓고 바꿔 잡는다 */
+function grabPickup(p) {
+  const idx = pickups.indexOf(p);
+  if (idx < 0) return false;
+  pickups.splice(idx, 1);
+  if (dragItem) {
+    const a = player.facing;
+    spawnPickup(dragItem.type, clamp(player.x + Math.sin(a) * 0.7, -WORLD_R, WORLD_R), clamp(player.z + Math.cos(a) * 0.7, -WORLD_R, WORLD_R), Math.sin(a) * 0.5, Math.cos(a) * 0.5);
+  }
+  dragItem = { type: p.type };
+  const dm = dragItemMeta(p.type);
+  sfx.pickup(p.type === 'berry' ? 'berry' : (p.type === 'wood' ? 'wood' : 'scrap'));
+  if (p.type === 'berry' || p.type === 'meat') showToast(dm[2] + ' 잡았다! [음식 먹기]를 누르면 먹어져', 'gold', 2000);
+  else showToast('🫳 ' + dm[1] + ' ' + dm[2] + ' 잡았다! — [드래그 해제]로 바닥에 내려놓기', 'gold', 1900);
+  updateQuickPills();
+  return true;
+}
+/* 화면에서 터치한 자리에 있는 바닥 물건 찾기 */
+function pickupAtScreen(sx, sy) {
+  const r = Math.max(38, view.PX * 1.0);
+  let best = null, bestD = 1e9;
+  for (const p of pickups) {
+    const px = projX(p.x, p.z), py = projY(p.x, p.z) - 0.32 * view.PX;
+    const d = Math.hypot(sx - px, (sy - py) * 1.15);
+    if (d < r && d < bestD) { best = p; bestD = d; }
+  }
+  return best;
+}
+/* 물건을 터치하면 잡는다. 너무 멀면 가까이 가라고 알려주고 공격은 하지 않는다 */
+function tryGrabAtScreen(sx, sy) {
+  if (G.state !== 'playing' || G.down) return false;
+  const p = pickupAtScreen(sx, sy);
+  if (!p) return false;
+  if (Math.hypot(player.x - p.x, player.z - p.z) > 4.6) {
+    const dm = dragItemMeta(p.type);
+    showToast(dm[2] + ' 가까이 가서 터치해줘', '', 1400);
+    return true;
+  }
+  grabPickup(p);
+  return true;
+}
 const quickHandlers = {
   wood() {
     showToast('🔥 불 앞에서 [드래그 해제]를 누르면 자루 속 나무로 불을 피워', '', 1800);
@@ -1339,16 +1383,21 @@ const quickHandlers = {
     showToast('🧺 ' + dm[1] + ' ' + dm[2] + ' 1개 담았다 (자루 '+carried()+'/'+bagCap()+(near.length>1?' · 근처 '+(near.length-1)+'개 남음':'')+')','gold',1500);
     updateQuickPills();
   },
+  eatDrag() {
+    if (!dragItem || (dragItem.type !== 'berry' && dragItem.type !== 'meat')) { showToast('먹을 음식을 먼저 잡아줘', '', 1400); return; }
+    const t = dragItem.type, dm = dragItemMeta(t);
+    dragItem = null;
+    if (t === 'berry') { G.hunger = Math.min(100, G.hunger + 20); G.hp = Math.min(MAX_HP, G.hp + 8); }
+    else { G.hunger = Math.min(100, G.hunger + 45); G.hp = Math.min(MAX_HP, G.hp + 15); }
+    sfx.eat();
+    showToast(dm[2] + ' 먹었다 음식 +' + (t === 'berry' ? 20 : 45), 'gold', 1400);
+    updateQuickPills(); updateHUD();
+  },
   dragTake() {
     const near = pickups.filter(function(p){ return Math.hypot(player.x-p.x, player.z-p.z) < 3.6; })
       .sort(function(a,b){ return Math.hypot(player.x-a.x,player.z-a.z) - Math.hypot(player.x-b.x,player.z-b.z); });
     if (!near.length) { showToast('🫳 근처에 가져갈 물건이 없어','',1300); return; }
-    const p = near[0]; pickups.splice(pickups.indexOf(p), 1);
-    dragItem = { type: p.type };
-    const dm = dragItemMeta(p.type);
-    sfx.pickup(p.type === 'berry' ? 'berry' : (p.type === 'wood' ? 'wood' : 'scrap'));
-    showToast('🫳 ' + dm[1] + ' ' + dm[2] + ' 들었다! — [드래그 해제]로 바닥에 내려놓기','gold',1900);
-    updateQuickPills();
+    grabPickup(near[0]);
   },
   dropDrag() {
     if (!dragItem) { showToast('들고 있는 물건이 없어','',1200); return; }
@@ -1800,7 +1849,7 @@ function updateQuickPills() {
       b.title = it.label + (it.cost ? ' ' + it.cost : '');
       b.innerHTML = (it.cls && it.cls.indexOf('mini') >= 0)
         ? '<span class="qi">' + it.ico + '</span><i class="cdbar"></i>'
-        : '<span class="qi">' + it.ico + '</span><span>' + it.label + '</span>' + (it.cost ? '<span class="qc">' + it.cost + '</span>' : '') + '<i class="cdbar"></i>';
+        : (it.ico ? '<span class="qi">' + it.ico + '</span>' : '') + '<span>' + it.label + '</span>' + (it.cost ? '<span class="qc">' + it.cost + '</span>' : '') + '<i class="cdbar"></i>';
       el.quick.appendChild(b);
     }
     quickFlashBar = el.quick.querySelector('.qpill[data-id="flash"] .cdbar');
@@ -2116,8 +2165,9 @@ function tapAttackDown(src, id, cx, cy) {
   const p = stagePoint(cx, cy);
   camDrag = { src, id, x: p.x, y: p.y, moved: 0 };
   try { initAudio(); } catch (err) {}
+  if (tryGrabAtScreen(p.x, p.y)) { input.actHeld = false; return true; } /* 물건을 터치하면 잡힌다 */
   input.actHeld = true;
-  swingAny(); /* 터치하면 바로 도끼질/동물 공격 */
+  swingAny(); /* 빈 곳을 터치하면 바로 도끼질/동물 공격 */
   return true;
 }
 function tapAttackMove(src, id, cx, cy) {
@@ -2168,13 +2218,13 @@ let joyTapAt = 0, joyTapX = 0, joyTapY = 0;
 el.joyZone.addEventListener('pointerdown', (e) => { const p = stagePoint(e.clientX, e.clientY); joyTapAt = nowMs(); joyTapX = p.x; joyTapY = p.y; }, true);
 el.joyZone.addEventListener('pointerup', (e) => {
   const p = stagePoint(e.clientX, e.clientY);
-  if (G.state === 'playing' && nowMs() - joyTapAt < 260 && Math.hypot(p.x - joyTapX, p.y - joyTapY) < 14) swingAny();
+  if (G.state === 'playing' && nowMs() - joyTapAt < 260 && Math.hypot(p.x - joyTapX, p.y - joyTapY) < 14 && !tryGrabAtScreen(p.x, p.y)) swingAny();
 }, true);
 el.joyZone.addEventListener('touchstart', (e) => { const t = e.changedTouches[0]; if (!t) return;
   const p = stagePoint(t.clientX, t.clientY); joyTapAt = nowMs(); joyTapX = p.x; joyTapY = p.y; }, true);
 el.joyZone.addEventListener('touchend', (e) => { const t = e.changedTouches[0]; if (!t) return;
   const p = stagePoint(t.clientX, t.clientY);
-  if (G.state === 'playing' && nowMs() - joyTapAt < 260 && Math.hypot(p.x - joyTapX, p.y - joyTapY) < 14) swingAny();
+  if (G.state === 'playing' && nowMs() - joyTapAt < 260 && Math.hypot(p.x - joyTapX, p.y - joyTapY) < 14 && !tryGrabAtScreen(p.x, p.y)) swingAny();
 }, true);
 
 /* ----- 빠른 버튼(장작·열매·강화·손전등·하루 넘기기): 탭 한 번에 정확히 한 번만 ----- */

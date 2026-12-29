@@ -1189,8 +1189,7 @@ function quickPillList() {
   if (nearFire && carried() >= 1) list.push({ id:'depositBag', ico:'🎒', label:'자루 놔두기', cls:'warm mini', cost:''+carried() });
   if (nearFire && storedTotal() >= 1) list.push({ id:'takeBag', ico:'🧺', label:'모닥불에서 담기', cls:'warm mini', cost:''+storedTotal(), disabled: carried() >= bagCap() });
   if (canUseRes('bandage') && G.hp < MAX_HP - 0.5 && !G.down) list.push({ id:'bandage', ico:'🩹', label:'붕대', cls:'warm mini', cost:'+50' });
-  /* 장작이 없어도, 불이 꺼졌어도 모닥불 근처에선 장작 넣기 버튼이 항상 보인다 */
-  if (nearFire || canUseRes('wood')) list.push({ id: 'wood', ico: '🔥', label: '장작 넣기', cls: 'warm', cost: canUseRes('wood') ? '+' + WOOD_FUEL : '장작 0개' });
+  /* 장작 넣기 버튼은 없다 — 불 앞에서는 [드래그 해제]를 누르면 자루 속 나무로 불을 피운다 */
   if (canUseRes('berry') && (G.hp < MAX_HP - 0.5 || G.hunger < 95)) list.push({ id: 'berry', ico: '🍓', label: '열매', cls: 'warm mini', cost: '+20' });
   if (nearFire && G.campLv < 5 && totalOf('scrap') >= CAMP_COSTS[G.campLv - 1]) {
     const cost = CAMP_COSTS[G.campLv - 1];
@@ -1299,14 +1298,23 @@ function openBagPanel(){
   try{ sfx.click(); }catch(e){}
   renderBagPanel();
 }
+/* 불 앞에서 드래그 해제: 자루 속 나무를 불에 넣는다. 불이 가득 차면 남는 나무는 태우지 않는다 */
+function burnWoodAtFire(count) {
+  const none = { used: 0, added: 0, wasOut: G.fuel <= 0 };
+  if (count < 1 || !nearFireNow()) return none;
+  const room = Math.max(0, 100 - G.fuel);
+  const used = Math.min(count, Math.ceil(room / WOOD_FUEL));
+  if (used < 1) return none;
+  const added = Math.min(room, used * WOOD_FUEL);
+  G.fuel = Math.min(100, G.fuel + used * WOOD_FUEL);
+  G.ringPulse = 1;
+  sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);
+  if (pbFriend.connected) pbNetSend({ type: 'forest_wood', v: added });
+  return { used: used, added: Math.round(added), wasOut: none.wasOut };
+}
 const quickHandlers = {
   wood() {
-    if (!canUseRes('wood')) { showToast(totalOf('wood')>=1 ? '🪵 장작은 모닥불에 놔뒀어 — 모닥불 옆에서 넣어줘' : '🪵 장작이 없어! 나무를 베고 [획득]로 담아와서 넣어줘','warn big',2400); return; }
-    if (G.fuel >= 99.5) { showToast('🔥 불이 이미 활활 탄다', '', 1100); return; }
-    spendRes('wood',1); G.fuel = Math.min(100, G.fuel + WOOD_FUEL); G.ringPulse = 1;
-    sfx.addWood(); tone(520, 700, 0.14, 'triangle', 0.1, 0.05);
-    showToast('🔥 장작을 넣었다  +' + WOOD_FUEL, 'gold', 1200);
-    if(pbFriend.connected) pbNetSend({type:'forest_wood',v:WOOD_FUEL});
+    showToast('🔥 불 앞에서 [드래그 해제]를 누르면 자루 속 나무로 불을 피워', '', 1800);
   },
   berry() {
     if (!canUseRes('berry')) return;
@@ -1338,7 +1346,18 @@ const quickHandlers = {
   },
   dropDrag() {
     if (!dragItem) { showToast('들고 있는 물건이 없어','',1200); return; }
-    const t = dragItem.type, dm = dragItemMeta(t); dragItem = null;
+    const t = dragItem.type, dm = dragItemMeta(t);
+    if (t === 'wood' && nearFireNow()) {
+      const burned = burnWoodAtFire(1);
+      if (burned.used >= 1) {
+        dragItem = null;
+        showToast(burned.wasOut ? '🔥 드래그 해제 — 나무로 불을 피웠다! +' + burned.added : '🔥 드래그 해제 — 나무를 불에 넣었다 +' + burned.added, 'gold big', 2200);
+        updateQuickPills(); updateHUD();
+        return;
+      }
+      showToast('🔥 불이 이미 활활 타서 나무를 바닥에 내려놨어', '', 1600);
+    }
+    dragItem = null;
     const a = player.facing;
     spawnPickup(t, clamp(player.x + Math.sin(a)*0.7, -WORLD_R, WORLD_R), clamp(player.z + Math.cos(a)*0.7, -WORLD_R, WORLD_R), Math.sin(a)*0.6, Math.cos(a)*0.6);
     sfx.pickup('wood');
@@ -1364,21 +1383,30 @@ const quickHandlers = {
   },
   dropBag() {
     if (carried() < 1) { showToast('🎒 자루가 비어 있어','',1400); return; }
-    const parts=[]; let idx=0; const total=carried();
+    const atFire = nearFireNow();
+    let burned = { used: 0, added: 0, wasOut: false };
+    if (atFire && G.wood >= 1) { burned = burnWoodAtFire(G.wood); G.wood -= burned.used; }
+    const keptWood = atFire ? G.wood : 0; /* 불이 가득 차서 못 태운 나무는 자루에 남긴다 */
+    const parts=[]; let idx=0; const total=Math.max(1, carried() - keptWood);
     for (const [t,ico,name] of BAG_TYPES) {
       if (G[t] < 1) continue;
+      if (atFire && t === 'wood') continue;
       parts.push(ico+name+' '+G[t]+'개');
       for (let i=0;i<G[t];i++) {
-        const a=(idx/Math.max(1,total))*TAU + rand(-0.15,0.15);
+        const a=(idx/total)*TAU + rand(-0.15,0.15);
         const r=0.9 + (idx%3)*0.35;
         spawnPickup(t, clamp(player.x+Math.cos(a)*r,-WORLD_R,WORLD_R), clamp(player.z+Math.sin(a)*r,-WORLD_R,WORLD_R), Math.cos(a)*1.2, Math.sin(a)*1.2);
         idx++;
       }
       G[t]=0;
     }
-    sfx.pickup('wood');
-    showToast('✋ 드래그 해제 — 자루 내용물이 바닥에 떨어졌다! '+parts.join(' · ')+' — 다시 담으려면 [모두 줍기]','gold big',3200);
-    updateQuickPills();
+    if (parts.length) sfx.pickup('wood');
+    const msgs=[];
+    if (burned.used >= 1) msgs.push(burned.wasOut ? '🔥 나무 '+burned.used+'개로 불을 피웠다! +'+burned.added : '🔥 나무 '+burned.used+'개를 불에 넣었다 +'+burned.added);
+    else if (atFire && keptWood >= 1) msgs.push('🔥 불이 이미 활활 타서 나무 '+keptWood+'개는 자루에 남았어');
+    if (parts.length) msgs.push('✋ 자루 내용물이 바닥에 떨어졌다! '+parts.join(' · ')+' — 다시 담으려면 [모두 줍기]');
+    showToast('드래그 해제 — '+msgs.join(' · '),'gold big',3400);
+    updateQuickPills(); updateHUD();
   },
   depositBag() {
     if (!nearFireNow()) { showToast('🎒 모닥불 옆으로 가서 눌러줘','warn',1600); return; }
@@ -1885,7 +1913,9 @@ function updateHUD() {
     /* 자루가 비어도 버튼은 그대로 보인다 (누르면 비었다고 알려준다) */
     const empty = carried() < 1 && !dragItem;
     if (bagDropBtnEl._empty !== empty) { bagDropBtnEl._empty = empty; bagDropBtnEl.classList.toggle('empty', empty); }
-    const aria = '드래그 해제 — 자루 내용물 ' + carried() + '개 바닥에 떨어뜨리기';
+    const aria = (nearFireNow() && G.wood >= 1)
+      ? '드래그 해제 — 자루 속 나무 ' + G.wood + '개로 불 피우기'
+      : '드래그 해제 — 자루 내용물 ' + carried() + '개 바닥에 떨어뜨리기';
     if (bagDropBtnEl._aria !== aria) { bagDropBtnEl._aria = aria; bagDropBtnEl.setAttribute('aria-label', aria); }
   }
 }
@@ -2067,7 +2097,7 @@ let jumpBtnEl = null, bagDropBtnEl = null, flashBtnEl = null, ctxBtnEl = null;
     if (!dragItem) quickHandlers.dragTake();
     updateQuickPills();
   });
-  /* 공격 버튼 자리: 드래그 해제 — 누르면 자루 내용물(과 들고 있는 물건)이 바닥에 떨어진다 */
+  /* 공격 버튼 자리: 드래그 해제 — 자루 내용물이 바닥에 떨어지고, 불 앞에서는 자루 속 나무로 불을 피운다 */
   bindBtn(bagDropBtnEl, () => {
     if (G.state !== 'playing') return;
     if (G.down) { showToast('쓰러져 있어 자루를 비울 수 없어','warn',1400); return; }

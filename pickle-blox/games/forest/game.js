@@ -1377,7 +1377,7 @@ const quickHandlers = {
       G[t]=0;
     }
     sfx.pickup('wood');
-    showToast('⬇️ 바닥에 내려놨다! '+parts.join(' · ')+' — 다시 담으려면 [획득]','gold big',3200);
+    showToast('✋ 드래그 해제 — 자루 내용물이 바닥에 떨어졌다! '+parts.join(' · ')+' — 다시 담으려면 [모두 줍기]','gold big',3200);
     updateQuickPills();
   },
   depositBag() {
@@ -1865,20 +1865,14 @@ function updateHUD() {
     else { ico = '⚙️'; label = '고철 줍기'; }
   }
   if (targetHintEl) {
-    const txt = label ? ico + ' ' + label + ' · [사용/공격]!' : '';
+    const txt = label ? ico + ' ' + label + ' · 화면 터치!' : '';
     if (targetHintEl._v !== txt) { targetHintEl._v = txt; targetHintEl.textContent = txt; targetHintEl.style.display = txt ? 'block' : 'none'; }
   }
-  /* 로블록스풍 오른쪽 버튼: 상황형(물건 가져가기/드래그 해제) · 손전등 ON/OFF · 사용/공격 대상 */
+  /* 로블록스풍 오른쪽 버튼: 상황형(물건 가져가기) · 손전등 ON/OFF · 드래그 해제(자루 내용물 바닥에 떨어뜨리기)
+     들고 있는 물건의 해제는 아래 드래그 해제 버튼이 맡으므로, 상황형 버튼은 가져가기만 보여준다 */
   if (ctxBtnEl) {
     const nearP = dragItem ? false : pickups.some(function(p){ return Math.hypot(player.x - p.x, player.z - p.z) < 3.6; });
-    const showCtx = !!dragItem || nearP;
-    if (ctxBtnEl._show !== showCtx) { ctxBtnEl._show = showCtx; ctxBtnEl.style.display = showCtx ? '' : 'none'; }
-    if (showCtx) {
-      const dm = dragItem ? dragItemMeta(dragItem.type) : null;
-      const cIco = dragItem ? '✋' : '🫳', cLbl = dragItem ? '드래그 해제' : '물건 가져가기';
-      const key = cIco + cLbl + (dm ? dm[1] : '');
-      if (ctxBtnEl._k !== key) { ctxBtnEl._k = key; ctxBtnEl.querySelector('.rb-ico').textContent = cIco; ctxBtnEl.querySelector('.rb-label').textContent = cLbl + (dm ? ' ' + dm[1] : ''); ctxBtnEl.dataset.mode = dragItem ? 'drop' : 'take'; }
-    }
+    if (ctxBtnEl._show !== nearP) { ctxBtnEl._show = nearP; ctxBtnEl.style.display = nearP ? '' : 'none'; }
   }
   if (flashBtnEl) {
     const st = flashOn ? 'ON' : 'OFF';
@@ -1887,10 +1881,12 @@ function updateHUD() {
     if (flashBtnEl._lit !== lit) { flashBtnEl._lit = lit; flashBtnEl.classList.toggle('on', lit); }
     const bar = flashBtnEl.querySelector('.cdbar'); if (bar) bar.style.width = clamp((G.lanternCd / FLASH_CD) * 100, 0, 100) + '%';
   }
-  if (actBtnEl) {
-    const aIco = ico || '🪓', aLbl = label || '사용 / 공격';
-    const key = aIco + aLbl;
-    if (actBtnEl._k !== key) { actBtnEl._k = key; actBtnEl.querySelector('.rb-ico').textContent = aIco; actBtnEl.querySelector('.rb-label').textContent = aLbl; }
+  if (bagDropBtnEl) {
+    /* 자루가 비어도 버튼은 그대로 보인다 (누르면 비었다고 알려준다) */
+    const empty = carried() < 1 && !dragItem;
+    if (bagDropBtnEl._empty !== empty) { bagDropBtnEl._empty = empty; bagDropBtnEl.classList.toggle('empty', empty); }
+    const aria = '드래그 해제 — 자루 내용물 ' + carried() + '개 바닥에 떨어뜨리기';
+    if (bagDropBtnEl._aria !== aria) { bagDropBtnEl._aria = aria; bagDropBtnEl.setAttribute('aria-label', aria); }
   }
 }
 
@@ -2016,24 +2012,24 @@ window.addEventListener('touchcancel', onJoyTouchDone, true);
 /* ----- 점프 버튼 · 화면 터치 공격 · 드래그로 화면 돌리기 (행동 버튼 없음) -----
    오른쪽/위쪽 화면: 터치하면 바로 도끼질·공격, 끌면 카메라가 돈다.
    왼쪽 조이스틱 자리: 짧게 톡 치면 공격, 끌면 이동. */
-let jumpBtnEl = null, actBtnEl = null, flashBtnEl = null, ctxBtnEl = null;
+let jumpBtnEl = null, bagDropBtnEl = null, flashBtnEl = null, ctxBtnEl = null;
 (function buildRobloxPad() {
   const col = $('rightCol'); if (!col) return;
   const pad = document.createElement('div'); pad.id = 'rbPad';
   pad.innerHTML =
-    '<button type="button" id="rbCtx" class="rb-btn rb-ctx" style="display:none" aria-label="물건 가져가기 · 드래그 해제">' +
+    '<button type="button" id="rbCtx" class="rb-btn rb-ctx" style="display:none" aria-label="물건 가져가기">' +
       '<span class="rb-ico">🫳</span><span class="rb-label">물건 가져가기</span></button>' +
     '<button type="button" id="rbFlash" class="rb-btn rb-flash on" aria-label="손전등 켜기/끄기">' +
       '<span class="rb-ico">🔦</span><span class="rb-label">손전등 <b class="rb-state">ON</b></span><i class="cdbar"></i></button>' +
     '<button type="button" id="jumpBtn" class="rb-btn rb-jump" aria-label="점프">' +
       '<span class="jb-ico">⬆</span><span class="jb-label">점프</span></button>' +
-    '<button type="button" id="actBtn" class="rb-btn rb-act" aria-label="사용 / 공격">' +
-      '<span class="rb-ico">🪓</span><span class="rb-label">사용 / 공격</span></button>';
+    '<button type="button" id="bagDropBtn" class="rb-btn rb-bagdrop" aria-label="드래그 해제 — 자루 내용물 바닥에 떨어뜨리기">' +
+      '<span class="rb-ico">🎒</span><span class="rb-label">드래그 해제</span></button>';
   col.appendChild(pad);
   ctxBtnEl = pad.querySelector('#rbCtx');
   flashBtnEl = pad.querySelector('#rbFlash');
   jumpBtnEl = pad.querySelector('#jumpBtn');
-  actBtnEl = pad.querySelector('#actBtn');
+  bagDropBtnEl = pad.querySelector('#bagDropBtn');
   /* 대상 힌트 알약 */
   targetHintEl = document.createElement('div');
   targetHintEl.id = 'targetHint'; targetHintEl.style.display = 'none';
@@ -2068,10 +2064,18 @@ let jumpBtnEl = null, actBtnEl = null, flashBtnEl = null, ctxBtnEl = null;
   bindBtn(flashBtnEl, () => toggleFlash());
   bindBtn(ctxBtnEl, () => {
     if (G.state !== 'playing') return;
-    if (dragItem) quickHandlers.dropDrag(); else quickHandlers.dragTake();
+    if (!dragItem) quickHandlers.dragTake();
     updateQuickPills();
   });
-  bindBtn(actBtnEl, () => { if (G.state === 'playing' && !G.down) { input.actHeld = true; swingAny(); } }, true);
+  /* 공격 버튼 자리: 드래그 해제 — 누르면 자루 내용물(과 들고 있는 물건)이 바닥에 떨어진다 */
+  bindBtn(bagDropBtnEl, () => {
+    if (G.state !== 'playing') return;
+    if (G.down) { showToast('쓰러져 있어 자루를 비울 수 없어','warn',1400); return; }
+    const hadDrag = !!dragItem;
+    if (hadDrag) quickHandlers.dropDrag();
+    if (carried() >= 1 || !hadDrag) quickHandlers.dropBag();
+    updateQuickPills(); updateHUD();
+  });
 })();
 
 let camDrag = null; /* {src,id,x,y,moved} */
@@ -3833,7 +3837,7 @@ window.__f99 = {
   ready: true,
   G, player, stalkers, wolves, cultists, trees, bushes, scraps, pickups, floats, rocks, bgTrees, orient: ORIENT, stagePoint, cam, input, spawnWolf, spawnCultist, damagePlayer, keepOutOfRing, ringRadius, doFlash, stalkerLitByFlashlight, quickHandlers, drag: () => dragItem, flashState: () => flashOn, toggleFlash, hotbarKeys, robloxSlotTap,
   pbSetPaused, pbExitToHub, paused: () => pbPaused, avatar: () => pbAvatar,
-  inputState() { return { joySrc, joyId, actHeld: input.actHeld, mx: input.mx, mz: input.mz, joyActive: el.joy.classList.contains('active'), jumpH: player.jumpH, yaw: cam.yaw, hasJumpBtn: !!jumpBtnEl, hasActBtn: !!document.getElementById('actBtn') }; },
+  inputState() { return { joySrc, joyId, actHeld: input.actHeld, mx: input.mx, mz: input.mz, joyActive: el.joy.classList.contains('active'), jumpH: player.jumpH, yaw: cam.yaw, hasJumpBtn: !!jumpBtnEl, hasActBtn: !!document.getElementById('actBtn'), hasBagDropBtn: !!document.getElementById('bagDropBtn') }; },
   doJump, swingAny, openChest, chests,
   corridorTrees() { return trees.filter(t => t.x > -4.4 && t.x < 4.6 && t.z > 5.0 && t.z < 13.0).length; },
   start: startGame,
